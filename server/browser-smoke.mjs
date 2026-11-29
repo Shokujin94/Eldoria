@@ -286,13 +286,8 @@ try{
  const forgeResult=forgeQuote.locator('[data-forge-result]');
  assert.match(await forgeResult.textContent(),/Nv\. 1/);
  assert.equal(await forgeResult.locator('img').count(),1);
- assert.equal(await forgeForm.locator('button').isDisabled(),true);
+ assert.equal(await forgeForm.locator('button[type=submit]').isDisabled(),true);
  await forgeQuote.getByText('✗ Materiais',{exact:true}).waitFor();
- const brew=page.locator('#brew59');
- await brew.locator('select').selectOption('hp3');
- await brew.locator('[name=count]').fill('2');
- assert.match(await brew.locator('[data-brew-quote]').innerText(),/8 ervas · 48/);
- assert.equal(await brew.locator('button').isDisabled(),true);
  assert.equal(await forgeForm.locator('[name=grade_herb]').isHidden(),true);
  assert.match(await forgeForm.locator('[name=grade_mob] option').first().textContent(),/0 \/ 5/);
  await forgeForm.locator('[name=grade_mob]').selectOption('1');
@@ -305,6 +300,13 @@ try{
  await forgeForm.locator('[name=zone]').selectOption('0');
  assert.equal(await forgeLevel.getAttribute('max'),'5');
  assert.equal(await forgeForm.locator('[name=baseId]').evaluate(select=>select.required),false);
+ await page.locator('#win-craft [data-forge-tab=workshop]').click();
+ const brew=page.locator('#brew59');
+ await brew.waitFor();
+ await brew.locator('select').selectOption('hp3');
+ await brew.locator('[name=count]').fill('2');
+ assert.match(await brew.locator('[data-brew-quote]').innerText(),/8 ervas · 48/);
+ assert.equal(await brew.locator('button').isDisabled(),true);
  await page.locator('#win-craft [data-close65]').click();
  await page.locator('[data-group65="2"]').click();await page.locator('[data-tab=market]').click();
  await page.locator('[data-market65=sell]').click();

@@ -221,6 +221,31 @@ test('common forging retains the weighted grade of consumed materials',()=>{
  db.close();
 });
 
+test('forge failure refunds gold, raises fail streak and craft quote exposes pity',()=>{
+ const db=new DatabaseSync(':memory:');schema(db);
+ const g=game(db,{clock:()=>100000,random:()=>.99});
+ db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('a','a','test',0);
+ g.create('a','Artesao','war');
+ const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('a').data);
+ s.materials={'mob:0:0':10,'mining:0:0':8,'wood:0:0':4};
+ db.prepare('UPDATE characters SET data=?,gold=1000 WHERE account=?').run(JSON.stringify(s),'a');
+ const quote=g.craftQuote('a',{zone:0,slot:'weapon',level:1,grades:{mob:0,mining:0,wood:0}});
+ assert.equal(quote.cost,40);
+ assert.equal(quote.failRefund,4);
+ assert.ok(quote.success>=.4&&quote.success<=.96);
+ assert.equal(quote.failStreak,0);
+ const before=g.state('a').character.gold;
+ const d=g.action('a',{action:'craft',zone:0,slot:'weapon',level:1,grades:{mob:0,mining:0,wood:0}});
+ assert.equal(d.character.craft.fail,1);
+ assert.equal(d.character.craft.failStreak,1);
+ assert.equal(d.character.gold,before-40+4);
+ assert.match(d.character.lastEvent,/Recuperou 4/);
+ const after=g.craftQuote('a',{zone:0,slot:'weapon',level:1,grades:{mob:0,mining:0,wood:0}});
+ assert.equal(after.failStreak,1);
+ assert.ok(after.success>quote.success);
+ db.close();
+});
+
 test('defeating a boss clears its phase, clock and pending attack before the next encounter',()=>{
  const db=new DatabaseSync(':memory:');schema(db);
  let now=100000;

@@ -49,7 +49,7 @@ function abilityIcon(n,color='#d7b775'){
   '<path transform="translate(4.8 4.8) scale(.6)" d="'+glyph+'" fill="'+color+'29" stroke="'+color+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
 
-const defs65={character:['hero','Personagem',560,520],bag:['bag','Inventário',540,520],talent:['talent','Talentos',700,560],sub:['sub','Subclasses',420,480],achieve:['achieve','Conquistas',520,500],play:['zones','Regiões',620,560],bestiary:['bestiary','Bestiário',560,500],hunt:['hunt','Caçadas',320,280],dungeon:['dungeon','Dungeons',640,540],boss:['boss','Bosses',320,280],city:['city','Cidade',360,360],train:['train','Treinamento',320,260],prof:['train','Ofícios',560,540],craft:['forge','Forja',480,520],merchant:['merchant','Mercador',460,520],vault:['vault','Depósito',540,520],market:['bag','Mercado',620,520],cons:['cons','Consumíveis',440,480],rotation:['talent','Rotação',440,500],analyzer:['analyzer','Hunt Analyzer',440,520],log:['log','Registro',360,360],chronicles:['records','Crônicas',440,460],ranking:['records','Ranking',520,480],settings:['settings','Configurações',400,440]};
+const defs65={character:['hero','Personagem',560,520],bag:['bag','Inventário',540,520],talent:['talent','Talentos',700,560],sub:['sub','Subclasses',420,480],achieve:['achieve','Conquistas',520,500],play:['zones','Regiões',620,560],bestiary:['bestiary','Bestiário',560,500],hunt:['hunt','Caçadas',320,280],dungeon:['dungeon','Dungeons',640,540],boss:['boss','Bosses',320,280],city:['city','Cidade',360,360],train:['train','Treinamento',320,260],prof:['train','Ofícios',560,540],craft:['forge','Forja',640,640],merchant:['merchant','Mercador',460,520],vault:['vault','Depósito',540,520],market:['bag','Mercado',620,520],cons:['cons','Consumíveis',440,480],rotation:['talent','Rotação',440,500],analyzer:['analyzer','Hunt Analyzer',440,520],log:['log','Registro',360,360],chronicles:['records','Crônicas',440,460],ranking:['records','Ranking',520,480],settings:['settings','Configurações',400,440]};
 const windows65=new Map(),prefs65=new Map();let z65=20;
 function compactSize65(def){return {w:def[2],h:def[3]};}
 try{
@@ -543,7 +543,13 @@ function professions(){const c=data.character;return '<div class="px-banner"><di
 function vaultPanel(){const c=data.character,btn=(a,i,t)=>'<button data-act="'+a+'" data-id="'+esc(i.id)+'" '+(c.activity||i.equipped||i.escrow||i.starter?'disabled':'')+'>'+t+'</button>',row=i=>'<article class="px-card item" style="--rar61:var(--rar'+i.rarity+')">'+itemIcon(i)+'<span>'+label(i)+itemDetails(i)+'</span>'+btn(i.vaulted||data.vault.some(v=>v.id===i.id)?'withdraw':'deposit',i,data.vault.some(v=>v.id===i.id)?'Retirar':'Depositar')+'</article>';return '<div class="px-banner"><div><h3>Orven · Depósito</h3><p>Cofre seguro · '+data.vault.length+'/500 · Mochila '+data.items.length+'/120</p></div></div><div class="vault71-cols"><section><h4>Mochila</h4>'+data.items.filter(i=>!i.starter&&!i.equipped&&!i.escrow).map(i=>'<article class="px-card item" style="--rar61:var(--rar'+i.rarity+')">'+itemIcon(i)+'<span>'+label(i)+itemDetails(i)+'</span>'+btn('deposit',i,'Depositar')+'</article>').join('')+'</section><section><h4>Depositados</h4>'+data.vault.map(i=>'<article class="px-card item" style="--rar61:var(--rar'+i.rarity+')">'+itemIcon(i)+'<span>'+label(i)+itemDetails(i)+'</span>'+btn('withdraw',i,'Retirar')+'</article>').join('')+'</section></div>';}
 function analysisPanel(){const c=data.character,card=a=>'<article><b>'+esc(regions[a.z])+' · '+esc(a.mode)+(a.reason?' · '+esc(a.reason):'')+'</b><p>'+nf(a.seconds)+' s · '+nf(a.offlineSeconds||0)+' s offline · '+nf(a.kills)+' abates · '+nf(a.items)+' equipamentos</p><p>'+nf(a.xp)+' XP · '+nf(a.gold)+' ouro bruto · '+(a.itemValue!==undefined&&a.consumableCost!==undefined?nf(a.gold+(a.sellableValue??a.itemValue)-a.consumableCost)+' lucro estimado · ':'')+nf(a.procs)+' golpes fortalecidos</p><p>DPS registrado '+nf(Math.round(analyzerDamage(a)/Math.max(1,a.seconds)))+' · Perda líquida de PV '+nf(Math.round(a.received))+'</p></article>';return '<h3>Analisador de combate</h3>'+(c.analyzer?card(c.analyzer):'<p>Nenhuma sessão ativa.</p>')+'<h3>Últimas 20 sessões</h3>'+ (c.history.map(card).join('')||'<p>Sem histórico.</p>');}
 function lootPanel(){const c=data.character,opts=Object.fromEntries(rar.map((n,i)=>[i,n]));return '<section><h3>Filtros de loot</h3><p>Proteção ao receber item e venda automática somente no retorno à cidade. Relíquias e itens de perfis são preservados.</p><form id="loot58"><label>Proteger a partir de<select name="protect">'+options({...opts,5:'Nunca (exceto relíquias)'},c.loot.protect)+'</select></label><label>Vender até<select name="sell">'+options({'-1':'Desativado',...opts},c.loot.sell)+'</select></label><label>Destacar avisos a partir de<select name="notify">'+options({...opts,5:'Só relíquias'},c.loot.notify)+'</select></label><button '+(c.activity?'disabled':'')+'>Salvar filtros</button></form>'+(c.lastAutoSale?'<p>Última venda: '+nf(c.lastAutoSale.items)+' itens · '+nf(c.lastAutoSale.gold)+' ouro</p>':'')+'<h3>Perfis de personagem</h3><p>Três perfis de atributos, talentos, equipamentos, rotação e poções. Redistribuição tem custo normal de reset.</p>'+[1,2,3].map(i=>'<article><b>Perfil '+i+' · '+(c.presets[i]?'Nv. '+c.presets[i].level:'Vazio')+'</b><div class="row">'+[['presetSave','Salvar'],['presetLoad','Restaurar'],['presetDelete','Excluir']].map(([a,n])=>'<button data-act="'+a+'" data-id="'+i+'" '+(c.activity||a!=='presetSave'&&!c.presets[i]?'disabled':'')+'>'+n+'</button>').join('')+'</div></article>').join('')+'</section>';}
-function rareRecipes(){const c=data.character,learned=Object.keys(c.recipes).filter(k=>c.recipes[k]),lo=1+10*Number(learned[0]);return '<section><h3>Receitas raras de chefe</h3><p>8% de chance de aprendizado por chefe. Joia épica: 1 material de chefe, 4 minérios raros, 150 × tier em ouro; requer amuleto anterior no tier 2+. A falha preserva a peça base.</p>'+(learned.length?'<form id="rare58"><label>Região<select name="zone">'+options(Object.fromEntries(learned.map(z=>[z,regions[z]])))+'</select></label><label>Nível<input type="number" name="level" value="'+lo+'" min="'+lo+'" max="'+(lo+4)+'" required></label><label>Peça base<select name="baseId" '+(lo>1?'required':'')+'>'+craftBaseOptions((lo-1)/10,'accessory')+'</select></label><div data-craft-quote></div><button '+(c.activity?'disabled':'')+'>Forjar joia épica</button></form>':'<p>Nenhuma receita aprendida.</p>')+'</section>';}
+function rareRecipes(){
+ const c=data.character,learned=Object.keys(c.recipes).filter(k=>c.recipes[k]).map(Number).sort((a,b)=>a-b);
+ const first=learned[0],lo=first==null?1:1+10*first;
+ return '<section class="forge72-block"><div class="px-banner"><div><h3>Joias de chefe</h3><p>8% de aprendizado por vitória de chefe · falha devolve parte do ouro e preserva a peça base.</p></div><span class="px-chip">'+learned.length+'/10</span></div>'+
+  (learned.length?'<form id="rare58" class="forge72-form"><div class="forge72-selects"><label>Região<select name="zone">'+options(Object.fromEntries(learned.map(z=>[z,regions[z]])))+'</select></label><label>Nível<input type="number" name="level" value="'+lo+'" min="'+lo+'" max="'+(lo+4)+'" required></label><label>Peça base<select name="baseId" '+(first>0?'required':'')+'>'+craftBaseOptions(first,'accessory')+'</select></label></div><div class="forge72-quote" data-craft-quote></div><button type="submit" '+(c.activity?'disabled':'')+'>Forjar joia épica</button></form>':'<p class="muted">Derrote chefes para descobrir receitas. Nenhuma aprendida ainda.</p>')+
+  '</section>';
+}
 function skinningPanel(c){
  const rank=c.skinRank||0,xp=c.skinXP||0,goal=(rank+1)*50;
  return '<article><h3>Esfolamento</h3><p>'+nf(xp)+' XP de caçada · Grau '+rank+'/6</p><p>'+nf(8+2*rank)+
@@ -893,11 +899,13 @@ function itemDetails(i){
 function advancedServices(i,c){const q=i.advancedQuotes,d=i.data;if(!q)return '';const btn=(a,n)=>'<button data-act="'+a+'" data-id="'+esc(i.id)+'" '+(!q[a].allowed||c.activity?'disabled':'')+'>'+n+' · '+nf(q[a].cost)+' ◈</button><small>'+Object.entries(q[a].req).map(([k,n])=>esc(materialLabel(k,c))+' '+(c.materials[k]||0)+'/'+n).join(' · ')+'</small>';return '<details><summary>Encantamento, despertar e corrupção</summary><label>Resistência<select data-element53>'+options(elementNames,d.enchant)+'</select></label>'+btn('enchant','Encantar')+btn('awaken',d.awake?'Desperto':'Despertar')+btn('addSocket','Abrir encaixe')+btn('reroll','Recalibrar último atributo')+btn('corrupt',d.corrupt?'Corrompido':'Corromper')+'<p class="muted">Corrupção única: +3,5% dano, +2,5 p.p. resistências ou cicatriz sem bônus. Despertar: +4% potência.</p></details>';}
 function gearServices(){const c=data.character,stock=Object.entries(c.runeStock||{}).filter(([k,n])=>n>0);const req=q=>Object.entries(q.req).map(([k,n])=>esc(materialLabel(k,c))+' '+(c.materials[k]||0)+'/'+n).join(' · ');return '<section><h3>Melhorias e runas</h3><p>Serviços na cidade. Aprimoramento garantido até +10, refino até III. Remover runa a destrói.</p>'+data.items.filter(i=>!i.starter&&!i.escrow).map(i=>{const d=i.data,q=i.upgradeQuote,r=i.refineQuote;return '<article><b>'+label(i)+'</b>'+itemDetails(i)+advancedServices(i,c)+'<p>Refino '+d.refine+'/3 · Encaixes '+d.runes.length+'/'+d.sockets+'</p><p class="muted">'+Object.entries(d.mods).map(([k,v])=>esc(itemStatName(k)+' '+itemStatValue(k,v))).join(' · ')+'</p><div class="row"><button data-act="upgrade" data-id="'+esc(i.id)+'" '+(!q.allowed||c.activity?'disabled':'')+'>Aprimorar · '+nf(q.cost)+' ◈</button><button data-act="refine" data-id="'+esc(i.id)+'" '+(!r.allowed||c.activity?'disabled':'')+'>Refinar · '+nf(r.cost)+' ◈</button></div><small>'+req(q)+'</small>'+ (r.allowed?'<p class="muted">Refino: '+req(r)+'</p>':'')+d.runes.map((k,j)=>'<div class="row"><span>'+esc(c.runeCatalog[k]?.name||k)+'</span><button data-act="removeRune" data-id="'+esc(i.id)+'" data-index="'+j+'" '+(c.activity?'disabled':'')+'>Destruir</button></div>').join('')+stock.filter(([k])=>c.runeCatalog[k]?.slot===i.slot).map(([k,n])=>'<div class="row"><span>'+esc(c.runeCatalog[k].name)+' ×'+n+'</span><button data-act="socketRune" data-id="'+esc(i.id)+'" data-rune="'+esc(k)+'" '+(c.activity||d.runes.length>=d.sockets?'disabled':'')+'>Inserir · 25 ◈</button></div>').join('')+'</article>';}).join('')+'<h3>Runas guardadas</h3>'+ (stock.map(([k,n])=>'<p>'+esc(c.runeCatalog[k]?.name||k)+' ×'+n+'</p>').join('')||'<p class="muted">Chefes finais de dungeons podem conceder runas (11%).</p>')+'</section>';}
 const craftQuoteRequests=new WeakMap();
+let forgeTab71='craft';
+const forgeKindLabels={mob:'Monstro',mining:'Mineração',wood:'Lenhador',herb:'Herbalismo'};
 function refreshCraftQuote(form){
  const output=form.querySelector('[data-craft-quote]');
  if(!output)return;
  const {zone,level,slot,baseId}=form.elements;
- const submit=form.querySelector('button');
+ const submit=form.querySelector('button[type=submit],button:not([data-forge-tab])');
  submit.disabled=true;
  const ticket={};
  craftQuoteRequests.set(form,ticket);
@@ -916,25 +924,36 @@ function refreshCraftQuote(form){
    const field=form.elements['grade_'+kind];
    if(!field)continue;
    const needed=ingredients.get(kind);
-   field.closest('label').hidden=!needed;
+   const row=field.closest('[data-forge-mat]')||field.closest('label');
+   if(row)row.hidden=!needed;
    for(const option of field.options){
     const key=kind+':'+zone.value+':'+option.value;
     option.textContent=rar[Number(option.value)]+(needed?' · '+nf(q.stock[key]||0)+' / '+nf(needed):'');
    }
   }
-  const requirements=Object.entries(q.req).map(([key,count])=>{
-   const available=q.stock[key]||0;
-   return '<li'+materialTarget(key)+'>'+esc(materialLabel(key,data.character))+' · '+nf(available)+' / '+nf(count)+'</li>';
-  });
-  const checks=q.checks.map(({label,ok,value})=>'<li>'+(ok?'✓ ':'✗ ')+esc(label)+(value?' · '+esc(value):'')+'</li>');
-  submit.disabled=!q.checks.every(check=>check.ok);
+  const matRows=Object.entries(q.req).map(([key,count])=>{
+   const available=q.stock[key]||0,info=materialInfo(key,data.character),ok=available>=count;
+   return '<div class="forge72-mat'+(ok?' ok':' miss')+'"'+materialTarget(key)+'>'+(info.src?'<img src="'+esc(info.src)+'" alt="" width="32" height="32">':'<span class="forge72-fallback">◆</span>')+
+    '<div><b>'+esc(info.name)+'</b><small>'+esc(rar[info.grade]||'Troféu')+'</small></div><strong class="px-mono">'+nf(available)+' / '+nf(count)+'</strong></div>';
+  }).join('');
+  const checks=q.checks.map(({label,ok,value})=>'<li class="'+(ok?'ok':'miss')+'">'+(ok?'✓ ':'✗ ')+esc(label)+(value?' · '+esc(value):'')+'</li>').join('');
+  submit.disabled=!q.checks.every(check=>check.ok)||!!data.character.activity;
   const item={tier:Number(zone.value),slot:slot?.value??'accessory'};
   const base=data.items.find(i=>i.id===baseId.value);
-  const preview='<div class="forge-result" data-forge-result>'+itemIcon(item)+'<div><b>'+esc(slots[item.slot])+'</b><small>Nv. '+nf(level.value)+' · '+esc(voc[data.character.cls])+'</small></div></div>';
-  const basePreview=base?'<div class="forge-result">'+itemIcon(base)+'<div><b>'+esc(base.name)+'</b><small>Consumida somente se a fabricação tiver sucesso.</small></div></div>':'';
-  output.innerHTML=preview+basePreview+'<p><b>'+nf(q.cost)+' ◈</b> · '+percent(q.success*100)+' de sucesso</p><p class="muted">'+
-   percent((1-q.success)*100)+' de falha · consome ouro e materiais.</p><ul>'+requirements.join('')+
-   '</ul><details><summary>Raridade em caso de sucesso</summary><p>'+q.odds.map((n,i)=>rar[i]+' '+percent(n)).join(' · ')+'</p></details><details open><summary>Requisitos</summary><ul>'+checks.join('')+'</ul></details>';
+  const oddsStrip=q.odds.map((n,i)=>'<i style="flex:'+Math.max(0.01,n)+';background:var(--rar'+i+')" title="'+esc(rar[i]+' '+percent(n))+'"></i>').join('');
+  const preview='<div class="forge-result forge72-result" data-forge-result>'+itemIcon(item)+'<div><small>RESULTADO</small><b>'+esc(slots[item.slot])+'</b><small>Nv. '+nf(level.value)+' · '+esc(voc[data.character.cls])+(q.qualityLabel?' · '+esc(q.qualityLabel):'')+'</small></div></div>';
+  const basePreview=base?'<div class="forge-result forge72-result">'+itemIcon(base)+'<div><small>PEÇA BASE</small><b>'+esc(base.name)+'</b><small>Consumida só no sucesso.</small></div></div>':'';
+  const hints=(q.hints||[]).map(h=>'<li>'+esc(h)+'</li>').join('');
+  output.innerHTML=preview+basePreview+
+   '<div class="forge72-summary"><div><b>'+nf(q.cost)+' ◈</b><small>custo</small></div><div><b>'+percent(q.success*100)+'</b><small>sucesso</small></div><div><b>+'+nf(q.xpGain)+' / +'+nf(q.xpFail)+'</b><small>XP ok / falha</small></div>'+(q.failRefund?'<div><b>'+nf(q.failRefund)+' ◈</b><small>reembolso na falha</small></div>':'')+'</div>'+
+   '<div class="forge72-chance" aria-hidden="true"><i style="width:'+(q.success*100)+'%"></i></div>'+
+   '<p class="muted">'+percent((1-q.success)*100)+' de falha · consome materiais'+(q.failRefund?' · devolve parte do ouro':'')+'.</p>'+
+   '<div class="forge72-mats-needed">'+matRows+'</div>'+
+   '<div class="forge72-odds"><div class="forge72-strip">'+oddsStrip+'</div><div class="forge72-odds-list">'+q.odds.map((n,i)=>'<span style="color:var(--rar'+i+')">'+esc(rar[i])+' <b>'+percent(n)+'</b></span>').join('')+'</div></div>'+
+   (hints?'<ul class="forge72-hints">'+hints+'</ul>':'')+
+   '<details open class="forge72-checks"><summary>Requisitos</summary><ul>'+checks+'</ul></details>';
+  const cta=form.querySelector('[data-forge-cta]');
+  if(cta)cta.textContent='Fabricar · '+nf(q.cost)+' ◈';
  }).catch(e=>{if(form.isConnected&&craftQuoteRequests.get(form)===ticket)output.textContent=e.message;});
 }
 let pendingCraftFeedback='';
@@ -942,17 +961,14 @@ function renderCraftPanel(panel){
  const name=data.character.name,same=panel.dataset.crafter===name;
  const selected=new Map();
  if(same)for(const form of panel.querySelectorAll('#forge,#rare58'))selected.set(form.id,new FormData(form));
+ if(same){const t=panel.querySelector('[data-forge-tab][aria-pressed=true]');if(t)forgeTab71=t.dataset.forgeTab;}
  const feedback=pendingCraftFeedback||(same?panel.querySelector('[data-forge-feedback]')?.textContent:'');
  pendingCraftFeedback='';
  panel.dataset.crafter=name;
  const selectedPotion=same?panel.querySelector('#brew59 select')?.value:null;
- panel.innerHTML=forge()+rareRecipes()+tradePanel()+gearServices();
+ panel.innerHTML=forgeShell(feedback);
  const brew=panel.querySelector('#brew59');
- if(selectedPotion&&data.character.potionRecipes[selectedPotion])brew.elements.key.value=selectedPotion;
- updateBrewQuote(brew);
- const result=panel.querySelector('[data-forge-feedback]');
- result.textContent=feedback||'';
- result.hidden=!feedback;
+ if(brew){if(selectedPotion&&data.character.potionRecipes[selectedPotion])brew.elements.key.value=selectedPotion;updateBrewQuote(brew);}
  for(const form of panel.querySelectorAll('#forge,#rare58')){
   const {zone,slot,level,baseId}=form.elements,old=selected.get(form.id);
   if(old&&Array.from(zone.options).some(option=>option.value===old.get('zone'))){
@@ -978,7 +994,55 @@ function craftBaseOptions(zone,slot){
  return '<option value="">'+(bases.length?'Selecione uma peça do tier anterior':'Nenhuma peça elegível')+'</option>'+
   bases.map(i=>'<option value="'+esc(i.id)+'">'+label(i)+'</option>').join('');
 }
-function forge(){const c=data.character;const mats=Object.entries(c.materials).filter(([,v])=>v>0).map(([k,v])=>{const info=materialInfo(k,c);return '<article class="px-card forge71-mat"'+(info.src?' data-material-tip="'+esc(k)+'"':'')+'>'+(info.src?'<img src="'+esc(info.src)+'" alt="" width="32" height="32">':'')+'<div><b>'+esc(materialLabel(k,c))+'</b><small class="px-mono">×'+nf(v)+'</small></div></article>';}).join('')||'<p class="muted">Nenhum material na mochila.</p>';return '<div class="px-banner"><div><h3>Forja</h3><p>Receitas autoritativas · falha consome materiais e ouro.</p></div><span class="px-chip">Nv. '+c.craft.level+'</span></div><p data-forge-feedback role="status" hidden></p><p class="px-mono">'+(c.craft.level===100?'Nível máximo':nf(c.craft.xp)+' / '+nf(c.craftXpNeed)+' XP')+' · '+c.craft.success+' sucessos / '+c.craft.fail+' falhas</p><progress aria-label="Maestria de fabricação" max="'+c.craftXpNeed+'" value="'+(c.craft.level===100?c.craftXpNeed:c.craft.xp)+'"></progress><p>Receita comum: 5 materiais de monstro, 4 do ofício principal e 2 do secundário. Tier superior exige peça anterior do mesmo slot. Falha consome ouro e materiais.</p><form id="forge"><label>Região<select name="zone">'+options(regions)+'</select></label><label>Slot<select name="slot">'+options(slots)+'</select></label><label>Nível<input type="number" name="level" value="1" min="1" max="5" required></label><div class="grid">'+['mob','mining','wood','herb'].map(k=>'<label>'+esc(({mob:'Monstro',...prof})[k])+'<select name="grade_'+k+'">'+options(rar)+'</select></label>').join('')+'</div><label>Peça base<select name="baseId">'+craftBaseOptions(0,'weapon')+'</select></label><div class="forge71-quote" data-craft-quote></div><button '+(c.activity?'disabled':'')+'>Fabricar</button></form><h3>Materiais</h3><div class="px-grid forge71-mats">'+mats+'</div>';}
+function forgeMaterialsBag(c){
+ const mats=Object.entries(c.materials).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,18);
+ if(!mats.length)return '<p class="muted">Nenhum material na mochila.</p>';
+ return '<div class="px-grid forge71-mats">'+mats.map(([k,v])=>{
+  const info=materialInfo(k,c);
+  return '<article class="px-card forge71-mat"'+materialTarget(k)+'>'+(info.src?'<img src="'+esc(info.src)+'" alt="" width="32" height="32">':'')+'<div><b>'+esc(info.name)+'</b><small class="px-mono">'+esc(rar[info.grade]||'Troféu')+' · ×'+nf(v)+'</small></div></article>';
+ }).join('')+'</div>';
+}
+function forgeCraftForm(c){
+ const streak=c.craft.failStreak||0;
+ return '<form id="forge" class="forge72-form">'+
+  '<div class="forge72-selects">'+
+  '<label>Região<select name="zone">'+options(regions)+'</select></label>'+
+  '<label>Slot<select name="slot">'+options(slots)+'</select></label>'+
+  '<label>Nível<input type="number" name="level" value="1" min="1" max="5" required></label>'+
+  '</div>'+
+  '<div class="forge72-grades">'+['mob','mining','wood','herb'].map(k=>
+   '<label data-forge-mat="'+k+'">'+esc(forgeKindLabels[k])+
+   '<select name="grade_'+k+'">'+options(rar)+'</select></label>'
+  ).join('')+'</div>'+
+  '<label class="forge72-base">Peça base<select name="baseId">'+craftBaseOptions(0,'weapon')+'</select></label>'+
+  (streak?'<p class="forge72-focus">Foco de forja ativo · +'+Math.min(5,streak)*3+' p.p. após '+streak+' falha(s)</p>':'')+
+  '<div class="forge71-quote forge72-quote" data-craft-quote></div>'+
+  '<button type="submit" data-forge-cta '+(c.activity?'disabled':'')+'>Fabricar</button>'+
+  '</form>'+
+  '<details class="forge72-guide"><summary>Guia rápido da receita</summary>'+
+  '<ul><li>5 materiais de monstro · 4 do ofício principal · 2 do secundário.</li>'+
+  '<li>Metal (mineração): arma, peitoral, cabeça, calças, mão secundária.</li>'+
+  '<li>Madeira: luvas e botas · Ervas: anel e amuleto.</li>'+
+  '<li>Qualidade alta exige troféu de chefe e melhora raridade/chance.</li>'+
+  '<li>Tier 2+ consome peça livre do mesmo slot no tier anterior (só no sucesso).</li></ul></details>'+
+  '<h3>Estoque recente</h3>'+forgeMaterialsBag(c);
+}
+function forgeShell(feedback){
+ const c=data.character,tabs=[['craft','Fabricar'],['rare','Joias'],['workshop','Oficina']];
+ const body=forgeTab71==='rare'?rareRecipes():forgeTab71==='workshop'?tradePanel()+gearServices():forgeCraftForm(c);
+ return '<div class="forge72">'+
+  '<div class="px-banner"><div><h3>Oficina de Bram</h3><p>Receitas autoritativas · falha consome materiais e devolve parte do ouro.</p></div>'+
+  '<span class="px-chip">Nv. '+c.craft.level+'</span></div>'+
+  '<p data-forge-feedback class="forge72-feedback" role="status" '+(feedback?'':'hidden')+'>'+esc(feedback||'')+'</p>'+
+  '<section class="forge72-mastery"><div class="forge72-mastery-head"><b>Maestria de fabricação</b><span class="px-mono">'+(c.craft.level===100?'Máximo':nf(c.craft.xp)+' / '+nf(c.craftXpNeed)+' XP')+'</span></div>'+
+  '<progress aria-label="Maestria de fabricação" max="'+c.craftXpNeed+'" value="'+(c.craft.level===100?c.craftXpNeed:c.craft.xp)+'"></progress>'+
+  '<small class="px-mono">'+c.craft.success+' sucessos · '+c.craft.fail+' falhas'+(c.craft.failStreak?' · foco '+c.craft.failStreak+'/5':'')+'</small></section>'+
+  '<nav class="forge72-tabs" aria-label="Seções da forja">'+tabs.map(([id,n])=>
+   '<button type="button" class="secondary" data-forge-tab="'+id+'" aria-pressed="'+(forgeTab71===id)+'">'+n+'</button>'
+  ).join('')+'</nav>'+
+  '<div class="forge72-body" data-forge-body="'+forgeTab71+'">'+body+'</div></div>';
+}
+function forge(){return forgeShell('');}
 let marketSlot='all';
 function marketPanel(){
  const d=market;
@@ -1538,7 +1602,7 @@ function confirmGame(message){
   gameConfirmation.showModal();
  });
 }
-$('windowLayer65').addEventListener('click',e=>{if(busy)return;const win=e.target.closest('.floating65');if(!win)return;focus65(win.dataset.page);const pick=e.target.closest('[data-gearslot66],[data-geartab66],[data-bagtab66],[data-dungeon-zone],[data-bestiary-zone],[data-analyzer66],[data-gearbag66]');if(pick){hide64();const d=pick.dataset;if(d.gearslot66)gearSlot66=d.gearslot66;if(d.geartab66)gearTab66=d.geartab66;if(d.bagtab66)bagTab66=d.bagtab66;if(d.dungeonZone!==undefined)dungeonZone66=Number(d.dungeonZone);if(d.bestiaryZone!==undefined)bestiaryZone66=Number(d.bestiaryZone);if(d.analyzer66)analyzerTab66=d.analyzer66;if(d.gearbag66){bagTab66='equip';bagFilter61=d.gearbag66;selectedBag64=null;run(()=>renderPanel('bag'));return;}run(renderPanel);return;}const open=e.target.closest('[data-open65]');if(open){run(()=>renderPanel(open.dataset.open65));return;}const ui=e.target.closest('[data-ui65]');if(ui){const k=ui.dataset.ui65;if(k==='security')$('security54').click();else if(k==='logout')$('logout').click();else{prefs65.clear();try{localStorage.removeItem('eldoria-online-layout-65');}catch{}for(const [id,w] of windows65)if(!w.hidden)fit65(id);}return;}const batchButton=e.target.closest('[data-merchant-batch]');if(batchButton&&!batchButton.disabled){
+$('windowLayer65').addEventListener('click',e=>{if(busy)return;const win=e.target.closest('.floating65');if(!win)return;focus65(win.dataset.page);const forgeTab=e.target.closest('[data-forge-tab]');if(forgeTab){forgeTab71=forgeTab.dataset.forgeTab;run(()=>renderPanel('craft'));return;}const pick=e.target.closest('[data-gearslot66],[data-geartab66],[data-bagtab66],[data-dungeon-zone],[data-bestiary-zone],[data-analyzer66],[data-gearbag66]');if(pick){hide64();const d=pick.dataset;if(d.gearslot66)gearSlot66=d.gearslot66;if(d.geartab66)gearTab66=d.geartab66;if(d.bagtab66)bagTab66=d.bagtab66;if(d.dungeonZone!==undefined)dungeonZone66=Number(d.dungeonZone);if(d.bestiaryZone!==undefined)bestiaryZone66=Number(d.bestiaryZone);if(d.analyzer66)analyzerTab66=d.analyzer66;if(d.gearbag66){bagTab66='equip';bagFilter61=d.gearbag66;selectedBag64=null;run(()=>renderPanel('bag'));return;}run(renderPanel);return;}const open=e.target.closest('[data-open65]');if(open){run(()=>renderPanel(open.dataset.open65));return;}const ui=e.target.closest('[data-ui65]');if(ui){const k=ui.dataset.ui65;if(k==='security')$('security54').click();else if(k==='logout')$('logout').click();else{prefs65.clear();try{localStorage.removeItem('eldoria-online-layout-65');}catch{}for(const [id,w] of windows65)if(!w.hidden)fit65(id);}return;}const batchButton=e.target.closest('[data-merchant-batch]');if(batchButton&&!batchButton.disabled){
  const selected=merchantSelection(win),operation=batchButton.dataset.merchantBatch;
  const equipped=new Map(data.items.filter(i=>i.equipped).map(i=>[i.slot,i.power]));
  const valuable=selected.some(i=>i.rarity>=3||equipped.has(i.slot)&&i.power>equipped.get(i.slot));

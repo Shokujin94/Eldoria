@@ -140,6 +140,54 @@ body:not(.playing61) #chat71{display:none!important}
 .forge71-mats{margin-top:8px}
 .forge71-mat{display:flex;align-items:center;gap:8px}
 .forge71-mat img{width:32px;height:32px;image-rendering:pixelated;object-fit:contain}
+
+/* Forja 0.47.38 — oficina rica */
+.forge72{display:grid;gap:10px}
+.forge72-mastery{padding:8px 10px;border:2px solid var(--px-line);background:#121018}
+.forge72-mastery-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:4px}
+.forge72-mastery-head b{color:var(--px-brass);font:400 14px "DM Serif Text",Georgia,serif}
+.forge72-mastery progress{width:100%;height:8px;accent-color:var(--px-brass)}
+.forge72-mastery small{display:block;margin-top:4px;color:var(--px-ash)}
+.forge72-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.forge72-tabs button[aria-pressed=true]{border-color:var(--px-brass)!important;background:linear-gradient(#3a2a22,#1a1410)!important;color:var(--px-bone)!important}
+.forge72-feedback{margin:0;padding:8px 10px;border-left:3px solid #9bcc92;background:#1a241c;color:#c8efbe}
+.forge72-form{display:grid;gap:8px}
+.forge72-selects,.forge72-grades{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.forge72-grades{grid-template-columns:repeat(2,minmax(0,1fr))}
+.forge72-base{display:grid}
+.forge72-focus{margin:0;padding:6px 8px;border:1px solid #6a5438;background:#241810;color:#e2c48a;font-size:12px}
+.forge72-quote{margin:0;padding:10px;border:2px solid var(--px-line);background:linear-gradient(160deg,#1e1a20,#100e14)}
+.forge72-result{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:8px;border:1px solid #65573d;background:#1b1916}
+.forge72-result small{display:block;margin-top:2px;color:#c8bfae}
+.forge72-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px;margin:8px 0}
+.forge72-summary>div{padding:6px;border:1px solid #3a3030;background:#121018;text-align:center}
+.forge72-summary b{display:block;color:var(--px-bone);font-variant-numeric:tabular-nums}
+.forge72-summary small{color:var(--px-ash);font-size:10px;letter-spacing:.04em;text-transform:uppercase}
+.forge72-chance{height:8px;border-radius:0;background:#111016;border:1px solid #3a3030;overflow:hidden;margin:4px 0}
+.forge72-chance>i{display:block;height:100%;background:linear-gradient(90deg,#6a8f5a,#c6d48a)}
+.forge72-mats-needed{display:grid;gap:6px;margin:8px 0}
+.forge72-mat{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;border:1px solid #3a3030;background:#141018}
+.forge72-mat img,.forge72-fallback{width:32px;height:32px;image-rendering:pixelated;object-fit:contain}
+.forge72-mat.ok strong{color:#aee0a8}
+.forge72-mat.miss strong{color:#e0a8a8}
+.forge72-mat b{display:block;color:var(--px-bone);font-size:12px}
+.forge72-mat small{color:var(--px-ash);font-size:10px}
+.forge72-odds{margin:8px 0;padding:8px;border:1px solid #3a4030;background:#141816}
+.forge72-strip{display:flex;height:8px;overflow:hidden;background:#0c0e0c;margin-bottom:6px}
+.forge72-strip>i{display:block;height:100%;min-width:1px}
+.forge72-odds-list{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:11px}
+.forge72-hints{margin:6px 0;padding-left:16px;color:#c8bfae;font-size:12px}
+.forge72-checks ul{list-style:none;margin:6px 0 0;padding:0}
+.forge72-checks li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-size:12px;color:#d0d1c8}
+.forge72-checks li.ok{color:#aee0a8}
+.forge72-checks li.miss{color:#e0a8a8}
+.forge72-guide{margin-top:8px;padding:8px;border:1px dashed var(--px-line);color:var(--px-ash);font-size:12px}
+.forge72-guide ul{margin:6px 0 0;padding-left:16px}
+.forge72-block{display:grid;gap:8px}
+@media(max-width:620px){
+ .forge72-selects,.forge72-grades{grid-template-columns:1fr}
+ .forge72-tabs{grid-template-columns:1fr}
+}
 .sub71-card ul{margin:4px 0;padding-left:16px;color:var(--px-ash);font-size:12px}
 
 /* Bestiary — same HUD tokens as play14 floating windows */
