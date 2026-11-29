@@ -83,13 +83,18 @@ svg.attribute-glyph{width:16px;height:16px;max-width:16px;max-height:16px;flex:n
  width:min(360px,calc(100vw - 16px));max-height:min(42vh,360px);
  display:flex;flex-direction:column;border:2px solid var(--px-brass);border-radius:0;
  background:linear-gradient(180deg,#1a161eee,#0a090cf2);box-shadow:4px 4px 0 #000c;
- font-size:12px;color:var(--px-bone);pointer-events:auto;
+ font-size:12px;color:var(--px-bone);pointer-events:auto;touch-action:none;
 }
 #chat71[hidden]{display:none!important}
 #chat71.collapsed{max-height:none}
 #chat71.collapsed .chat71-body,#chat71.collapsed .chat71-compose{display:none}
-.chat71-head{display:flex;align-items:center;gap:4px;padding:4px;background:#221c24;border-bottom:2px solid var(--px-line)}
-.chat71-head button{flex:1;min-width:0;padding:5px 4px;font-size:10px;border-radius:0;letter-spacing:.04em}
+#chat71.chat71-dragging{opacity:.96;box-shadow:6px 6px 0 #000e;user-select:none}
+.chat71-head{
+ display:flex;align-items:center;gap:4px;padding:4px;background:#221c24;border-bottom:2px solid var(--px-line);
+ cursor:grab;touch-action:none
+}
+#chat71.chat71-dragging .chat71-head{cursor:grabbing}
+.chat71-head button{flex:1;min-width:0;padding:5px 4px;font-size:10px;border-radius:0;letter-spacing:.04em;cursor:pointer;touch-action:manipulation}
 .chat71-head button[aria-pressed=true]{border-color:var(--px-brass);background:linear-gradient(#3a2228,#1a1418);color:var(--px-bone)}
 .chat71-toggle{flex:0!important;min-width:28px;padding:4px!important}
 .chat71-body{overflow:auto;min-height:120px;max-height:240px;padding:6px;display:grid;gap:4px;align-content:start}

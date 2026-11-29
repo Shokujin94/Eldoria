@@ -2,11 +2,105 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const vocAccent={war:'#dc9b82',ranger:'#a4cf91',mage:'#b9a9ef',cleric:'#efd296',necro:'#a3d5bc'};
-let since=0,channel='world',timer=null,seen=new Set(),collapsed=false,sessionLive=false,bootstrapping=false;
+const POS_KEY='eldoria-chat71-pos';
+let since=0,channel='world',timer=null,seen=new Set(),collapsed=false,sessionLive=false,bootstrapping=false,drag=null,keysBound=false;
 
 function api(){return String(window.ELDORIA_CONFIG?.onlineApi||'').replace(/\/$/,'');}
 function token(){return window.eldoriaOnline?.token||'';}
 function authHeaders(){const t=token();return t?{Authorization:'Bearer '+t}:{};}
+
+function loadPos(){
+ try{const raw=sessionStorage.getItem(POS_KEY);if(!raw)return null;const p=JSON.parse(raw);return Number.isFinite(p?.x)&&Number.isFinite(p?.y)?p:null;}catch{return null;}
+}
+function savePos(x,y){
+ try{sessionStorage.setItem(POS_KEY,JSON.stringify({x,y}));}catch{}
+}
+function clampPos(el,x,y){
+ const w=el.offsetWidth||360,h=el.offsetHeight||40;
+ const maxX=Math.max(4,innerWidth-w-4),maxY=Math.max(4,innerHeight-h-4);
+ return {x:Math.max(4,Math.min(maxX,x)),y:Math.max(4,Math.min(maxY,y))};
+}
+function applyPos(el,x,y){
+ const p=clampPos(el,x,y);
+ el.style.left=p.x+'px';
+ el.style.top=p.y+'px';
+ el.style.right='auto';
+ el.style.bottom='auto';
+ el.classList.add('chat71-moved');
+ savePos(p.x,p.y);
+}
+function restorePos(el){
+ const p=loadPos();
+ if(!p)return;
+ requestAnimationFrame(()=>applyPos(el,p.x,p.y));
+}
+
+function setCollapsed(next){
+ const el=$('chat71');if(!el)return;
+ collapsed=!!next;
+ el.classList.toggle('collapsed',collapsed);
+ const btn=el.querySelector('[data-chat-toggle]');
+ if(btn){btn.textContent=collapsed?'▴':'▾';btn.title=collapsed?'Expandir chat':'Recolher chat';}
+ if(el.classList.contains('chat71-moved')){
+  const rect=el.getBoundingClientRect();
+  applyPos(el,rect.left,rect.top);
+ }
+}
+function toggleCollapsed(){setCollapsed(!collapsed);}
+
+function editableTarget(t){
+ if(!(t instanceof Element))return false;
+ if(t.closest('input,textarea,select,[contenteditable="true"],[contenteditable=""]'))return true;
+ return false;
+}
+
+function bindKeys(){
+ if(keysBound)return;
+ keysBound=true;
+ document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+  if(!document.body.classList.contains('playing61')||!token())return;
+  const el=$('chat71');if(!el||el.hidden)return;
+  const t=e.target;
+  // No campo de mensagem: Enter envia (submit nativo do form). Fora dele: min/max.
+  if(t instanceof HTMLInputElement&&el.contains(t)&&t.name==='text')return;
+  if(editableTarget(t))return;
+  e.preventDefault();
+  toggleCollapsed();
+ });
+}
+
+function bindDrag(el){
+ const head=el.querySelector('.chat71-head');
+ if(!head||head.dataset.dragBound)return;
+ head.dataset.dragBound='1';
+ head.addEventListener('pointerdown',e=>{
+  if(e.button!==0)return;
+  if(e.target.closest('button'))return;
+  const rect=el.getBoundingClientRect();
+  drag={el,ox:e.clientX-rect.left,oy:e.clientY-rect.top,pid:e.pointerId};
+  head.setPointerCapture(e.pointerId);
+  el.classList.add('chat71-dragging');
+  e.preventDefault();
+ });
+ head.addEventListener('pointermove',e=>{
+  if(!drag||drag.el!==el||drag.pid!==e.pointerId)return;
+  applyPos(el,e.clientX-drag.ox,e.clientY-drag.oy);
+ });
+ const end=e=>{
+  if(!drag||drag.el!==el)return;
+  if(e.pointerId!=null&&drag.pid!==e.pointerId)return;
+  el.classList.remove('chat71-dragging');
+  drag=null;
+ };
+ head.addEventListener('pointerup',end);
+ head.addEventListener('pointercancel',end);
+ window.addEventListener('resize',()=>{
+  if(!el.classList.contains('chat71-moved'))return;
+  const rect=el.getBoundingClientRect();
+  applyPos(el,rect.left,rect.top);
+ });
+}
 
 function ensureDom(){
  if($('chat71'))return;
@@ -14,7 +108,7 @@ function ensureDom(){
  el.id='chat71';
  el.hidden=true;
  el.innerHTML=
-  '<div class="chat71-head" role="tablist">'+
+  '<div class="chat71-head" role="tablist" title="Arraste para reposicionar · Enter minimiza/maximiza">'+
    '<button type="button" data-chat-tab="world" aria-pressed="true">World</button>'+
    '<button type="button" data-chat-tab="market" aria-pressed="false">Market</button>'+
    '<button type="button" data-chat-tab="loot" aria-pressed="false">Loot</button>'+
@@ -29,7 +123,7 @@ function ensureDom(){
  el.addEventListener('click',e=>{
   const tab=e.target.closest('[data-chat-tab]');
   if(tab){channel=tab.dataset.chatTab;for(const b of el.querySelectorAll('[data-chat-tab]'))b.setAttribute('aria-pressed',String(b===tab));paint();return;}
-  if(e.target.closest('[data-chat-toggle]')){collapsed=!collapsed;el.classList.toggle('collapsed',collapsed);e.target.textContent=collapsed?'▴':'▾';}
+  if(e.target.closest('[data-chat-toggle]')){toggleCollapsed();return;}
  });
  $('chat71-form').onsubmit=async e=>{
   e.preventDefault();
@@ -44,6 +138,9 @@ function ensureDom(){
    await poll();
   }catch(err){window.eldoriaOnline?.status?.(err.message||'Chat indisponível');}
  };
+ bindDrag(el);
+ bindKeys();
+ restorePos(el);
 }
 
 function clearLocal(){
@@ -139,6 +236,7 @@ function syncVisibility(){
  const el=$('chat71');
  const show=document.body.classList.contains('playing61')&&!!token();
  el.hidden=!show;
+ if(show)restorePos(el);
  if(show&&!sessionLive){
   sessionLive=true;
   beginSession().then(()=>{if(sessionLive&&!timer){timer=setInterval(poll,2500);poll();}});
