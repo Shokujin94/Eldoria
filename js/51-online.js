@@ -972,6 +972,7 @@ function positionBagActions(panel){
 }
 
 let merchantId=null,merchantTab='sell',merchantSearch='';
+const merchantRarTone=['#b9bec6','#88c88f','#7aaff0','#c29ae5','#efc36e'];
 function merchantQuantity(action,key,price,max,label,disabled){
  return '<form class="merchant-quantity merchant88-qty" data-merchant-trade="'+action+'" data-unit-price="'+price+'"><input type="hidden" name="key" value="'+esc(key)+'">'+
   '<label class="merchant88-field"><span>Quantidade</span><input type="number" name="count" min="1" max="'+Math.max(1,max)+'" value="1" required '+(max<1?'disabled':'')+'></label>'+
@@ -995,7 +996,7 @@ function merchant(){
    '<div class="merchant88-selection-head"><output data-merchant-selection aria-live="polite">Nenhuma peça selecionada</output></div>'+
    '<div class="merchant88-rar-row" role="group" aria-label="Selecionar por raridade">'+
     rar.map((name,rank)=>{
-     const n=rarityCounts[rank],tone=tooltipRarity[rank]||'#b9bec6';
+     const n=rarityCounts[rank],tone=merchantRarTone[rank]||'#b9bec6';
      return '<label class="merchant88-rar rarity61-'+rank+(n?'':' is-empty')+'" style="--rar61:'+tone+'">'+
       '<input type="checkbox" data-batch-rarity="'+rank+'" '+(n?'':'disabled')+'>'+
       '<span class="merchant88-rar-swatch" aria-hidden="true"></span>'+
@@ -1011,7 +1012,7 @@ function merchant(){
    '</div></section>'
   :'';
  const gearCard=i=>{
-  const tone=tooltipRarity[i.rarity]||'#b9bec6';
+  const tone=merchantRarTone[i.rarity]||'#b9bec6';
   const canSalvage=!rebuy&&!i.starter&&!i.equipped&&!c.activity;
   const act=rebuy?'buybackItem':'sellItem';
   const actLabel=rebuy?'Recomprar':'Vender';
@@ -1033,7 +1034,7 @@ function merchant(){
  };
  const list=items.map(gearCard).join('');
  const materials=()=>Object.entries(c.materials).filter(([key,count])=>count>0&&c.materialQuotes[key]>0).map(([key,count])=>{
-  const m=materialInfo(key,c),price=c.materialQuotes[key],tone=tooltipRarity[m.grade]||'#b9bec6';
+  const m=materialInfo(key,c),price=c.materialQuotes[key],tone=merchantRarTone[m.grade]||'#b9bec6';
   return '<article class="merchant-stock merchant88-card rarity61-'+m.grade+'" style="--rar61:'+tone+'">'+
    '<div class="merchant-item merchant88-item"'+materialTarget(key)+'>'+
     '<span class="merchant88-glyph">'+(m.src?'<img class="gear61-icon" src="'+esc(m.src)+'" alt="">':'◆')+'</span>'+
@@ -1044,7 +1045,7 @@ function merchant(){
  }).join('')||'<p class="merchant88-empty">Nenhum material disponível para venda.</p>';
  const runes=()=>Object.entries(slots).map(([slot,label])=>{
   const cards=Object.entries(c.runeCatalog).filter(([,rune])=>rune.slot===slot).map(([key,rune])=>{
-   const tone=tooltipRarity[rune.rarity]||'#b9bec6';
+   const tone=merchantRarTone[rune.rarity]||'#b9bec6';
    return '<article class="merchant-stock merchant88-card rarity61-'+rune.rarity+'" style="--rar61:'+tone+'">'+
     '<div class="merchant-item merchant88-item" data-rune-tip="'+esc(key)+'" tabindex="0">'+
      '<span class="merchant88-glyph">'+runeIcon(rune)+'</span>'+
@@ -1060,7 +1061,7 @@ function merchant(){
  const protectedList=restricted.length
   ?'<details class="merchant-protected merchant88-protected"><summary><span aria-hidden="true">🔒</span> Peças protegidas e reservadas · '+nf(restricted.length)+'</summary>'+
    '<div class="merchant-grid merchant88-grid">'+restricted.map(i=>{
-    const tone=tooltipRarity[i.rarity]||'#b9bec6';
+    const tone=merchantRarTone[i.rarity]||'#b9bec6';
     return '<article class="merchant-stock merchant88-card rarity61-'+i.rarity+'" style="--rar61:'+tone+'">'+
      '<div class="merchant-item merchant88-item" tabindex="0" data-merchant-item="'+esc(i.id)+'">'+
       '<span class="merchant88-glyph">'+itemIcon(i)+'</span>'+
