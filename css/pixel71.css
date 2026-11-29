@@ -454,7 +454,6 @@ body.forge-stage-open .floating65:not(#win-craft){
  width:min(1280px,100%);margin:0 auto;min-height:min(100%,520px);padding-bottom:8px
 }
 .forge75-pane[data-forge-pane=stock],
-.forge75-pane[data-forge-pane=queue],
 .forge75-pane[data-forge-pane=guide]{
  width:min(1280px,100%);margin:0 auto
 }

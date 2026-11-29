@@ -1289,10 +1289,10 @@ let forgeTab75='craft';
 const forgeTabs75=[
  {id:'craft',label:'Fabricar',ico:'⚒',hint:'Receita e bigorna'},
  {id:'stock',label:'Estoque',ico:'🗃',hint:'Materiais na mochila'},
- {id:'queue',label:'Fila',ico:'☰',hint:'Fila de craft'},
  {id:'guide',label:'Guia',ico:'📜',hint:'Regras e maestria'}
 ];
 function setForgeTab75(root,tab){
+ if(tab==='queue')tab='craft';
  if(!root||!forgeTabs75.some(t=>t.id===tab))return;
  forgeTab75=tab;
  for(const btn of root.querySelectorAll('[data-forge-tab]')){
@@ -1637,7 +1637,7 @@ function forgeShell(feedback){
  return '<div class="forge72 forge75-hall">'+
   '<header class="forge75-top">'+
   '<div class="forge75-top-brand"><span class="forge75-top-ico" aria-hidden="true">'+emblem63('forge')+'</span>'+
-  '<div><p class="forge75-kicker">Oficina de Vespera</p><h3>Forja</h3><p>Use as abas para fabricar, estoque, fila e guia</p></div></div>'+
+  '<div><p class="forge75-kicker">Oficina de Vespera</p><h3>Forja</h3><p>Use as abas para fabricar, estoque e guia</p></div></div>'+
   '<div class="forge75-top-meta">'+
   '<div class="forge75-mastery-inline" title="Maestria de fabricação"><span class="px-chip">Nv. '+c.craft.level+'</span>'+
   '<progress aria-label="Maestria de fabricação" max="'+c.craftXpNeed+'" value="'+xpVal+'"></progress>'+
@@ -1653,10 +1653,6 @@ function forgeShell(feedback){
   '<div class="forge75-pane forge75-grid" data-forge-pane="craft" data-forge-body="craft"'+(tab==='craft'?'':' hidden')+'>'+forgeCraftForm(c)+'</div>'+
   '<div class="forge75-pane" data-forge-pane="stock"'+(tab==='stock'?'':' hidden')+'>'+
   '<section class="forge75-block forge75-stock"><header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">🗃</span><div><b>Estoque</b><small>Materiais na mochila</small></div></header>'+forgeMaterialsBag(c,48)+'</section></div>'+
-  '<div class="forge75-pane" data-forge-pane="queue"'+(tab==='queue'?'':' hidden')+'>'+
-  '<section class="forge75-block forge75-queue-panel"><header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">☰</span><div><b>Fila</b><small>Crafts enfileirados</small></div></header>'+
-  '<section class="forge74-queue forge75-queue" data-forge-queue hidden></section>'+
-  '<p class="forge75-empty muted" data-forge-queue-empty>Nenhum craft na fila. Em Fabricar, use Enfileirar.</p></section></div>'+
   '<div class="forge75-pane" data-forge-pane="guide"'+(tab==='guide'?'':' hidden')+'>'+
   '<section class="forge75-block forge75-guide-panel"><header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">📜</span><div><b>Guia</b><small>Maestria e regras da forja</small></div></header>'+
   '<div class="forge72-mastery forge75-guide-mastery"><div class="forge72-mastery-head"><b>Maestria de fabricação</b><span class="px-mono">'+esc(xpLabel)+'</span></div>'+
