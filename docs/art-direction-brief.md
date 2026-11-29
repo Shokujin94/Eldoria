@@ -5,9 +5,9 @@ Dark fantasy brutal, silhuetas agressivas, metal gasto e ossos. Referência tem�
 
 ## Técnico
 - Canvas nativo: **96×96** PNG com alpha
-- Equipamento: folhas de referência no estilo dos heróis → fatiadas → grade por tier (`tools/refazer-itens-qualidade-heroi.mjs`)
-- Fontes de gear: `assets/images/gear-source/`
-- Monstros/materiais/relíquias: `tools/gerar-sprites-1para1.mjs` (legado procedural); bosses via `tools/import-boss-sprites.mjs`
+- Equipamento: folhas no estilo dos heróis → fatiadas → grade por tier (`tools/refazer-itens-qualidade-heroi.mjs`); fontes em `assets/images/gear-source/`
+- Monstros/bosses/materiais: `tools/refazer-criaturas-materiais.mjs` (+ solos de boss); fontes em `assets/images/creature-source/`
+- Elyr (zona 8): arte dedicada em `assets/images/spritecook/`
 - Filtro: `image-rendering: pixelated`
 - Contorno: `#0a0809` 1px lógico
 
