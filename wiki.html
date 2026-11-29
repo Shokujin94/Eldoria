@@ -5,7 +5,7 @@
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <title>Wiki · Nethar · Última Vigília</title>
  <link rel="icon" href="assets/nethar-emblem.svg" type="image/svg+xml">
- <link rel="stylesheet" href="css/wiki.css?v=04733-wiki">
+ <link rel="stylesheet" href="css/wiki.css?v=04735-wiki">
 </head>
 <body>
  <header class="wiki-mast">
@@ -25,14 +25,21 @@
     <small>Guia do jogador</small>
    </div>
    <details open>
+    <summary>Começar</summary>
+    <a href="#inicio">Visão geral</a>
+    <a href="#controles">Controles</a>
+   </details>
+   <details open>
     <summary>Aventura</summary>
     <a href="#cidade">Cidade</a>
     <a href="#combate">Combate</a>
+    <a href="#regioes">Regiões</a>
     <a href="#expedicoes">Expedições</a>
    </details>
    <details open>
     <summary>Progressão</summary>
     <a href="#vocações">Vocações e talentos</a>
+    <a href="#atributos">Atributos</a>
     <a href="#equipamentos">Equipamentos e runas</a>
     <a href="#pocoes">Poções</a>
    </details>
@@ -43,48 +50,232 @@
    </details>
   </nav>
   <div class="wiki-article">
-   <div class="wiki-intro">
-    <p>Referência rápida de sistemas, controles e economia. Use o índice para saltar entre os tópicos.</p>
-   </div>
+   <header class="wiki-intro">
+    <small>GUIA DO JOGADOR</small>
+    <h2 class="wiki-intro-title">Nethar · Última Vigília</h2>
+    <p>Idle MMORPG online com progressão autoritativa no servidor. Cadastro aberto — o progresso vive na conta, não no navegador.</p>
+    <div class="wiki-quick">
+     <a class="wiki-quick-card" href="#cidade"><b>Vespera</b><span>Cidade segura e NPCs</span></a>
+     <a class="wiki-quick-card" href="#combate"><b>Caçadas</b><span>Combate e progresso offline</span></a>
+     <a class="wiki-quick-card" href="#vocações"><b>Vocações</b><span>Cinco estilos distintos</span></a>
+     <a class="wiki-quick-card" href="#mercado"><b>Economia</b><span>Mercadora e mercado</span></a>
+    </div>
+   </header>
+
    <article>
+    <section class="wiki-section" id="inicio">
+     <div class="wiki-kicker"><span>Começar</span><small>Fluxo recomendado</small></div>
+     <h2>Visão geral</h2>
+     <ol class="wiki-steps">
+      <li><b>Crie a conta</b> e escolha nome + vocação.</li>
+      <li><b>Explore Vespera</b> e fale com os habitantes (E).</li>
+      <li><b>Inicie uma caçada</b> na Jornada e configure a rotação.</li>
+      <li><b>Invista talentos e atributos</b> conforme o estilo da vocação.</li>
+      <li><b>Venda o saque</b>, fabrique consumíveis e avance de região.</li>
+     </ol>
+     <aside class="wiki-callout">O servidor é a autoridade: combate, ouro, inventário e mercado são validados lá. Reconexão e progresso offline preservam a sessão.</aside>
+    </section>
+
+    <section class="wiki-section" id="controles">
+     <div class="wiki-kicker"><span>Começar</span><small>Entrada</small></div>
+     <h2>Controles</h2>
+     <div class="wiki-keys">
+      <div class="wiki-key"><kbd>W A S D</kbd><span>Andar na cidade</span></div>
+      <div class="wiki-key"><kbd>↑ ↓ ← →</kbd><span>Andar (setas)</span></div>
+      <div class="wiki-key"><kbd>E</kbd><span>Interagir com NPC</span></div>
+      <div class="wiki-key"><kbd>Clique</kbd><span>Caminhar até o ponto</span></div>
+      <div class="wiki-key"><kbd>+ / −</kbd><span>Zoom do cenário</span></div>
+      <div class="wiki-key"><kbd>Som</kbd><span>Trilha e efeitos</span></div>
+     </div>
+     <p>Na cidade, o botão <b>E · Interagir</b> aparece perto de um habitante. Em atividade, use a barra de habilidades, poções e pausar/retomar conforme o HUD.</p>
+    </section>
+
     <section class="wiki-section" id="cidade">
+     <div class="wiki-kicker"><span>Aventura</span><small>Zona segura</small></div>
      <h2>Vespera</h2>
-     <img src="assets/maps/city.webp" alt="Mapa da cidade de Vespera" loading="lazy">
-     <p>Use WASD, as setas ou clique no chão para caminhar. Perto de um habitante, pressione E ou use Interagir para abrir o serviço. Voltar à cidade recupera a vida.</p>
+     <figure class="wiki-figure">
+      <img src="assets/maps/city.webp" alt="Mapa da cidade de Vespera" loading="lazy">
+      <figcaption>Vespera — ponto de retorno após morte e zona segura.</figcaption>
+     </figure>
+     <p>Use WASD, as setas ou clique no chão para caminhar. Voltar à cidade recupera a vida. Perto de um habitante, pressione E ou use Interagir.</p>
+     <h3>Habitantes</h3>
+     <div class="wiki-npc-grid">
+      <article class="wiki-npc"><img src="assets/images/067e7db8a6c6682544a1.png" alt="" loading="lazy"><div><b>Bram</b><small>Ferreiro</small><p>Ofícios, desmanche e produção.</p></div></article>
+      <article class="wiki-npc"><img src="assets/images/19f807441c9b4684d90a.png" alt="" loading="lazy"><div><b>Mira</b><small>Mercadora</small><p>Compra e venda de itens.</p></div></article>
+      <article class="wiki-npc"><img src="assets/images/6b73ce1b7db22ada6f17.png" alt="" loading="lazy"><div><b>Cartógrafo</b><small>Viagens e regiões</small><p>Abre a Jornada e o atlas.</p></div></article>
+      <article class="wiki-npc"><img src="assets/images/8e81a61c789f35802ef3.png" alt="" loading="lazy"><div><b>Mestre de Provas</b><small>Ascensão</small><p>Subclasses e provas.</p></div></article>
+      <article class="wiki-npc"><img src="assets/images/632db470308b81822c33.png" alt="" loading="lazy"><div><b>Mestre de Ofícios</b><small>Profissões</small><p>Coleta e fabricação.</p></div></article>
+      <article class="wiki-npc"><img src="assets/images/f49d6fd72c0b98c90790.png" alt="" loading="lazy"><div><b>Orven</b><small>Depósito</small><p>Cofre seguro fora da mochila.</p></div></article>
+     </div>
     </section>
+
     <section class="wiki-section" id="combate">
+     <div class="wiki-kicker"><span>Aventura</span><small>Caçadas</small></div>
      <h2>Caçadas e combate</h2>
-     <img src="assets/maps/zone0.webp" alt="Cenário do Bosque do Alvorecer" loading="lazy">
+     <figure class="wiki-figure">
+      <img src="assets/maps/zone0.webp" alt="Cenário do Bosque do Alvorecer" loading="lazy">
+      <figcaption>Bosque do Alvorecer — primeira região de caçada.</figcaption>
+     </figure>
      <p>Abra a Jornada e escolha uma região para iniciar uma caçada. O servidor calcula o combate e o progresso enquanto a atividade estiver ativa, inclusive com o jogo fechado.</p>
-     <p>Passe o cursor sobre uma habilidade ou selecione seu ícone pelo teclado para conferir custo, recarga e efeitos. Configure a ordem e as condições na janela de rotação. Confira abates, experiência e saque no Hunt Analyzer. O lucro estimado usa o valor de venda do saque e o custo de reposição dos consumíveis. Runas aparecem pelo valor de reposição em uma linha própria nas sessões novas. Use o botão de som no cenário para ouvir a trilha ambiente e os efeitos de combate e progressão. Equipamentos, materiais, runas e poções obtidos em combate aparecem em cartões no topo da tela. A raridade configurada nos filtros determina quais cartões ganham destaque. O retorno após progresso offline mantém um resumo próprio.</p>
+     <div class="wiki-fact-grid">
+      <article><b>Rotação</b><p>Até seis habilidades em ordem, com condições (PV, mana, execução, chefe…).</p></article>
+      <article><b>Hunt Analyzer</b><p>Abates, XP, saque, custo de consumíveis e lucro estimado.</p></article>
+      <article><b>Drops</b><p>Cartões no topo da tela; o filtro de raridade define o destaque.</p></article>
+      <article><b>Offline</b><p>Ao voltar, um resumo próprio mostra o progresso acumulado.</p></article>
+     </div>
+     <aside class="wiki-callout wiki-callout-warn">Ao morrer em caça, dungeon ou boss, você retorna a Vespera.</aside>
+     <p>Passe o cursor sobre uma habilidade para ver custo, recarga e efeitos. Use o botão de som no cenário para a trilha e os efeitos de combate. Runas novas no Analyzer aparecem pelo valor de reposição em linha própria.</p>
     </section>
+
+    <section class="wiki-section" id="regioes">
+     <div class="wiki-kicker"><span>Aventura</span><small>Atlas</small></div>
+     <h2>Regiões</h2>
+     <p>Dez regiões progressivas. Caçadas, dungeons e bosses usam a mesma ordem geográfica.</p>
+     <ol class="wiki-regions">
+      <li>Bosque do Alvorecer</li>
+      <li>Ruínas de Valdren</li>
+      <li>Montes de Cinza</li>
+      <li>Pântano do Lamento</li>
+      <li>Geleiras de Nhal</li>
+      <li>Ossário dos Mártires</li>
+      <li>Fortaleza da Vigília</li>
+      <li>Fenda Rubra</li>
+      <li>Domínio do Eclipse</li>
+      <li>Abismo de Eldoria</li>
+     </ol>
+     <div class="wiki-thumb-row" aria-hidden="true">
+      <img src="assets/maps/zone0-mini.webp" alt="">
+      <img src="assets/maps/zone1-mini.webp" alt="">
+      <img src="assets/maps/zone2-mini.webp" alt="">
+      <img src="assets/maps/crypt0-mini.webp" alt="">
+      <img src="assets/maps/crypt1-mini.webp" alt="">
+     </div>
+    </section>
+
     <section class="wiki-section" id="expedicoes">
+     <div class="wiki-kicker"><span>Aventura</span><small>Dungeons e bosses</small></div>
      <h2>Expedições</h2>
-     <img src="assets/maps/crypt0.webp" alt="Cenário de uma cripta" loading="lazy">
-     <p>Na janela de expedições, selecione a região e a dificuldade disponível. Confira os requisitos exibidos pelo jogo e prepare seu equipamento, habilidades e poções antes de iniciar.</p>
+     <figure class="wiki-figure">
+      <img src="assets/maps/crypt0.webp" alt="Cenário de uma cripta" loading="lazy">
+      <figcaption>Expedições — câmaras, elites e chefe.</figcaption>
+     </figure>
+     <p>Na janela de expedições, selecione a região e a dificuldade disponível. Cada dungeon tem entrada por nível (a partir de Nv. 3, +10 por região), quatro câmaras, nove elites e um chefe.</p>
+     <div class="wiki-fact-grid">
+      <article><b>Preparação</b><p>Revise equipamento, rotação, poções e nível sugerido antes de entrar.</p></article>
+      <article><b>Bosses</b><p>Modo próprio na Jornada, com requisitos mais altos que a caçada da mesma região.</p></article>
+     </div>
     </section>
+
     <section class="wiki-section" id="vocações">
+     <div class="wiki-kicker"><span>Progressão</span><small>Identidade de combate</small></div>
      <h2>Vocações e talentos</h2>
-     <p>A vocação define o estilo de combate, o recurso utilizado e as habilidades disponíveis. Abra a ficha para ver seus atributos e pontos disponíveis. Na árvore de talentos, confira os efeitos e requisitos de cada nó antes de investir.</p>
+     <p>A vocação define estilo, recurso e habilidades. Cada uma tem três caminhos de talentos. Confira efeitos e requisitos antes de investir.</p>
+     <div class="wiki-vocation-grid">
+      <article class="wiki-voc" style="--voc:#dc9b82">
+       <img src="assets/images/fc285902303c2825aa7c.png" alt="Guerreiro" loading="lazy">
+       <b>Guerreiro</b>
+       <small>Ímpeto · Força</small>
+       <p>Corpo a corpo, resistência e execução.</p>
+       <ul><li>Escola do carrasco</li><li>Disciplina da muralha</li><li>Ritmo da batalha</li></ul>
+      </article>
+      <article class="wiki-voc" style="--voc:#a4cf91">
+       <img src="assets/images/49bbc1829ffd17151c73.png" alt="Arqueiro" loading="lazy">
+       <b>Arqueiro</b>
+       <small>Foco · Destreza</small>
+       <p>Distância, precisão e mobilidade.</p>
+       <ul><li>Olho do falcão</li><li>Passos da vigília</li><li>Toxinas e armadilhas</li></ul>
+      </article>
+      <article class="wiki-voc" style="--voc:#b9a9ef">
+       <img src="assets/images/029ac8eda3f484282bdb.png" alt="Mago" loading="lazy">
+       <b>Mago</b>
+       <small>Éter · Inteligência</small>
+       <p>Magia elemental e controle.</p>
+       <ul><li>Fornalha dos mártires</li><li>Círculo do inverno</li><li>Constelação do éter</li></ul>
+      </article>
+      <article class="wiki-voc" style="--voc:#efd296">
+       <img src="assets/images/66430de93379c64da23e.png" alt="Clérigo" loading="lazy">
+       <b>Clérigo</b>
+       <small>Devoção · Sabedoria</small>
+       <p>Cura, julgamento e proteção.</p>
+       <ul><li>Tribunal da luz</li><li>Liturgia da misericórdia</li><li>Voto de proteção</li></ul>
+      </article>
+      <article class="wiki-voc" style="--voc:#a3d5bc">
+       <img src="assets/images/74075843b421e26caadb.png" alt="Necromante" loading="lazy">
+       <b>Necromante</b>
+       <small>Almas · Inteligência</small>
+       <p>Invocações, drenagem e maldições.</p>
+       <ul><li>Ossuário de comando</li><li>Pacto vital</li><li>Livro da decadência</li></ul>
+      </article>
+     </div>
+     <aside class="wiki-callout">Redistribuir talentos custa ouro (escala com nível e pontos investidos). Em caça, dungeon ou boss ainda é possível ajustar; coleta e treino pedem retorno à cidade.</aside>
     </section>
+
+    <section class="wiki-section" id="atributos">
+     <div class="wiki-kicker"><span>Progressão</span><small>Ficha</small></div>
+     <h2>Atributos</h2>
+     <p>Pontos livres vêm da progressão. O atributo principal da vocação pesa mais no dano.</p>
+     <div class="wiki-attr-grid">
+      <article><b>Força</b><span>Principal do Guerreiro</span><p>Dano físico e multiplicador de crítico.</p></article>
+      <article><b>Destreza</b><span>Principal do Arqueiro</span><p>Crítico, ataque extra e esquiva.</p></article>
+      <article><b>Inteligência</b><span>Mago e Necromante</span><p>Mana, regeneração e potência.</p></article>
+      <article><b>Vitalidade</b><span>Sobrevivência</span><p>PV, defesa e tenacidade.</p></article>
+      <article><b>Sabedoria</b><span>Principal do Clérigo</span><p>Mana, cura e potência espiritual.</p></article>
+     </div>
+    </section>
+
     <section class="wiki-section" id="equipamentos">
+     <div class="wiki-kicker"><span>Progressão</span><small>Gear</small></div>
      <h2>Equipamentos e runas</h2>
-     <p>Confira os atributos, os efeitos e a raridade pelo tooltip da mochila. O contorno indica a raridade. O nome indica a procedência do equipamento, como a criatura, a cripta ou a oficina. Equipamentos antigos de caçada podem indicar apenas a região. Os encaixes no rodapé mostram onde você pode inserir runas e quais já foram inseridas. A opção de remover destrói a runa.</p>
-     <p>Desmantelar consome o equipamento e concede materiais e experiência de ferraria. O painel de resultados mostra o que entrou no estoque e permite consultar os detalhes dos materiais.</p>
+     <p>Slots: arma, cabeça, peitoral, mão secundária, luvas, calças, botas, anel e amuleto. O contorno indica a raridade; o nome aponta a procedência (criatura, cripta ou oficina).</p>
+     <h3>Raridade</h3>
+     <div class="wiki-rarity">
+      <span class="r0">Comum</span>
+      <span class="r1">Incomum</span>
+      <span class="r2">Raro</span>
+      <span class="r3">Épico</span>
+      <span class="r4">Lendário</span>
+     </div>
+     <div class="wiki-fact-grid">
+      <article><b>Runas</b><p>Encaixes no rodapé do item. Remover destrói a runa.</p></article>
+      <article><b>Desmanche</b><p>Consome o equipamento e gera materiais + XP de ferraria.</p></article>
+      <article><b>Conjuntos</b><p>Peças da mesma região/tier somam bônus de conjunto.</p></article>
+      <article><b>Depósito</b><p>Orven guarda itens fora da mochila (até 500 no cofre).</p></article>
+     </div>
     </section>
+
     <section class="wiki-section" id="pocoes">
+     <div class="wiki-kicker"><span>Progressão</span><small>Consumíveis</small></div>
      <h2>Poções e elixires</h2>
-     <p>Na bolsa de consumíveis, consulte o estoque, o efeito e a recarga de cada frasco. Abra Vida ou Mana, marque a ativação e escolha a poção e o percentual. Salve a configuração. O HUD mostra a automação ativa e a recarga, calculada pelo servidor. Para desativar, desmarque a opção e salve novamente.</p>
+     <p>Na bolsa de consumíveis, consulte estoque, efeito e recarga. Configure automação de Vida ou Mana: ative, escolha o frasco e o percentual, depois salve. O HUD mostra a automação; a recarga é calculada pelo servidor.</p>
+     <div class="wiki-fact-grid">
+      <article><b>Graus I / II / III</b><p>Frascos superiores custam mais ervas e ouro e curam mais.</p></article>
+      <article><b>Alquimia</b><p>Prepara lotes a partir do estoque de ervas.</p></article>
+     </div>
+     <aside class="wiki-callout">Para desativar a automação, desmarque a opção e salve novamente.</aside>
     </section>
+
     <section class="wiki-section" id="coleta">
+     <div class="wiki-kicker"><span>Economia</span><small>Profissões</small></div>
      <h2>Coleta e ofícios</h2>
-     <p>Selecione a atividade de coleta na Jornada. Minérios, madeira e ervas abastecem receitas e fabricação. Confira o tipo, o nível e a raridade do material pelo tooltip do inventário. As receitas exibem os ingredientes e custos de fabricação. A alquimia mostra o custo do lote, o estoque de ervas e quantos frascos você pode preparar. Ela prepara frascos de vida e mana. Os graus superiores usam mais ervas e ouro e concedem mais experiência.</p>
-     <p>O painel de ofícios exibe o progresso em ferraria, alquimia, encantamento e joalheria. Desmantelar equipamento dá experiência de ferraria e materiais que podem voltar à produção.</p>
+     <p>Selecione a atividade de coleta na Jornada. Minérios, madeira e ervas abastecem receitas. Ofícios: ferraria, alquimia, encantamento e joalheria.</p>
+     <div class="wiki-chip-row">
+      <span>Mineração</span>
+      <span>Lenhador</span>
+      <span>Herbalismo</span>
+      <span>Ferraria</span>
+      <span>Alquimia</span>
+      <span>Encantamento</span>
+      <span>Joalheria</span>
+     </div>
+     <p>Confira tipo, nível e raridade do material pelo tooltip. Desmantelar equipamento alimenta a ferraria e devolve materiais à produção.</p>
     </section>
+
     <section class="wiki-section" id="mercado">
+     <div class="wiki-kicker"><span>Economia</span><small>Comércio</small></div>
      <h2>Mercadora e mercado</h2>
-     <p>Na mercadora, busque por nome, tipo ou raridade. Ao selecionar equipamentos em lote, confira o total da venda. Limpe a busca para negociar se ela ocultar alguma peça selecionada. Desequipe a peça antes de vendê-la. Revise a seleção e a confirmação de itens valiosos antes de concluir. Ao vender um equipamento individualmente, consulte a recompra antes de fechar a mercadora.</p>
-     <p>No mercado entre jogadores, consulte anúncios, preços e seus itens anunciados. O equipamento anunciado fica reservado até a compra ou o cancelamento.</p>
+     <p>Na mercadora (Mira), busque por nome, tipo ou raridade. Em venda em lote, confira o total. Desequipe a peça antes de vendê-la. Itens valiosos pedem confirmação; a recompra individual fica disponível até fechar a mercadora.</p>
+     <p>No mercado entre jogadores, consulte anúncios, preços e seus itens. O equipamento anunciado fica reservado até a compra ou o cancelamento — o servidor impede saldo negativo e compra concorrente do mesmo anúncio.</p>
+     <aside class="wiki-callout wiki-callout-ok">Transações são atômicas no servidor: débito, crédito e transferência acontecem juntos.</aside>
     </section>
    </article>
    <p class="wiki-foot">Nethar · Última Vigília · Wiki do jogador</p>

@@ -1,8 +1,8 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rar=['Comum','Incomum','Raro','Épico','Lendário'];
-let since=0,channel='world',timer=null,seen=new Set(),collapsed=false;
+const vocAccent={war:'#dc9b82',ranger:'#a4cf91',mage:'#b9a9ef',cleric:'#efd296',necro:'#a3d5bc'};
+let since=0,channel='world',timer=null,seen=new Set(),collapsed=false,sessionLive=false,bootstrapping=false;
 
 function api(){return String(window.ELDORIA_CONFIG?.onlineApi||'').replace(/\/$/,'');}
 function token(){return window.eldoriaOnline?.token||'';}
@@ -46,6 +46,28 @@ function ensureDom(){
  };
 }
 
+function clearLocal(){
+ since=0;seen.clear();
+ if(window.__chat71Bag)window.__chat71Bag.clear();
+ else window.__chat71Bag=new Map();
+}
+
+function fmtTime(at){
+ const d=new Date(Number(at)||Date.now());
+ if(Number.isNaN(d.getTime()))return '--:--';
+ return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+
+function whoPayload(m){
+ return esc(JSON.stringify({name:m.name,cls:m.cls||'',level:m.level||0,power:m.power||0}));
+}
+
+function nameLabel(m){
+ const color=vocAccent[m.cls]||'var(--px-brass)';
+ return '<time class="chat71-time" datetime="'+esc(new Date(m.at||Date.now()).toISOString())+'">'+fmtTime(m.at)+'</time>'+
+  '<b class="chat71-name" style="color:'+color+'" tabindex="0" data-chat-who="'+whoPayload(m)+'">'+esc(m.name)+'</b>';
+}
+
 function itemLabel(p){
  if(!p)return '';
  const price=Number.isFinite(p.price)?' · '+Number(p.price).toLocaleString('pt-BR')+' ◈':'';
@@ -54,9 +76,9 @@ function itemLabel(p){
 
 function line(m){
  if(m.channel==='market'||m.channel==='loot'){
-  return '<div class="chat71-msg"><b>'+esc(m.name)+'</b>'+(m.channel==='market'?'anunciou ':'dropou ')+itemLabel(m.itemPreview)+'</div>';
+  return '<div class="chat71-msg">'+nameLabel(m)+(m.channel==='market'?'anunciou ':'dropou ')+itemLabel(m.itemPreview)+'</div>';
  }
- return '<div class="chat71-msg"><b>'+esc(m.name)+'</b>'+esc(m.text||'')+'</div>';
+ return '<div class="chat71-msg">'+nameLabel(m)+esc(m.text||'')+'</div>';
 }
 
 function paint(){
@@ -67,17 +89,41 @@ function paint(){
 }
 
 async function poll(){
- if(!token()||!document.body.classList.contains('playing61'))return;
+ if(!token()||!document.body.classList.contains('playing61')||bootstrapping)return;
  try{
   const r=await fetch(api()+'/chat?since='+since,{headers:authHeaders(),cache:'no-store'});
   if(!r.ok)return;
   const j=await r.json();
   if(!window.__chat71Bag)window.__chat71Bag=new Map();
-  if(j.last<since){seen.clear();window.__chat71Bag.clear();since=0;}
+  if(j.last<since){clearLocal();}
   for(const m of j.messages||[]){window.__chat71Bag.set(m.id,m);seen.add(m.id);}
   since=Math.max(since,j.last||0);
   paint();
  }catch{}
+}
+
+async function beginSession(){
+ if(bootstrapping)return;
+ bootstrapping=true;
+ clearLocal();
+ paint();
+ try{
+  const r=await fetch(api()+'/chat?since=0',{headers:authHeaders(),cache:'no-store'});
+  if(r.ok){
+   const j=await r.json();
+   // Nova sessão: descarta histórico anterior e só acompanha mensagens a partir de agora.
+   since=Math.max(0,j.last||0);
+  }
+ }catch{}
+ finally{bootstrapping=false;}
+ paint();
+}
+
+function endSession(){
+ if(timer){clearInterval(timer);timer=null;}
+ clearLocal();
+ sessionLive=false;
+ paint();
 }
 
 function tipBind(){
@@ -93,8 +139,11 @@ function syncVisibility(){
  const el=$('chat71');
  const show=document.body.classList.contains('playing61')&&!!token();
  el.hidden=!show;
- if(show&&!timer){timer=setInterval(poll,2500);poll();}
- if(!show&&timer){clearInterval(timer);timer=null;}
+ if(show&&!sessionLive){
+  sessionLive=true;
+  beginSession().then(()=>{if(sessionLive&&!timer){timer=setInterval(poll,2500);poll();}});
+ }
+ if(!show&&sessionLive)endSession();
 }
 
 const obs=new MutationObserver(syncVisibility);
@@ -102,5 +151,5 @@ obs.observe(document.body,{attributes:true,attributeFilter:['class']});
 document.addEventListener('DOMContentLoaded',()=>{ensureDom();tipBind();syncVisibility();});
 ensureDom();tipBind();syncVisibility();
 
-window.eldoriaChat71={poll,syncVisibility};
+window.eldoriaChat71={poll,syncVisibility,resetSession:()=>{endSession();if(document.body.classList.contains('playing61')&&token()){sessionLive=false;syncVisibility();}}};
 })();
