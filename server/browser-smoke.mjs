@@ -109,7 +109,7 @@ try{
  await page.locator('#win-vault').waitFor({state:'visible'});
  await page.locator('#win-vault [data-close65]').click();
  await page.locator('#scene52').focus();await page.keyboard.press('ArrowUp');
- await page.locator('[data-group65="0"]').click();await page.locator('[data-tab=achieve]').click();await page.locator('.achievement11').first().waitFor();assert.equal(await page.locator('.achievement11').count(),6);await page.locator('#win-achieve [data-close65]').click();
+ await page.locator('[data-group65="0"]').click();await page.locator('[data-tab=achieve]').click();await page.locator('.achievement11').first().waitFor();assert.ok((await page.locator('.achievement11').count())>=18);await page.locator('#win-achieve [data-hall-close], #win-achieve [data-close65]').first().click();
  await page.locator('#buffbar11').waitFor({state:'hidden'});
  const fixture=new DatabaseSync(join(dir,'test.sqlite'));
  try{

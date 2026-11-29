@@ -77,8 +77,11 @@ test('HTTP presence is city-only and excludes self',{timeout:20000},async()=>{
   const a=await send(base,'/auth/register','POST',{username:'alda',password:'Senha de teste 123!'});
   const b=await send(base,'/auth/register','POST',{username:'beta',password:'Senha de teste 123!'});
   assert.equal(a.status,200);assert.equal(b.status,200);
-  assert.equal((await send(base,'/character','POST',{name:'Alda',cls:'war'},a.body.token)).status,201);
-  assert.equal((await send(base,'/character','POST',{name:'Beta',cls:'mage'},b.body.token)).status,201);
+  const aChar=await send(base,'/character','POST',{name:'Alda',cls:'war'},a.body.token);
+  const bChar=await send(base,'/character','POST',{name:'Beta',cls:'mage'},b.body.token);
+  assert.equal(aChar.status,201);assert.equal(bChar.status,201);
+  assert.equal((await send(base,'/character/select','POST',{id:aChar.body.character.id},a.body.token)).status,200);
+  assert.equal((await send(base,'/character/select','POST',{id:bChar.body.character.id},b.body.token)).status,200);
   const pub=await send(base,'/presence','POST',{x:.42,y:.55,facingLeft:true},a.body.token);
   assert.equal(pub.status,200);
   assert.equal(pub.body.players.length,0);
@@ -107,9 +110,9 @@ test('presence title comes from earned server title while in city',()=>{
  const g=game(db,{clock:()=>100000});
  db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('t','t','test',0);
  g.create('t','Titular','war');
- const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('t').data);
+ const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('t').data);
  s.kills=1000;s.title='survive';
- db.prepare('UPDATE characters SET data=? WHERE account=?').run(JSON.stringify(s),'t');
+ db.prepare('UPDATE characters SET data=? WHERE id=?').run(JSON.stringify(s),'t');
  const view=g.state('t').character;
  assert.equal(view.activeTitle.name,'O Sobrevivente');
  const entry=presence.upsert('t',{name:view.name,cls:view.cls,level:view.level,title:{name:view.activeTitle.name,rarity:view.activeTitle.rarity}},{x:.3,y:.4});

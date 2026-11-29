@@ -11,9 +11,9 @@ test('returning voluntarily restores current maximum health from an active or pa
  for(const paused of [false,true]){
   g.action('town',{action:'start',mode:'hunt',zone:0});
   if(paused)g.action('town',{action:'pauseActivity'});
-  const save=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('town').data);
+  const save=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('town').data);
   save.hp=1;save.mana=1;
-  db.prepare('UPDATE characters SET data=? WHERE account=?').run(JSON.stringify(save),'town');
+  db.prepare('UPDATE characters SET data=? WHERE id=?').run(JSON.stringify(save),'town');
   g.action('town',{action:'stop'});
   const c=g.state('town').character;
   assert.equal(c.activity,null);
@@ -34,14 +34,14 @@ test('character gender is stored, defaults to male and rejects invalid appearanc
 test('server-only state, elapsed time, ranking, custody and gold burn',()=>{
  const db=new DatabaseSync(':memory:');schema(db);let now=100000;const g=game(db,{clock:()=>now,random:()=>.05});
  for(const id of ['a','b','c'])db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run(id,id,'test',0);
- g.create('a','Alda','war');g.create('b','Breno','mage');assert.throws(()=>g.create('c','alda','war'));assert.throws(()=>g.create('a','Outro','war'));g.create('c','Cora','cleric');
+ g.create('a','Alda','war');g.create('b','Breno','mage');assert.throws(()=>g.create('c','alda','war'));g.create('a','Outro','war');assert.equal(g.roster('a').filter(s=>!s.empty).length,2);g.create('c','Cora','cleric');
  assert.throws(()=>g.action('a',{action:'grant',gold:99999}));assert.throws(()=>g.action('a',{action:'start',mode:'gather',prof:'mining',zone:9}));
  g.action('a',{action:'start',mode:'gather',prof:'mining',zone:0});assert.equal(g.state('a').character.prof.mining.total,0);now+=60000;assert.equal(g.state('a').character.prof.mining.total,10);assert.equal(g.state('a').character.prof.mining.total,10);
  assert.equal(g.ranking('mined').rows[0].name,'Alda');assert.equal(g.ranking('collected').rows[0].score,10);assert.throws(()=>g.ranking('x;drop table'));
  g.action('a',{action:'stop'});assert.throws(()=>g.trade('a',{action:'list',itemId:g.state('a').items[0].id,price:5000}));
- db.prepare('INSERT INTO items(id,owner,name,slot,tier,level,rarity,source,power,data) VALUES(?,?,?,?,?,?,?,?,?,?)').run('item','a','Espada','weapon',4,41,3,'boss',80,'{"mods":{"damage":40}}');db.prepare('UPDATE characters SET gold=10000 WHERE account=?').run('b');
+ db.prepare('INSERT INTO items(id,owner,name,slot,tier,level,rarity,source,power,data) VALUES(?,?,?,?,?,?,?,?,?,?)').run('item','a','Espada','weapon',4,41,3,'boss',80,'{"mods":{"damage":40}}');db.prepare('UPDATE characters SET gold=10000 WHERE id=?').run('b');
  const q=quote({level:41,rarity:3,source:'boss'},5000);assert.deepEqual(q,{bps:900,burn:450,net:4550,price:5000});assert.throws(()=>g.trade('c',{action:'list',itemId:'item',price:5000}));
- db.prepare('UPDATE characters SET gold=41 WHERE account=?').run('a');
+ db.prepare('UPDATE characters SET gold=41 WHERE id=?').run('a');
  const {id}=g.trade('a',{action:'list',itemId:'item',price:5000});assert.throws(()=>g.trade('a',{action:'list',itemId:'item',price:5000}));assert.throws(()=>g.action('a',{action:'equip',itemId:'item'}));assert.throws(()=>g.trade('a',{action:'buy',id,price:5000}));assert.throws(()=>g.trade('c',{action:'buy',id,price:5000}));assert.throws(()=>g.trade('b',{action:'buy',id,price:1}));
  g.trade('b',{action:'buy',id,price:5000});assert.equal(g.state('b').character.gold,5000);assert.equal(g.state('a').character.gold,4550);assert(g.state('b').items.some(i=>i.id==='item'));assert.equal(g.market('b').totals.burned,450);assert.throws(()=>g.trade('b',{action:'buy',id,price:5000}));
  const next=g.trade('b',{action:'list',itemId:'item',price:100}).id;assert.equal(g.market('b').mine[0].listingFee,41);assert.equal(g.market('b').mine[0].cancelAt,now+30*60*1000);assert.throws(()=>g.trade('a',{action:'cancel',id:next}));assert.throws(()=>g.trade('b',{action:'cancel',id:next}));now+=30*60*1000;g.trade('b',{action:'cancel',id:next});assert.equal(g.state('b').character.gold,4959);
@@ -58,16 +58,16 @@ test('regional port, real item ranges, timed battles, attributes and failed-acti
  assert.throws(()=>g.action('a',{action:'start',mode:'boss',zone:0}));g.action('a',{action:'stop'});assert.throws(()=>g.action('a',{action:'start',mode:'dungeon',zone:0}));db.close();
 });
 
-test('talent purchases and account state remain authoritative',()=>{const db=new DatabaseSync(':memory:');schema(db);const g=game(db,{clock:()=>100000});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('x','x','test',0);g.create('x','Xeno','mage');assert.throws(()=>g.action('x',{action:'talent',key:'x'}));assert.throws(()=>g.action('x',{action:'trial',index:0}));const row=db.prepare('SELECT data FROM characters WHERE account=?').get('x');const s=JSON.parse(row.data);s.level=2;db.prepare('UPDATE characters SET data=?,level=2 WHERE account=?').run(JSON.stringify(s),'x');const d=g.action('x',{action:'talent',key:'x'});assert.equal(d.character.talents.x,1);assert.equal(d.character.freeTalents,0);assert.throws(()=>g.action('x',{action:'talent',key:'x'}));db.close();});
+test('talent purchases and account state remain authoritative',()=>{const db=new DatabaseSync(':memory:');schema(db);const g=game(db,{clock:()=>100000});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('x','x','test',0);g.create('x','Xeno','mage');assert.throws(()=>g.action('x',{action:'talent',key:'x'}));assert.throws(()=>g.action('x',{action:'trial',index:0}));const row=db.prepare('SELECT data FROM characters WHERE id=?').get('x');const s=JSON.parse(row.data);s.level=2;db.prepare('UPDATE characters SET data=?,level=2 WHERE id=?').run(JSON.stringify(s),'x');const d=g.action('x',{action:'talent',key:'x'});assert.equal(d.character.talents.x,1);assert.equal(d.character.freeTalents,0);assert.throws(()=>g.action('x',{action:'talent',key:'x'}));db.close();});
 
-test('server purchase of potions and skill form gates',()=>{const db=new DatabaseSync(':memory:');schema(db);const g=game(db,{clock:()=>100000});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('p','p','test',0);g.create('p','Potion','war');assert.throws(()=>g.action('p',{action:'buyPotion',key:'hp1',count:1}));db.prepare('UPDATE characters SET gold=100 WHERE account=?').run('p');let d=g.action('p',{action:'buyPotion',key:'hp1',count:2});assert.equal(d.character.gold,86);assert.equal(d.character.potions.hp1,2);assert.throws(()=>g.action('p',{action:'buyPotion',key:'hp1',count:-1}));assert.throws(()=>g.action('p',{action:'skillForm',key:'x',form:'power'}));d=g.action('p',{action:'autoPotion',key:'hp',threshold:40});assert.equal(d.character.autoPotion.hp,40);db.close();});
+test('server purchase of potions and skill form gates',()=>{const db=new DatabaseSync(':memory:');schema(db);const g=game(db,{clock:()=>100000});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('p','p','test',0);g.create('p','Potion','war');assert.throws(()=>g.action('p',{action:'buyPotion',key:'hp1',count:1}));db.prepare('UPDATE characters SET gold=100 WHERE id=?').run('p');let d=g.action('p',{action:'buyPotion',key:'hp1',count:2});assert.equal(d.character.gold,86);assert.equal(d.character.potions.hp1,2);assert.throws(()=>g.action('p',{action:'buyPotion',key:'hp1',count:-1}));assert.throws(()=>g.action('p',{action:'skillForm',key:'x',form:'power'}));d=g.action('p',{action:'autoPotion',key:'hp',threshold:40});assert.equal(d.character.autoPotion.hp,40);db.close();});
 
-test('equipment transactions protect escrow, stock and existing item power',()=>{const db=new DatabaseSync(':memory:');schema(db);let now=100000;const g=game(db,{clock:()=>now,random:()=>.5});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('e','e','test',0);g.create('e','Equipador','war');const d=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('e').data);d.materials={'mob:0:1':20,'mining:0:1':20};d.runeStock={r30_weapon_might_0:2,r30_head_memory_0:1};db.prepare('UPDATE characters SET gold=5000,data=? WHERE account=?').run(JSON.stringify(d),'e');db.prepare('INSERT INTO items(id,owner,name,slot,tier,level,rarity,source,power,data) VALUES(?,?,?,?,?,?,?,?,?,?)').run('gear','e','Espada','weapon',0,1,2,'hunt',10,JSON.stringify({baseMods:{damage:10},mods:{damage:6.2},vocation:'war',sockets:1}));let a=g.action('e',{action:'upgrade',itemId:'gear'});assert.equal(a.items.find(i=>i.id==='gear').data.upgrade,1);assert.equal(a.character.gold,4900);assert.throws(()=>g.action('e',{action:'socketRune',itemId:'gear',rune:'r30_head_memory_0'}));a=g.action('e',{action:'socketRune',itemId:'gear',rune:'r30_weapon_might_0'});assert.equal(a.character.runeStock.r30_weapon_might_0,1);assert.throws(()=>g.action('e',{action:'socketRune',itemId:'gear',rune:'r30_weapon_might_0'}));const l=g.trade('e',{action:'list',itemId:'gear',price:200}).id;assert.throws(()=>g.action('e',{action:'upgrade',itemId:'gear'}));now+=30*60*1000;g.trade('e',{action:'cancel',id:l});a=g.action('e',{action:'removeRune',itemId:'gear',index:0});assert.equal(a.items.find(i=>i.id==='gear').data.runes.length,0);assert.equal(a.character.runeStock.r30_weapon_might_0,1);db.close();});
+test('equipment transactions protect escrow, stock and existing item power',()=>{const db=new DatabaseSync(':memory:');schema(db);let now=100000;const g=game(db,{clock:()=>now,random:()=>.5});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('e','e','test',0);g.create('e','Equipador','war');const d=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('e').data);d.materials={'mob:0:1':20,'mining:0:1':20};d.runeStock={r30_weapon_might_0:2,r30_head_memory_0:1};db.prepare('UPDATE characters SET gold=5000,data=? WHERE id=?').run(JSON.stringify(d),'e');db.prepare('INSERT INTO items(id,owner,name,slot,tier,level,rarity,source,power,data) VALUES(?,?,?,?,?,?,?,?,?,?)').run('gear','e','Espada','weapon',0,1,2,'hunt',10,JSON.stringify({baseMods:{damage:10},mods:{damage:6.2},vocation:'war',sockets:1}));let a=g.action('e',{action:'upgrade',itemId:'gear'});assert.equal(a.items.find(i=>i.id==='gear').data.upgrade,1);assert.equal(a.character.gold,4900);assert.throws(()=>g.action('e',{action:'socketRune',itemId:'gear',rune:'r30_head_memory_0'}));a=g.action('e',{action:'socketRune',itemId:'gear',rune:'r30_weapon_might_0'});assert.equal(a.character.runeStock.r30_weapon_might_0,1);assert.throws(()=>g.action('e',{action:'socketRune',itemId:'gear',rune:'r30_weapon_might_0'}));const l=g.trade('e',{action:'list',itemId:'gear',price:200}).id;assert.throws(()=>g.action('e',{action:'upgrade',itemId:'gear'}));now+=30*60*1000;g.trade('e',{action:'cancel',id:l});a=g.action('e',{action:'removeRune',itemId:'gear',index:0});assert.equal(a.items.find(i=>i.id==='gear').data.runes.length,0);assert.equal(a.character.runeStock.r30_weapon_might_0,1);db.close();});
 
-test('advanced services consume resources once and preserve custody',()=>{const db=new DatabaseSync(':memory:');schema(db);const g=game(db,{clock:()=>100000,random:()=>.5});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('a','a','test',0);g.create('a','Alfa','war');const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('a').data);s.materials={'mob:0:0':10};db.prepare('UPDATE characters SET gold=100000,data=? WHERE account=?').run(JSON.stringify(s),'a');db.prepare('INSERT INTO items(id,owner,name,slot,tier,level,rarity,source,power,data) VALUES(?,?,?,?,?,?,?,?,?,?)').run('gear','a','Espada','weapon',0,1,3,'hunt',10,JSON.stringify({baseMods:{damage:10},mods:{damage:6.2},vocation:'war',upgrade:5,sockets:1}));assert.throws(()=>g.action('a',{action:'enchant',itemId:'gear',element:'__proto__'}));let v=g.action('a',{action:'enchant',itemId:'gear',element:'fire'});assert.equal(v.character.materials['mob:0:0'],8);assert.equal(v.character.gold,99860);assert.equal(v.items.find(i=>i.id==='gear').data.enchant,'fire');assert.throws(()=>g.action('a',{action:'corrupt',itemId:'gear'}));v=g.action('a',{action:'corrupt',itemId:'gear',confirm:true});assert.equal(v.items.find(i=>i.id==='gear').data.corrupt,'ward');assert.throws(()=>g.action('a',{action:'corrupt',itemId:'gear',confirm:true}));v=g.action('a',{action:'awaken',itemId:'gear'});assert(v.items.find(i=>i.id==='gear').data.awake);v=g.action('a',{action:'addSocket',itemId:'gear'});assert.equal(v.items.find(i=>i.id==='gear').data.sockets,2);v=g.action('a',{action:'refine',itemId:'gear'});assert.equal(v.items.find(i=>i.id==='gear').data.refine,1);assert.equal(v.character.materials['mob:0:0'],0);const l=g.trade('a',{action:'list',itemId:'gear',price:100}).id;assert.throws(()=>g.action('a',{action:'enchant',itemId:'gear',element:'ice'}));assert.equal(g.market('a').offers.find(i=>i.id===l).data.corrupt,'ward');db.close();});
+test('advanced services consume resources once and preserve custody',()=>{const db=new DatabaseSync(':memory:');schema(db);const g=game(db,{clock:()=>100000,random:()=>.5});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('a','a','test',0);g.create('a','Alfa','war');const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('a').data);s.materials={'mob:0:0':10};db.prepare('UPDATE characters SET gold=100000,data=? WHERE id=?').run(JSON.stringify(s),'a');db.prepare('INSERT INTO items(id,owner,name,slot,tier,level,rarity,source,power,data) VALUES(?,?,?,?,?,?,?,?,?,?)').run('gear','a','Espada','weapon',0,1,3,'hunt',10,JSON.stringify({baseMods:{damage:10},mods:{damage:6.2},vocation:'war',upgrade:5,sockets:1}));assert.throws(()=>g.action('a',{action:'enchant',itemId:'gear',element:'__proto__'}));let v=g.action('a',{action:'enchant',itemId:'gear',element:'fire'});assert.equal(v.character.materials['mob:0:0'],8);assert.equal(v.character.gold,99860);assert.equal(v.items.find(i=>i.id==='gear').data.enchant,'fire');assert.throws(()=>g.action('a',{action:'corrupt',itemId:'gear'}));v=g.action('a',{action:'corrupt',itemId:'gear',confirm:true});assert.equal(v.items.find(i=>i.id==='gear').data.corrupt,'ward');assert.throws(()=>g.action('a',{action:'corrupt',itemId:'gear',confirm:true}));v=g.action('a',{action:'awaken',itemId:'gear'});assert(v.items.find(i=>i.id==='gear').data.awake);v=g.action('a',{action:'addSocket',itemId:'gear'});assert.equal(v.items.find(i=>i.id==='gear').data.sockets,2);v=g.action('a',{action:'refine',itemId:'gear'});assert.equal(v.items.find(i=>i.id==='gear').data.refine,1);assert.equal(v.character.materials['mob:0:0'],0);const l=g.trade('a',{action:'list',itemId:'gear',price:100}).id;assert.throws(()=>g.action('a',{action:'enchant',itemId:'gear',element:'ice'}));assert.equal(g.market('a').offers.find(i=>i.id===l).data.corrupt,'ward');db.close();});
 test('regional relic catalogue',async()=>{const eq=await import('./equipment.mjs');assert.equal(eq.relics.length,10);const d=eq.relicData(2,'cleric');assert.equal(d.baseMods.wis,10);assert.equal(d.baseMods.int,undefined);const i={tier:2,slot:'ring',rarity:4,data:d};assert.equal(eq.itemData(i).setId,null);assert.equal(eq.advancedBonuses([i]).special,.20);assert.equal(eq.advancedBonuses([i,i]).special,.20);});
 
-test('merchant, inventory protection, training and mastery are authoritative',async()=>{const db=new DatabaseSync(':memory:');schema(db);let now=100000;const g=game(db,{clock:()=>now,random:()=>.5});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('a','a','test',0);g.create('a','Mercador','war');const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('a').data);s.materials={'mining:0:0':10};s.level=2;db.prepare('UPDATE characters SET data=?,gold=1000,level=2 WHERE account=?').run(JSON.stringify(s),'a');db.prepare('INSERT INTO items(id,owner,name,slot,tier,level,rarity,source,power,data) VALUES(?,?,?,?,?,?,?,?,?,?)').run('gear','a','Espada','weapon',0,1,0,'hunt',10,JSON.stringify({baseMods:{damage:10},mods:{damage:6.2},quality:0,sockets:0}));const merchantId=g.action('a',{action:'openMerchant'}).character.merchant.id;g.action('a',{action:'lockItem',itemId:'gear',locked:true});assert.throws(()=>g.action('a',{action:'sellItem',itemId:'gear',confirm:true,merchantId}));assert.throws(()=>g.trade('a',{action:'list',itemId:'gear',price:100}));g.action('a',{action:'lockItem',itemId:'gear',locked:false});let d=g.action('a',{action:'sellItem',itemId:'gear',confirm:true,merchantId});assert.equal(d.character.gold,1006);assert.throws(()=>g.action('a',{action:'sellItem',itemId:'gear',confirm:true,merchantId}));d=g.action('a',{action:'sellMaterial',key:'mining:0:0',count:4});assert.equal(d.character.gold,1018);assert.equal(d.character.materials['mining:0:0'],6);assert.throws(()=>g.action('a',{action:'sellMaterial',key:'mining:0:0',count:-1}));d=g.action('a',{action:'buyRune',key:'r30_weapon_might_0',count:1});assert.equal(d.character.runeStock.r30_weapon_might_0,1);assert.equal(d.character.gold,978);g.action('a',{action:'talent',key:'x'});assert.throws(()=>g.action('a',{action:'rotation',ids:['x','x']}));assert.throws(()=>g.action('a',{action:'rotation',ids:['unknown']}));g.action('a',{action:'rotation',ids:['x']});g.action('a',{action:'trackCreature',key:'0:2'});assert.equal(g.state('a').character.trackCreature,'0:2');g.action('a',{action:'start',mode:'train',zone:0});for(let i=0;i<40;i++){now+=1500;d=g.state('a');}assert(d.character.skill>1);assert.equal(d.character.skillXpNeed,Math.round((12+d.character.skill*3)*1.2));assert.equal(d.character.gold,978);assert.equal(d.character.xp,0);assert.equal(d.character.kills,0);assert.equal(d.items.length,1);const trained=d.character.skillXp;now+=10000;d=g.state('a');assert.equal(d.character.activity,null);assert.equal(d.character.skillXp,trained);g.action('a',{action:'start',mode:'hunt',zone:0});now+=120000;d=g.state('a');assert.equal(Object.values(d.character.bestiary).reduce((a,b)=>a+b,0),d.character.kills);assert.equal(d.character.creatureCatalog.length,60);const session=d.character.analyzer||d.character.history[0];assert(session.seconds>0);assert.equal(session.offlineSeconds,session.seconds);assert.equal(Object.values(session.enemies).reduce((total,n)=>total+n,0),session.kills);assert.equal(session.rarities.reduce((total,n)=>total+n,0),session.items);assert.equal(session.drops.length,Math.min(session.items,60));db.close();});
+test('merchant, inventory protection, training and mastery are authoritative',async()=>{const db=new DatabaseSync(':memory:');schema(db);let now=100000;const g=game(db,{clock:()=>now,random:()=>.5});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('a','a','test',0);g.create('a','Mercador','war');const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('a').data);s.materials={'mining:0:0':10};s.level=2;db.prepare('UPDATE characters SET data=?,gold=1000,level=2 WHERE id=?').run(JSON.stringify(s),'a');db.prepare('INSERT INTO items(id,owner,name,slot,tier,level,rarity,source,power,data) VALUES(?,?,?,?,?,?,?,?,?,?)').run('gear','a','Espada','weapon',0,1,0,'hunt',10,JSON.stringify({baseMods:{damage:10},mods:{damage:6.2},quality:0,sockets:0}));const merchantId=g.action('a',{action:'openMerchant'}).character.merchant.id;g.action('a',{action:'lockItem',itemId:'gear',locked:true});assert.throws(()=>g.action('a',{action:'sellItem',itemId:'gear',confirm:true,merchantId}));assert.throws(()=>g.trade('a',{action:'list',itemId:'gear',price:100}));g.action('a',{action:'lockItem',itemId:'gear',locked:false});let d=g.action('a',{action:'sellItem',itemId:'gear',confirm:true,merchantId});assert.equal(d.character.gold,1006);assert.throws(()=>g.action('a',{action:'sellItem',itemId:'gear',confirm:true,merchantId}));d=g.action('a',{action:'sellMaterial',key:'mining:0:0',count:4});assert.equal(d.character.gold,1018);assert.equal(d.character.materials['mining:0:0'],6);assert.throws(()=>g.action('a',{action:'sellMaterial',key:'mining:0:0',count:-1}));d=g.action('a',{action:'buyRune',key:'r30_weapon_might_0',count:1});assert.equal(d.character.runeStock.r30_weapon_might_0,1);assert.equal(d.character.gold,978);g.action('a',{action:'talent',key:'x'});assert.throws(()=>g.action('a',{action:'rotation',ids:['x','x']}));assert.throws(()=>g.action('a',{action:'rotation',ids:['unknown']}));g.action('a',{action:'rotation',ids:['x']});g.action('a',{action:'trackCreature',key:'0:2'});assert.equal(g.state('a').character.trackCreature,'0:2');g.action('a',{action:'start',mode:'train',zone:0});for(let i=0;i<40;i++){now+=1500;d=g.state('a');}assert(d.character.skill>1);assert.equal(d.character.skillXpNeed,Math.round((12+d.character.skill*3)*1.2));assert.equal(d.character.gold,978);assert.equal(d.character.xp,0);assert.equal(d.character.kills,0);assert.equal(d.items.length,1);const trained=d.character.skillXp;now+=10000;d=g.state('a');assert.equal(d.character.activity,null);assert.equal(d.character.skillXp,trained);g.action('a',{action:'start',mode:'hunt',zone:0});now+=120000;d=g.state('a');assert.equal(Object.values(d.character.bestiary).reduce((a,b)=>a+b,0),d.character.kills);assert.equal(d.character.creatureCatalog.length,60);const session=d.character.analyzer||d.character.history[0];assert(session.seconds>0);assert.equal(session.offlineSeconds,session.seconds);assert.equal(Object.values(session.enemies).reduce((total,n)=>total+n,0),session.kills);assert.equal(session.rarities.reduce((total,n)=>total+n,0),session.items);assert.equal(session.drops.length,Math.min(session.items,60));db.close();});
 
 test('merchant batches are atomic and require confirmation only for valuable equipment',()=>{
  const db=new DatabaseSync(':memory:');schema(db);
@@ -126,8 +126,8 @@ test('talents can be invested and reset during hunts, dungeons and boss encounte
  const g=game(db,{clock:()=>100000,random:()=>.5});
  db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('a','a','test',0);
  g.create('a','Guerreiro','war');
- const original=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('a').data);
- db.prepare('UPDATE characters SET data=?,level=8,gold=2000 WHERE account=?').run(JSON.stringify({...original,level:8}),'a');
+ const original=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('a').data);
+ db.prepare('UPDATE characters SET data=?,level=8,gold=2000 WHERE id=?').run(JSON.stringify({...original,level:8}),'a');
  for(const mode of ['hunt','dungeon','boss']){
   const before=g.action('a',{action:'start',mode,zone:0}).character;
   const invested=g.action('a',{action:'talent',key:'x'}).character;
@@ -182,9 +182,9 @@ test('equipment swaps are allowed in hunts, dungeons and boss encounters',()=>{
  const g=game(db,{clock:()=>100000,random:()=>.5});
  db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('a','a','test',0);
  const initial=g.create('a','Guerreiro','war');const starter=initial.items[0].id;
- const row=db.prepare('SELECT data FROM characters WHERE account=?').get('a');
+ const row=db.prepare('SELECT data FROM characters WHERE id=?').get('a');
  const save={...JSON.parse(row.data),level:8};
- db.prepare('UPDATE characters SET data=?,level=8 WHERE account=?').run(JSON.stringify(save),'a');
+ db.prepare('UPDATE characters SET data=?,level=8 WHERE id=?').run(JSON.stringify(save),'a');
  db.prepare('INSERT INTO items(id,owner,name,slot,tier,level,rarity,source,power,data) VALUES(?,?,?,?,?,?,?,?,?,?)').run('new','a','Espada','weapon',0,1,0,'hunt',10,JSON.stringify({baseMods:{damage:10},mods:{damage:10}}));
  for(const mode of ['hunt','dungeon','boss']){
   const before=g.action('a',{action:'start',mode,zone:0}).character;
@@ -200,27 +200,27 @@ test('equipment swaps are allowed in hunts, dungeons and boss encounters',()=>{
  db.close();
 });
 
-test('vault prevents trade/equip, tower difficulty and legacy gates',()=>{const db=new DatabaseSync(':memory:');schema(db);let now=100000;const g=game(db,{clock:()=>now,random:()=>.5});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('a','a','test',0);g.create('a','Explorador','war');db.prepare('INSERT INTO items(id,owner,name,slot,tier,level,rarity,source,power,data) VALUES(?,?,?,?,?,?,?,?,?,?)').run('gear','a','Espada','weapon',0,1,0,'hunt',10,JSON.stringify({baseMods:{damage:10},mods:{damage:6.2}}));let d=g.action('a',{action:'deposit',itemId:'gear'});assert.equal(d.items.length,1);assert.equal(d.vault.length,1);assert.throws(()=>g.trade('a',{action:'list',itemId:'gear',price:100}));assert.throws(()=>g.action('a',{action:'equip',itemId:'gear'}));d=g.action('a',{action:'withdraw',itemId:'gear'});assert.equal(d.vault.length,0);assert.equal(d.items.length,2);assert.throws(()=>g.action('a',{action:'legacy',key:'power'}));const x=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('a').data);x.level=100;x.legacyXP=100;x.rareEvent={z:0,k:0};db.prepare('UPDATE characters SET data=?,level=100 WHERE account=?').run(JSON.stringify(x),'a');d=g.action('a',{action:'legacy',key:'power'});assert.equal(d.character.legacy.power,1);assert.throws(()=>g.action('a',{action:'legacy',key:'power'}));d=g.action('a',{action:'resolveEvent'});assert.equal(d.character.gold,5);assert.throws(()=>g.action('a',{action:'resolveEvent'}));assert.throws(()=>g.action('a',{action:'start',mode:'dungeon',zone:0,difficulty:5}));d=g.action('a',{action:'start',mode:'dungeon',zone:0,difficulty:4,tower:true});assert.equal(d.character.activity.difficulty,4);assert.equal(d.character.activity.floor,1);assert(d.character.activity.enemy.hp>100);db.close();});
+test('vault prevents trade/equip, tower difficulty and legacy gates',()=>{const db=new DatabaseSync(':memory:');schema(db);let now=100000;const g=game(db,{clock:()=>now,random:()=>.5});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('a','a','test',0);g.create('a','Explorador','war');db.prepare('INSERT INTO items(id,owner,name,slot,tier,level,rarity,source,power,data) VALUES(?,?,?,?,?,?,?,?,?,?)').run('gear','a','Espada','weapon',0,1,0,'hunt',10,JSON.stringify({baseMods:{damage:10},mods:{damage:6.2}}));let d=g.action('a',{action:'deposit',itemId:'gear'});assert.equal(d.items.length,1);assert.equal(d.vault.length,1);assert.throws(()=>g.trade('a',{action:'list',itemId:'gear',price:100}));assert.throws(()=>g.action('a',{action:'equip',itemId:'gear'}));d=g.action('a',{action:'withdraw',itemId:'gear'});assert.equal(d.vault.length,0);assert.equal(d.items.length,2);assert.throws(()=>g.action('a',{action:'legacy',key:'power'}));const x=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('a').data);x.level=100;x.legacyXP=100;x.rareEvent={z:0,k:0};db.prepare('UPDATE characters SET data=?,level=100 WHERE id=?').run(JSON.stringify(x),'a');d=g.action('a',{action:'legacy',key:'power'});assert.equal(d.character.legacy.power,1);assert.throws(()=>g.action('a',{action:'legacy',key:'power'}));d=g.action('a',{action:'resolveEvent'});assert.equal(d.character.gold,5);assert.throws(()=>g.action('a',{action:'resolveEvent'}));assert.throws(()=>g.action('a',{action:'start',mode:'dungeon',zone:0,difficulty:5}));d=g.action('a',{action:'start',mode:'dungeon',zone:0,difficulty:4,tower:true});assert.equal(d.character.activity.difficulty,4);assert.equal(d.character.activity.floor,1);assert(d.character.activity.enemy.hp>100);db.close();});
 
-test('profession talents, tools and oath gates are authoritative',async()=>{const db=new DatabaseSync(':memory:');schema(db);let now=100000;const g=game(db,{clock:()=>now,random:()=>.01});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('a','a','test',0);g.create('a','Oficial','war');const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('a').data);s.prof.mining.level=15;s.materials={'mining:0:0':10};s.level=30;s.subclass=0;s.zoneDungeons[2]=1;s.zoneBosses[2]=1;db.prepare('UPDATE characters SET data=?,gold=1000,level=30 WHERE account=?').run(JSON.stringify(s),'a');let d=g.action('a',{action:'professionTalent',prof:'mining',key:'speed'});assert.equal(d.character.prof.mining.talents.speed,1);d=g.action('a',{action:'professionTool',prof:'mining'});assert.equal(d.character.prof.mining.tool,1);assert.equal(d.character.gold,900);assert.equal(d.character.materials['mining:0:0'],5);g.action('a',{action:'professionSpec',prof:'mining',key:'yield'});assert.throws(()=>g.action('a',{action:'professionTalent',prof:'wood',key:'quality'}));g.action('a',{action:'oath',index:0,choice:0});assert.throws(()=>g.action('a',{action:'oath',index:1,choice:0}));d=g.action('a',{action:'oath',index:0,choice:1});assert.equal(d.character.gold,450);assert.equal(d.character.oaths[0],1);g.action('a',{action:'energyProfile',key:'boss'});g.action('a',{action:'start',mode:'gather',prof:'mining',zone:0});now+=5000;d=g.state('a');assert.equal(d.character.prof.mining.total,4);assert.throws(()=>g.action('a',{action:'professionTool',prof:'mining'}));assert.equal(g.state('a').character.prof.mining.total,4);db.close();});
+test('profession talents, tools and oath gates are authoritative',async()=>{const db=new DatabaseSync(':memory:');schema(db);let now=100000;const g=game(db,{clock:()=>now,random:()=>.01});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('a','a','test',0);g.create('a','Oficial','war');const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('a').data);s.prof.mining.level=15;s.materials={'mining:0:0':10};s.level=30;s.subclass=0;s.zoneDungeons[2]=1;s.zoneBosses[2]=1;db.prepare('UPDATE characters SET data=?,gold=1000,level=30 WHERE id=?').run(JSON.stringify(s),'a');let d=g.action('a',{action:'professionTalent',prof:'mining',key:'speed'});assert.equal(d.character.prof.mining.talents.speed,1);d=g.action('a',{action:'professionTool',prof:'mining'});assert.equal(d.character.prof.mining.tool,1);assert.equal(d.character.gold,900);assert.equal(d.character.materials['mining:0:0'],5);g.action('a',{action:'professionSpec',prof:'mining',key:'yield'});assert.throws(()=>g.action('a',{action:'professionTalent',prof:'wood',key:'quality'}));g.action('a',{action:'oath',index:0,choice:0});assert.throws(()=>g.action('a',{action:'oath',index:1,choice:0}));d=g.action('a',{action:'oath',index:0,choice:1});assert.equal(d.character.gold,450);assert.equal(d.character.oaths[0],1);g.action('a',{action:'energyProfile',key:'boss'});g.action('a',{action:'start',mode:'gather',prof:'mining',zone:0});now+=5000;d=g.state('a');assert.equal(d.character.prof.mining.total,4);assert.throws(()=>g.action('a',{action:'professionTool',prof:'mining'}));assert.equal(g.state('a').character.prof.mining.total,4);db.close();});
 
-test('loot rules, presets, rare crafting and bounded history',()=>{const db=new DatabaseSync(':memory:');schema(db);let now=100000;const g=game(db,{clock:()=>now,random:()=>.01});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('a','a','test',0);g.create('a','Artesao','war');const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('a').data);s.level=5;s.craft.level=5;s.recipes={0:true};s.materials={'boss:0':1,'mining:0:2':4};db.prepare('UPDATE characters SET data=?,gold=1000,level=5 WHERE account=?').run(JSON.stringify(s),'a');assert.throws(()=>g.action('a',{action:'lootRules',protect:2,sell:3,notify:0}));g.action('a',{action:'lootRules',protect:3,sell:0,notify:0});assert.throws(()=>g.action('a',{action:'rareCraft',zone:1}),/Receita bloqueada/);let d=g.action('a',{action:'rareCraft',zone:0});const jewel=d.items.find(i=>i.slot==='accessory');assert.equal(jewel.rarity,3);assert.match(jewel.name,/^Amuleto · Joalheria de Bosque do Alvorecer · Ruína$/);assert.equal(jewel.level,5);assert.equal(jewel.data.quality,0);assert.equal(jewel.data.materialQuality,2);assert.equal(jewel.data.materialGrade,2);assert.equal(jewel.data.locked,true);assert.equal(d.character.gold,850);assert.throws(()=>g.action('a',{action:'rareCraft',zone:0}));g.action('a',{action:'equip',itemId:jewel.id});g.action('a',{action:'presetSave',index:1});g.action('a',{action:'unequip',itemId:jewel.id});g.action('a',{action:'lockItem',itemId:jewel.id,locked:false});assert.throws(()=>g.action('a',{action:'sellItem',itemId:jewel.id,confirm:true}));assert.throws(()=>g.trade('a',{action:'list',itemId:jewel.id,price:100}));d=g.action('a',{action:'presetLoad',index:1});assert(d.items.find(i=>i.id===jewel.id).equipped);db.prepare('INSERT INTO items(id,owner,name,slot,tier,level,rarity,source,power,data) VALUES(?,?,?,?,?,?,?,?,?,?)').run('junk','a','Sucata','head',0,1,0,'hunt',1,JSON.stringify({baseMods:{hp:1},mods:{hp:1},quality:0,sockets:0}));g.action('a',{action:'start',mode:'hunt',zone:0});now+=4000;d=g.action('a',{action:'stop'});assert(!d.items.some(i=>i.id==='junk'));assert(d.items.some(i=>i.id===jewel.id));assert.equal(d.character.history.length,1);assert.equal(d.character.history[0].seconds,4);assert(d.character.history[0].damage>0);assert(d.character.lastCombat.seq>0);assert.equal(d.character.lastCombat.mode,'hunt');assert(Number.isFinite(d.character.lastCombat.positions.enemy));assert(d.character.lastAutoSale.items>=1);db.close();});
+test('loot rules, presets, rare crafting and bounded history',()=>{const db=new DatabaseSync(':memory:');schema(db);let now=100000;const g=game(db,{clock:()=>now,random:()=>.01});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('a','a','test',0);g.create('a','Artesao','war');const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('a').data);s.level=5;s.craft.level=5;s.recipes={0:true};s.materials={'boss:0':1,'mining:0:2':4};db.prepare('UPDATE characters SET data=?,gold=1000,level=5 WHERE id=?').run(JSON.stringify(s),'a');assert.throws(()=>g.action('a',{action:'lootRules',protect:2,sell:3,notify:0}));g.action('a',{action:'lootRules',protect:3,sell:0,notify:0});assert.throws(()=>g.action('a',{action:'rareCraft',zone:1}),/Receita bloqueada/);let d=g.action('a',{action:'rareCraft',zone:0});const jewel=d.items.find(i=>i.slot==='accessory');assert.equal(jewel.rarity,3);assert.match(jewel.name,/^Amuleto · Joalheria de Bosque do Alvorecer · Ruína$/);assert.equal(jewel.level,5);assert.equal(jewel.data.quality,0);assert.equal(jewel.data.materialQuality,2);assert.equal(jewel.data.materialGrade,2);assert.equal(jewel.data.locked,true);assert.equal(d.character.gold,850);assert.throws(()=>g.action('a',{action:'rareCraft',zone:0}));g.action('a',{action:'equip',itemId:jewel.id});g.action('a',{action:'presetSave',index:1});g.action('a',{action:'unequip',itemId:jewel.id});g.action('a',{action:'lockItem',itemId:jewel.id,locked:false});assert.throws(()=>g.action('a',{action:'sellItem',itemId:jewel.id,confirm:true}));assert.throws(()=>g.trade('a',{action:'list',itemId:jewel.id,price:100}));d=g.action('a',{action:'presetLoad',index:1});assert(d.items.find(i=>i.id===jewel.id).equipped);db.prepare('INSERT INTO items(id,owner,name,slot,tier,level,rarity,source,power,data) VALUES(?,?,?,?,?,?,?,?,?,?)').run('junk','a','Sucata','head',0,1,0,'hunt',1,JSON.stringify({baseMods:{hp:1},mods:{hp:1},quality:0,sockets:0}));g.action('a',{action:'start',mode:'hunt',zone:0});now+=4000;d=g.action('a',{action:'stop'});assert(!d.items.some(i=>i.id==='junk'));assert(d.items.some(i=>i.id===jewel.id));assert.equal(d.character.history.length,1);assert.equal(d.character.history[0].seconds,4);assert(d.character.history[0].damage>0);assert(d.character.lastCombat.seq>0);assert.equal(d.character.lastCombat.mode,'hunt');assert(Number.isFinite(d.character.lastCombat.positions.enemy));assert(d.character.lastAutoSale.items>=1);db.close();});
 
-test('artisan XP and crafted supplies are server-owned',()=>{const db=new DatabaseSync(':memory:');schema(db);const g=game(db,{clock:()=>100000,random:()=>.5});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('a','a','test',0);g.create('a','Artesao','war');const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('a').data);s.materials={'herb:0:0':9,'mining:0:0':3};db.prepare('UPDATE characters SET gold=100,data=? WHERE account=?').run(JSON.stringify(s),'a');assert.throws(()=>g.action('a',{action:'brew',key:'fortune',count:1}));let d=g.action('a',{action:'brew',key:'hp1',count:2});assert.equal(d.character.potions.hp1,2);assert.equal(d.character.tradeXP.alch,20);assert.equal(d.character.gold,96);d=g.action('a',{action:'basicJewel'});assert.equal(d.character.gold,66);assert.equal(d.character.tradeXP.jewel,10);assert(d.items.some(i=>i.slot==='ring'&&i.rarity===1));assert.throws(()=>g.action('a',{action:'basicJewel'}));db.close();});
+test('artisan XP and crafted supplies are server-owned',()=>{const db=new DatabaseSync(':memory:');schema(db);const g=game(db,{clock:()=>100000,random:()=>.5});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('a','a','test',0);g.create('a','Artesao','war');const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('a').data);s.materials={'herb:0:0':9,'mining:0:0':3};db.prepare('UPDATE characters SET gold=100,data=? WHERE id=?').run(JSON.stringify(s),'a');assert.throws(()=>g.action('a',{action:'brew',key:'fortune',count:1}));let d=g.action('a',{action:'brew',key:'hp1',count:2});assert.equal(d.character.potions.hp1,2);assert.equal(d.character.tradeXP.alch,20);assert.equal(d.character.gold,96);d=g.action('a',{action:'basicJewel'});assert.equal(d.character.gold,66);assert.equal(d.character.tradeXP.jewel,10);assert(d.items.some(i=>i.slot==='ring'&&i.rarity===1));assert.throws(()=>g.action('a',{action:'basicJewel'}));db.close();});
 
-test('batch talent allocation is atomic and respects rank and free points',()=>{const db=new DatabaseSync(':memory:');schema(db);const g=game(db,{clock:()=>100000});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('batch','batch','test',0);g.create('batch','Batch Mage','mage');const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('batch').data);s.level=3;db.prepare('UPDATE characters SET data=?,level=3 WHERE account=?').run(JSON.stringify(s),'batch');const key='t33_mage_0_0';assert.throws(()=>g.action('batch',{action:'talent',key,points:3}));assert.equal(g.state('batch').character.talents[key]||0,0);assert.throws(()=>g.action('batch',{action:'talent',key,points:4}));assert.equal(g.action('batch',{action:'talent',key,points:2}).character.talents[key],2);assert.equal(g.state('batch').character.freeTalents,0);assert.throws(()=>g.action('batch',{action:'talent',key,points:1}));db.close();});
+test('batch talent allocation is atomic and respects rank and free points',()=>{const db=new DatabaseSync(':memory:');schema(db);const g=game(db,{clock:()=>100000});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('batch','batch','test',0);g.create('batch','Batch Mage','mage');const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('batch').data);s.level=3;db.prepare('UPDATE characters SET data=?,level=3 WHERE id=?').run(JSON.stringify(s),'batch');const key='t33_mage_0_0';assert.throws(()=>g.action('batch',{action:'talent',key,points:3}));assert.equal(g.state('batch').character.talents[key]||0,0);assert.throws(()=>g.action('batch',{action:'talent',key,points:4}));assert.equal(g.action('batch',{action:'talent',key,points:2}).character.talents[key],2);assert.equal(g.state('batch').character.freeTalents,0);assert.throws(()=>g.action('batch',{action:'talent',key,points:1}));db.close();});
 
-test('original titles unlock and grant one server-side bonus',()=>{const db=new DatabaseSync(':memory:');schema(db);const g=game(db,{clock:()=>100000});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('t','t','test',0);g.create('t','Titulos','war');assert.throws(()=>g.action('t',{action:'title',key:'survive'}));const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('t').data);s.kills=1000;db.prepare('UPDATE characters SET data=? WHERE account=?').run(JSON.stringify(s),'t');const before=g.state('t').character.stats.a;let c=g.action('t',{action:'title',key:'survive'}).character;assert.equal(c.stats.a.vit,before.vit+1);c=g.action('t',{action:'title',key:'hunter'}).character;assert.equal(c.stats.a.vit,before.vit);assert.equal(c.stats.a.dex,before.dex+1);assert.equal(g.action('t',{action:'title',key:'none'}).character.activeTitle,null);db.close();});
-test('elixirs expire offline and cannot stack',()=>{const db=new DatabaseSync(':memory:');schema(db);let now=100000;const g=game(db,{clock:()=>now});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('e','e','test',0);g.create('e','Elixires','war');db.prepare('UPDATE characters SET gold=200 WHERE account=?').run('e');const initial=g.state('e').character.stats.a.str;let c=g.action('e',{action:'buyPotion',key:'might',count:2}).character;assert.equal(c.gold,110);c=g.action('e',{action:'usePotion',key:'might'}).character;assert.equal(c.stats.a.str,initial+3);assert.equal(c.elixirs.might,180);assert.throws(()=>g.action('e',{action:'usePotion',key:'might'}));now+=180000;c=g.state('e').character;assert.equal(c.stats.a.str,initial);assert.equal(c.elixirs.might,undefined);assert.equal(c.potions.might,1);assert.throws(()=>g.action('e',{action:'autoPotion',key:'hp',threshold:50,potion:'mp1'}));c=g.action('e',{action:'autoPotion',key:'hp',threshold:95,potion:'hp2'}).character;assert.equal(c.autoPotion.hpKey,'hp2');db.close();});
+test('original titles unlock and grant one server-side bonus',()=>{const db=new DatabaseSync(':memory:');schema(db);const g=game(db,{clock:()=>100000});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('t','t','test',0);g.create('t','Titulos','war');assert.throws(()=>g.action('t',{action:'title',key:'survive'}));const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('t').data);s.kills=1000;db.prepare('UPDATE characters SET data=? WHERE id=?').run(JSON.stringify(s),'t');const before=g.state('t').character.stats.a;let c=g.action('t',{action:'title',key:'survive'}).character;assert.equal(c.stats.a.vit,before.vit+1);c=g.action('t',{action:'title',key:'hunter'}).character;assert.equal(c.stats.a.vit,before.vit);assert.equal(c.stats.a.dex,before.dex+1);assert.equal(g.action('t',{action:'title',key:'none'}).character.activeTitle,null);db.close();});
+test('elixirs expire offline and cannot stack',()=>{const db=new DatabaseSync(':memory:');schema(db);let now=100000;const g=game(db,{clock:()=>now});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('e','e','test',0);g.create('e','Elixires','war');db.prepare('UPDATE characters SET gold=200 WHERE id=?').run('e');const initial=g.state('e').character.stats.a.str;let c=g.action('e',{action:'buyPotion',key:'might',count:2}).character;assert.equal(c.gold,110);c=g.action('e',{action:'usePotion',key:'might'}).character;assert.equal(c.stats.a.str,initial+3);assert.equal(c.elixirs.might,180);assert.throws(()=>g.action('e',{action:'usePotion',key:'might'}));now+=180000;c=g.state('e').character;assert.equal(c.stats.a.str,initial);assert.equal(c.elixirs.might,undefined);assert.equal(c.potions.might,1);assert.throws(()=>g.action('e',{action:'autoPotion',key:'hp',threshold:50,potion:'mp1'}));c=g.action('e',{action:'autoPotion',key:'hp',threshold:95,potion:'hp2'}).character;assert.equal(c.autoPotion.hpKey,'hp2');db.close();});
 
 test('common forging retains the weighted grade of consumed materials',()=>{
  const db=new DatabaseSync(':memory:');schema(db);
  const g=game(db,{clock:()=>100000,random:()=>.01});
  db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('a','a','test',0);
  g.create('a','Artesao','war');
- const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('a').data);
+ const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('a').data);
  s.materials={'mob:0:1':5,'mining:0:2':4,'wood:0:0':2};
- db.prepare('UPDATE characters SET data=?,gold=1000 WHERE account=?').run(JSON.stringify(s),'a');
+ db.prepare('UPDATE characters SET data=?,gold=1000 WHERE id=?').run(JSON.stringify(s),'a');
  const d=g.action('a',{action:'craft',zone:0,slot:'weapon',level:1,grades:{mob:1,mining:2,wood:0}});
  const item=d.items.find(i=>i.source==='craft');
  assert.equal(item.data.materialQuality,13/11);
@@ -239,9 +239,9 @@ test('forge failure refunds gold, raises fail streak and craft quote exposes pit
  const g=game(db,{clock:()=>100000,random:()=>.99});
  db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('a','a','test',0);
  g.create('a','Artesao','war');
- const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('a').data);
+ const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('a').data);
  s.materials={'mob:0:0':10,'mining:0:0':8,'wood:0:0':4};
- db.prepare('UPDATE characters SET data=?,gold=1000 WHERE account=?').run(JSON.stringify(s),'a');
+ db.prepare('UPDATE characters SET data=?,gold=1000 WHERE id=?').run(JSON.stringify(s),'a');
  const quote=g.craftQuote('a',{zone:0,slot:'weapon',level:1,grades:{mob:0,mining:0,wood:0}});
  assert.equal(quote.cost,40);
  assert.equal(quote.failRefund,4);
@@ -266,8 +266,8 @@ test('defeating a boss clears its phase, clock and pending attack before the nex
  const g=game(db,{clock:()=>now,random:()=>.5});
  db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('a','a','test',0);
  g.create('a','Alda','war');
- const read=()=>JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('a').data);
- const write=s=>db.prepare('UPDATE characters SET data=?,level=? WHERE account=?').run(JSON.stringify(s),s.level,'a');
+ const read=()=>JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('a').data);
+ const write=s=>db.prepare('UPDATE characters SET data=?,level=? WHERE id=?').run(JSON.stringify(s),s.level,'a');
  const hero=read();hero.level=8;write(hero);
  g.action('a',{action:'start',mode:'boss',zone:0});
  const s=read(),a=s.activity;
@@ -291,8 +291,8 @@ test('support casts produce a scene event even when nobody takes damage',()=>{
  const g=game(db,{clock:()=>now,random:()=>.5});
  db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('hero','hero','test',0);
  g.create('hero','Alda','war');
- const read=()=>JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('hero').data);
- const write=s=>db.prepare('UPDATE characters SET data=?,level=? WHERE account=?').run(JSON.stringify(s),s.level,'hero');
+ const read=()=>JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('hero').data);
+ const write=s=>db.prepare('UPDATE characters SET data=?,level=? WHERE id=?').run(JSON.stringify(s),s.level,'hero');
  const save=read();save.level=12;save.talents.s13c=1;save.mana=100;write(save);
  g.action('hero',{action:'start',mode:'hunt',zone:0});
  const s=read();
@@ -314,8 +314,8 @@ test('experience advances beyond level 100 and also credits the legacy',()=>{
  const g=game(db,{clock:()=>now,random:()=>.5});
  db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('a','a','test',0);
  g.create('a','Alda','war');
- const read=()=>JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('a').data);
- const write=s=>db.prepare('UPDATE characters SET data=?,level=? WHERE account=?').run(JSON.stringify(s),s.level,'a');
+ const read=()=>JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('a').data);
+ const write=s=>db.prepare('UPDATE characters SET data=?,level=? WHERE id=?').run(JSON.stringify(s),s.level,'a');
  const hero=read();hero.level=100;hero.xp=252302;write(hero);
  g.action('a',{action:'start',mode:'hunt',zone:0});
  const s=read(),a=s.activity;
@@ -349,9 +349,9 @@ test('base vocation attributes and secondary stat gains match the legacy coeffic
   assert(Math.abs(start.stats.special-special[cl])<1e-6);
   assert(Math.abs(start.stats.manaRegen-regen[cl])<1e-6);
  }
- const row=db.prepare('SELECT data FROM characters WHERE account=?').get('necro');
+ const row=db.prepare('SELECT data FROM characters WHERE id=?').get('necro');
  const save=JSON.parse(row.data);save.level=20;
- db.prepare('UPDATE characters SET level=20,data=? WHERE account=?').run(JSON.stringify(save),'necro');
+ db.prepare('UPDATE characters SET level=20,data=? WHERE id=?').run(JSON.stringify(save),'necro');
  const stats=g.state('necro').character.stats;
  for(const [key,stat,delta] of [['str','critMult',.015],['dex','haste',.01],['vit','tenacity',.015],['wis','heal',.01]]){
   const next=g.action('necro',{action:'attribute',key,points:5}).character.stats;
@@ -371,17 +371,17 @@ test('legacy subclass passives affect the intended stats and restrict hunter dam
  for(const [cl,passives] of Object.entries(cases)){
   db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run(cl,cl,'test',0);
   const base=g.create(cl,cl,cl).character.stats;
-  const save=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get(cl).data);
+  const save=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get(cl).data);
   for(const [subclass,fields] of passives.entries()){
    save.subclass=subclass;
-   db.prepare('UPDATE characters SET data=? WHERE account=?').run(JSON.stringify(save),cl);
+   db.prepare('UPDATE characters SET data=? WHERE id=?').run(JSON.stringify(save),cl);
    const next=g.state(cl).character.stats;
    for(const field of fields)assert(next[field]>base[field],cl+':'+subclass+' '+field);
    if(cl==='ranger'&&subclass===2)assert.equal(next.damage,base.damage);
   }
   if(cl==='ranger'){
    save.level=16;
-   db.prepare('UPDATE characters SET level=16,data=? WHERE account=?').run(JSON.stringify(save),cl);
+   db.prepare('UPDATE characters SET level=16,data=? WHERE id=?').run(JSON.stringify(save),cl);
    const town=g.state(cl).character.stats.damage;
    const hunt=g.action(cl,{action:'start',mode:'hunt',zone:0}).character.stats.damage;
    assert.equal(hunt,town);
@@ -416,9 +416,9 @@ test('each legacy rare event is identified and settles its original reward once'
  g.create('hero','Alda','war');
  const names=['Mercador itinerante','Baú amaldiçoado','Mini-boss errante','Portal secreto','Altar antigo','Criatura rara'];
  for(const [k,name] of names.entries()){
-  const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('hero').data);
+  const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('hero').data);
   s.hp=20;s.materials={};s.rareEvent={k,z:2};
-  db.prepare('UPDATE characters SET data=?,gold=0 WHERE account=?').run(JSON.stringify(s),'hero');
+  db.prepare('UPDATE characters SET data=?,gold=0 WHERE id=?').run(JSON.stringify(s),'hero');
   assert.equal(g.state('hero').character.rareEventName,name);
   const result=g.action('hero',{action:'resolveEvent'}).character;
   assert.equal(result.rareEventName,null);
@@ -441,8 +441,8 @@ test('dungeons advance after three elites per floor and tower bosses advance the
  const g=game(db,{clock:()=>now,random:()=>.5});
  db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('a','a','test',0);
  g.create('a','Alda','war');
- const read=()=>JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('a').data);
- const write=s=>db.prepare('UPDATE characters SET data=?,level=? WHERE account=?').run(JSON.stringify(s),s.level,'a');
+ const read=()=>JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('a').data);
+ const write=s=>db.prepare('UPDATE characters SET data=?,level=? WHERE id=?').run(JSON.stringify(s),s.level,'a');
  const save=read();save.level=5;write(save);
  for(const tower of [false,true]){
   g.action('a',{action:'start',mode:'dungeon',zone:0,tower});
@@ -483,10 +483,10 @@ test('existing encounters migrate early life proportions once without altering r
  db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('a','a','test',0);
  g.create('a','Alda','war');
  g.action('a',{action:'start',mode:'hunt',zone:0});
- const save=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('a').data);
+ const save=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('a').data);
  delete save.earlyBalanceApplied;delete save.earlyVocationLifeApplied;save.hp=54;save.activity.index=0;
  save.activity.enemy={name:'Teste',hp:100,atk:20,xp:12,gold:4};save.activity.enemyHp=40;
- db.prepare('UPDATE characters SET data=? WHERE account=?').run(JSON.stringify(save),'a');
+ db.prepare('UPDATE characters SET data=? WHERE id=?').run(JSON.stringify(save),'a');
  const after=g.state('a').character;
  assert.equal(after.hp,43);
  assert.equal(after.activity.enemy.hp,72);
@@ -495,10 +495,10 @@ test('existing encounters migrate early life proportions once without altering r
  assert.equal(after.activity.enemy.xp,12);
  assert.equal(after.activity.enemy.gold,4);
  assert.deepEqual(g.state('a').character.activity,after.activity);
- const scaled=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('a').data);
+ const scaled=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('a').data);
  delete scaled.earlyVocationLifeApplied;
  scaled.hp=30;
- db.prepare('UPDATE characters SET data=? WHERE account=?').run(JSON.stringify(scaled),'a');
+ db.prepare('UPDATE characters SET data=? WHERE id=?').run(JSON.stringify(scaled),'a');
  const upgraded=g.state('a').character;
  assert.equal(upgraded.hp,33);
  assert.deepEqual(upgraded.activity,after.activity);
@@ -512,10 +512,10 @@ test('hunt analyzer records potions looted and consumed',()=>{
  db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('pot','pot','test',0);
  g.create('pot','Pocoes','war');
  g.action('pot',{action:'start',mode:'hunt',zone:0});
- const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('pot').data);
+ const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('pot').data);
  s.activity.enemyHp=0;
  const before=s.potions.hp1||0;
- db.prepare('UPDATE characters SET data=? WHERE account=?').run(JSON.stringify(s),'pot');
+ db.prepare('UPDATE characters SET data=? WHERE id=?').run(JSON.stringify(s),'pot');
  now+=1000;
  const won=g.state('pot').character;
  assert.equal(won.potions.hp1,before+1);
@@ -531,9 +531,9 @@ test('hunt analyzer records potions looted and consumed',()=>{
  assert.equal(recovered.lastDefeat.encounter,s.activity.encounter);
  assert.equal(recovered.lastDefeat.index,s.activity.index);
  assert.equal(recovered.lastDefeat.finalHit,null);
- const injured=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('pot').data);
+ const injured=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('pot').data);
  injured.hp=1;
- db.prepare('UPDATE characters SET data=? WHERE account=?').run(JSON.stringify(injured),'pot');
+ db.prepare('UPDATE characters SET data=? WHERE id=?').run(JSON.stringify(injured),'pot');
  const healed=g.action('pot',{action:'usePotion',key:'hp1'}).character;
  assert.equal(healed.potions.hp1,before);
  assert.equal(healed.analyzer.consumablesUsed,1);
@@ -546,9 +546,9 @@ test('hunt analyzer records potions looted and consumed',()=>{
  assert.equal(reset.history[0].consumableCost,7);
  g.action('pot',{action:'stop'});
  assert.throws(()=>g.action('pot',{action:'trainSkinning'}));
- const veteran=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('pot').data);
+ const veteran=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('pot').data);
  veteran.skinXP=50;
- db.prepare('UPDATE characters SET data=? WHERE account=?').run(JSON.stringify(veteran),'pot');
+ db.prepare('UPDATE characters SET data=? WHERE id=?').run(JSON.stringify(veteran),'pot');
  assert.equal(g.action('pot',{action:'trainSkinning'}).character.skinRank,1);
  assert.throws(()=>g.action('pot',{action:'trainSkinning'}));
  db.close();
@@ -563,12 +563,12 @@ test('combat cadence and rewards agree across foreground polls and offline batch
    const g=game(db,{clock:()=>now,random});
    db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('cadence','cadence','test',0);
    g.create('cadence','Cadencia',cls);
-   const entry=db.prepare('SELECT data FROM characters WHERE account=?').get('cadence');
+   const entry=db.prepare('SELECT data FROM characters WHERE id=?').get('cadence');
    const s=JSON.parse(entry.data);
    s.level=9;
    s.potions.hp1=4;
    s.autoPotion.hp=55;
-   db.prepare('UPDATE characters SET level=?,data=? WHERE account=?').run(s.level,JSON.stringify(s),'cadence');
+   db.prepare('UPDATE characters SET level=?,data=? WHERE id=?').run(s.level,JSON.stringify(s),'cadence');
    let result=g.action('cadence',{action:'start',mode,zone:0});
    if(offline){
     now+=300000;
@@ -603,9 +603,9 @@ test('gathering elapses potion cooldown by the length of a collection cycle',()=
  const g=game(db,{clock:()=>now,random:()=>.5});
  db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('gather','gather','test',0);
  g.create('gather','Coletor','war');
- const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('gather').data);
+ const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('gather').data);
  s.potionCD.hp=12;
- db.prepare('UPDATE characters SET data=? WHERE account=?').run(JSON.stringify(s),'gather');
+ db.prepare('UPDATE characters SET data=? WHERE id=?').run(JSON.stringify(s),'gather');
  g.action('gather',{action:'start',mode:'gather',prof:'mining',zone:0});
  now+=6000;
  const first=g.state('gather').character;
@@ -624,9 +624,9 @@ test('alchemy uses grade-specific recipes for life and mana and preserves legacy
  const g=game(db,{clock:()=>100000});
  db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('alch','alch','test',0);
  g.create('alch','Alquimista','war');
- const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('alch').data);
+ const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('alch').data);
  s.materials['herb:0:0']=12;
- db.prepare('UPDATE characters SET data=?,gold=60 WHERE account=?').run(JSON.stringify(s),'alch');
+ db.prepare('UPDATE characters SET data=?,gold=60 WHERE id=?').run(JSON.stringify(s),'alch');
  for(const key of ['hp2','hp3','mp1','mp2']){
   const before=g.state('alch').character.potions[key]||0;
   assert.equal(g.action('alch',{action:'brew',key,count:1}).character.potions[key],before+1);
@@ -636,9 +636,9 @@ test('alchemy uses grade-specific recipes for life and mana and preserves legacy
  assert.equal(result.gold,20);
  assert.equal(result.materials['herb:0:0'],3);
  assert.equal(result.tradeXP.alch,65);
- const veteran=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('alch').data);
+ const veteran=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('alch').data);
  Object.assign(veteran,{level:100,legacyXP:160000,legacy:{craft:19,fortune:19}});
- db.prepare('UPDATE characters SET data=?,level=100 WHERE account=?').run(JSON.stringify(veteran),'alch');
+ db.prepare('UPDATE characters SET data=?,level=100 WHERE id=?').run(JSON.stringify(veteran),'alch');
  assert.equal(g.action('alch',{action:'legacy',key:'craft'}).character.legacy.craft,20);
  assert.equal(g.action('alch',{action:'legacy',key:'fortune'}).character.legacy.fortune,20);
  assert.equal(g.action('alch',{action:'brew',key:'hp1',count:1}).character.tradeXP.alch,76);
@@ -670,9 +670,9 @@ test('warrior dungeon rooms and bosses use separate legacy damage multipliers',(
  const g=game(db,{clock:()=>100000,random:()=>.5});
  db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('arena','arena','test',0);
  g.create('arena','Arena','war');
- const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('arena').data);
+ const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('arena').data);
  s.level=13;
- db.prepare('UPDATE characters SET data=?,level=13 WHERE account=?').run(JSON.stringify(s),'arena');
+ db.prepare('UPDATE characters SET data=?,level=13 WHERE id=?').run(JSON.stringify(s),'arena');
  const city=g.state('arena').character.stats.damage;
  const rooms=g.action('arena',{action:'start',mode:'dungeon',zone:0}).character.stats.damage;
  g.action('arena',{action:'stop'});
@@ -710,8 +710,8 @@ test('rotation can be edited during hunts like talents, but not during gathering
  const g=game(db,{clock:()=>100000,random:()=>.5});
  db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('rot','rot','test',0);
  g.create('rot','Rotacao','war');
- const original=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('rot').data);
- db.prepare('UPDATE characters SET data=?,level=5 WHERE account=?').run(JSON.stringify({...original,level:5}),'rot');
+ const original=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('rot').data);
+ db.prepare('UPDATE characters SET data=?,level=5 WHERE id=?').run(JSON.stringify({...original,level:5}),'rot');
  const skill=g.state('rot').character.talentTree.flatMap(p=>p.nodes).find(n=>n.active)?.id;
  assert.ok(skill);
  g.action('rot',{action:'talent',key:skill,points:1});
@@ -726,7 +726,9 @@ test('rotation can be edited during hunts like talents, but not during gathering
  db.close();
 });
 
-test('extended titles grant a one-time server-side reward and export catalog and subclass view fields',()=>{const db=new DatabaseSync(':memory:');schema(db);const g=game(db,{clock:()=>100000});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('x','x','test',0);const v0=g.create('x','Recompensa','necro').character;assert.equal(v0.subclassCards.length,3);assert(v0.subclassCards.every(c=>c.lore&&c.synergy&&c.bonusLines.length&&c.active.name&&c.path.oaths.length===6&&Array.isArray(c.tradeOffs)&&c.tradeOffs.length>=1&&Array.isArray(c.oathRanks)&&c.oathRanks.length===3));assert(v0.titles.length>=18);assert(v0.professionState.mining.talents.speed.max===3);assert.throws(()=>g.action('x',{action:'title',key:'veteran'}));const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('x').data);s.level=30;s.deaths=25;s.prof.herb.level=15;db.prepare('UPDATE characters SET data=?,gold=0 WHERE account=?').run(JSON.stringify(s),'x');let c=g.action('x',{action:'title',key:'veteran'}).character;assert.equal(c.gold,400);assert.equal(c.potions.hp2,3);assert.equal(c.titles.find(t=>t.id==='veteran').claimed,true);g.action('x',{action:'title',key:'none'});c=g.action('x',{action:'title',key:'veteran'}).character;assert.equal(c.gold,400);c=g.action('x',{action:'title',key:'dew'}).character;assert.equal(c.materials['herb:0:0'],20);assert.equal(c.potions.hp1,5);c=g.action('x',{action:'title',key:'phoenix'}).character;assert.equal(c.potions.mp1,10);db.close();});
+test('extended titles grant a one-time server-side reward and export catalog and subclass view fields',()=>{const db=new DatabaseSync(':memory:');schema(db);const g=game(db,{clock:()=>100000});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('x','x','test',0);const v0=g.create('x','Recompensa','necro').character;assert.equal(v0.subclassCards.length,3);assert(v0.subclassCards.every(c=>c.lore&&c.synergy&&c.bonusLines.length&&c.active.name&&c.path.oaths.length===6&&Array.isArray(c.tradeOffs)&&c.tradeOffs.length>=1&&Array.isArray(c.oathRanks)&&c.oathRanks.length===3));assert(v0.titles.length>=60);
+ assert(v0.titles.every(t=>t.cat&&t.catLabel&&t.rewardText!==undefined));
+ assert(['level','profession','gather','dungeon','boss','craft','power'].every(cat=>v0.titles.some(t=>t.cat===cat)));assert(v0.professionState.mining.talents.speed.max===3);assert.throws(()=>g.action('x',{action:'title',key:'veteran'}));const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('x').data);s.level=30;s.deaths=25;s.prof.herb.level=15;db.prepare('UPDATE characters SET data=?,gold=0 WHERE id=?').run(JSON.stringify(s),'x');let c=g.action('x',{action:'title',key:'veteran'}).character;assert.equal(c.gold,400);assert.equal(c.potions.hp2,3);assert.equal(c.titles.find(t=>t.id==='veteran').claimed,true);g.action('x',{action:'title',key:'none'});c=g.action('x',{action:'title',key:'veteran'}).character;assert.equal(c.gold,400);c=g.action('x',{action:'title',key:'dew'}).character;assert.equal(c.materials['herb:0:0'],20);assert.equal(c.potions.hp1,5);c=g.action('x',{action:'title',key:'phoenix'}).character;assert.equal(c.potions.mp1,10);db.close();});
 
 
 test('bestiary dominion and milestones grant one-time rewards and export state',()=>{
@@ -746,11 +748,11 @@ test('bestiary dominion and milestones grant one-time rewards and export state',
  // Seed near milestone and complete region via forced victory settle
  let now=300000;
  const g2=game(db,{clock:()=>now,random:()=>0});
- let s=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('b').data);
+ let s=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('b').data);
  s.level=8;s.hp=5000;s.mana=500;s.bestiary={'0:0':49,'0:1':1,'0:2':1,'0:3':1,'0:4':1,'boss:0':1};
  s.bestiaryClaims={};s.bestiaryDomains=Array(10).fill(false);s.bestiaryAtlas=false;
  s.activity={mode:'hunt',z:0,wave:1,index:0,creatureKey:'0:0',enemy:{name:'Alvo',hp:1,atk:0,xp:2,gold:2},enemyHp:1,attackClock:{hero:0,enemy:9999},effects:{},heroEffects:{},control:0,positions:{hero:.25,enemy:.75,servant:.34},encounter:9,masteryBonus:0,affixes:[]};
- db.prepare('UPDATE characters SET data=?,gold=0,level=8 WHERE account=?').run(JSON.stringify(s),'b');
+ db.prepare('UPDATE characters SET data=?,gold=0,level=8 WHERE id=?').run(JSON.stringify(s),'b');
  now+=1000;
  let c=g2.state('b').character;
  assert.ok((c.bestiary['0:0']||0)>=50,'milestone kill');
@@ -761,9 +763,25 @@ test('bestiary dominion and milestones grant one-time rewards and export state',
  assert.ok(c.gold>=160,'dominion gold included');
  assert.ok((c.potions.hp1||0)>=2,'dominion potions');
  // Dominion bonus applies on next encounter in zone
- s=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('b').data);
+ s=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('b').data);
  assert.equal(s.bestiaryDomains[0],true);
  assert.equal(content.regionDominionBonus(s,0),.012);
  assert.equal(content.atlasDominionBonus(s),0);
+ db.close();
+});
+
+test('account can hold up to four characters with isolated inventory',()=>{
+ const db=new DatabaseSync(':memory:');schema(db);const g=game(db,{clock:()=>100000});
+ db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('acc','acc','test',0);
+ const a=g.create('acc','Uno','war');assert.equal(a.character.id,'acc');assert.equal(a.roster.filter(s=>!s.empty).length,1);
+ const b=g.create('acc','Dois','mage','f');assert.notEqual(b.character.id,'acc');assert.equal(b.roster.filter(s=>!s.empty).length,2);
+ g.create('acc','Tres','ranger');g.create('acc','Quatro','cleric');
+ assert.throws(()=>g.create('acc','Cinco','necro'));
+ const roster=g.roster('acc');assert.equal(roster.filter(s=>!s.empty).length,4);assert.equal(roster.find(s=>s.id===b.character.id).gender,'f');
+ db.prepare('INSERT INTO items(id,owner,name,slot,tier,level,rarity,source,power,data) VALUES(?,?,?,?,?,?,?,?,?,?)').run('only','acc','Espada','weapon',0,1,0,'hunt',10,'{}');
+ assert.equal(g.state('acc').items.some(i=>i.id==='only'),true);
+ assert.equal(g.state(b.character.id).items.some(i=>i.id==='only'),false);
+ assert.throws(()=>g.remove('other',b.character.id));
+ g.remove('acc',b.character.id);assert.equal(g.roster('acc').filter(s=>!s.empty).length,3);assert.equal(g.owned('acc',b.character.id),null);
  db.close();
 });

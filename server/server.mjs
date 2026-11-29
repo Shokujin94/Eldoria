@@ -30,15 +30,18 @@ async function password(p,salt=randomBytes(16).toString('hex')){if(kdfActive>=4)
 async function matches(p,a){const check=await password(p,a?.password.split(':')[0]||'00000000000000000000000000000000');return !!a&&timingSafeEqual(Buffer.from(check),Buffer.from(a.password));}
 function atomic(fn){db.exec('BEGIN IMMEDIATE');try{const v=fn();db.exec('COMMIT');return v;}catch(e){db.exec('ROLLBACK');throw e;}}
 function newRecovery(id){const code=randomBytes(24).toString('hex');db.prepare('INSERT INTO recovery_codes(account,digest,created) VALUES(?,?,?) ON CONFLICT(account) DO UPDATE SET digest=excluded.digest,created=excluded.created').run(id,hash(code),Date.now());return code;}
-function issueSession(id){const token=randomBytes(32).toString('hex');db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(hash(token),id,Date.now()+age);db.prepare('DELETE FROM sessions WHERE account=? AND hash NOT IN (SELECT hash FROM sessions WHERE account=? ORDER BY expires DESC,rowid DESC LIMIT 5)').run(id,id);return token;}
+function issueSession(id){const token=randomBytes(32).toString('hex');db.prepare('INSERT INTO sessions(hash,account,expires,character) VALUES(?,?,?,NULL)').run(hash(token),id,Date.now()+age);db.prepare('DELETE FROM sessions WHERE account=? AND hash NOT IN (SELECT hash FROM sessions WHERE account=? ORDER BY expires DESC,rowid DESC LIMIT 5)').run(id,id);return token;}
 const trustedProxy=process.env.TRUST_PROXY==='1',proxyHeader=process.env.PROXY_IP_HEADER||'x-real-ip',proxyPeer=process.env.TRUST_PROXY_PEER||'';if(!['x-real-ip','cf-connecting-ip'].includes(proxyHeader)||proxyPeer&&!isIP(proxyPeer)||proxyHeader==='cf-connecting-ip'&&trustedProxy&&!proxyPeer)throw Error('Configuração do proxy inválida');
 const registrationMode=process.env.REGISTRATION_MODE||'open';if(!['open','closed','invite'].includes(registrationMode))throw Error('REGISTRATION_MODE inválido');const inviteDigest=process.env.BETA_INVITE_SHA256||'';if(registrationMode==='invite'&&!/^[a-f0-9]{64}$/.test(inviteDigest))throw Error('Configure BETA_INVITE_SHA256');
 function clientIP(req){const peer=(req.socket.remoteAddress||'unknown').replace(/^::ffff:/,'');if(!trustedProxy||proxyPeer&&peer!==proxyPeer)return peer;const ip=req.headers[proxyHeader];return typeof ip==='string'&&isIP(ip)?ip:peer;}
 
-function auth(req){const raw=(req.headers.authorization||'').match(/^Bearer ([a-f0-9]{64})$/)?.[1];if(!raw)fail(401,'Entre na conta.');const key=hash(raw),s=db.prepare('SELECT account FROM sessions WHERE hash=? AND expires>?').get(key,Date.now());if(!s)fail(401,'Sessão expirada.');return {id:s.account,key};}
+function auth(req){const raw=(req.headers.authorization||'').match(/^Bearer ([a-f0-9]{64})$/)?.[1];if(!raw)fail(401,'Entre na conta.');const key=hash(raw),s=db.prepare('SELECT account,character FROM sessions WHERE hash=? AND expires>?').get(key,Date.now());if(!s)fail(401,'Sessão expirada.');return {id:s.account,character:s.character||null,key};}
+function requireCharacter(a){if(!a.character||!g.owned(a.id,a.character)){if(a.character)db.prepare('UPDATE sessions SET character=NULL WHERE hash=?').run(a.key);fail(409,'Selecione um personagem.');}return a.character;}
+function setSessionCharacter(a,characterId){if(a.character&&a.character!==characterId)presence.leave(a.character);db.prepare('UPDATE sessions SET character=? WHERE hash=?').run(characterId,a.key);a.character=characterId;}
+function clearSessionCharacter(a){if(a.character)presence.leave(a.character);db.prepare('UPDATE sessions SET character=NULL WHERE hash=?').run(a.key);a.character=null;}
 const background=setInterval(()=>{try{g.tickBatch(10,40);}catch(e){console.error('Tick:',e.code||e.name);}},5000);background.unref();
 const server=createServer(async(req,res)=>{const origin=req.headers.origin;res.setHeader('Vary','Origin');res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');const reply=(code,v)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(v));};
- try{if(origin&&!origins.has(origin))fail(403,'Origem não autorizada.');if(origin){res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Access-Control-Allow-Methods','GET, POST, OPTIONS');res.setHeader('Access-Control-Allow-Headers','Authorization, Content-Type');}if(req.method==='OPTIONS'){res.writeHead(204);res.end();return;}
+ try{if(origin&&!origins.has(origin))fail(403,'Origem não autorizada.');if(origin){res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Access-Control-Allow-Methods','GET, POST, DELETE, OPTIONS');res.setHeader('Access-Control-Allow-Headers','Authorization, Content-Type');}if(req.method==='OPTIONS'){res.writeHead(204);res.end();return;}
  const url=new URL(req.url,'http://localhost'),path=url.pathname,method=req.method,ip=clientIP(req);if(path==='/health'&&method==='GET'){db.prepare('SELECT 1').get();return reply(200,{ok:true,mode:'online-preview'});}
  if(staticEnabled&&method==='GET'&&path==='/config/conteudo.js'){const version=JSON.parse(readFileSync(new URL('../version.json',import.meta.url),'utf8')).version;res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});res.end('window.ELDORIA_CONFIG={versao:'+JSON.stringify(version)+',registrationMode:'+JSON.stringify(registrationMode)+',onlineApi:window.location.origin};');return;}
  if(staticEnabled&&method==='GET'&&staticFiles.has(path)){const [file,type]=staticFiles.get(path);res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");res.writeHead(200,{'Content-Type':type});res.end(readFileSync(fileURLToPath(new URL(file,import.meta.url))));return;}
@@ -50,34 +53,54 @@ const server=createServer(async(req,res)=>{const origin=req.headers.origin;res.s
   const result=atomic(()=>({token:issueSession(a.id),username:a.username,...(path.endsWith('register')?{recoveryCode:newRecovery(a.id)}:{})}));return reply(200,result);
  }
  const a=auth(req);rate('account:'+a.id,240,60000);
- if(path==='/auth/logout'&&method==='POST'){presence.leave(a.id);db.prepare('DELETE FROM sessions WHERE hash=?').run(a.key);return reply(200,{ok:true});}
+ if(path==='/auth/logout'&&method==='POST'){if(a.character)presence.leave(a.character);db.prepare('DELETE FROM sessions WHERE hash=?').run(a.key);return reply(200,{ok:true});}
  if(path==='/auth/recovery-code'&&method==='POST'){rate('security:'+a.id,5,300000);const p=await body(req),r=db.prepare('SELECT password FROM accounts WHERE id=?').get(a.id);if(!validPassword(p.password)||!await matches(p.password,r))fail(403,'Senha atual inválida.');const code=atomic(()=>{if(db.prepare('SELECT password FROM accounts WHERE id=?').get(a.id)?.password!==r.password||!db.prepare('SELECT hash FROM sessions WHERE hash=? AND expires>?').get(a.key,Date.now()))fail(401,'Sessão expirada.');return newRecovery(a.id);});return reply(200,{recoveryCode:code});}
  if(path==='/auth/change-password'&&method==='POST'){rate('security:'+a.id,5,300000);const p=await body(req),r=db.prepare('SELECT password FROM accounts WHERE id=?').get(a.id);if(!validPassword(p.password)||!validPassword(p.newPassword)||!await matches(p.password,r))fail(403,'Senha atual inválida ou nova senha fora dos requisitos.');const pass=await password(p.newPassword);atomic(()=>{if(!db.prepare('SELECT hash FROM sessions WHERE hash=? AND expires>?').get(a.key,Date.now())||db.prepare('UPDATE accounts SET password=? WHERE id=? AND password=?').run(pass,a.id,r.password).changes!==1)fail(401,'Sessão expirada.');db.prepare('DELETE FROM sessions WHERE account=?').run(a.id);db.prepare('DELETE FROM recovery_codes WHERE account=?').run(a.id);});return reply(200,{ok:true});}
- if(path==='/craft-quote'&&method==='GET'){
-  const p=url.searchParams;
-  const grades=Object.fromEntries(['mob','mining','wood','herb'].map(k=>[k,Number(p.get(k)??0)]));
-  return reply(200,g.craftQuote(a.id,{zone:Number(p.get('zone')??NaN),slot:p.get('slot'),kind:p.get('kind'),baseId:p.get('baseId'),grades}));
+ if(path==='/roster'&&method==='GET')return reply(200,{roster:g.roster(a.id),selected:a.character});
+ if(path==='/character/select'&&method==='POST'){
+  const p=await body(req),cid=typeof p.id==='string'?p.id:'';
+  if(!g.owned(a.id,cid))fail(404,'Personagem inválido.');
+  setSessionCharacter(a,cid);
+  return reply(200,g.state(cid));
  }
- if(path==='/state'&&method==='GET')return reply(200,g.state(a.id,url.searchParams.get('compact')==='1'));
+ if(path==='/character/deselect'&&method==='POST'){clearSessionCharacter(a);return reply(200,{ok:true,roster:g.roster(a.id)});}
+ if(path==='/character'&&method==='DELETE'){
+  const p=await body(req),cid=typeof p.id==='string'?p.id:'';
+  if(a.character===cid)clearSessionCharacter(a);
+  return reply(200,g.remove(a.id,cid));
+ }
+ if(path==='/craft-quote'&&method==='GET'){
+  const cid=requireCharacter(a),p=url.searchParams;
+  const grades=Object.fromEntries(['mob','mining','wood','herb'].map(k=>[k,Number(p.get(k)??0)]));
+  return reply(200,g.craftQuote(cid,{zone:Number(p.get('zone')??NaN),slot:p.get('slot'),kind:p.get('kind'),baseId:p.get('baseId'),grades}));
+ }
+ if(path==='/state'&&method==='GET'){
+  if(!a.character||!g.owned(a.id,a.character)){
+   if(a.character)db.prepare('UPDATE sessions SET character=NULL WHERE hash=?').run(a.key);
+   return reply(200,{character:null,roster:g.roster(a.id)});
+  }
+  return reply(200,g.state(a.character,url.searchParams.get('compact')==='1'));
+ }
  if(path==='/character'&&method==='POST'){const p=await body(req);return reply(201,g.create(a.id,p.name,p.cls,p.gender));}
- if(path==='/action'&&method==='POST'){rate('actions:'+a.id,60,60000);const result=g.action(a.id,await body(req));if(result?.character?.activity)presence.leave(a.id);return reply(200,result);}
- if(path==='/presence'&&method==='GET'){rate('presence:'+a.id,30,10000);return reply(200,{players:presence.list(a.id)});}
+ if(path==='/action'&&method==='POST'){const cid=requireCharacter(a);rate('actions:'+a.id,60,60000);const result=g.action(cid,await body(req));if(result?.character?.activity)presence.leave(cid);return reply(200,result);}
+ if(path==='/presence'&&method==='GET'){const cid=requireCharacter(a);rate('presence:'+a.id,30,10000);return reply(200,{players:presence.list(cid)});}
  if(path==='/presence'&&method==='POST'){
+  const cid=requireCharacter(a);
   rate('presence:'+a.id,12,2000);
-  const p=await body(req),row=db.prepare('SELECT name,cls,level,data FROM characters WHERE account=?').get(a.id);
-  if(!row?.name)fail(409,'Crie seu personagem.');
-  if(p.leave===true){presence.leave(a.id);return reply(200,{players:presence.list(a.id)});}
+  const p=await body(req),row=db.prepare('SELECT name,cls,level,data FROM characters WHERE id=? AND account=?').get(cid,a.id);
+  if(!row?.name)fail(409,'Selecione um personagem.');
+  if(p.leave===true){presence.leave(cid);return reply(200,{players:presence.list(cid)});}
   let activity=null,title=null,gender='m';
   try{const s=combat.normalize(JSON.parse(row.data));activity=s.activity;title=earnedTitle(s);gender=s.gender;}catch{fail(500,'Estado inválido.');}
-  if(activity){presence.leave(a.id);return reply(200,{players:[]});}
-  const self=presence.upsert(a.id,{name:row.name,cls:row.cls,level:row.level,gender,title:title?{name:title.name,rarity:title.rarity}:null},{x:p.x,y:p.y,facingLeft:p.facingLeft===true});
+  if(activity){presence.leave(cid);return reply(200,{players:[]});}
+  const self=presence.upsert(cid,{name:row.name,cls:row.cls,level:row.level,gender,title:title?{name:title.name,rarity:title.rarity}:null},{x:p.x,y:p.y,facingLeft:p.facingLeft===true});
   if(!self)fail(400,'Posição inválida.');
-  return reply(200,{players:presence.list(a.id)});
+  return reply(200,{players:presence.list(cid)});
  }
  if(path==='/chat'&&method==='GET'){const since=url.searchParams.get('since')??'0';if(!/^\d{1,15}$/.test(since))fail(400,'Parâmetro since inválido.');return reply(200,chat.list(Number(since)));}
- if(path==='/chat'&&method==='POST'){const p=await body(req),who=db.prepare('SELECT name,cls,level,power FROM characters WHERE account=?').get(a.id);if(!who?.name)fail(409,'Crie seu personagem.');if(typeof p.text!=='string'||p.text.length>2000)fail(400,'Mensagem inválida.');if(!chat.sanitize(p.text))fail(400,'Mensagem vazia.');rate('chat:'+a.id,1,2000);const m=chat.pushWorld(who.name,p.text,{cls:who.cls,level:who.level,power:who.power});if(!m)fail(400,'Mensagem vazia.');presence.say(a.id,m.text,m.id);return reply(201,{message:m});}
- if(path==='/market'&&method==='GET')return reply(200,g.market(a.id));
- if(path==='/market'&&method==='POST'){rate('trade:'+a.id,30,60000);return reply(200,g.trade(a.id,await body(req)));}
+ if(path==='/chat'&&method==='POST'){const cid=requireCharacter(a);const p=await body(req),who=db.prepare('SELECT name,cls,level,power FROM characters WHERE id=? AND account=?').get(cid,a.id);if(!who?.name)fail(409,'Selecione um personagem.');if(typeof p.text!=='string'||p.text.length>2000)fail(400,'Mensagem inválida.');if(!chat.sanitize(p.text))fail(400,'Mensagem vazia.');rate('chat:'+a.id,1,2000);const m=chat.pushWorld(who.name,p.text,{cls:who.cls,level:who.level,power:who.power});if(!m)fail(400,'Mensagem vazia.');presence.say(cid,m.text,m.id);return reply(201,{message:m});}
+ if(path==='/market'&&method==='GET')return reply(200,g.market(requireCharacter(a)));
+ if(path==='/market'&&method==='POST'){rate('trade:'+a.id,30,60000);return reply(200,g.trade(requireCharacter(a),await body(req)));}
  if(path==='/ranking'&&method==='GET')return reply(200,g.ranking(url.searchParams.get('category')||'level',Number(url.searchParams.get('page')||0)));
  fail(404,'Rota inexistente.');
  }catch(e){if(!(e instanceof Fault))console.error('Erro interno:',e.code||e.name);if(!res.headersSent)reply(e instanceof Fault?e.status:500,{error:e instanceof Fault?e.message:'Erro interno.'});else res.end();}

@@ -50,7 +50,7 @@ test('item previews keep public attributes; market listing and rare drops announ
   const g = game(db, {clock: () => 100000, random: () => .5});
   db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('a', 'a', 'test', 0); g.create('a', 'Alda', 'war');
   db.prepare("INSERT INTO items(id,owner,name,slot,tier,level,rarity,source,power,data) VALUES('item','a','Espada','weapon',4,41,3,'boss',80,'{\"mods\":{\"damage\":40},\"vocation\":\"war\",\"upgrade\":1,\"refine\":1,\"enchant\":\"fire\",\"awake\":true,\"corrupt\":\"ward\",\"sockets\":1,\"runes\":[],\"materialQuality\":2}')").run();
-  db.prepare('UPDATE characters SET gold=100 WHERE account=?').run('a');
+  db.prepare('UPDATE characters SET gold=100 WHERE id=?').run('a');
   g.trade('a', {action: 'list', itemId: 'item', price: 5000});
   const [m] = chat.list(0).messages;
   assert.equal(m.channel, 'market');

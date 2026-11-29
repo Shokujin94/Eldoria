@@ -6,46 +6,114 @@ import * as combat from './combat.mjs';
 import * as equipment from './equipment.mjs';
 import * as chat from './chat.mjs';
 import {subclassBonuses,subclassCards,subclassBonusLines} from './subclasses.mjs';
-export {subclassCards,subclassBonusLines,subclassBonuses};
-export const titles=Object.freeze([["survive","O Sobrevivente","Derrote 100 inimigos","kills",100,0,"vit",1],["hunter","Caçador da Penumbra","Derrote 1000 inimigos","kills",1000,1,"dex",1],["crypt","Algoz dos Profanados","Conclua 30 dungeons","dungeons",30,2,"str",2],["abyss","Arauto do Abismo","Derrote 100 chefes regionais","bosses",100,3,"int",2],["faith","Aquele que Desafiou os Deuses","Conclua 300 dungeons","dungeons",300,4,"wis",3],["artisan","Mestre dos Ofícios","Colete 1500 recursos","gather",1500,2,"vit",2],
-["phoenix","Fênix de Vespera","Seja derrotado 25 vezes e retorne à cidade","deaths",25,0,"vit",1,{potions:{hp1:10,mp1:10}}],
-["veteran","Veterano da Vigília","Alcance o nível 30","level",30,1,"vit",1,{gold:400,potions:{hp2:3}}],
-["scholar","Discípulo das Artes","Alcance maestria de habilidade 25","skill",25,1,"int",1,{gold:300,potions:{mp2:5}}],
-["vein","Veio de Prata","Alcance Mineração nível 15","miningLevel",15,1,"str",1,{materials:{"mining:0:0":20}}],
-["grove","Mão de Cerne","Alcance Lenhador nível 15","woodLevel",15,1,"dex",1,{materials:{"wood:0:0":20}}],
-["dew","Colhedor de Orvalho","Alcance Herbalismo nível 15","herbLevel",15,1,"wis",1,{potions:{hp1:5},materials:{"herb:0:0":20}}],
-["smith","Mão da Forja","Conclua 25 fabricações com sucesso","craftSuccess",25,1,"str",1,{gold:500,materials:{"mining:0:0":10}}],
-["explorer","Desbravador de Regiões","Derrote o chefe regional de 5 regiões diferentes","zonesBossed",5,2,"int",2,{gold:1200}],
-["lorekeeper","Guardião do Bestiário","Registre 25 criaturas diferentes no bestiário","bestiaryKinds",25,2,"wis",1,{gold:600,potions:{mp2:5}}],
-["reaper","Ceifador de Eras","Derrote 5000 inimigos","kills",5000,3,"str",2,{gold:2500,potions:{hp2:5}}],
-["anvil","Mestre da Bigorna","Alcance fabricação nível 30","craftLevel",30,3,"vit",2,{gold:2000,materials:{"mining:1:0":5,"wood:1:0":5,"herb:1:0":5}}],
-["paragon","Paragão de Nethar","Alcance o nível 60","level",60,3,"wis",2,{gold:3000,potions:{hp3:3,mp3:3}}],
-["tower","Escalador da Torre","Conclua o andar 10 da Torre","towerRecord",10,3,"dex",2,{gold:1500,potions:{might:2}}],
-["novice","Iniciante da Vigília","Alcance o nível 10","level",10,0,"vit",1,{gold:150}],
-["adept","Adepto de Nethar","Alcance o nível 50","level",50,2,"str",2,{gold:1500,potions:{hp2:5}}],
-["ascendant","Ascendente","Alcance o nível 75","level",75,3,"int",2,{gold:4000,potions:{hp3:2,mp3:2}}],
-["capstone","Última Vigília","Alcance o nível 100","level",100,4,"wis",3,{gold:10000,potions:{might:3}}],
-["skilled","Mão Firme","Alcance maestria de habilidade 50","skill",50,2,"dex",2,{gold:900}],
-["virtuoso","Virtuose de Combate","Alcance maestria de habilidade 80","skill",80,3,"dex",2,{gold:2200}],
-["pickaxe","Picareta de Bronze","Alcance Mineração nível 5","miningLevel",5,0,"str",1,{materials:{"mining:0:0":10}}],
-["axehand","Machado Verde","Alcance Lenhador nível 5","woodLevel",5,0,"dex",1,{materials:{"wood:0:0":10}}],
-["herbal","Sacola de Ervas","Alcance Herbalismo nível 5","herbLevel",5,0,"wis",1,{materials:{"herb:0:0":10}}],
-["deepvein","Veio Profundo","Alcance Mineração nível 30","miningLevel",30,2,"str",2,{gold:800,materials:{"mining:1:0":8}}],
-["oldgrowth","Bosque Antigo","Alcance Lenhador nível 30","woodLevel",30,2,"dex",2,{gold:800,materials:{"wood:1:0":8}}],
-["apothecary","Boticário de Campo","Alcance Herbalismo nível 30","herbLevel",30,2,"wis",2,{gold:800,materials:{"herb:1:0":8}}],
-["harvester","Ceifeiro Incansável","Colete 5000 recursos","gather",5000,3,"vit",2,{gold:2500}],
-["apprentice","Aprendiz da Forja","Conclua 5 fabricações com sucesso","craftSuccess",5,0,"str",1,{gold:120}],
-["craftsman","Artesão de Vespera","Conclua 100 fabricações com sucesso","craftSuccess",100,2,"str",2,{gold:1800}],
-["grandforge","Grão-Forjador","Alcance fabricação nível 50","craftLevel",50,3,"vit",2,{gold:3500}],
-["delver","Primeira Câmara","Conclua 5 dungeons","dungeons",5,0,"str",1,{gold:200}],
-["raider","Assaltante de Criptas","Conclua 75 dungeons","dungeons",75,2,"dex",2,{gold:2000}],
-["slayer","Caçador de Chefes","Derrote 10 chefes regionais","bosses",10,1,"int",1,{gold:500}],
-["overlord","Senhor das Relíquias","Derrote 40 chefes regionais","bosses",40,2,"int",2,{gold:1600}],
-["spire","Torre Ascendente","Conclua o andar 25 da Torre","towerRecord",25,4,"dex",3,{gold:5000,potions:{might:3}}],
-["cartographer","Cartógrafo das Trevas","Derrote o chefe de 8 regiões diferentes","zonesBossed",8,3,"wis",2,{gold:2800}]].map(([id,name,desc,metric,goal,rarity,attribute,bonus,reward])=>Object.freeze({id,name,desc,metric,goal,rarity,attribute,bonus,...(reward?{reward:Object.freeze(reward)}:{})})));
+import {ensureMultiCharacterSchema,MAX_CHARACTERS} from './multi-char-migrate.mjs';
+export {subclassCards,subclassBonusLines,subclassBonuses,MAX_CHARACTERS};
+export const titleCatLabels=Object.freeze({level:'Nível',profession:'Profissão',gather:'Coleta',dungeon:'Dungeon',boss:'Boss',craft:'Craft',power:'Combate'});
+const titleCatByMetric=Object.freeze({
+ level:'level',skill:'level',deaths:'level',
+ miningLevel:'profession',woodLevel:'profession',herbLevel:'profession',profMin:'profession',
+ gather:'gather',miningGather:'gather',woodGather:'gather',herbGather:'gather',
+ dungeons:'dungeon',towerRecord:'dungeon',
+ bosses:'boss',zonesBossed:'boss',
+ craftSuccess:'craft',craftLevel:'craft',
+ kills:'power',bestiaryKinds:'power'
+});
+export const titles=Object.freeze([
+ /* Combate */
+ ["survive","O Sobrevivente","Derrote 100 inimigos","kills",100,0,"vit",1,{gold:100}],
+ ["hunter","Caçador da Penumbra","Derrote 1000 inimigos","kills",1000,1,"dex",1,{gold:500}],
+ ["reaper","Ceifador de Eras","Derrote 5000 inimigos","kills",5000,3,"str",2,{gold:2500,potions:{hp2:5}}],
+ ["warmonger","Senhor da Matança","Derrote 15000 inimigos","kills",15000,4,"str",3,{gold:6000,potions:{might:2}}],
+ ["lorekeeper","Guardião do Bestiário","Registre 25 criaturas diferentes no bestiário","bestiaryKinds",25,2,"wis",1,{gold:600,potions:{mp2:5}}],
+ ["bestiarist","Arquivista Vivo","Registre 50 criaturas no bestiário","bestiaryKinds",50,3,"wis",2,{gold:2200,potions:{mp3:2}}],
+ ["phoenix","Fênix de Vespera","Seja derrotado 25 vezes e retorne à cidade","deaths",25,0,"vit",1,{gold:80,potions:{hp1:10,mp1:10}}],
+ /* Nível */
+ ["novice","Iniciante da Vigília","Alcance o nível 10","level",10,0,"vit",1,{gold:150}],
+ ["scout","Explorador de Nethar","Alcance o nível 20","level",20,0,"dex",1,{gold:250}],
+ ["veteran","Veterano da Vigília","Alcance o nível 30","level",30,1,"vit",1,{gold:400,potions:{hp2:3}}],
+ ["seasoned","Veterano Temperado","Alcance o nível 40","level",40,1,"str",1,{gold:800}],
+ ["adept","Adepto de Nethar","Alcance o nível 50","level",50,2,"str",2,{gold:1500,potions:{hp2:5}}],
+ ["paragon","Paragão de Nethar","Alcance o nível 60","level",60,3,"wis",2,{gold:3000,potions:{hp3:3,mp3:3}}],
+ ["ascendant","Ascendente","Alcance o nível 75","level",75,3,"int",2,{gold:4000,potions:{hp3:2,mp3:2}}],
+ ["nearpeak","Quase no Cume","Alcance o nível 90","level",90,4,"vit",2,{gold:7000,potions:{might:2}}],
+ ["capstone","Última Vigília","Alcance o nível 100","level",100,4,"wis",3,{gold:10000,potions:{might:3}}],
+ ["scholar","Discípulo das Artes","Alcance maestria de habilidade 25","skill",25,1,"int",1,{gold:300,potions:{mp2:5}}],
+ ["skilled","Mão Firme","Alcance maestria de habilidade 50","skill",50,2,"dex",2,{gold:900}],
+ ["virtuoso","Virtuose de Combate","Alcance maestria de habilidade 80","skill",80,3,"dex",2,{gold:2200}],
+ ["legendskill","Lenda das Artes","Alcance maestria de habilidade 100","skill",100,4,"int",3,{gold:5000}],
+ /* Profissão */
+ ["pickaxe","Picareta de Bronze","Alcance Mineração nível 5","miningLevel",5,0,"str",1,{gold:80,materials:{"mining:0:0":10}}],
+ ["axehand","Machado Verde","Alcance Lenhador nível 5","woodLevel",5,0,"dex",1,{gold:80,materials:{"wood:0:0":10}}],
+ ["herbal","Sacola de Ervas","Alcance Herbalismo nível 5","herbLevel",5,0,"wis",1,{gold:80,materials:{"herb:0:0":10}}],
+ ["vein","Veio de Prata","Alcance Mineração nível 15","miningLevel",15,1,"str",1,{gold:250,materials:{"mining:0:0":20}}],
+ ["grove","Mão de Cerne","Alcance Lenhador nível 15","woodLevel",15,1,"dex",1,{gold:250,materials:{"wood:0:0":20}}],
+ ["dew","Colhedor de Orvalho","Alcance Herbalismo nível 15","herbLevel",15,1,"wis",1,{gold:250,potions:{hp1:5},materials:{"herb:0:0":20}}],
+ ["deepvein","Veio Profundo","Alcance Mineração nível 30","miningLevel",30,2,"str",2,{gold:800,materials:{"mining:1:0":8}}],
+ ["oldgrowth","Bosque Antigo","Alcance Lenhador nível 30","woodLevel",30,2,"dex",2,{gold:800,materials:{"wood:1:0":8}}],
+ ["apothecary","Boticário de Campo","Alcance Herbalismo nível 30","herbLevel",30,2,"wis",2,{gold:800,materials:{"herb:1:0":8}}],
+ ["orelord","Senhor das Veias","Alcance Mineração nível 45","miningLevel",45,3,"str",2,{gold:2000,materials:{"mining:2:0":6}}],
+ ["timberlord","Senhor do Cerne","Alcance Lenhador nível 45","woodLevel",45,3,"dex",2,{gold:2000,materials:{"wood:2:0":6}}],
+ ["herblord","Senhor das Ervas","Alcance Herbalismo nível 45","herbLevel",45,3,"wis",2,{gold:2000,materials:{"herb:2:0":6}}],
+ ["minepeak","Pico Mineral","Alcance Mineração nível 60","miningLevel",60,4,"str",3,{gold:4000}],
+ ["woodpeak","Copa Eterna","Alcance Lenhador nível 60","woodLevel",60,4,"dex",3,{gold:4000}],
+ ["herbpeak","Flor do Eclipse","Alcance Herbalismo nível 60","herbLevel",60,4,"wis",3,{gold:4000}],
+ ["trifecta","Tríade dos Ofícios","Alcance nível 20 nas três profissões","profMin",20,2,"vit",2,{gold:1500}],
+ ["guildmaster","Mestre de Guilda","Alcance nível 40 nas três profissões","profMin",40,4,"vit",3,{gold:5000}],
+ /* Coleta */
+ ["gleaner","Catador de Vespera","Colete 100 recursos","gather",100,0,"vit",1,{gold:100}],
+ ["forager","Forrageador","Colete 500 recursos","gather",500,1,"dex",1,{gold:350}],
+ ["artisan","Mestre dos Ofícios","Colete 1500 recursos","gather",1500,2,"vit",2,{gold:1000}],
+ ["harvester","Ceifeiro Incansável","Colete 5000 recursos","gather",5000,3,"vit",2,{gold:2500}],
+ ["caravan","Caravana Cheia","Colete 10000 recursos","gather",10000,3,"str",2,{gold:4500}],
+ ["empire","Império da Colheita","Colete 25000 recursos","gather",25000,4,"vit",3,{gold:9000}],
+ ["orehaul","Carregador de Minério","Colete 2000 minérios","miningGather",2000,2,"str",2,{gold:1200,materials:{"mining:1:0":5}}],
+ ["timberhaul","Carregador de Madeira","Colete 2000 madeiras","woodGather",2000,2,"dex",2,{gold:1200,materials:{"wood:1:0":5}}],
+ ["herbhaul","Carregador de Ervas","Colete 2000 ervas","herbGather",2000,2,"wis",2,{gold:1200,materials:{"herb:1:0":5}}],
+ /* Dungeon */
+ ["delver","Primeira Câmara","Conclua 5 dungeons","dungeons",5,0,"str",1,{gold:200}],
+ ["cryptwalk","Andarilho das Criptas","Conclua 15 dungeons","dungeons",15,1,"dex",1,{gold:450}],
+ ["crypt","Algoz dos Profanados","Conclua 30 dungeons","dungeons",30,2,"str",2,{gold:800}],
+ ["delve50","Quebrador de Selos","Conclua 50 dungeons","dungeons",50,2,"vit",2,{gold:1400}],
+ ["raider","Assaltante de Criptas","Conclua 75 dungeons","dungeons",75,2,"dex",2,{gold:2000}],
+ ["delve150","Senhor das Câmaras","Conclua 150 dungeons","dungeons",150,3,"str",2,{gold:3500}],
+ ["faith","Aquele que Desafiou os Deuses","Conclua 300 dungeons","dungeons",300,4,"wis",3,{gold:5000}],
+ ["tower5","Primeiro Andar","Conclua o andar 5 da Torre","towerRecord",5,1,"dex",1,{gold:400}],
+ ["tower","Escalador da Torre","Conclua o andar 10 da Torre","towerRecord",10,3,"dex",2,{gold:1500,potions:{might:2}}],
+ ["tower15","Torre do Eclipse","Conclua o andar 15 da Torre","towerRecord",15,3,"int",2,{gold:2800}],
+ ["spire","Torre Ascendente","Conclua o andar 25 da Torre","towerRecord",25,4,"dex",3,{gold:5000,potions:{might:3}}],
+ /* Boss */
+ ["firstblood","Primeiro Sangue","Derrote 1 chefe regional","bosses",1,0,"int",1,{gold:120}],
+ ["slayer","Caçador de Chefes","Derrote 10 chefes regionais","bosses",10,1,"int",1,{gold:500}],
+ ["boss25","Caçador Persistente","Derrote 25 chefes regionais","bosses",25,2,"str",2,{gold:1000}],
+ ["overlord","Senhor das Relíquias","Derrote 40 chefes regionais","bosses",40,2,"int",2,{gold:1600}],
+ ["abyss","Arauto do Abismo","Derrote 100 chefes regionais","bosses",100,3,"int",2,{gold:2000}],
+ ["boss200","Ceifador de Tronos","Derrote 200 chefes regionais","bosses",200,4,"str",3,{gold:5500,potions:{might:2}}],
+ ["zones3","Três Domínios","Derrote o chefe de 3 regiões diferentes","zonesBossed",3,1,"wis",1,{gold:600}],
+ ["explorer","Desbravador de Regiões","Derrote o chefe regional de 5 regiões diferentes","zonesBossed",5,2,"int",2,{gold:1200}],
+ ["cartographer","Cartógrafo das Trevas","Derrote o chefe de 8 regiões diferentes","zonesBossed",8,3,"wis",2,{gold:2800}],
+ ["worldslayer","Caçador do Atlas","Derrote o chefe das 10 regiões","zonesBossed",10,4,"wis",3,{gold:7000,potions:{might:3}}],
+ /* Craft */
+ ["apprentice","Aprendiz da Forja","Conclua 5 fabricações com sucesso","craftSuccess",5,0,"str",1,{gold:120}],
+ ["smith","Mão da Forja","Conclua 25 fabricações com sucesso","craftSuccess",25,1,"str",1,{gold:500,materials:{"mining:0:0":10}}],
+ ["smith50","Forjador Constante","Conclua 50 fabricações com sucesso","craftSuccess",50,2,"dex",1,{gold:1000}],
+ ["craftsman","Artesão de Vespera","Conclua 100 fabricações com sucesso","craftSuccess",100,2,"str",2,{gold:1800}],
+ ["smith250","Bigorna Incansável","Conclua 250 fabricações com sucesso","craftSuccess",250,3,"str",2,{gold:3200}],
+ ["smith500","Lenda da Forja","Conclua 500 fabricações com sucesso","craftSuccess",500,4,"vit",3,{gold:7000}],
+ ["forge10","Fogo Inicial","Alcance fabricação nível 10","craftLevel",10,0,"str",1,{gold:200}],
+ ["forge20","Brasa Firme","Alcance fabricação nível 20","craftLevel",20,1,"dex",1,{gold:500}],
+ ["anvil","Mestre da Bigorna","Alcance fabricação nível 30","craftLevel",30,3,"vit",2,{gold:2000,materials:{"mining:1:0":5,"wood:1:0":5,"herb:1:0":5}}],
+ ["forge40","Fornalha Rubra","Alcance fabricação nível 40","craftLevel",40,3,"str",2,{gold:2800}],
+ ["grandforge","Grão-Forjador","Alcance fabricação nível 50","craftLevel",50,3,"vit",2,{gold:3500}],
+ ["forge60","Mestre do Metal Vivo","Alcance fabricação nível 60","craftLevel",60,4,"str",3,{gold:6000}]
+].map(([id,name,desc,metric,goal,rarity,attribute,bonus,reward])=>{
+ const cat=titleCatByMetric[metric]||'power';
+ return Object.freeze({id,name,desc,metric,goal,rarity,attribute,bonus,cat,catLabel:titleCatLabels[cat],...(reward?{reward:Object.freeze(reward)}:{})});
+}));
 const titleMetrics={
  gather:s=>Object.values(s.prof||{}).reduce((a,p)=>a+(p.total||0),0),
+ miningGather:s=>s.prof?.mining?.total||0,woodGather:s=>s.prof?.wood?.total||0,herbGather:s=>s.prof?.herb?.total||0,
  miningLevel:s=>s.prof?.mining?.level||0,woodLevel:s=>s.prof?.wood?.level||0,herbLevel:s=>s.prof?.herb?.level||0,
+ profMin:s=>Math.min(...['mining','wood','herb'].map(k=>s.prof?.[k]?.level||0)),
  craftSuccess:s=>s.craft?.success||0,craftLevel:s=>s.craft?.level||0,
  zonesBossed:s=>(s.zoneBosses||[]).filter(n=>n>0).length,
  bestiaryKinds:s=>Object.keys(s.bestiary||{}).length
@@ -105,16 +173,9 @@ export function quote(i,price){if(!integer(price,2,MAX))fail('Preço inválido.'
 export function schema(db){db.exec(`PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;
 CREATE TABLE IF NOT EXISTS accounts(id TEXT PRIMARY KEY,username TEXT UNIQUE NOT NULL,password TEXT NOT NULL,created INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY,account TEXT NOT NULL REFERENCES accounts(id),expires INTEGER NOT NULL);
-CREATE TABLE IF NOT EXISTS characters(account TEXT PRIMARY KEY REFERENCES accounts(id),name TEXT NOT NULL,namekey TEXT UNIQUE NOT NULL,cls TEXT NOT NULL,gold INTEGER NOT NULL DEFAULT 0 CHECK(gold BETWEEN 0 AND 1000000000),data TEXT NOT NULL,level INTEGER NOT NULL DEFAULT 1,xp INTEGER NOT NULL DEFAULT 0,power INTEGER NOT NULL DEFAULT 10,mining INTEGER NOT NULL DEFAULT 1,wood INTEGER NOT NULL DEFAULT 1,herb INTEGER NOT NULL DEFAULT 1,craft INTEGER NOT NULL DEFAULT 1,collected INTEGER NOT NULL DEFAULT 0,mined INTEGER NOT NULL DEFAULT 0,logged INTEGER NOT NULL DEFAULT 0,herbs INTEGER NOT NULL DEFAULT 0,updated INTEGER NOT NULL);
-CREATE TABLE IF NOT EXISTS items(id TEXT PRIMARY KEY,owner TEXT NOT NULL REFERENCES characters(account),name TEXT NOT NULL,slot TEXT NOT NULL,tier INTEGER NOT NULL CHECK(tier BETWEEN 0 AND 9),level INTEGER NOT NULL CHECK(level BETWEEN 1 AND 100),rarity INTEGER NOT NULL CHECK(rarity BETWEEN 0 AND 4),source TEXT NOT NULL CHECK(source IN ('hunt','craft','dungeon','boss')),power INTEGER NOT NULL,data TEXT NOT NULL,starter INTEGER NOT NULL DEFAULT 0,equipped INTEGER NOT NULL DEFAULT 0,escrow INTEGER NOT NULL DEFAULT 0,spent INTEGER NOT NULL DEFAULT 0,CHECK(equipped+escrow+spent<=1));
-CREATE UNIQUE INDEX IF NOT EXISTS one_equipped_slot ON items(owner,slot) WHERE equipped=1;
-CREATE TABLE IF NOT EXISTS listings(id TEXT PRIMARY KEY,item TEXT NOT NULL REFERENCES items(id),seller TEXT NOT NULL REFERENCES characters(account),price INTEGER NOT NULL,bps INTEGER NOT NULL,burn INTEGER NOT NULL,status TEXT NOT NULL CHECK(status IN ('open','sold','cancelled')),buyer TEXT REFERENCES characters(account),created INTEGER NOT NULL,closed INTEGER);
-CREATE UNIQUE INDEX IF NOT EXISTS one_open ON listings(item) WHERE status='open';
-CREATE INDEX IF NOT EXISTS items_owner_live ON items(owner) WHERE spent=0;
-CREATE INDEX IF NOT EXISTS listings_status_created ON listings(status,created DESC);
-CREATE INDEX IF NOT EXISTS active_characters ON characters(account) WHERE json_extract(data,'$.activity') IS NOT NULL;
-CREATE TABLE IF NOT EXISTS ledger(id TEXT PRIMARY KEY,listing TEXT UNIQUE NOT NULL REFERENCES listings(id),buyer TEXT NOT NULL,seller TEXT NOT NULL,price INTEGER NOT NULL,burn INTEGER NOT NULL,net INTEGER NOT NULL,created INTEGER NOT NULL,CHECK(price=burn+net));
+CREATE TABLE IF NOT EXISTS ledger(id TEXT PRIMARY KEY,listing TEXT UNIQUE NOT NULL,buyer TEXT NOT NULL,seller TEXT NOT NULL,price INTEGER NOT NULL,burn INTEGER NOT NULL,net INTEGER NOT NULL,created INTEGER NOT NULL,CHECK(price=burn+net));
 `);
+ ensureMultiCharacterSchema(db);
  if(!db.prepare('PRAGMA table_info(listings)').all().some(column=>column.name==='listing_fee')){
   db.exec('ALTER TABLE listings ADD COLUMN listing_fee INTEGER NOT NULL DEFAULT 0 CHECK(listing_fee BETWEEN 0 AND 100)');
  }
@@ -142,15 +203,16 @@ function merchantRestriction(item,refs){
 }
 const merchantEligible=(item,refs)=>merchantRestriction(item,refs)===null;
 export function game(db,{clock=Date.now,random=rng}={}){
- const row=id=>db.prepare('SELECT * FROM characters WHERE account=?').get(id);
+ const row=id=>db.prepare('SELECT * FROM characters WHERE id=?').get(id);
+ const owned=(accountId,characterId)=>{const r=row(characterId);return r&&r.account===accountId?r:null;};
  const get=id=>{const r=row(id);if(!r)fail('Crie seu personagem.',409);return {r,s:combat.normalize(JSON.parse(r.data))};};
  const items=id=>db.prepare("SELECT * FROM items WHERE owner=? AND spent=0 AND coalesce(json_extract(data,'$.vault'),0)=0 ORDER BY equipped DESC,level DESC,id").all(id).map(i=>({...i,data:JSON.parse(i.data)}));
  const equippedItems=id=>db.prepare('SELECT * FROM items WHERE owner=? AND equipped=1 AND spent=0').all(id).map(i=>({...i,data:JSON.parse(i.data)}));
  const lootItem=db.prepare('SELECT * FROM items WHERE id=? AND owner=? AND spent=0');
  const count=id=>db.prepare("SELECT count(*) n FROM items WHERE owner=? AND spent=0 AND coalesce(json_extract(data,'$.vault'),0)=0").get(id).n;
  const vault=id=>db.prepare("SELECT * FROM items WHERE owner=? AND spent=0 AND json_extract(data,'$.vault')=1 ORDER BY level DESC,id").all(id).map(i=>({...i,data:JSON.parse(i.data)}));
- const credit=(id,n)=>db.prepare('UPDATE characters SET gold=min(?,gold+?) WHERE account=?').run(MAX,n,id);
- const debit=(id,n)=>{if(db.prepare('UPDATE characters SET gold=gold-? WHERE account=? AND gold>=?').run(n,id,n).changes!==1)fail('Ouro insuficiente.',409);};
+ const credit=(id,n)=>db.prepare('UPDATE characters SET gold=min(?,gold+?) WHERE id=?').run(MAX,n,id);
+ const debit=(id,n)=>{if(db.prepare('UPDATE characters SET gold=gold-? WHERE id=? AND gold>=?').run(n,id,n).changes!==1)fail('Ouro insuficiente.',409);};
  function issue(id,slot,z,index,rarity,source,starter=false,equipped=false,chosenLevel=null,materialQuality=null){
   const r=row(id),quality=Math.floor(random()*4),name=starter?'Arma de aprendiz':equipmentName(slot,z,source,rarity,r.cls,index),uid=randomUUID();
   const meta=starter?{level:1,baseMods:{damage:3},affixes:[],power:null}:content.generate({tier:z,rarity,quality,vocation:r.cls,slot},source,index,random,chosenLevel);
@@ -160,8 +222,44 @@ export function game(db,{clock=Date.now,random=rng}={}){
  }
  function issueRelic(id,z,source){const r=row(id),d=equipment.relicData(z,r.cls),rel=equipment.relics[z],uid=randomUUID(),level=7+10*z,power=content.itemPower45({name:rel.name,slot:rel.slot,baseMods:d.baseMods}),data=equipment.rebuild({name:rel.name,slot:rel.slot,tier:z,rarity:4,data:d});db.prepare('INSERT INTO items(id,owner,name,slot,tier,level,rarity,source,power,data) VALUES(?,?,?,?,?,?,?,?,?,?)').run(uid,id,rel.name,rel.slot,z,level,4,source,power,JSON.stringify(data));return uid;}
  function cp(id,level){return 10*level+equippedItems(id).reduce((n,i)=>n+Math.round(equipment.effectivePower(i)*rarityMult[i.rarity]),0);}
- function persist(id,s){const p=s.prof;db.prepare('UPDATE characters SET data=?,level=?,xp=?,power=?,mining=?,wood=?,herb=?,craft=?,collected=?,mined=?,logged=?,herbs=?,updated=? WHERE account=?').run(JSON.stringify(s),s.level,s.xp,cp(id,s.level),p.mining.level,p.wood.level,p.herb.level,s.craft.level,p.mining.total+p.wood.total+p.herb.total,p.mining.total,p.wood.total,p.herb.total,clock(),id);}
- function create(id,name,cls,gender){return tx(db,()=>{if(row(id))fail('A conta já tem personagem.',409);name=typeof name==='string'?name.trim().normalize('NFC'):'';if(!/^[\p{L}\p{N} _-]{3,24}$/u.test(name)||!Object.hasOwn(vocations,cls))fail('Nome ou vocação inválidos.');gender=gender==null||gender===''?'m':gender;if(gender!=='m'&&gender!=='f')fail('Aparência inválida.');const key=name.toLocaleLowerCase('pt-BR');if(db.prepare('SELECT account FROM characters WHERE namekey=?').get(key))fail('Nome indisponível.',409);const s={level:1,xp:0,hp:100,earlyBalanceApplied:true,earlyVocationLifeApplied:true,kills:0,deaths:0,dungeons:0,bosses:0,skill:1,skillXp:0,attrs:{str:0,dex:0,int:0,vit:0,wis:0},gender,activity:null,last:clock(),materials:{},prof:Object.fromEntries(Object.keys(profs).map(k=>[k,{level:1,xp:0,total:0}])),craft:{level:1,xp:0,success:0,fail:0},lastEvent:'Bem-vindo a Vespera.'};db.prepare('INSERT INTO characters(account,name,namekey,cls,data,updated) VALUES(?,?,?,?,?,?)').run(id,name,key,cls,JSON.stringify(s),clock());issue(id,'weapon',0,0,0,'hunt',true,true);combat.normalize(s);s.hp=stats(id,row(id),s).hp;s.mana=stats(id,row(id),s).mana;persist(id,s);return view(id);});}
+ function persist(id,s){const p=s.prof;db.prepare('UPDATE characters SET data=?,level=?,xp=?,power=?,mining=?,wood=?,herb=?,craft=?,collected=?,mined=?,logged=?,herbs=?,updated=? WHERE id=?').run(JSON.stringify(s),s.level,s.xp,cp(id,s.level),p.mining.level,p.wood.level,p.herb.level,s.craft.level,p.mining.total+p.wood.total+p.herb.total,p.mining.total,p.wood.total,p.herb.total,clock(),id);}
+ function roster(accountId){
+  const rows=db.prepare('SELECT id,slot,name,cls,level,power,data FROM characters WHERE account=? ORDER BY slot').all(accountId);
+  return Array.from({length:MAX_CHARACTERS},(_,slot)=>{
+   const r=rows.find(x=>x.slot===slot);
+   if(!r)return {slot,empty:true};
+   let gender='m';
+   try{gender=JSON.parse(r.data).gender==='f'?'f':'m';}catch{}
+   return {slot,empty:false,id:r.id,name:r.name,cls:r.cls,level:r.level,power:r.power,gender};
+  });
+ }
+ function create(accountId,name,cls,gender){return tx(db,()=>{
+  const existing=db.prepare('SELECT id,slot FROM characters WHERE account=?').all(accountId);
+  if(existing.length>=MAX_CHARACTERS)fail('Limite de '+MAX_CHARACTERS+' personagens por conta.',409);
+  name=typeof name==='string'?name.trim().normalize('NFC'):'';
+  if(!/^[\p{L}\p{N} _-]{3,24}$/u.test(name)||!Object.hasOwn(vocations,cls))fail('Nome ou vocação inválidos.');
+  gender=gender==null||gender===''?'m':gender;if(gender!=='m'&&gender!=='f')fail('Aparência inválida.');
+  const key=name.toLocaleLowerCase('pt-BR');
+  if(db.prepare('SELECT id FROM characters WHERE namekey=?').get(key))fail('Nome indisponível.',409);
+  const used=new Set(existing.map(r=>r.slot));
+  let slot=0;while(used.has(slot)&&slot<MAX_CHARACTERS)slot++;
+  const id=existing.length===0?accountId:randomUUID();
+  const s={level:1,xp:0,hp:100,earlyBalanceApplied:true,earlyVocationLifeApplied:true,kills:0,deaths:0,dungeons:0,bosses:0,skill:1,skillXp:0,attrs:{str:0,dex:0,int:0,vit:0,wis:0},gender,activity:null,last:clock(),materials:{},prof:Object.fromEntries(Object.keys(profs).map(k=>[k,{level:1,xp:0,total:0}])),craft:{level:1,xp:0,success:0,fail:0},lastEvent:'Bem-vindo a Vespera.'};
+  db.prepare('INSERT INTO characters(id,account,slot,name,namekey,cls,data,updated) VALUES(?,?,?,?,?,?,?,?)').run(id,accountId,slot,name,key,cls,JSON.stringify(s),clock());
+  issue(id,'weapon',0,0,0,'hunt',true,true);combat.normalize(s);s.hp=stats(id,row(id),s).hp;s.mana=stats(id,row(id),s).mana;persist(id,s);
+  return {...view(id),roster:roster(accountId)};
+ });}
+ function remove(accountId,characterId){return tx(db,()=>{
+  const r=owned(accountId,characterId);if(!r)fail('Personagem inválido.',404);
+  const s=combat.normalize(JSON.parse(r.data));
+  if(s.activity)fail('Encerre a atividade antes de excluir o personagem.',409);
+  const open=db.prepare("SELECT count(*) n FROM listings WHERE seller=? AND status='open'").get(characterId).n;
+  if(open)fail('Cancele os anúncios abertos antes de excluir.',409);
+  db.prepare('UPDATE sessions SET character=NULL WHERE character=?').run(characterId);
+  db.prepare('DELETE FROM items WHERE owner=?').run(characterId);
+  db.prepare('DELETE FROM characters WHERE id=? AND account=?').run(characterId,accountId);
+  return {ok:true,roster:roster(accountId)};
+ });}
  function activityDamage(cls,level,activity,boss){
   if(boss){
    return ({war:1.10,ranger:level>=13?1.20*1.08:1.20,mage:1.12,cleric:level>=45&&level<80?1.13:1.05,necro:1.14})[cls];
@@ -241,7 +339,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
   s.lastLoot={...details,seq:(s.lastLoot?.seq||0)+1};
   s.recentLoot=[...(s.recentLoot||[]).slice(-31),s.lastLoot];
  }
- function recordDrop(id,s,uid,rarity,relic=false,chance=null){const row=lootItem.get(uid,id);if(!row)return;const i={...row,data:JSON.parse(row.data)};s.collection[i.slot+':'+i.tier+':'+rarity]=true;if(relic)s.collection['relic:'+i.tier]=true;if(relic||rarity>=s.loot.protect){i.data.locked=true;db.prepare('UPDATE items SET data=? WHERE id=? AND owner=?').run(JSON.stringify(i.data),uid,id);}if(i.source!=='craft'&&rarity>=3){const who=db.prepare('SELECT name,cls,level,power FROM characters WHERE account=?').get(id);announce(db,()=>chat.pushLoot(who?.name,chatItemPreview({...i,rarity},{source:i.source}),chatAuthor(who)));}if(i.source!=='craft')queueLoot(s,{name:i.name,slot:i.slot,tier:i.tier,level:i.level,vocation:i.data.vocation,relic:i.data.relic,rarity,value:equipment.npcValue(i),chance});if(s.analyzer){s.analyzer.items++;const a=s.analyzer,value=equipment.npcValue(i);
+ function recordDrop(id,s,uid,rarity,relic=false,chance=null){const row=lootItem.get(uid,id);if(!row)return;const i={...row,data:JSON.parse(row.data)};s.collection[i.slot+':'+i.tier+':'+rarity]=true;if(relic)s.collection['relic:'+i.tier]=true;if(relic||rarity>=s.loot.protect){i.data.locked=true;db.prepare('UPDATE items SET data=? WHERE id=? AND owner=?').run(JSON.stringify(i.data),uid,id);}if(i.source!=='craft'&&rarity>=3){const who=db.prepare('SELECT name,cls,level,power FROM characters WHERE id=?').get(id);announce(db,()=>chat.pushLoot(who?.name,chatItemPreview({...i,rarity},{source:i.source}),chatAuthor(who)));}if(i.source!=='craft')queueLoot(s,{name:i.name,slot:i.slot,tier:i.tier,level:i.level,vocation:i.data.vocation,relic:i.data.relic,rarity,value:equipment.npcValue(i),chance});if(s.analyzer){s.analyzer.items++;const a=s.analyzer,value=equipment.npcValue(i);
   if(a.itemValue!==undefined)a.itemValue+=value;
   if(a.sellableValue!==undefined)a.sellableValue+=value;
   if(a.drops){
@@ -431,7 +529,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
   return {interval:interval/1000,remaining:Math.max(0,interval-elapsed)/1000};
  }
  function pending(s){return !!s.activity&&!s.activity.paused&&clock()-s.last>= (s.activity.mode==='gather'?content.professionInterval(s.prof[s.activity.prof]):1000);}
- function view(id,compact=false){const r=row(id);if(!r)return {character:null};const s=combat.normalize(JSON.parse(r.data)),refs=compact?null:presetRefs(s);return {character:{name:r.name,cls:r.cls,gold:r.gold,power:r.power,...s,enemyAppearance:combat.enemyAppearance(s.activity),gatherXpNeed:Object.fromEntries(Object.entries(s.prof).map(([kind,p])=>[kind,content.professionXpNeed(p)])),gatherCycle:s.activity?.mode==='gather'?gatherCycle(s):null,catchupSeconds:pending(s)?Math.floor(Math.max(0,clock()-s.last)/1000):0,freeAttrs:freeAttrs(s),freeTalents:combat.freeTalents(s),activeTitle:earnedTitle(s),rareEventName:content.rareEvents[s.rareEvent?.k]??null,...(compact?{}:{titles:titleCatalogView(s),potionsCatalog:combat.consumables,potionRecipes:combat.potionRecipes,runeCatalog:equipment.runes,relicCatalog:equipment.relics,creatureCatalog:content.creatureCatalog,bestiaryState:content.bestiaryView(s),affixCatalog:combat.affixCatalog,servantRoles:combat.servantRoles,oathCatalog:combat.oathCatalog(r.cls,s),gatherGates:gates,gatherXP:Object.fromEntries(Object.entries(s.prof).map(([kind,p])=>[kind,gates.map((_,zone)=>craft.gatherXP(p.level,zone))])),professionResources:content.professionResources,materialResources:content.materialResources,professionTalents:content.professionTalents,professionOdds:Object.fromEntries(Object.entries(s.prof).map(([k,p])=>[k,content.professionOdds(p)])),materialQuotes:Object.fromEntries(Object.keys(s.materials).map(k=>[k,content.materialSale(k)])),talentTree:combat.catalog(r.cls,s),subclasses:combat.subclassNames(r.cls),subclassCards:subclassCards(r.cls,s.subclass),professionState:professionState(s),statsWithoutGear:stats(id,r,s,[])}),trialReady:combat.eligibleTrial(s),craftXpNeed:craft.need(s.craft.level),xpNeed:content.xpNeed(s.level),skillXpNeed:content.skillXpNeed(s.skill),stats:stats(id,r,s)},...(compact?{}:{merchantSales:(s.merchant?.sales||[]).flatMap(sale=>{
+ function view(id,compact=false){const r=row(id);if(!r)return {character:null};const s=combat.normalize(JSON.parse(r.data)),refs=compact?null:presetRefs(s);return {character:{id:r.id,slot:r.slot,name:r.name,cls:r.cls,gold:r.gold,power:r.power,...s,enemyAppearance:combat.enemyAppearance(s.activity),gatherXpNeed:Object.fromEntries(Object.entries(s.prof).map(([kind,p])=>[kind,content.professionXpNeed(p)])),gatherCycle:s.activity?.mode==='gather'?gatherCycle(s):null,catchupSeconds:pending(s)?Math.floor(Math.max(0,clock()-s.last)/1000):0,freeAttrs:freeAttrs(s),freeTalents:combat.freeTalents(s),activeTitle:earnedTitle(s),rareEventName:content.rareEvents[s.rareEvent?.k]??null,...(compact?{}:{titles:titleCatalogView(s),potionsCatalog:combat.consumables,potionRecipes:combat.potionRecipes,runeCatalog:equipment.runes,relicCatalog:equipment.relics,creatureCatalog:content.creatureCatalog,bestiaryState:content.bestiaryView(s),affixCatalog:combat.affixCatalog,servantRoles:combat.servantRoles,oathCatalog:combat.oathCatalog(r.cls,s),gatherGates:gates,gatherXP:Object.fromEntries(Object.entries(s.prof).map(([kind,p])=>[kind,gates.map((_,zone)=>craft.gatherXP(p.level,zone))])),professionResources:content.professionResources,materialResources:content.materialResources,professionTalents:content.professionTalents,professionOdds:Object.fromEntries(Object.entries(s.prof).map(([k,p])=>[k,content.professionOdds(p)])),materialQuotes:Object.fromEntries(Object.keys(s.materials).map(k=>[k,content.materialSale(k)])),talentTree:combat.catalog(r.cls,s),subclasses:combat.subclassNames(r.cls),subclassCards:subclassCards(r.cls,s.subclass),professionState:professionState(s),statsWithoutGear:stats(id,r,s,[])}),trialReady:combat.eligibleTrial(s),craftXpNeed:craft.need(s.craft.level),xpNeed:content.xpNeed(s.level),skillXpNeed:content.skillXpNeed(s.skill),stats:stats(id,r,s)},...(compact?{}:{merchantSales:(s.merchant?.sales||[]).flatMap(sale=>{
   const item=db.prepare('SELECT * FROM items WHERE id=? AND owner=? AND spent=1 AND escrow=0').get(sale.id,id);
   return item?[{...item,data:equipment.itemData({...item,data:JSON.parse(item.data)}),npcValue:sale.price}]:[];
  }),vault:vault(id).map(({owner,...i})=>i),items:items(id).map(({owner,...i})=>({...i,craftBaseAvailable:craftBaseAvailable(i,r.cls,refs),merchantSaleAvailable:merchantEligible(i,refs),merchantRestriction:merchantRestriction(i,refs),data:equipment.itemData(i),npcValue:equipment.npcValue(i),upgradeQuote:equipment.upgradeQuote(i),refineQuote:equipment.refineQuote(i),advancedQuotes:Object.fromEntries(['enchant','corrupt','awaken','addSocket','reroll'].map(k=>[k,equipment.advancedQuote(i,k)]))}))})};}
@@ -594,7 +692,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
   if(p.action!=='buy'||l.seller===id||l.price!==p.price)fail('Compra inválida.',409);if(count(id)>=120)fail('Inventário cheio.');if(row(l.seller).gold+l.net>MAX)fail('Carteira do vendedor cheia.');debit(id,l.price);credit(l.seller,l.net);db.prepare('UPDATE items SET owner=?,escrow=0 WHERE id=?').run(id,i.id);db.prepare("UPDATE listings SET status='sold',buyer=?,closed=? WHERE id=?").run(id,clock(),l.id);db.prepare('INSERT INTO ledger VALUES(?,?,?,?,?,?,?,?)').run(randomUUID(),l.id,id,l.seller,l.price,l.burn,l.net,clock());return {ok:true,burn:l.burn,net:l.net};
  });}
  function ranking(category='level',page=0){if(!Object.hasOwn(rankingColumns,category)||!integer(page,0,1000))fail('Ranking inválido.');const col=rankingColumns[category];return {category,page,rows:db.prepare('SELECT name,cls,level,'+col+' AS score FROM characters ORDER BY score DESC, '+(category==='level'?'xp DESC, ':'')+'namekey ASC LIMIT 50 OFFSET ?').all(page*50).map((r,i)=>({rank:page*50+i+1,...r}))};}
- let cursor='';function tickBatch(limit=10,budgetMs=Infinity){const rows=db.prepare("SELECT account FROM characters WHERE account>? AND json_extract(data,'$.activity') IS NOT NULL AND json_extract(data,'$.activity.paused') IS NULL ORDER BY account LIMIT ?").all(cursor,limit),start=performance.now();let processed=0;for(const r of rows){if(processed&&performance.now()-start>=budgetMs)break;tx(db,()=>settle(r.account));cursor=r.account;processed++;}if(processed===rows.length&&rows.length<limit)cursor='';return processed;}
+ let cursor='';function tickBatch(limit=10,budgetMs=Infinity){const rows=db.prepare("SELECT id FROM characters WHERE id>? AND json_extract(data,'$.activity') IS NOT NULL AND json_extract(data,'$.activity.paused') IS NULL ORDER BY id LIMIT ?").all(cursor,limit),start=performance.now();let processed=0;for(const r of rows){if(processed&&performance.now()-start>=budgetMs)break;tx(db,()=>settle(r.id));cursor=r.id;processed++;}if(processed===rows.length&&rows.length<limit)cursor='';return processed;}
  function craftQuote(id,p){
   if(!row(id))fail('Personagem não encontrado.',404);
   const {r,s}=get(id),{zone,slot}=p;
@@ -642,5 +740,5 @@ export function game(db,{clock=Date.now,random=rng}={}){
    craftLevel:s.craft.level,hints:hint
   };
  }
- return {create,state,action,market,trade,ranking,tickBatch,craftQuote};
+ return {create,remove,roster,state,action,market,trade,ranking,tickBatch,craftQuote,owned};
 }

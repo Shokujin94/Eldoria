@@ -594,6 +594,73 @@ body.forge-stage-open .floating65:not(.floating65-stage){
  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px
 }
 
+/* Conquistas 0.47.83 — padrão Forja */
+.achieve82{display:grid;gap:16px;width:100%}
+.achieve82-lead{margin:0;color:var(--px-ash,#a89f93);line-height:1.5;max-width:72ch}
+.achieve82-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 12px}
+.achieve82-stat{
+ display:grid;gap:2px;padding:10px 12px;text-align:center;
+ border:1px solid #3a322c;background:#121018
+}
+.achieve82-stat b{color:var(--px-bone,#e8e7e3);font:700 16px/1.1 system-ui}
+.achieve82-stat small{color:var(--px-ash);font:650 10px/1.2 system-ui;letter-spacing:.04em;text-transform:uppercase}
+.achieve82-stat.tone-gold{border-color:#6a5840}
+.achieve82-stat.tone-gold b{color:#e8d4a8}
+.achieve82-active{
+ display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0;
+ padding:12px 14px;border:1px solid color-mix(in srgb,var(--ach,#d7b775) 55%,#444);
+ border-radius:6px;background:linear-gradient(135deg,color-mix(in srgb,var(--ach,#d7b775) 22%,#1a1612),#121014)
+}
+.achieve82-active.is-empty{border-style:dashed;opacity:.8}
+.achieve82-active b{display:block;font:400 17px/1.2 "DM Serif Display",Georgia,serif;color:#f3e2b0}
+.achieve82-active small{display:block;color:var(--px-ash);margin-top:2px}
+.achieve82-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.achieve82-card{
+ display:grid;gap:10px;padding:14px 16px;align-content:start;
+ border:1px solid color-mix(in srgb,var(--ach,#d7b775) 40%,#3a322c);
+ border-left:3px solid var(--ach,#d7b775);
+ background:
+  linear-gradient(135deg,color-mix(in srgb,var(--ach,#d7b775) 14%,transparent),transparent 46%),
+  linear-gradient(165deg,#1c1916,#100e12);
+ box-shadow:inset 0 1px color-mix(in srgb,var(--ach,#d7b775) 22%,transparent),0 3px 0 #0005
+}
+.achieve82-card.is-earned{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ach,#d7b775) 28%,transparent),0 3px 0 #0005}
+.achieve82-card.is-equipped{
+ background:
+  linear-gradient(120deg,color-mix(in srgb,var(--ach,#d7b775) 22%,transparent),transparent 55%),
+  linear-gradient(165deg,#242018,#121014)
+}
+.achieve82-card-head{display:grid;gap:4px}
+.achieve82-rar{
+ justify-self:start;font:650 10px/1.2 system-ui;letter-spacing:.04em;text-transform:uppercase;
+ color:color-mix(in srgb,var(--ach,#d7b775) 85%,#fff);opacity:.9
+}
+.achieve82-card-head b{font:400 16px/1.2 "DM Serif Display",Georgia,serif;color:#f0e6d0}
+.achieve82-card-head small{color:var(--px-ash);line-height:1.4}
+.achieve82-rewards{display:flex;flex-wrap:wrap;gap:6px}
+.achieve82-chip{
+ display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:4px;
+ border:1px solid #4a4034;background:#16131a;font:650 11px/1.2 system-ui;color:#ddd4c4
+}
+.achieve82-chip.attr{border-color:color-mix(in srgb,var(--ach,#d7b775) 45%,#4a4034);color:#e8d4a8}
+.achieve82-chip.gold{border-color:#6a5840;color:#e8d4a8}
+.achieve82-chip.gold.is-claimed{opacity:.65;text-decoration:line-through}
+.achieve82-meter{display:grid;gap:4px}
+.achieve82-meter progress{width:100%;height:7px;accent-color:var(--ach,#d7b775)}
+.achieve82-meter-meta{display:flex;justify-content:space-between;gap:8px;color:var(--px-ash);font-size:11px}
+.achieve82-card-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.achieve82-status{font:650 11px/1.2 system-ui;color:var(--px-ash)}
+.achieve82-status.is-on{color:#9ed9a4}
+.achieve82-card-foot .forge72-cta{min-height:34px;padding:6px 14px;font-size:12px}
+.achieve82-empty{margin:8px 0;color:var(--px-ash)}
+#win-achieve.floating65-stage .achieve82-grid{gap:14px}
+#win-achieve.floating65-stage .achieve82-card{padding:16px 18px}
+#win-achieve.floating65-stage .forge75-tabs{flex-wrap:wrap;justify-content:center}
+@media(max-width:720px){
+ .achieve82-summary{grid-template-columns:1fr}
+ .achieve82-grid{grid-template-columns:1fr}
+}
+
 /* Consumíveis 0.47.80 — padrão Forja/Rotação */
 .cons79{display:grid;gap:16px;width:100%}
 .cons79-lead{margin:0;color:var(--px-ash,#a89f93);line-height:1.5;max-width:72ch}

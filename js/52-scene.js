@@ -248,6 +248,18 @@ function tone(kind,delay=0){
   note(at,392,392,.04,.55,'sine',.03);
   note(at+.14,523,523,.032,.6,'triangle',.03);
   note(at+.28,659,659,.026,.7,'sine',.03);
+ }else if(kind==='forge-ok'){
+  texture(at,2100,.09,.12);
+  note(at,150,72,.065,.16,'triangle',.006);
+  note(at+.04,392,523,.048,.32,'sine',.018);
+  note(at+.14,523,659,.04,.4,'triangle',.02);
+  note(at+.26,784,880,.03,.55,'sine',.025);
+ }else if(kind==='forge-fail'){
+  texture(at,260,.12,.26);
+  note(at,170,48,.075,.3,'triangle',.008);
+  note(at+.04,210,70,.04,.26,'sine',.012);
+  texture(at+.1,140,.07,.34);
+  note(at+.14,98,36,.045,.42,'sine',.02);
  }else if(kind==='level'){
   [146.83,220,293.66,349.23,440].forEach((pitch,i)=>note(at+i*.12,pitch,pitch,.04,.9,i%2?'sine':'triangle',.035));
  }else{
