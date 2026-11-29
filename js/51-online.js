@@ -1464,7 +1464,7 @@ function paintCraftQueue(){
  host.hidden=false;
  if(empty)empty.hidden=true;
  const rows=craftQueue.slice(0,12).map((job,i)=>'<li><b>'+esc(job.label||'Peça')+'</b><small>#'+(i+1)+'</small></li>').join('');
- host.innerHTML='<header class="forge74-queue-head"><b>Fila de craft</b><span class="px-mono">'+nf(craftQueue.length)+(craftQueueBusy?' · forjando':'')+'</span>'+
+ host.innerHTML='<header class="forge74-queue-head"><span class="px-mono">'+nf(craftQueue.length)+(craftQueueBusy?' · forjando':'')+'</span>'+
   '<button type="button" class="secondary" data-forge-queue-clear '+(craftQueue.length||craftQueueBusy?'':'disabled')+'>Cancelar fila</button></header>'+
   (craftQueueBusy?'<p class="forge74-queue-live">Fabricando agora…</p>':'')+
   (rows?'<ol class="forge74-queue-list">'+rows+(craftQueue.length>12?'<li class="muted">+ '+(craftQueue.length-12)+' na fila</li>':'')+'</ol>':'');
@@ -1584,7 +1584,9 @@ function forgeMaterialsBag(c,limit=40){
  if(!mats.length)return '<p class="muted">Nenhum material na mochila.</p>';
  return '<div class="px-grid forge71-mats">'+mats.map(([k,v])=>{
   const info=materialInfo(k,c);
-  return '<article class="px-card forge71-mat"'+materialTarget(k)+'>'+(info.src?'<img src="'+esc(info.src)+'" alt="" width="32" height="32">':'')+'<div><b>'+esc(info.name)+'</b><small class="px-mono">'+esc(rar[info.grade]||'Troféu')+' · ×'+nf(v)+'</small></div></article>';
+  const grade=Number.isInteger(info.grade)?info.grade:0;
+  const tint=tooltipRarity[grade]||'#b9bec6';
+  return '<article class="px-card forge71-mat rarity61-'+grade+'" style="--rar61:'+tint+'"'+materialTarget(k)+'>'+(info.src?'<img src="'+esc(info.src)+'" alt="" width="32" height="32">':'')+'<div><b>'+esc(info.name)+'</b><small class="px-mono">'+esc(rar[info.grade]||'Troféu')+' · ×'+nf(v)+'</small></div></article>';
  }).join('')+'</div>';
 }
 function forgeCraftForm(c){
@@ -1650,20 +1652,21 @@ function forgeShell(feedback){
   '<div class="forge75-scroll">'+
   '<div class="forge75-pane forge75-grid" data-forge-pane="craft" data-forge-body="craft"'+(tab==='craft'?'':' hidden')+'>'+forgeCraftForm(c)+'</div>'+
   '<div class="forge75-pane" data-forge-pane="stock"'+(tab==='stock'?'':' hidden')+'>'+
-  '<section class="forge75-block forge75-stock"><header class="forge75-block-head"><span class="forge75-tab-ico" aria-hidden="true">🗃</span><div><b>Estoque</b><small>Materiais na mochila</small></div></header>'+forgeMaterialsBag(c,48)+'</section></div>'+
+  '<section class="forge75-block forge75-stock"><header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">🗃</span><div><b>Estoque</b><small>Materiais na mochila</small></div></header>'+forgeMaterialsBag(c,48)+'</section></div>'+
   '<div class="forge75-pane" data-forge-pane="queue"'+(tab==='queue'?'':' hidden')+'>'+
+  '<section class="forge75-block forge75-queue-panel"><header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">☰</span><div><b>Fila</b><small>Crafts enfileirados</small></div></header>'+
   '<section class="forge74-queue forge75-queue" data-forge-queue hidden></section>'+
-  '<p class="forge75-empty muted" data-forge-queue-empty>Nenhum craft na fila. Em Fabricar, use Enfileirar.</p></div>'+
+  '<p class="forge75-empty muted" data-forge-queue-empty>Nenhum craft na fila. Em Fabricar, use Enfileirar.</p></section></div>'+
   '<div class="forge75-pane" data-forge-pane="guide"'+(tab==='guide'?'':' hidden')+'>'+
-  '<section class="forge75-block forge72-mastery"><div class="forge72-mastery-head"><b>Maestria de fabricação</b><span class="px-mono">'+esc(xpLabel)+'</span></div>'+
+  '<section class="forge75-block forge75-guide-panel"><header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">📜</span><div><b>Guia</b><small>Maestria e regras da forja</small></div></header>'+
+  '<div class="forge72-mastery forge75-guide-mastery"><div class="forge72-mastery-head"><b>Maestria de fabricação</b><span class="px-mono">'+esc(xpLabel)+'</span></div>'+
   '<progress aria-label="Maestria de fabricação" max="'+c.craftXpNeed+'" value="'+xpVal+'"></progress>'+
-  '<small class="px-mono">'+c.craft.success+' sucessos · '+c.craft.fail+' falhas'+(c.craft.failStreak?' · foco '+c.craft.failStreak+'/5':'')+'</small></section>'+
-  '<section class="forge75-block forge75-guide"><header class="forge75-block-head"><span class="forge75-tab-ico" aria-hidden="true">📜</span><div><b>Detalhes da receita</b><small>Como a forja calcula a peça</small></div></header>'+
-  '<ul><li>Nível da peça: automático na faixa da região (ex.: Bosque 1–5).</li>'+
+  '<small class="px-mono">'+c.craft.success+' sucessos · '+c.craft.fail+' falhas'+(c.craft.failStreak?' · foco '+c.craft.failStreak+'/5':'')+'</small></div>'+
+  '<div class="forge75-guide"><b>Detalhes da receita</b><ul><li>Nível da peça: automático na faixa da região (ex.: Bosque 1–5).</li>'+
   '<li>5 monstro · 4 ofício principal · 2 secundário.</li>'+
   '<li>Metal: arma, peitoral, cabeça, calças, offhand.</li>'+
   '<li>Madeira: luvas e botas · Ervas: anel e amuleto.</li>'+
-  '<li>Qualidade alta pede chefe · tier 2+ gasta a base só no sucesso.</li></ul></section></div>'+
+  '<li>Qualidade alta pede chefe · tier 2+ gasta a base só no sucesso.</li></ul></div></section></div>'+
   '</div></div>';
 }
 function forge(){return forgeShell('');}

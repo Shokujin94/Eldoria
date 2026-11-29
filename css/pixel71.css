@@ -448,23 +448,20 @@ body.forge-stage-open .floating65:not(#win-craft){
  padding:0 2px 12px;scrollbar-width:thin;scrollbar-color:#6a5438 #120e14
 }
 .forge75-pane[hidden]{display:none!important}
-.forge75-pane.is-on{animation:forge75-pane-in .28s ease-out both;width:min(1120px,100%)}
+.forge75-pane.is-on{animation:forge75-pane-in .28s ease-out both;width:min(1280px,100%)}
 .forge75-pane[data-forge-pane=craft].forge75-grid{
- display:grid;grid-template-columns:minmax(300px,420px) minmax(340px,1fr);gap:16px;align-items:stretch;
- width:min(1120px,100%);margin:0 auto;min-height:min(100%,520px);padding-bottom:8px
+ display:grid;grid-template-columns:repeat(2,minmax(260px,1fr)) minmax(320px,1.15fr);gap:12px;align-items:stretch;
+ width:min(1280px,100%);margin:0 auto;min-height:min(100%,520px);padding-bottom:8px
 }
 .forge75-pane[data-forge-pane=stock],
 .forge75-pane[data-forge-pane=queue],
 .forge75-pane[data-forge-pane=guide]{
- width:min(920px,100%);margin:0 auto
+ width:min(1280px,100%);margin:0 auto
 }
 .forge75-form{display:contents}
-.forge75-rail{
- display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0;
- padding:1px
-}
+.forge75-rail{display:contents}
 .forge75-block{
- display:grid;gap:10px;padding:12px;
+ display:grid;gap:10px;padding:12px;min-width:0;
  border:1px solid #3a322c;background:linear-gradient(165deg,#1a1618f0,#100e12f5);
  box-shadow:inset 0 1px #ffffff08
 }
@@ -485,6 +482,8 @@ body.forge-stage-open .floating65:not(#win-craft){
   linear-gradient(180deg,#161218f2 0%,#0e0c10f8 100%);
  padding:14px;gap:10px
 }
+.forge75-anvil .forge72-summary{grid-template-columns:repeat(5,minmax(0,1fr))}
+.forge75-anvil .forge72-mats-needed{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 .forge75-anvil-head{flex:0 0 auto}
 .forge75-hearth{
  position:relative;display:grid;place-items:center;height:64px;flex:0 0 auto;
@@ -508,27 +507,43 @@ body.forge-stage-open .floating65:not(#win-craft){
  position:sticky;bottom:0
 }
 .forge75-stock .forge71-mats{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important;gap:8px}
-.forge75-queue{margin:0;border-radius:0}
-.forge75-empty{margin:12px 0;padding:14px;border:1px dashed #4a3a30;text-align:center}
+.forge75-stock .forge71-mat{
+ border:1px solid color-mix(in srgb,var(--rar61,var(--px-line)) 72%,#3a3030);
+ background:linear-gradient(160deg,color-mix(in srgb,var(--rar61,#b9bec6) 12%,#1a161c),#100e14);
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rar61,#b9bec6) 18%,transparent)
+}
+.forge75-stock .forge71-mat small{color:var(--rar61,#a89f93)}
+.forge75-queue{margin:0;border:0;padding:0;border-radius:0;background:transparent}
+.forge75-empty{margin:0;padding:14px;border:1px dashed #4a3a30;text-align:center;background:#120e14}
+.forge75-guide b{display:block;margin:4px 0 0;color:var(--px-brass);font:400 13px "DM Serif Display",Georgia,serif}
 .forge75-guide ul{margin:6px 0 0;padding-left:18px;color:var(--px-ash)}
 .forge75-guide li{margin:4px 0}
+.forge75-guide-mastery{
+ margin:0;padding:10px 12px;border:1px solid #3a322c;border-radius:0;
+ background:linear-gradient(160deg,#1a161c,#100e14)
+}
 .forge75-hall .forge71-mats{margin-top:0}
 .forge75-hall .forge74-queue{border-radius:0}
 .forge75-hall .forge72-feedback{flex:0 0 auto}
-.forge75-hall .forge72-mastery{margin:0 0 10px;border-radius:0;border-color:#3a322c}
+.forge75-hall .forge72-mastery{margin:0;border-radius:0;border-color:#3a322c}
 @keyframes forge75-enter{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
 @keyframes forge75-pane-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes forge75-tab-pop{0%{transform:scale(.86)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
 @keyframes forge75-tab-line{from{transform:scaleX(.2);opacity:0}to{transform:scaleX(1);opacity:1}}
 @keyframes forge75-glow{0%,100%{filter:drop-shadow(0 0 12px #c45a2844);transform:translateY(0)}50%{filter:drop-shadow(0 0 22px #e8783866);transform:translateY(-2px)}}
 @keyframes forge75-rise{0%{transform:translateY(18px);opacity:0}30%{opacity:.7}100%{transform:translateY(-28px);opacity:0}}
+@media(max-width:1100px){
+ .forge75-pane[data-forge-pane=craft].forge75-grid{grid-template-columns:1fr 1fr}
+ .forge75-anvil{grid-column:1/-1;min-height:280px}
+ .forge75-anvil .forge72-summary{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+}
 @media(max-width:900px){
  .forge75-top{grid-template-columns:1fr}
  .forge75-top-meta{justify-content:flex-start}
  .forge75-tabs{width:100%;justify-content:center}
  .forge75-tab{width:calc(50% - 3px);min-width:0}
  .forge75-pane[data-forge-pane=craft].forge75-grid{grid-template-columns:1fr}
- .forge75-anvil{min-height:280px}
+ .forge75-anvil{grid-column:auto;min-height:280px}
  .forge75-actions{position:static}
 }
 @media(max-width:520px){
