@@ -9,18 +9,20 @@ function setMotionMode(mode){
  motionMode=mode;
  try{localStorage.setItem('eldoria-scene-motion',mode);}catch{}
 }
-const citySpawn={x:400/800,y:300/600};
+const CITY_W=1100,CITY_H=600;
+const citySpawn={x:550/CITY_W,y:320/CITY_H};
 let cityPos={...citySpawn},cityFacingLeft=false,cityDest=null,cityNear=null,cityClickNPC=null,cityRoute=[],cityKeys=new Set(),lastCityFrame=0,projection=null,huntCamera=null;
 let cityPeers=[],cityPeerVisual=new Map();
 const cityNPC=[
- {x:150,y:192,name:'Bram',role:'Ferreiro',mode:'forge'},
- {x:270,y:192,name:'Mira',role:'Mercadora',mode:'merchant'},
- {x:400,y:166,name:'Cartógrafo',role:'Viagens e regiões',mode:'zones'},
- {x:540,y:190,name:'Mestre de Provas',role:'Ascensão',mode:'sub'},
- {x:638,y:195,name:'Mestre de Ofícios',role:'Profissões',mode:'prof'},
- {x:302,y:408,name:'Orven',role:'Depósito',mode:'vault'}
-].map(n=>({...n,x:n.x/800,y:n.y/600}));
+ {x:120,y:205,name:'Bram',role:'Ferreiro',mode:'forge'},
+ {x:290,y:200,name:'Mira',role:'Mercadora',mode:'merchant'},
+ {x:480,y:172,name:'Cartógrafo',role:'Viagens e regiões',mode:'zones'},
+ {x:700,y:198,name:'Mestre de Provas',role:'Ascensão',mode:'sub'},
+ {x:920,y:205,name:'Mestre de Ofícios',role:'Profissões',mode:'prof'},
+ {x:560,y:445,name:'Orven',role:'Depósito',mode:'vault'}
+].map(n=>({...n,x:n.x/CITY_W,y:n.y/CITY_H}));
 const baseZoom=.55;
+const cityZoom=.46;
 let zoom61=baseZoom,state=null,previous=null,minionVisual=[],visual={hero:.32,enemy:.68,servant:.46},fx=[],combatQueue=[],heroAction=null,enemyAction=null,bossAction=null,heroStride=0,enemyStride=0,heroHitAt=-Infinity,flash=0,defeated=null,levelEffect=null,seen='',audio=null,sound=false,lastFrame=0,raf=0,trauma=0,shakeClock=0,hitStopUntil=0,hitStopToken=0,enemyPop=null,knockNudge=0,themeSource=null,sampleBuffers={},samplesLoading=null;
 const statusLabels={bleed:'Sangramento',stun:'Atordoamento',slow:'Lentidão',expose:'Exposição',poison:'Veneno',burn:'Queimadura',freeze:'Congelamento',shock:'Choque'};
 const easeOutBack=k=>{const c1=1.70158,c3=c1+1,m=k-1;return 1+c3*m*m*m+c1*m*m;};
@@ -41,16 +43,16 @@ const gatherFields=gatherBounds.map(([left,right],zone)=>{
  }).sort((a,b)=>a.y-b.y);
 });
 let gatherHero=null,lastGatherFrame=0;
-// Vespera's walkable polygon in the original 800 × 600 stage.
-const cityFloor=[[82,182],[158,182],[232,174],[352,170],[392,141],[453,119],[604,119],[656,157],[729,181],[749,210],[749,285],[681,285],[651,352],[599,420],[565,511],[267,511],[250,436],[210,372],[159,319],[93,300],[82,258]];
-// Footprints of the foreground parapet, stalls and brazier in the city artwork.
+// Vespera walkable plaza on a wider logical stage (CITY_W × CITY_H), mapped onto city.webp.
+const cityFloor=[[48,188],[150,184],[260,176],[390,168],[470,138],[560,118],[720,118],[820,150],[960,178],[1045,208],[1045,300],[940,305],[880,360],[800,430],[730,515],[320,515],[280,440],[220,372],[150,320],[70,302],[48,250]];
+// Footprints of the foreground parapet, stalls and brazier (scaled to CITY_W).
 const cityObstacles=[
- [[82,244],[126,244],[162,289],[150,316],[92,301]],
- [[156,314],[214,345],[241,392],[231,417],[203,376]],
- [[667,238],[692,232],[711,252],[705,278],[680,282],[664,265]],
- [[702,182],[749,181],[754,237],[733,245],[713,221]]
+ [[70,248],[145,248],[190,292],[175,320],[90,315]],
+ [[175,318],[250,348],[285,395],[270,420],[235,380]],
+ [[900,240],[940,234],[970,255],[960,285],[925,290],[900,268]],
+ [[960,185],[1030,184],[1040,245],[1005,255],[975,225]]
 ];
-const cityActorHeight=(w,h)=>Math.min(h*.35,w*.175,150);
+const cityActorHeight=(w,h)=>Math.min(h*.28,w*.12,118);
 function insideCityPolygon(px,py,polygon){
  let inside=false;
  for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){
@@ -60,29 +62,29 @@ function insideCityPolygon(px,py,polygon){
  return inside;
 }
 function cityWalkable(x,y){
- const px=x*800,py=y*600;
- if(cityNPC.some(n=>Math.hypot(px-n.x*800,py-n.y*600)<22))return false;
+ const px=x*CITY_W,py=y*CITY_H;
+ if(cityNPC.some(n=>Math.hypot(px-n.x*CITY_W,py-n.y*CITY_H)<16))return false;
  // Check the width of the feet and a small depth margin at every boundary.
- return [[-6,0],[6,0],[0,-4],[0,4]].every(([dx,dy])=>
+ return [[-7,0],[7,0],[0,-4],[0,4]].every(([dx,dy])=>
   insideCityPolygon(px+dx,py+dy,cityFloor)&&
   !cityObstacles.some(polygon=>insideCityPolygon(px+dx,py+dy,polygon))
  );
 }
 function openSegment(a,b){
- const n=Math.max(1,Math.ceil(Math.hypot((b.x-a.x)*800,(b.y-a.y)*600)/5));
+ const n=Math.max(1,Math.ceil(Math.hypot((b.x-a.x)*CITY_W,(b.y-a.y)*CITY_H)/5));
  for(let i=1;i<=n;i++){
   if(!cityWalkable(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n))return false;
  }
  return true;
 }
 const cityGrid=new Map();
-for(let y=6;y<600;y+=12)for(let x=6;x<800;x+=12){
- if(cityWalkable(x/800,y/600))cityGrid.set(x+','+y,{x:x/800,y:y/600,gx:x,gy:y});
+for(let y=6;y<CITY_H;y+=12)for(let x=6;x<CITY_W;x+=12){
+ if(cityWalkable(x/CITY_W,y/CITY_H))cityGrid.set(x+','+y,{x:x/CITY_W,y:y/CITY_H,gx:x,gy:y});
 }
 function nearestCityNode(p,connect=false){
  let best=null,distance=Infinity;
  for(const node of cityGrid.values()){
-  const d=((p.x-node.x)*800)**2+((p.y-node.y)*600)**2;
+  const d=((p.x-node.x)*CITY_W)**2+((p.y-node.y)*CITY_H)**2;
   if(d<distance&&(!connect||openSegment(p,node))){best=node;distance=d;}
  }
  return best;
@@ -677,13 +679,13 @@ function breakPixels(kind,z,index,now){
  fx=fx.filter(f=>!f.parts);
  fx.push({parts,index,at:now});
 }
-function apply(s){if(!s){cityKeys.clear();cityNear=null;cityDest=null;cityRoute=[];cityClickNPC=null;projection=null;huntCamera=null;gatherHero=null;lastGatherFrame=0;seen='';cityPos={...citySpawn};cityFacingLeft=false;cityPeers=[];cityPeerVisual.clear();zoom61=baseZoom;state=previous=null;fx=[];combatQueue=[];heroAction=null;enemyAction=null;bossAction=null;heroStride=enemyStride=0;heroHitAt=-Infinity;defeated=null;levelEffect=null;minionVisual=[];trauma=0;shakeClock=0;hitStopUntil=0;enemyPop=null;knockNudge=0;if(raf)cancelAnimationFrame(raf);raf=0;return;}if(!state||state.cls!==s.cls)for(const src of art.hero[s.cls]||[])image(src);const now=performance.now(),a=s.activity,old=previous?.activity,oldRare=previous?.rareEvent,key=a?a.mode+':'+a.z+':'+(a.prof||''):'city';if(a){cityPeers=[];cityPeerVisual.clear();}if(key!==seen||a?.encounter!==old?.encounter){const areaChanged=key!==seen;seen=key;fx=[];combatQueue=[];heroAction=null;enemyAction=null;bossAction=null;enemyStride=0;heroHitAt=-Infinity;
+function apply(s){if(!s){cityKeys.clear();cityNear=null;cityDest=null;cityRoute=[];cityClickNPC=null;projection=null;huntCamera=null;gatherHero=null;lastGatherFrame=0;seen='';cityPos={...citySpawn};cityFacingLeft=false;cityPeers=[];cityPeerVisual.clear();zoom61=cityZoom;state=previous=null;fx=[];combatQueue=[];heroAction=null;enemyAction=null;bossAction=null;heroStride=enemyStride=0;heroHitAt=-Infinity;defeated=null;levelEffect=null;minionVisual=[];trauma=0;shakeClock=0;hitStopUntil=0;enemyPop=null;knockNudge=0;if(raf)cancelAnimationFrame(raf);raf=0;return;}if(!state||state.cls!==s.cls)for(const src of art.hero[s.cls]||[])image(src);const now=performance.now(),a=s.activity,old=previous?.activity,oldRare=previous?.rareEvent,key=a?a.mode+':'+a.z+':'+(a.prof||''):'city';if(a){cityPeers=[];cityPeerVisual.clear();}if(key!==seen||a?.encounter!==old?.encounter){const areaChanged=key!==seen;seen=key;fx=[];combatQueue=[];heroAction=null;enemyAction=null;bossAction=null;enemyStride=0;heroHitAt=-Infinity;
  const keepHero=!areaChanged&&!motion.matches&&a?.enemy&&old?.enemy;
  if(!keepHero)heroStride=0;
  visual={
   hero:keepHero?visual.hero:a?.positions?.hero??.32,heroY:keepHero?visual.heroY:a?.positions?.heroY??.84,
   enemy:a?.positions?.enemy??.68,enemyY:a?.positions?.enemyY??.84,servant:a?.positions?.servant??.46
- };if(areaChanged){levelEffect=null;gatherHero=null;lastGatherFrame=0;previous=null;cityDest=null;cityRoute=[];cityClickNPC=null;minionVisual=[];cityKeys.clear();if(!a){cityPos={...citySpawn};cityFacingLeft=false;}}}if(defeated?.next!==a?.encounter)defeated=null;
+ };if(areaChanged){levelEffect=null;gatherHero=null;lastGatherFrame=0;previous=null;cityDest=null;cityRoute=[];cityClickNPC=null;minionVisual=[];cityKeys.clear();if(!a){cityPos={...citySpawn};cityFacingLeft=false;if(zoom61>cityZoom*1.05&&zoom61<=baseZoom*1.05)zoom61=cityZoom;}}}if(defeated?.next!==a?.encounter)defeated=null;
 if(previous){const event=s.lastCombat;
  const offline=(s.analyzer||s.history?.[0])?.offlineSeconds||0;
  const priorOffline=(previous.analyzer||previous.history?.[0])?.offlineSeconds||0;
@@ -784,8 +786,9 @@ function frame(now){raf=requestAnimationFrame(frame);const realDt=Math.min(64,Ma
  const {hit,at}=combatQueue.shift();
  if(now-at<500&&state.activity?.enemy)showCombat(hit,state.cls,now,state.activity.encounter);
 }const c=el.getContext('2d');c.setTransform(d,0,0,d,0,0);const w=W/d,h=H/d,s=state,a=s.activity,z=a?.z||0,key=!a||a.mode==='train'?'city':['boss','dungeon','trial'].includes(a.mode)?'crypt'+z:'zone'+z,full=image('assets/maps/'+key+'.webp'),preview=image('assets/maps/'+key+'-mini.webp'),im=full?.complete&&full.naturalWidth?full:preview;const focus=a?.mode==='gather'?(gatherHero??{x:.5,y:.64}):a?{x:visual.hero,y:visual.heroY??.84}:cityPos;const hunt=a?.mode==='hunt';
-const fixedScale=clamp(zoom61/baseZoom,1,1.8);
-let scale=fixedScale,scaleY=scale*.62,panorama=.5;
+const cityView=!a;
+const fixedScale=clamp(zoom61/(cityView?cityZoom:baseZoom),cityView?.85:1,1.8);
+let scale=fixedScale*(cityView?.92:1),scaleY=scale*(cityView?.58:.62),panorama=.5;
 let ox=clamp(w*.5-focus.x*w*scale,w*(1-scale),0);
 let backgroundY=clamp(h*(.62-focus.y*scaleY-.33*scale),h*(1-scale),0),oy=backgroundY+h*.33*scale;
 if(hunt){
@@ -825,7 +828,7 @@ const heroBeforeX=visual.hero,heroBeforeY=visual.heroY??.84;
 const enemyBeforeX=visual.enemy,enemyBeforeY=visual.enemyY??.84;
 for(const k of ['hero','enemy','servant'])visual[k]+=(target[k]-visual[k])*blend;for(const axis of ['heroY','enemyY']){visual[axis]??=.84;visual[axis]+=((target[axis]??.84)-visual[axis])*blend;}const x=w*visual.hero,heroY=h*visual.heroY,enemyY=h*visual.enemyY;
 function shadow(x,y,h){c.fillStyle='#0008';c.beginPath();c.ellipse(x,y,Math.max(10,h*.22),h*.055,0,0,Math.PI*2);c.fill();}
-if(!a){const dt=Math.min(.06,Math.max(0,(now-lastCityFrame)/1000));lastCityFrame=now;const keys=cityKeys;let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));if(dx||dy){cityDest=null;cityRoute=[];cityClickNPC=null;}else if(cityDest){const waypoint=cityRoute[0];if(waypoint){dx=waypoint.x-cityPos.x;dy=waypoint.y-cityPos.y;}else cityDest=null;}const lastX=cityPos.x;const distance=Math.hypot(dx,dy);if(distance){const step=Math.min(.21*dt,distance),nx=cityPos.x+dx/distance*step,ny=cityPos.y+dy/distance*step;if(openSegment(cityPos,{x:nx,y:ny}))cityPos={x:nx,y:ny};else if(!cityDest){if(cityWalkable(nx,cityPos.y))cityPos.x=nx;if(cityWalkable(cityPos.x,ny))cityPos.y=ny;}}if(cityPos.x!==lastX)cityFacingLeft=cityPos.x<lastX;if(cityRoute[0]&&Math.hypot(cityRoute[0].x-cityPos.x,cityRoute[0].y-cityPos.y)<.001)cityRoute.shift();
+if(!a){const dt=Math.min(.06,Math.max(0,(now-lastCityFrame)/1000));lastCityFrame=now;const keys=cityKeys;let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));if(dx||dy){cityDest=null;cityRoute=[];cityClickNPC=null;}else if(cityDest){const waypoint=cityRoute[0];if(waypoint){dx=waypoint.x-cityPos.x;dy=waypoint.y-cityPos.y;}else cityDest=null;}const lastX=cityPos.x;const distance=Math.hypot(dx,dy);if(distance){const step=Math.min(.18*dt,distance),nx=cityPos.x+dx/distance*step,ny=cityPos.y+dy/distance*step;if(openSegment(cityPos,{x:nx,y:ny}))cityPos={x:nx,y:ny};else if(!cityDest){if(cityWalkable(nx,cityPos.y))cityPos.x=nx;if(cityWalkable(cityPos.x,ny))cityPos.y=ny;}}if(cityPos.x!==lastX)cityFacingLeft=cityPos.x<lastX;if(cityRoute[0]&&Math.hypot(cityRoute[0].x-cityPos.x,cityRoute[0].y-cityPos.y)<.001)cityRoute.shift();
  const actorH=cityActorHeight(w,h);
  const peerBlend=1-Math.exp(-dt/0.18);
  const peerActors=[];
@@ -1016,5 +1019,5 @@ function toggle(){
 }
 function interact(){if(!state||state.activity||!cityNear)return;window.eldoria61CityService?.(cityNear.mode);}
 const blocked=()=>!state||state.activity||document.querySelector('dialog[open]')||document.querySelector('#window53.floating53:not([hidden])');document.addEventListener('keydown',e=>{if(blocked()||e.target.closest?.('input,select,textarea,button,[contenteditable]'))return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){e.preventDefault();cityKeys.add(k);}else if(k==='e'){e.preventDefault();interact();}});document.addEventListener('keyup',e=>cityKeys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>cityKeys.clear());document.addEventListener('visibilitychange',()=>{cityKeys.clear();if(document.hidden)levelEffect=null;});canvas()?.addEventListener('click',e=>{if(blocked()||!projection)return;const r=canvas().getBoundingClientRect(),p=projection,x=((e.clientX-r.left)/r.width*p.w-p.ox)/(p.w*p.scale),y=((e.clientY-r.top)/r.height*p.h-p.oy)/(p.h*p.scaleY),actorH=cityActorHeight(p.w,p.h);cityClickNPC=cityNPC.filter(n=>Math.abs((x-n.x)*p.w)<actorH*.32&&(y-n.y)*p.h*p.scaleY>=-actorH*p.scale&&(y-n.y)*p.h*p.scaleY<actorH*p.scale*.20).sort((a,b)=>Math.abs(x-a.x)-Math.abs(x-b.x)||b.y-a.y)[0]||null;const clicked=cityClickNPC?{x:cityClickNPC.x,y:cityClickNPC.y+.04}:{x,y};cityDest=cityWalkable(clicked.x,clicked.y)?clicked:nearestCityNode(clicked);cityRoute=cityDest?routeCity(cityPos,cityDest):[];canvas().focus({preventScroll:true});});
-window.eldoria52Scene={apply,toggle,interact,cue,setMotionMode,motionMode:()=>motionMode,setVolume,volume:channel=>volumes[channel],zoom:delta=>{zoom61=clamp(zoom61+delta,baseZoom,1);},view:()=>projection?{...projection}:null,setCityPeers,citySnapshot};
+window.eldoria52Scene={apply,toggle,interact,cue,setMotionMode,motionMode:()=>motionMode,setVolume,volume:channel=>volumes[channel],zoom:delta=>{zoom61=clamp(zoom61+delta,cityZoom,1);},view:()=>projection?{...projection}:null,setCityPeers,citySnapshot};
 })();
