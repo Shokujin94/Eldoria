@@ -15,3 +15,5 @@ eldoria-save*.json
 
 server/*.sqlite*
 server/.env
+
+.cursor/
