@@ -441,3 +441,24 @@ test('exposure amplifies periodic damage on both sides through its final tick',(
  assert(ordinary.every(damage=>damage>0));
  assert.deepEqual(tick(true),ordinary.map(damage=>Math.round(damage*1.2)));
 });
+
+test('dodge reports a miss and leaves the hero unharmed',()=>{
+ const s=c.normalize({level:10,hp:100});
+ const a={z:0,index:0,enemy:{atk:40},enemyHp:40,positions:{hero:.35,enemy:.45}};
+ const st={hp:100,def:0,reduction:0,dodge:1};
+ assert.deepEqual(c.enemyStrike('ranger',s,st,a,()=>0,false),{dodged:true});
+ assert.equal(s.hp,100);
+ assert.equal(a.lastDodge,true);
+});
+
+test('energy proc, haste and applied statuses are flagged on the attack',()=>{
+ const s=c.normalize({level:20,hp:100,mana:100,talents:{x:1},energy:100,energyProfile:'auto',rotation:['x']});
+ const a={z:0,turn:2,enemy:{hp:1000,atk:4},enemyHp:1000,effects:{}};
+ const st={hp:100,mana:100,damage:40,crit:0,critMult:1.6,haste:1,special:1.5,heal:0};
+ const damage=c.turn('war',s,st,a,()=>.5,false);
+ assert(damage>40);
+ assert.equal(a.lastEnergyProc,true);
+ assert.equal(a.lastHaste,true);
+ assert(a.lastStatusesApplied.includes('bleed'));
+ assert.equal(s.energyProcs,1);
+});

@@ -41,7 +41,7 @@ const b=branches.map(([name,ids,ps],i)=>{const list=ids.split(' '),out=[];for(le
 trees33[cl]={base:b,sub:subs33[cl].map((ps,i)=>{const a=ASC12[cl][i],nodes=ps.map(([name,type,value,desc],j)=>{const id=`t33_${cl}_sub${i}_${j}`;passive33[id]={type,value,cl,sub:i};return {id,name,level:[16,26,38,55,80][j],max:3,desc:desc+' por graduação.',req:j===0?[]:j===1?[`t33_${cl}_sub${i}_0`]:j===2?['asc2']:j===3?[`t33_${cl}_sub${i}_1`,`t33_${cl}_sub${i}_2`]:[`t33_${cl}_sub${i}_3`]};});nodes.push({id:'asc2',name:a[11],active:true,max:3,level:20,req:[`t33_${cl}_sub${i}_0`]});return {name:a[0],nodes:nodes.sort((a,b)=>a.level-b.level)};})};
 }
 
-export function normalize(s){s.servantChoices??=['bone','bone'];s.minions??=[];s.defensive??=false;s.skinXP??=0;s.skinRank??=0;s.tradeXP??={smith:0,alch:0,enchant:0,jewel:0};s.collection??={};s.recipes??={};s.presets??={};s.loot??={protect:3,sell:-1,notify:3};s.history??=[];s.analyzer??=null;s.oaths??={};s.energyProfile??='auto';s.energyProcs??=0;for(const p of Object.values(s.prof||{})){p.talents??={};p.tool??=0;p.spec??=null;}s.towerRecord??=0;s.legacyXP??=0;s.legacy??={power:0,survive:0};s.rareEvent??=null;s.rotationConditions??={};s.bestiary??={};s.bestiaryClaims??={};s.bestiaryDomains??=Array(10).fill(false);s.bestiaryAtlas??=false;s.trackCreature??=null;s.rotation??=null;s.runeStock??={};s.potions??={};s.potionCD??={hp:0,mp:0};s.autoPotion??={hp:0,mp:0};s.elixirs??={};s.title??=null;s.titleClaims??={};s.forms??={};s.talents??={};s.subclass??=null;s.cooldowns??={};s.buffs??={};s.guard??=0;s.energy??=0;s.servant??=0;s.casts??={};s.mana??=30;s.cursor??=0;s.zoneDungeons??=Array(10).fill(0);s.zoneBosses??=Array(10).fill(0);return s;}
+export function normalize(s){s.servantChoices??=['bone','bone'];s.minions??=[];s.defensive??=false;s.skinXP??=0;s.skinRank??=0;s.tradeXP??={smith:0,alch:0,enchant:0,jewel:0};s.collection??={};s.recipes??={};s.presets??={};s.loot??={protect:3,sell:-1,notify:3};s.history??=[];s.analyzer??=null;s.oaths??={};s.energyProfile??='auto';s.energyProcs??=0;for(const p of Object.values(s.prof||{})){p.talents??={};p.tool??=0;p.spec??=null;}s.towerRecord??=0;s.legacyXP??=0;s.legacy??={power:0,survive:0};s.rareEvent??=null;s.rotationConditions??={};s.bestiary??={};s.bestiaryClaims??={};s.bestiaryDomains??=Array(10).fill(false);s.bestiaryAtlas??=false;s.trackCreature??=null;s.rotation??=null;s.runeStock??={};s.potions??={};s.potionCD??={hp:0,mp:0};s.autoPotion??={hp:0,mp:0};s.elixirs??={};s.title??=null;s.titleClaims??={};s.forms??={};s.talents??={};s.subclass??=null;s.cooldowns??={};s.buffs??={};s.guard??=0;s.energy??=0;s.servant??=0;s.casts??={};s.mana??=30;s.cursor??=0;s.zoneDungeons??=Array(10).fill(0);s.zoneBosses??=Array(10).fill(0);s.craft??={level:1,xp:0,success:0,fail:0};s.craft.failStreak??=0;return s;}
 export function tree(cl,s){return [...trees33[cl].base,...(s.subclass===null||s.subclass===undefined?[]:[trees33[cl].sub[s.subclass]])];}
 export const freeTalents=s=>Math.max(0,s.level-1-sum(s.talents||{}));
 export function canLearn(cl,s,id){const all=tree(cl,s).flatMap(p=>p.nodes),n=all.find(x=>x.id===id);return !!(n&&freeTalents(s)>0&&s.level>=n.level&&(s.talents[id]||0)<n.max&&n.req.every(k=>(s.talents[k]||0)>=Math.min(2,all.find(x=>x.id===k)?.max||2)));}
@@ -130,7 +130,14 @@ export function tick(s,st,a){elapsePotionCooldowns(s,1);for(const k of Object.ke
   if(--e.left<=0)delete a.effects[k];
  }
 }
-function effect(a,k,p,v,boss){if(!EFFECTS[k])return;if(['stun','freeze'].includes(k)){if(a.control||boss)return;a.control=4;}const old=a.effects[k];a.effects[k]={left:EFFECTS[k][3]+(k==='expose'?(v.exposeDuration||0):0),power:Math.min(a.enemy.hp*.30,Math.max(1,p)*(1+(v[k]||0))),stacks:k==='poison'?Math.min(3,(old?.stacks||0)+1):1};}
+function effect(a,k,p,v,boss){
+ if(!EFFECTS[k])return false;
+ if(['stun','freeze'].includes(k)){if(a.control||boss)return false;a.control=4;}
+ const old=a.effects[k];
+ a.effects[k]={left:EFFECTS[k][3]+(k==='expose'?(v.exposeDuration||0):0),power:Math.min(a.enemy.hp*.30,Math.max(1,p)*(1+(v[k]||0))),stacks:k==='poison'?Math.min(3,(old?.stacks||0)+1):1};
+ (a.lastStatusesApplied??=[]).push(k);
+ return true;
+}
 const arenaMode=mode=>mode==='dungeon'||mode==='boss'||mode==='trial';
 const arenaFloor={left:88/800,right:712/800,top:224/600,bottom:515/600};
 const huntBounds=[[.09,.91],[.06,.94],[.11,.89],[.10,.90],[.11,.89],[.075,.925],[.07,.93],[.12,.88],[.075,.925],[.10,.90]];
@@ -410,13 +417,15 @@ function resolveHeroAttack(cl,s,st,a,random,boss,cast){
 const before=a.enemyHp;
 const v=values(cl,s),has=k=>!!a.effects[k],poisoned=has('poison');
 const heal=n=>{s.hp=Math.min(st.hp,s.hp+n*(trait(a,'curse')?.7:1));},mana=n=>{s.mana=Math.min(st.mana,s.mana+n);};
+a.lastStatusesApplied=[];a.lastEnergyProc=false;a.lastHaste=false;a.lastComboHit=null;
 const gap=a.positions?combatGap(a.positions):null,range=cl==='ranger'?.30:cl==='mage'?.27:cl==='cleric'||cl==='necro'?.21:.12,far=gap===null?cl==='ranger'&&a.turn<=Math.max(4,6+Math.round((v.move||0)*10)):gap>=range*.75,near=gap===null?!far:gap<range*.55;
 const cond={far,near,bleedHit:has('bleed'),burnHit:!!cast&&has('burn'),exposeHit:has('expose'),curseHit:has('poison')||has('expose'),slowHit:has('slow'),iceHit:has('slow')||has('freeze'),shockHit:has('shock'),execute:a.enemyHp<a.enemy.hp*.3,lowHit:s.hp<st.hp*.5,highManaHit:s.mana>=st.mana*.6,servantHit:s.servant>0,bossHit:boss,basic:!cast,holy:cast?.element==='holy'};
 const pow=st.powers||{},path=cast?trees33[cl].base.findIndex(p=>p.nodes.some(n=>n.id===cast.id)):-1,root=i=>s.talents['t33_'+cl+'_'+i+'_0']||0,rank=path<0?0:root(path),low60=s.hp<st.hp*.6;let synergyDamage=0;
 if(rank&&cast&&!cast.buff13){if((cl==='war'&&path===0&&has('bleed'))||(cl==='ranger'&&path===0&&far)||(cl==='mage'&&path===0&&has('burn'))||(cl==='cleric'&&path===0&&has('expose'))||(cl==='necro'&&path===2&&(has('poison')||has('expose'))))synergyDamage=synergyValue(cl,path,rank);}
 const rider=cast&&(cast.id==='asc2'?subRider33[cl][s.subclass]:rider33[cl][cast.id]);let dmg=0,critical=false,comboCredit=0,relicCredit=0;
 if(cast?.buff13){s.buffs[cast.id]={...cast.buff13,left:cast.buff13.duration};}
-else{critical=random()<st.crit;let bonus=Object.keys(descriptions33).reduce((n,k)=>n+(cond[k]?(v[k]||0):0),0);const ex=cast&&(cast.id==='asc2'?subActive33[cl][s.subclass]:active33[cl][cast.id]);if(ex&&cond[ex[0]])bonus+=ex[1];bonus+=(cond.execute?((pow.execute||0)+(st.advanced?.execute||0)):0)+(cast&&cond.highManaHit?(pow.resonance||0):0);dmg=Math.max(1,Math.floor(st.damage*(cast?st.special*cast.power:1)*(critical?st.critMult:1)*(1+Math.min(.40,bonus))*(1+(a.masteryBonus||0))*damageByStatus(a.heroEffects,a.effects)*(.9+random()*.2)));if(random()<st.haste)dmg+=Math.max(1,Math.floor(st.damage*.65));if(synergyDamage)dmg=Math.round(dmg*(1+synergyDamage));const element=heroAttackElement(cl,cast);a.lastAttackElement=element;a.lastAttackSkill=cast?.name??null;dmg=Math.max(1,Math.round(dmg*(1-enemyResistance(a,element,boss))));const basicDamage=dmg,comboDamage=combo(a,element,dmg),relicDamage=cast?relicSkillDamage(s,st,a,dmg):0;
+else{critical=random()<st.crit;let bonus=Object.keys(descriptions33).reduce((n,k)=>n+(cond[k]?(v[k]||0):0),0);const ex=cast&&(cast.id==='asc2'?subActive33[cl][s.subclass]:active33[cl][cast.id]);if(ex&&cond[ex[0]])bonus+=ex[1];bonus+=(cond.execute?((pow.execute||0)+(st.advanced?.execute||0)):0)+(cast&&cond.highManaHit?(pow.resonance||0):0);dmg=Math.max(1,Math.floor(st.damage*(cast?st.special*cast.power:1)*(critical?st.critMult:1)*(1+Math.min(.40,bonus))*(1+(a.masteryBonus||0))*damageByStatus(a.heroEffects,a.effects)*(.9+random()*.2)));if(random()<st.haste){a.lastHaste=true;dmg+=Math.max(1,Math.floor(st.damage*.65));}if(synergyDamage)dmg=Math.round(dmg*(1+synergyDamage));const element=heroAttackElement(cl,cast);a.lastAttackElement=element;a.lastAttackSkill=cast?.name??null;dmg=Math.max(1,Math.round(dmg*(1-enemyResistance(a,element,boss))));const basicDamage=dmg,comboDamage=combo(a,element,dmg),relicDamage=cast?relicSkillDamage(s,st,a,dmg):0;
+if(comboDamage)a.lastComboHit=a.lastCombo;
 dmg+=comboDamage+relicDamage;
 if(boss)dmg=Math.min(dmg,Math.max(1,Math.round(a.enemy.hp*.29)));
 const applied=Math.min(a.enemyHp,dmg);
@@ -436,7 +445,7 @@ a.enemyHp=Math.max(0,a.enemyHp-dmg);if(cast){if(cast.guard)s.guard=3;if(cast.hea
 }if(cast)a.lastElement=cast.element;for(const [k,chance] of Object.entries(st.runeProcs||{}))if(a.enemyHp>0&&random()<chance)effect(a,k,dmg,v,boss);}
 if(rider){const [kind,raw]=rider,n=typeof raw==='number'?raw*(1+.1*Math.max(0,(s.talents[cast.id]||1)-1)):raw;if(kind==='energy'||kind==='buffEnergy')s.energy+=n;else if(kind==='mana'||kind==='buffMana')mana(st.mana*n);else if(kind==='heal'||kind==='buffHeal')heal(st.hp*n);else if(kind==='guard')s.guard=Math.min(6,s.guard+Math.round(n));else if(kind==='status')effect(a,n,Math.max(1,dmg*.65),v,boss);}
 s.energy=Math.min(100,s.energy+(cast?12:8)+(cast?v.castEnergy||0:0)+(critical?v.critEnergy||0:0)+(far?v.farEnergy||0:0)+(cl==='necro'&&!s.servant?v.noServantEnergy||0:0)+(cast&&oath(s,0,0)?8:0));
-if(dmg>0&&s.energy>=100&&(s.energyProfile==='auto'||s.energyProfile==='boss'&&boss||s.energyProfile==='hurt'&&s.hp/st.hp<.65)){s.energy=0;s.energyProcs++;const p=paths[cl]?.[s.subclass],bonus=(p?p[3]:({war:.22,ranger:.25,mage:.24,cleric:.12,necro:.08}[cl]))+(oath(s,1,0)?.10:0)+(oath(s,2,0)?.18:0)+(affinity(cl,s,a,critical,cast,st,far,boss)?.10:0);const extra=Math.round(dmg*bonus),applied=boss?Math.min(extra,Math.max(0,Math.round(a.enemy.hp*.29)-dmg)):extra;a.enemyHp=Math.max(0,a.enemyHp-applied);dmg+=applied;if(cl==='necro')summon(s,st,a,v);if(p?.[2]==='guard')s.guard=Math.max(s.guard,3);else if(p?.[2]&&a.enemyHp>0)effect(a,p[2],dmg*(oath(s,2,0)?1.15:.75),v,boss);heal(st.hp*((p?p[4]:cl==='cleric'?.05:0)+(oath(s,2,1)?.04:0)+(v.procHeal||0)));mana(st.mana*((p?p[5]:cl==='mage'?.05:0)+(oath(s,2,1)?.05:0)+(v.procMana||0)));}
+if(dmg>0&&s.energy>=100&&(s.energyProfile==='auto'||s.energyProfile==='boss'&&boss||s.energyProfile==='hurt'&&s.hp/st.hp<.65)){s.energy=0;s.energyProcs++;a.lastEnergyProc=true;const p=paths[cl]?.[s.subclass],bonus=(p?p[3]:({war:.22,ranger:.25,mage:.24,cleric:.12,necro:.08}[cl]))+(oath(s,1,0)?.10:0)+(oath(s,2,0)?.18:0)+(affinity(cl,s,a,critical,cast,st,far,boss)?.10:0);const extra=Math.round(dmg*bonus),applied=boss?Math.min(extra,Math.max(0,Math.round(a.enemy.hp*.29)-dmg)):extra;a.enemyHp=Math.max(0,a.enemyHp-applied);dmg+=applied;if(cl==='necro')summon(s,st,a,v);if(p?.[2]==='guard')s.guard=Math.max(s.guard,3);else if(p?.[2]&&a.enemyHp>0)effect(a,p[2],dmg*(oath(s,2,0)?1.15:.75),v,boss);heal(st.hp*((p?p[4]:cl==='cleric'?.05:0)+(oath(s,2,1)?.04:0)+(v.procHeal||0)));mana(st.mana*((p?p[5]:cl==='mage'?.05:0)+(oath(s,2,1)?.05:0)+(v.procMana||0)));}
 
 recordDamage(s,cast?.name??'Ataque básico',before-a.enemyHp-comboCredit-relicCredit);
 recordDamage(s,a.lastCombo,comboCredit);
@@ -465,7 +474,8 @@ function defensiveSynergy(amount,cl,s,a){
  return Math.max(1,Math.round(amount*(1-synergyValue(cl,path,rank))));
 }
 export function enemyStrike(cl,s,st,a,random,boss,deferRanged=false){
- if(a.enemyHp<=0||s.hp<=0||random()<st.dodge)return;
+ if(a.enemyHp<=0||s.hp<=0)return;
+ if(random()<st.dodge){a.lastDodge=true;return {dodged:true};}
  const v=values(cl,s),effects=a.effects||{},pow=st.powers||{};
  const gap=a.positions?combatGap(a.positions):Infinity;
  const near=gap<({war:.12,ranger:.30,mage:.27,cleric:.21,necro:.21}[cl])*.55;

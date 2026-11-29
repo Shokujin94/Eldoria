@@ -264,6 +264,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
  function combatTick(id,r,s){const a=s.activity;if(!a.enemy||!Number.isFinite(a.enemyHp))newEncounter(s);const e=a.enemy,st=stats(id,r,s),boss=a.mode==='boss'||a.mode==='trial'||a.mode==='dungeon'&&a.wave===4;
  if(!s.analyzer)beginAnalysis(s);const h0=s.hp,enemy0=a.enemyHp,proc0=s.energyProcs,hit0=a.hitSeq;const projectiles=!!(a.pendingHeroShot||a.pendingEnemyShot);
  const start=projectiles?{...a.positions}:null;
+ a.lastDodge=false;
  if(projectiles&&s.hp>0&&a.enemyHp>0)combat.move(r.cls,s,st,a,boss);
  const {heroImpact,enemyImpact}=combat.advanceCombatProjectiles(r.cls,s,st,a,random,boss,start);
  if(s.hp>0&&a.enemyHp>0){combat.tick(s,st,a);combat.autoPotion(s,st);}
@@ -273,11 +274,15 @@ export function game(db,{clock=Date.now,random=rng}={}){
  if(!projectiles&&s.hp>0&&a.enemyHp>0)combat.move(r.cls,s,st,a,boss);
  const heroAction=!a.pendingHeroShot&&s.hp>0&&a.enemyHp>0&&combat.attackReady(a,'hero',r.cls,boss)
   ?combat.turn(r.cls,s,st,a,random,boss,true):null;
- const heroShot=typeof heroAction==='object'?heroAction:null;const enemyAction=!a.pendingEnemyShot&&s.hp>0&&a.enemyHp>0&&combat.attackReady(a,'enemy',r.cls,boss)?combat.enemyStrike(r.cls,s,st,a,random,boss,true):null;const enemyShot=enemyAction?.kind?enemyAction:null,enemyMelee=enemyAction&&!enemyShot?enemyAction:null;if(r.cls==='necro'&&a.enemyHp>0&&s.hp>0)combat.minionStrike(s,st,a,boss);const dealt=Math.max(0,enemy0-a.enemyHp),received=Math.max(0,h0-s.hp);
+ const heroShot=typeof heroAction==='object'?heroAction:null;const enemyAction=!a.pendingEnemyShot&&s.hp>0&&a.enemyHp>0&&combat.attackReady(a,'enemy',r.cls,boss)?combat.enemyStrike(r.cls,s,st,a,random,boss,true):null;const dodged=!!enemyAction?.dodged;const enemyShot=!dodged&&enemyAction?.kind?enemyAction:null,enemyMelee=!dodged&&enemyAction&&!enemyShot?enemyAction:null;if(r.cls==='necro'&&a.enemyHp>0&&s.hp>0)combat.minionStrike(s,st,a,boss);const dealt=Math.max(0,enemy0-a.enemyHp),received=Math.max(0,h0-s.hp);
  const acted=a.hitSeq!==hit0,heroHit=acted&&a.lastHit>0,support=acted?a.lastSupportCast:null;
- if(dealt||received||support||enemyShot||heroShot||enemyImpact||enemyMelee){
+ if(dealt||received||support||enemyShot||heroShot||enemyImpact||enemyMelee||dodged){
   s.lastCombat={seq:(s.lastCombat?.seq||0)+1,encounter:a.encounter,mode:a.mode,zone:a.z,
-   dealt,received,heroHit,heroLanded:!!heroImpact,heroImpact,heroShot,support,enemyShot,enemyImpact,enemyMelee,critical:heroHit&&a.lastCritical,element:heroHit?a.lastAttackElement:null,skill:heroHit?a.lastAttackSkill:null,positions:{...a.positions}};
+   dealt,received,heroHit,heroLanded:!!heroImpact,heroImpact,heroShot,support,enemyShot,enemyImpact,enemyMelee,dodged,
+   critical:heroHit&&a.lastCritical,energyProc:acted&&!!a.lastEnergyProc,haste:acted&&!!a.lastHaste,
+   statuses:acted&&a.lastStatusesApplied?.length?[...new Set(a.lastStatusesApplied)]:null,
+   combo:acted?a.lastComboHit||null:null,
+   element:heroHit?a.lastAttackElement:null,skill:heroHit?a.lastAttackSkill:null,positions:{...a.positions}};
   s.recentCombat=[...(s.recentCombat||[]).slice(-3),s.lastCombat];
  }
  if(s.analyzer){s.analyzer.seconds++;s.analyzer.damage+=dealt;s.analyzer.received+=received;s.analyzer.procs+=s.energyProcs-proc0;}
