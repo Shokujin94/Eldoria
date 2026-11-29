@@ -87,6 +87,16 @@ const defs65={
  settings:['settings','Configurações',660,560]
 };
 const windows65=new Map(),prefs65=new Map();let z65=20;
+/* Atalhos sem WASD/E/P (cidade + pausa). */
+const keys65={
+ bag:'i',character:'c',talent:'t',play:'r',bestiary:'b',dungeon:'g',analyzer:'y',
+ sub:'h',achieve:'k',rotation:'x',cons:'q',
+ prof:'o',craft:'f',merchant:'n',vault:'u',market:'m',
+ log:'l',chronicles:'z',ranking:'v',settings:',',
+ hunt:'1',boss:'2',train:'3',city:'4'
+};
+const keyLabel65=k=>String(k).length===1?String(k).toUpperCase():String(k);
+const keyByCode65=Object.fromEntries(Object.entries(keys65).map(([id,k])=>[k,id]));
 function compactSize65(def){return {w:def[2],h:def[3]};}
 try{
  const saved=JSON.parse(localStorage.getItem('eldoria-online-layout-65')||'{}');
@@ -97,35 +107,56 @@ try{
  }
 }catch{}
 const groups65=[['Progresso','progress',['sub','achieve','rotation','cons']],['Oficina','workshop',['prof','craft','merchant','vault','market']],['Conta','manage',['log','chronicles','ranking','settings','security','logout']]];
-function nav65(id,direct=false){const d=defs65[id]||({security:['lock','Segurança'],logout:['logout','Sair']})[id];return '<button type="button" '+(direct?'class="direct14" ':'')+'data-tab="'+id+'" title="'+d[1]+'" aria-label="'+d[1]+'" aria-pressed="false"><span class="navicon">'+emblem63(d[0])+'</span><span class="navtext">'+d[1]+'</span></button>';}
+function nav65(id,direct=false){
+ const d=defs65[id]||({security:['lock','Segurança'],logout:['logout','Sair']})[id];
+ const key=keys65[id],label=key?keyLabel65(key):'';
+ const tip=d[1]+(label?' · '+label:'');
+ return '<button type="button" '+(direct?'class="direct14" ':'')+'data-tab="'+id+'" title="'+esc(tip)+'" aria-label="'+esc(tip)+'"'+(label?' aria-keyshortcuts="'+esc(label)+'"':'')+' aria-pressed="false">'+
+  '<span class="navicon">'+emblem63(d[0])+'</span><span class="navtext">'+esc(d[1])+'</span>'+
+  (label?'<kbd class="navkey65" aria-hidden="true">'+esc(label)+'</kbd>':'')+
+  '</button>';
+}
 $('tabs').innerHTML=['bag','character','talent','play','bestiary','dungeon','analyzer'].map(id=>nav65(id,true)).join('')+groups65.map(([name,ico,ids],i)=>'<div class="navgroup12"><button type="button" class="navToggle13" data-group65="'+i+'" aria-label="'+name+'" aria-expanded="false"><span class="navicon">'+emblem63(ico)+'</span><span class="nav14-label">'+name+'</span><span class="nav14-caret" aria-hidden="true"></span></button><div class="navDrawer13" hidden><header class="navDrawer13-head">'+name+'</header>'+ids.map(id=>nav65(id)).join('')+'</div></div>').join('')+'<button type="button" class="direct14 navHide14" id="fold65" title="Recolher menu" aria-label="Recolher menu">‹</button>';
 function menus65(){for(const g of $('tabs').querySelectorAll('.navgroup12')){g.querySelector('.navDrawer13').hidden=true;g.querySelector('.navToggle13').setAttribute('aria-expanded','false');}}
 function pressed65(){for(const b of $('tabs').querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',String(windows65.has(b.dataset.tab)&&!windows65.get(b.dataset.tab).hidden));}
 function focus65(id){const w=windows65.get(id);if(w&&!w.hidden){page=id;w.style.zIndex=String(++z65);}}
-function remember65(id){const w=windows65.get(id);if(!w||w.hidden||innerWidth<=620||id==='craft')return;const r=w.getBoundingClientRect();prefs65.set(id,{x:r.left,y:r.top});try{localStorage.setItem('eldoria-online-layout-65',JSON.stringify(Object.fromEntries(prefs65)));}catch{}}
-function fit65(id){
- const w=windows65.get(id),defaults=compactSize65(defs65[id]),saved=prefs65.get(id),mobile=innerWidth<=620;
- if(id==='craft'){
-  w.classList.add('floating65-stage');
-  document.body.classList.add('forge-stage-open');
-  Object.assign(w.style,{width:innerWidth+'px',height:innerHeight+'px',left:'0px',top:'0px'});
-  return;
- }
- w.classList.remove('floating65-stage');
- // Reserva topo (nav) e base (orbs/skills) para a janela não cobrir a HUD.
- const topPad=mobile?104:56,botPad=mobile?16:130;
- const width=Math.min(mobile?innerWidth-12:defaults.w,innerWidth-12);
- const height=Math.min(defaults.h,Math.max(240,innerHeight-topPad-botPad));
- const offset=Math.max(0,[...windows65.values()].filter(window=>!window.hidden).length-1);
- const maxX=Math.max(0,innerWidth-width),maxY=Math.max(topPad,innerHeight-height-botPad);
- const x=mobile?6:Math.max(0,Math.min(saved?.x??(id==='analyzer'?innerWidth-width-18:(innerWidth-width)/2+offset*20),maxX));
- const y=mobile?topPad:Math.max(topPad,Math.min(saved?.y??Math.min(topPad+offset*24,maxY),maxY));
- Object.assign(w.style,{width:width+'px',height:height+'px',left:x+'px',top:y+'px'});
+function anyStageOpen65(){for(const w of windows65.values())if(!w.hidden&&w.classList.contains('floating65-stage'))return true;return false;}
+function syncStageBody65(){
+ const open=anyStageOpen65();
+ document.body.classList.toggle('ui-stage-open',open);
+ document.body.classList.toggle('forge-stage-open',open);
 }
-function close65(id){const w=windows65.get(id);if(!w||w.hidden)return;hide64();remember65(id);w.hidden=true;w.classList.remove('floating65-stage');if(id==='craft')document.body.classList.remove('forge-stage-open');pressed65();if(id==='merchant'&&merchantId){const id=merchantId;merchantId=null;merchantTab='sell';merchantSearch='';request('/action','POST',{action:'closeMerchant',merchantId:id}).catch(e=>status(e.message));}if(id==='play')$('journey61').hidden=true;if(page===id)page=[...windows65.entries()].filter(([,v])=>!v.hidden).sort((a,b)=>Number(b[1].style.zIndex)-Number(a[1].style.zIndex))[0]?.[0]||'play';}
+function closeOtherStages65(except){
+ for(const [id,w] of windows65)if(id!==except&&!w.hidden&&w.classList.contains('floating65-stage'))close65(id);
+}
+function remember65(id){const w=windows65.get(id);if(!w||w.hidden||innerWidth<=620||w.classList.contains('floating65-stage'))return;const r=w.getBoundingClientRect();prefs65.set(id,{x:r.left,y:r.top});try{localStorage.setItem('eldoria-online-layout-65',JSON.stringify(Object.fromEntries(prefs65)));}catch{}}
+function fit65(id){
+ const w=windows65.get(id);
+ if(!w)return;
+ closeOtherStages65(id);
+ w.classList.add('floating65-stage');
+ w.setAttribute('aria-modal','true');
+ syncStageBody65();
+ Object.assign(w.style,{width:innerWidth+'px',height:innerHeight+'px',left:'0px',top:'0px'});
+}
+function close65(id){const w=windows65.get(id);if(!w||w.hidden)return;hide64();remember65(id);w.hidden=true;w.classList.remove('floating65-stage');w.setAttribute('aria-modal','false');syncStageBody65();pressed65();if(id==='merchant'&&merchantId){const mid=merchantId;merchantId=null;merchantTab='sell';merchantSearch='';request('/action','POST',{action:'closeMerchant',merchantId:mid}).catch(e=>status(e.message));}if(id==='play')$('journey61').hidden=true;if(page===id)page=[...windows65.entries()].filter(([,v])=>!v.hidden).sort((a,b)=>Number(b[1].style.zIndex)-Number(a[1].style.zIndex))[0]?.[0]||'play';}
 function closeAll65(){for(const id of windows65.keys())close65(id);menus65();}
-function win65(id){if(windows65.has(id))return windows65.get(id);const d=defs65[id],w=document.createElement('section');w.id='win-'+id;w.className='floating floating65'+(id==='craft'?' floating65-stage':'');w.dataset.page=id;w.hidden=true;w.setAttribute('role','dialog');w.setAttribute('aria-label',d[1]);w.setAttribute('aria-modal',id==='craft'?'true':'false');w.innerHTML='<header class="window-head"><h2>'+emblem63(d[0])+' '+d[1]+'</h2><button type="button" data-refresh65 aria-label="Atualizar '+d[1]+'">↻</button><button type="button" data-close65 aria-label="Fechar '+d[1]+'">×</button></header><div class="status65" role="status"></div><div class="window-body"><div class="panel65"></div></div>';$('windowLayer65').append(w);windows65.set(id,w);if(id==='play')w.querySelector('.window-body').prepend($('journey61'));if(id==='talent')panelObserver64.observe(w.querySelector('.panel65'));
-const head=w.querySelector('.window-head');let drag=null;w.addEventListener('pointerdown',()=>{if(!busy)focus65(id);});head.addEventListener('pointerdown',e=>{if(w.classList.contains('floating65-stage')||e.target.closest('button')||e.button!==0||innerWidth<=620)return;const r=w.getBoundingClientRect();drag={x:e.clientX-r.left,y:e.clientY-r.top};head.setPointerCapture(e.pointerId);});head.addEventListener('pointermove',e=>{if(drag){w.style.left=Math.max(0,Math.min(innerWidth-w.offsetWidth,e.clientX-drag.x))+'px';w.style.top=Math.max(0,Math.min(innerHeight-w.offsetHeight,e.clientY-drag.y))+'px';}});for(const event of ['pointerup','pointercancel','lostpointercapture'])head.addEventListener(event,()=>{drag=null;remember65(id);});w.addEventListener('pointerup',()=>remember65(id));w.querySelector('[data-close65]').onclick=()=>close65(id);w.querySelector('[data-refresh65]').onclick=()=>run(async()=>{data=await request('/state');display();await renderPanel(id);status('Dados atualizados.');});return w;}
+async function toggleTab65(id){
+ if(id==='security'){$('security54').click();return;}
+ if(id==='logout'){$('logout').click();return;}
+ if(!defs65[id])return;
+ if(windows65.has(id)&&!windows65.get(id).hidden){close65(id);return;}
+ data=await request('/state');display();await renderPanel(id);
+}
+function win65(id){if(windows65.has(id))return windows65.get(id);const d=defs65[id],key=keys65[id],w=document.createElement('section');w.id='win-'+id;w.className='floating floating65 floating65-stage';w.dataset.page=id;w.hidden=true;w.setAttribute('role','dialog');w.setAttribute('aria-label',d[1]);w.setAttribute('aria-modal','true');
+ const keyHint=key?'<kbd class="hall76-key" title="Atalho">'+esc(keyLabel65(key))+'</kbd>':'';
+ w.innerHTML='<header class="window-head hall76-head"><div class="hall76-brand"><span class="hall76-ico" aria-hidden="true">'+emblem63(d[0])+'</span><div><p class="hall76-kicker">Oficina de Vespera</p><h2>'+esc(d[1])+'</h2></div></div><div class="hall76-actions">'+keyHint+'<button type="button" data-refresh65 aria-label="Atualizar '+esc(d[1])+'">↻</button><button type="button" class="hall76-close" data-close65 aria-label="Fechar '+esc(d[1])+'">×</button></div></header><div class="status65" role="status"></div><div class="window-body hall76-body"><div class="panel65 hall76-panel"></div></div>';
+ $('windowLayer65').append(w);windows65.set(id,w);if(id==='play')w.querySelector('.window-body').prepend($('journey61'));if(id==='talent')panelObserver64.observe(w.querySelector('.panel65'));
+ const head=w.querySelector('.window-head');
+ w.addEventListener('pointerdown',()=>{if(!busy)focus65(id);});
+ w.querySelector('[data-close65]').onclick=()=>close65(id);
+ w.querySelector('[data-refresh65]').onclick=()=>run(async()=>{data=await request('/state');display();await renderPanel(id);status('Dados atualizados.');});
+ return w;}
 window.addEventListener('resize',()=>{for(const [id,w] of windows65)if(!w.hidden)fit65(id);});
 function status(t){$('status').textContent=data?.character&&t!==pollingNotice?'':t;const w=windows65.get(page);if(w&&!w.hidden)w.querySelector('.status65').textContent=t;if($('security54-dialog').open)$('security54-status').textContent=t;}
 function configured(){try{const u=new URL(api);return u.protocol==='https:'||u.protocol==='http:'&&['localhost','127.0.0.1'].includes(u.hostname);}catch{return false;}}
@@ -1968,14 +1999,26 @@ function sub65(){
 function activity65(id){const c=data.character,train=id==='train',gate=id==='boss'?7:id==='dungeon'?4:0,desc={hunt:'Enfrente monstros da região para obter experiência, ouro e equipamentos.',boss:'Enfrente chefes e dispute relíquias exclusivas.',train:'Aprimore a habilidade da vocação sem obter XP de personagem, ouro ou loot.'};return '<div class="activity-card"><p>'+desc[id]+'</p><form id="activity-'+id+'"><input name="mode" type="hidden" value="'+id+'">'+(train?'<input name="zone" type="hidden" value="0">'+masteryProgress(c):'<label>Região<select name="zone">'+regions.map((n,i)=>'<option value="'+i+'" '+(c.level<1+i*10+gate?'disabled':'')+'>'+esc(n)+' · Nv. '+(1+i*10+gate)+'</option>').join('')+'</select></label>')+'<button class="primary" '+(c.activity||c.catchupSeconds||train&&c.skill>=100?'disabled':'')+'>Iniciar atividade</button></form></div>';}
 function dungeon65(){const c=data.character,z=dungeonZone66,req=3+10*z;return '<div id="content-dungeon"><div class="dungeon11"><aside><div class="atlas-heading">EXPEDIÇÕES</div>'+original66.names.map((n,i)=>'<button class="atlas-select '+(i===z?'sel':'')+'" data-dungeon-zone="'+i+'" aria-pressed="'+(i===z)+'"><img src="assets/maps/crypt'+i+'-mini.webp" alt=""><span><b>'+esc(n)+'</b><small>Nv. '+(3+i*10)+'+</small></span></button>').join('')+'</aside><div class="atlas66-body"><div class="atlas-hero" data-atlas-map="crypt'+z+'"><div><small>'+esc(regions[z])+' · 4 CÂMARAS</small><h2>'+esc(original66.names[z])+'</h2><p>'+esc(original66.descs[z])+'</p></div></div><div class="dungeon-summary11"><div><small>Entrada</small><b>Nv. '+req+'+</b></div><div><small>Nível sugerido</small><b>'+(req+3)+'+</b></div><div><small>Inimigos</small><b>9 elites + chefe</b></div></div><form id="expedition57"><input type="hidden" name="zone" value="'+z+'"><label>Dificuldade<select name="difficulty">'+options(['Normal','Heroica','Pesadelo','Abissal','Profana'])+'</select></label><label>Expedição<select name="tower"><option value="false">Dungeon</option><option value="true">Torre Infinita</option></select></label><button class="primary" '+(c.activity||c.catchupSeconds||c.level<req?'disabled':'')+'>Viajar à entrada</button></form><p id="dungeon-progress66" role="status">'+esc(c.activity?.z===z?dungeonProgress(c.activity):'')+'</p><h3>Loot pool da dungeon</h3>'+lootPool71('dungeon',z)+'<small>Chefe final usa tabela de boss · '+lootOdds71.boss.map((p,i)=>esc(rar[i])+' '+p+'%').join(' · ')+'</small><h3>Andares e inimigos</h3>'+original66.rooms[z].map((n,i)=>'<div class="dungeon-floor11 px-card"><b>'+(i+1)+' · '+esc(n)+'</b>'+creatures66(c,z)+'</div>').join('')+'<div class="dungeon-floor11 px-card"><b>Câmara final</b>'+creatures66(c,z,true)+'</div><p>Recorde da Torre Infinita: '+nf(c.towerRecord)+'</p></div></div></div>';}
 function chronicles65(){const html=chronicles();return html.slice(html.indexOf('<h3>Eventos raros'));}
-function city65(){return '<h3>Vespera</h3><div class="city65-grid">'+[['train','Treinamento'],['play','Regiões'],['craft','Forja'],['merchant','Mercador'],['sub','Subclasses'],['prof','Profissões'],['vault','Depósito'],['market','Mercado']].map(([id,n])=>'<button type="button" class="secondary" data-open65="'+id+'">'+emblem63(defs65[id][0])+esc(n)+'</button>').join('')+'</div><button data-act="stop" '+(!data.character.activity?'disabled':'')+'>Retornar a Vespera</button>';}
+function city65(){return '<h3>Vespera</h3><div class="city65-grid">'+[['train','Treinamento'],['play','Regiões'],['craft','Forja'],['merchant','Mercador'],['sub','Subclasses'],['prof','Profissões'],['vault','Depósito'],['market','Mercado']].map(([id,n])=>{
+ const key=keys65[id];
+ return '<button type="button" class="secondary hall76-city" data-open65="'+id+'">'+emblem63(defs65[id][0])+'<span>'+esc(n)+'</span>'+(key?'<kbd class="navkey65" aria-hidden="true">'+esc(keyLabel65(key))+'</kbd>':'')+'</button>';
+}).join('')+'</div><button data-act="stop" '+(!data.character.activity?'disabled':'')+'>Retornar a Vespera</button>';}
 function settings65(){
  const animation=window.eldoria52Scene?.motionMode()||'system';
  const audioControls=[['music','Trilha ambiente'],['effects','Efeitos de jogo']].map(([channel,label])=>{
   const value=window.eldoria52Scene.volume(channel);
   return '<label class="audio-slider"><span>'+label+'</span><input type="range" min="0" max="100" step="1" data-audio-volume="'+channel+'" value="'+value+'"><output>'+value+'%</output></label>';
  }).join('');
- return '<h3>Interface e conta</h3><label>Movimento da cena<select data-scene-motion>'+options({system:'Usar preferência do navegador',full:'Animações completas',reduced:'Movimento reduzido'},animation)+'</select></label><div class="settings65"><a href="wiki.html" target="_blank" rel="noopener">Abrir Wiki</a><button type="button" class="secondary" data-ui65="reset">Restaurar posição das janelas</button><button type="button" class="secondary" data-ui65="security">Segurança da conta</button><button type="button" class="secondary" data-ui65="logout">Sair da conta</button></div><h3>Som</h3>'+audioControls+'<h3>Organização da HUD</h3><div class="hud-options">'+Object.entries(hudLabels).map(([key,label])=>'<label><input type="checkbox" data-hud-visible="'+key+'" '+(hiddenHud[key]?'':'checked')+'>'+label+'</label>').join('')+'</div>'+combatDetails();}
+ const shortcutRows=Object.entries(keys65).filter(([id])=>defs65[id]).map(([id,key])=>{
+  const name=defs65[id][1];
+  return '<div class="hall76-shortcut"><b>'+esc(name)+'</b><kbd class="navkey65">'+esc(keyLabel65(key))+'</kbd></div>';
+ }).join('');
+ return '<div class="px-banner"><div><h3>Interface e conta</h3><p>Janelas em tela cheia · Esc fecha · atalhos no menu</p></div></div>'+
+  '<label>Movimento da cena<select data-scene-motion>'+options({system:'Usar preferência do navegador',full:'Animações completas',reduced:'Movimento reduzido'},animation)+'</select></label>'+
+  '<div class="settings65"><a href="wiki.html" target="_blank" rel="noopener">Abrir Wiki</a><button type="button" class="secondary" data-ui65="reset">Restaurar preferências locais</button><button type="button" class="secondary" data-ui65="security">Segurança da conta</button><button type="button" class="secondary" data-ui65="logout">Sair da conta</button></div>'+
+  '<section class="forge75-block"><header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">⌨</span><div><b>Atalhos de janela</b><small>Evita WASD, E e P · pausa continua em P</small></div></header>'+
+  '<div class="hall76-shortcuts">'+shortcutRows+'</div><p class="forge75-guide-note">P pausa/retoma a atividade. Esc fecha a janela atual.</p></section>'+
+  '<h3>Som</h3>'+audioControls+'<h3>Organização da HUD</h3><div class="hud-options">'+Object.entries(hudLabels).map(([key,label])=>'<label><input type="checkbox" data-hud-visible="'+key+'" '+(hiddenHud[key]?'':'checked')+'>'+label+'</label>').join('')+'</div>'+combatDetails();}
 function log65(){const c=data.character;return '<h3>Registro da aventura</h3><p>'+esc(c.lastEvent)+'</p><p>'+esc(c.lastCast||'')+'</p><h4>Sessões recentes</h4>'+c.history.map(a=>'<p>'+esc(regions[a.z])+' · '+esc(a.reason||a.mode)+' · '+nf(a.kills)+' abates</p>').join('');}
 let marketTab65='offers';
 function market65(){
@@ -2282,15 +2325,27 @@ $('skill52').onclick=e=>{if(!e.target.closest('.c22-slot,[data-hud-skill]'))retu
 $('zoomIn61').onclick=()=>window.eldoria52Scene.zoom(.15);$('zoomOut61').onclick=()=>window.eldoria52Scene.zoom(-.15);
 
 $('character63').onclick=()=>run(async()=>{data=await request('/state');display();await renderPanel('character');});
-$('tabs').onclick=e=>{const g=e.target.closest('[data-group65]');if(g){const d=g.parentElement.querySelector('.navDrawer13'),show=d.hidden;menus65();d.hidden=!show;g.setAttribute('aria-expanded',String(show));return;}if(e.target.closest('#fold65')){$('tabs').classList.toggle('fold14');$('fold65').textContent=$('tabs').classList.contains('fold14')?'›':'‹';menus65();return;}const b=e.target.closest('[data-tab]');if(!b)return;const id=b.dataset.tab;menus65();if(id==='security'){$('security54').click();return;}if(id==='logout'){$('logout').click();return;}run(async()=>{if(windows65.has(id)&&!windows65.get(id).hidden){close65(id);return;}data=await request('/state');display();await renderPanel(id);});};
+$('tabs').onclick=e=>{const g=e.target.closest('[data-group65]');if(g){const d=g.parentElement.querySelector('.navDrawer13'),show=d.hidden;menus65();d.hidden=!show;g.setAttribute('aria-expanded',String(show));return;}if(e.target.closest('#fold65')){$('tabs').classList.toggle('fold14');$('fold65').textContent=$('tabs').classList.contains('fold14')?'›':'‹';menus65();return;}const b=e.target.closest('[data-tab]');if(!b)return;menus65();run(()=>toggleTab65(b.dataset.tab));};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#tabs'))menus65();});
+function typingTarget65(el){
+ const tag=el?.tagName;
+ return tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||!!el?.isContentEditable||!!el?.closest?.('input,textarea,select,[contenteditable=true],#chat71');
+}
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!$('security54-dialog').open&&!$('recovery54-dialog').open&&!gameConfirmation.open){menus65();close65(page);return;}
- if((e.key==='p'||e.key==='P')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&data?.character?.activity&&!busy&&!gameConfirmation.open&&!$('security54-dialog').open&&!$('recovery54-dialog').open){
-  const tag=e.target?.tagName;if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||e.target?.isContentEditable)return;
+ if(e.ctrlKey||e.metaKey||e.altKey||busy||gameConfirmation.open||$('security54-dialog').open||$('recovery54-dialog').open)return;
+ if(typingTarget65(e.target))return;
+ if((e.key==='p'||e.key==='P')&&data?.character?.activity){
   e.preventDefault();
   run(()=>runActivityAction(data.character.activity.paused?'resumeActivity':'pauseActivity'));
+  return;
  }
+ if(!data?.character||document.body.classList.contains('gate61'))return;
+ const id=keyByCode65[e.key.toLowerCase()]||keyByCode65[e.key];
+ if(!id)return;
+ e.preventDefault();
+ menus65();
+ run(()=>toggleTab65(id));
 });
 $('windowLayer65').addEventListener('submit',e=>{e.preventDefault();if(busy)return;focus65(e.target.closest('.floating65').dataset.page);const f=new FormData(e.target),id=e.target.id,potion=e.target.dataset.buyPotion,merchantTrade=e.target.dataset.merchantTrade;run(async()=>{if(merchantTrade){
  data=await request('/action','POST',{action:merchantTrade,key:f.get('key'),count:Number(f.get('count'))});status(data.character.lastEvent);

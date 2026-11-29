@@ -332,10 +332,24 @@ body:not(.playing61) #chat71{display:none!important}
 .forge71-mat{display:flex;align-items:center;gap:8px}
 .forge71-mat img{width:32px;height:32px;image-rendering:pixelated;object-fit:contain}
 
-/* Forja · estágio fullscreen acima da HUD e do chat */
+/* Estágio fullscreen (todas as janelas) · acima da HUD e do chat */
+body.ui-stage-open #windowLayer65,
 body.forge-stage-open #windowLayer65{
  z-index:300!important;pointer-events:auto!important
 }
+body.ui-stage-open #tabs,
+body.ui-stage-open #resource63,
+body.ui-stage-open #combatHUD22,
+body.ui-stage-open #hero,
+body.ui-stage-open #buffbar11,
+body.ui-stage-open #tracker56,
+body.ui-stage-open #target60,
+body.ui-stage-open #world52,
+body.ui-stage-open .world52-top,
+body.ui-stage-open .maptools61,
+body.ui-stage-open .mast,
+body.ui-stage-open #status,
+body.ui-stage-open #chat71,
 body.forge-stage-open #tabs,
 body.forge-stage-open #resource63,
 body.forge-stage-open #combatHUD22,
@@ -348,11 +362,14 @@ body.forge-stage-open .world52-top,
 body.forge-stage-open .maptools61,
 body.forge-stage-open .mast,
 body.forge-stage-open #status,
-body.forge-stage-open #chat71,
-body.forge-stage-open .floating65:not(#win-craft){
+body.forge-stage-open #chat71{
  opacity:0!important;visibility:hidden!important;pointer-events:none!important
 }
-#win-craft.floating65-stage{
+body.ui-stage-open .floating65:not(.floating65-stage),
+body.forge-stage-open .floating65:not(.floating65-stage){
+ opacity:0!important;visibility:hidden!important;pointer-events:none!important
+}
+.floating65.floating65-stage{
  position:fixed!important;inset:0!important;
  width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
  min-width:0!important;min-height:0!important;
@@ -366,18 +383,76 @@ body.forge-stage-open .floating65:not(#win-craft){
 }
 #win-craft.floating65-stage .window-head,
 #win-craft.floating65-stage .status65{display:none!important}
-#win-craft.floating65-stage .window-body{
+.floating65-stage .window-body,
+.floating65-stage .hall76-body{
  flex:1;min-height:0;padding:0!important;background:transparent!important;overflow:hidden;
  display:flex;flex-direction:column
 }
-#win-craft.floating65-stage .panel65{
- flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+.floating65-stage .panel65,
+.floating65-stage .hall76-panel{
+ flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;
+ width:min(1280px,100%);margin:0 auto;
  padding:
+  max(12px,env(safe-area-inset-top,0px))
+  max(16px,env(safe-area-inset-right,0px))
+  max(16px,env(safe-area-inset-bottom,0px))
+  max(16px,env(safe-area-inset-left,0px));
+ scrollbar-width:thin;scrollbar-color:#6a5438 #120e14
+}
+#win-craft.floating65-stage .panel65{overflow:hidden;padding:
   max(12px,env(safe-area-inset-top,0px))
   max(16px,env(safe-area-inset-right,0px))
   max(16px,env(safe-area-inset-bottom,0px))
   max(16px,env(safe-area-inset-left,0px))
 }
+/* Cabeçalho estilo Forja nas demais janelas */
+.hall76-head{
+ display:flex!important;align-items:center;justify-content:space-between;gap:12px;
+ flex:0 0 auto;padding:10px 16px!important;
+ background:linear-gradient(180deg,#1a161cf2,#100e14f8)!important;
+ border-bottom:1px solid #3a322c!important
+}
+.hall76-brand{display:flex;align-items:center;gap:12px;min-width:0}
+.hall76-ico{display:grid;place-items:center;width:40px;height:40px;border:1px solid #6a5438;background:linear-gradient(160deg,#3a2a22,#161218)}
+.hall76-ico .px-icon, .hall76-ico svg{width:26px;height:26px}
+.hall76-kicker{margin:0;color:var(--px-ash);font:700 10px/1 system-ui;letter-spacing:.14em;text-transform:uppercase}
+.hall76-head h2{margin:2px 0 0!important;font:400 20px/1.15 "DM Serif Display",Georgia,serif!important;color:var(--px-brass)!important}
+.hall76-actions{display:flex;align-items:center;gap:8px}
+.hall76-key,.navkey65{
+ display:inline-grid;place-items:center;min-width:1.35rem;height:1.35rem;padding:0 4px;
+ border:1px solid #4a4038;border-radius:3px;background:#141018;color:#a89f93;
+ font:700 10px/1 system-ui,sans-serif;letter-spacing:.04em;opacity:.72
+}
+.hall76-close{min-width:36px;min-height:36px;font-size:18px;line-height:1}
+.floating65-stage .status65:empty{display:none}
+.floating65-stage .status65:not(:empty){
+ flex:0 0 auto;margin:0;padding:8px 16px;border-bottom:1px solid #3a322c;
+ background:#1a241c;color:#c8efbe
+}
+.floating65-stage .px-banner,
+.floating65-stage .px-card,
+.floating65-stage .forge75-block,
+.floating65-stage .prof72-mastery-block,
+.floating65-stage .sub71-card,
+.floating65-stage .gear74-card{
+ border-color:#3a322c
+}
+.hall76-city{display:inline-flex;align-items:center;gap:8px}
+.hall76-city .navkey65{margin-left:auto}
+#tabs [data-tab]{position:relative}
+#tabs .navkey65{
+ position:absolute;right:4px;bottom:3px;opacity:.55;
+ pointer-events:none
+}
+#tabs.fold14 .navkey65,#tabs .direct14 .navkey65{right:2px;bottom:2px;min-width:1.1rem;height:1.1rem;font-size:9px}
+#tabs .navDrawer13 .navkey65{position:static;margin-left:auto;opacity:.7}
+#tabs .navDrawer13 button{display:flex;align-items:center;gap:8px;width:100%}
+.hall76-shortcuts{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;margin:8px 0 0}
+.hall76-shortcut{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;
+ padding:6px 8px;border:1px solid #3a322c;background:#121018;font-size:12px;color:var(--px-ash)
+}
+.hall76-shortcut b{color:var(--px-bone);font-weight:650}
 .forge75-hall{
  flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;
  font:12px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif
