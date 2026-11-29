@@ -517,12 +517,114 @@ body.forge-stage-open .floating65:not(#win-craft){
 .forge75-stock .forge71-mat small{color:var(--rar61,#a89f93)}
 .forge75-queue{margin:0;border:0;padding:0;border-radius:0;background:transparent}
 .forge75-empty{margin:0;padding:14px;border:1px dashed #4a3a30;text-align:center;background:#120e14}
-.forge75-guide b{display:block;margin:4px 0 0;color:var(--px-brass);font:400 13px "DM Serif Display",Georgia,serif}
-.forge75-guide ul{margin:6px 0 0;padding-left:18px;color:var(--px-ash)}
-.forge75-guide li{margin:4px 0}
+.forge75-guide-rich{display:grid;gap:12px;width:100%}
+.forge75-guide-hero{gap:12px}
 .forge75-guide-mastery{
  margin:0;padding:10px 12px;border:1px solid #3a322c;border-radius:0;
  background:linear-gradient(160deg,#1a161c,#100e14)
+}
+.forge75-guide-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.forge75-guide-stat{
+ padding:10px 8px;border:1px solid #3a322c;background:#121018;text-align:center
+}
+.forge75-guide-stat b{display:block;color:var(--px-bone);font:700 16px/1.1 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.forge75-guide-stat small{color:var(--px-ash);font-size:10px;letter-spacing:.04em;text-transform:uppercase}
+.forge75-guide-stat.ok{border-color:#4a6a48}
+.forge75-guide-stat.ok b{color:#aee0a8}
+.forge75-guide-stat.fail{border-color:#6a4848}
+.forge75-guide-stat.fail b{color:#e0a8a8}
+.forge75-guide-stat.hot{border-color:#6a5438;box-shadow:inset 0 0 0 1px #d7b77533}
+.forge75-guide-stat.hot b{color:#e2c48a}
+.forge75-guide-callouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.forge75-guide-callout{
+ display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;
+ padding:12px;border:1px solid #3a322c;background:linear-gradient(165deg,#1a1618f0,#100e12f5)
+}
+.forge75-guide-callout>span{
+ display:grid;place-items:center;width:28px;height:28px;border-radius:50%;
+ border:1px solid #6a5438;background:#1a1410;color:#e2c48a;font:700 12px/1 system-ui
+}
+.forge75-guide-callout b{display:block;color:var(--px-brass);font:400 14px "DM Serif Display",Georgia,serif}
+.forge75-guide-callout p{margin:4px 0 0;color:var(--px-ash);font-size:12px;line-height:1.45}
+.forge75-guide-callout.accent{border-color:#5a4a38;background:linear-gradient(165deg,#241810f0,#141018f5)}
+.forge75-guide-callout.warn{border-color:#5a3838;background:linear-gradient(165deg,#241818f0,#141014f5)}
+.forge75-guide-section{gap:12px}
+.forge75-guide-sec-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 12px}
+.forge75-guide-sec-head b{color:var(--px-brass);font:400 15px "DM Serif Display",Georgia,serif}
+.forge75-guide-sec-head small{color:var(--px-ash);font-size:11px}
+.forge75-guide-steps{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;counter-reset:forge-guide}
+.forge75-guide-steps li{
+ position:relative;display:grid;gap:4px;padding:12px 12px 12px 40px;
+ border:1px solid #3a322c;background:#121018;counter-increment:forge-guide
+}
+.forge75-guide-steps li::before{
+ content:counter(forge-guide);position:absolute;left:10px;top:12px;
+ display:grid;place-items:center;width:22px;height:22px;border-radius:50%;
+ border:1px solid #6a5438;background:#1a1410;color:#e2c48a;font:700 11px/1 system-ui
+}
+.forge75-guide-steps b{color:#e8d4a8;font-size:13px}
+.forge75-guide-steps span{color:var(--px-ash);font-size:12px;line-height:1.4}
+.forge75-guide-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.forge75-guide-slot{
+ display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start;
+ padding:10px;border:1px solid #3a322c;background:#121018
+}
+.forge75-guide-slot-ico{
+ display:grid;place-items:center;width:36px;height:36px;border:1px solid #4a4038;background:#18141a;font-size:16px
+}
+.forge75-guide-slot b{display:block;color:var(--px-bone);font:400 13px "DM Serif Display",Georgia,serif}
+.forge75-guide-slot small{display:block;color:var(--px-ash);font-size:11px;margin-top:2px}
+.forge75-guide-slot p{margin:6px 0 0;color:#c8bfae;font-size:12px}
+.forge75-guide-slot p em{color:#e2c48a;font-style:normal;font-weight:650}
+.forge75-guide-slot.tone-metal{border-color:#5a5040}
+.forge75-guide-slot.tone-wood{border-color:#4a5a40}
+.forge75-guide-slot.tone-herb{border-color:#40504a}
+.forge75-guide-qualities{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.forge75-guide-quality{
+ display:grid;gap:4px;padding:10px 8px;text-align:center;
+ border:1px solid color-mix(in srgb,var(--rar61,#b9bec6) 55%,#3a3030);
+ background:linear-gradient(160deg,color-mix(in srgb,var(--rar61,#b9bec6) 12%,#1a161c),#100e14)
+}
+.forge75-guide-quality b{color:var(--rar61,#e8dcc8);font:400 12px "DM Serif Display",Georgia,serif}
+.forge75-guide-quality small{color:var(--px-ash);font-size:10px}
+.forge75-guide-boss{font:700 10px system-ui;color:#e2c48a;letter-spacing:.03em}
+.forge75-guide-boss.mute{color:#6a6058;font-weight:500}
+.forge75-guide-note{margin:0;color:var(--px-ash);font-size:12px;line-height:1.45}
+.forge75-guide-note b{color:#e8d4a8}
+.forge75-guide-odds{display:grid;gap:4px;overflow:auto}
+.forge75-guide-odds-row{
+ display:grid;grid-template-columns:minmax(88px,1.1fr) repeat(5,minmax(52px,1fr));gap:4px;align-items:center
+}
+.forge75-guide-odds-row>span{
+ padding:7px 6px;border:1px solid #2e2824;background:#121018;text-align:center;
+ font:650 11px/1.2 system-ui;color:var(--px-ash)
+}
+.forge75-guide-odds-row>span:first-child{text-align:left;color:var(--px-bone)}
+.forge75-guide-odds-row.head>span{
+ background:#1a1610;border-color:#4a4038;color:var(--rar61,var(--px-brass));font-size:10px;letter-spacing:.03em;text-transform:uppercase
+}
+.forge75-guide-odds-row:not(.head)>span.rarity61-0,
+.forge75-guide-odds-row:not(.head)>span.rarity61-1,
+.forge75-guide-odds-row:not(.head)>span.rarity61-2,
+.forge75-guide-odds-row:not(.head)>span.rarity61-3,
+.forge75-guide-odds-row:not(.head)>span.rarity61-4{
+ color:var(--rar61);border-color:color-mix(in srgb,var(--rar61) 35%,#2e2824);
+ background:color-mix(in srgb,var(--rar61) 8%,#121018)
+}
+.forge75-guide-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.forge75-guide-list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.forge75-guide-list li{
+ padding:8px 10px;border-left:2px solid #6a5438;background:#141018;
+ color:var(--px-ash);font-size:12px;line-height:1.45
+}
+.forge75-guide-list b{color:#e8d4a8}
+@media(max-width:900px){
+ .forge75-guide-stats,.forge75-guide-callouts,.forge75-guide-steps,.forge75-guide-slots,.forge75-guide-grid2{grid-template-columns:1fr}
+ .forge75-guide-qualities{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+ .forge75-guide-qualities{grid-template-columns:1fr}
+ .forge75-guide-odds-row{grid-template-columns:minmax(72px,.9fr) repeat(5,minmax(44px,1fr))}
 }
 .forge75-hall .forge71-mats{margin-top:0}
 .forge75-hall .forge74-queue{border-radius:0}

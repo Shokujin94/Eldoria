@@ -1589,6 +1589,101 @@ function forgeMaterialsBag(c,limit=40){
   return '<article class="px-card forge71-mat rarity61-'+grade+'" style="--rar61:'+tint+'"'+materialTarget(k)+'>'+(info.src?'<img src="'+esc(info.src)+'" alt="" width="32" height="32">':'')+'<div><b>'+esc(info.name)+'</b><small class="px-mono">'+esc(rar[info.grade]||'Troféu')+' · ×'+nf(v)+'</small></div></article>';
  }).join('')+'</div>';
 }
+function forgeGuidePanel(c){
+ const streak=c.craft.failStreak||0;
+ const xpLabel=c.craft.level===100?'Máximo':nf(c.craft.xp)+' / '+nf(c.craftXpNeed)+' XP';
+ const xpVal=c.craft.level===100?c.craftXpNeed:c.craft.xp;
+ const focusBonus=Math.min(5,streak)*3;
+ const qualities=['Rudimentar','Adequada','Capaz','Exímia','Obra-prima'];
+ const craftOdds=[
+  ['68%','26%','5%','1%','<1%'],
+  ['42%','38%','16%','4%','1%'],
+  ['18%','36%','34%','10%','2%'],
+  ['7%','20%','40%','26%','7%'],
+  ['2%','9%','28%','46%','16%']
+ ];
+ const slotGroups=[
+  {title:'Metal · Mineração',ico:'⛏',tone:'metal',slots:'Arma, peitoral, cabeça, calças e mão secundária',primary:'Mineração ×4',secondary:'Madeira ×2'},
+  {title:'Madeira · Lenhador',ico:'🪓',tone:'wood',slots:'Luvas e botas',primary:'Lenhador ×4',secondary:'Mineração ×2'},
+  {title:'Ervas · Herbalismo',ico:'🌿',tone:'herb',slots:'Anel e amuleto',primary:'Herbalismo ×4',secondary:'Mineração ×2'}
+ ];
+ return '<div class="forge75-guide-rich">'+
+  '<section class="forge75-block forge75-guide-hero">'+
+  '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">📜</span><div><b>Guia da Forja</b><small>Maestria, receita, qualidade e risco</small></div></header>'+
+  '<div class="forge75-guide-mastery forge72-mastery"><div class="forge72-mastery-head"><b>Maestria de fabricação</b><span class="px-chip">Nv. '+c.craft.level+'/100</span></div>'+
+  '<progress aria-label="Maestria de fabricação" max="'+c.craftXpNeed+'" value="'+xpVal+'"></progress>'+
+  '<small class="px-mono">'+esc(xpLabel)+'</small></div>'+
+  '<div class="forge75-guide-stats">'+
+  '<article class="forge75-guide-stat ok"><b>'+nf(c.craft.success)+'</b><small>Sucessos</small></article>'+
+  '<article class="forge75-guide-stat fail"><b>'+nf(c.craft.fail)+'</b><small>Falhas</small></article>'+
+  '<article class="forge75-guide-stat'+(streak?' hot':'')+'"><b>'+streak+'/5</b><small>Foco'+(focusBonus?' · +'+focusBonus+' p.p.':'')+'</small></article>'+
+  '<article class="forge75-guide-stat"><b>'+nf(c.gold)+'</b><small>Ouro</small></article>'+
+  '</div></section>'+
+
+  '<div class="forge75-guide-callouts">'+
+  '<article class="forge75-guide-callout"><span aria-hidden="true">①</span><div><b>Nível automático</b><p>A peça nasce na faixa da região (ex.: Bosque 1–5). Personagem e maestria precisam alcançar o mínimo da faixa.</p></div></article>'+
+  '<article class="forge75-guide-callout accent"><span aria-hidden="true">②</span><div><b>Qualidade decide o risco</b><p>Materiais melhores elevam a qualidade da peça, a chance de sucesso e empurram raridades altas — e pedem chefes a partir de Capaz.</p></div></article>'+
+  '<article class="forge75-guide-callout warn"><span aria-hidden="true">③</span><div><b>Falha não é perda total</b><p>Materiais e ouro saem na tentativa. A peça base só some no sucesso. Parte do ouro volta na falha (10–22%).</p></div></article>'+
+  '</div>'+
+
+  '<section class="forge75-block forge75-guide-section">'+
+  '<header class="forge75-guide-sec-head"><b>Fluxo da oficina</b><small>Três passos no Fabricar</small></header>'+
+  '<ol class="forge75-guide-steps">'+
+  '<li><b>Receita</b><span>Escolha região e slot. A faixa de nível e a qualidade prevista aparecem no resumo.</span></li>'+
+  '<li><b>Materiais</b><span>Defina a raridade de monstro e ofícios. Estoque e custo atualizam na bigorna.</span></li>'+
+  '<li><b>Bigorna</b><span>Confira chance, XP, materiais e fabricar ou enfileirar até 20 por lote.</span></li>'+
+  '</ol></section>'+
+
+  '<section class="forge75-block forge75-guide-section">'+
+  '<header class="forge75-guide-sec-head"><b>Receita de materiais</b><small>Sempre 5 monstro · 4 ofício principal · 2 secundário</small></header>'+
+  '<div class="forge75-guide-slots">'+slotGroups.map(g=>
+   '<article class="forge75-guide-slot tone-'+g.tone+'"><span class="forge75-guide-slot-ico" aria-hidden="true">'+g.ico+'</span>'+
+   '<div><b>'+esc(g.title)+'</b><small>'+esc(g.slots)+'</small>'+
+   '<p><em>'+esc(g.primary)+'</em> · '+esc(g.secondary)+' · Monstro ×5</p></div></article>'
+  ).join('')+'</div></section>'+
+
+  '<section class="forge75-block forge75-guide-section">'+
+  '<header class="forge75-guide-sec-head"><b>Qualidade da peça</b><small>Média ponderada dos 11 materiais (5+4+2)</small></header>'+
+  '<div class="forge75-guide-qualities">'+qualities.map((name,i)=>
+   '<article class="forge75-guide-quality rarity61-'+i+'" style="--rar61:'+(tooltipRarity[i]||'#b9bec6')+'">'+
+   '<b>'+esc(name)+'</b><small>Grau '+i+'</small>'+
+   (i>=2?'<span class="forge75-guide-boss">Chefe ×'+(i-1)+'</span>':'<span class="forge75-guide-boss mute">Sem chefe</span>')+
+   '</article>'
+  ).join('')+'</div>'+
+  '<p class="forge75-guide-note">Cada ponto de qualidade soma cerca de <b>+5 p.p.</b> na chance base. Qualidade Capaz+ exige troféu de chefe da mesma região.</p>'+
+  '</section>'+
+
+  '<section class="forge75-block forge75-guide-section">'+
+  '<header class="forge75-guide-sec-head"><b>Raridade no sucesso</b><small>Tabela por faixa de qualidade</small></header>'+
+  '<div class="forge75-guide-odds" role="table" aria-label="Odds de raridade por qualidade">'+
+  '<div class="forge75-guide-odds-row head"><span>Qualidade</span><span class="rarity61-0">Comum</span><span class="rarity61-1">Incomum</span><span class="rarity61-2">Raro</span><span class="rarity61-3">Épico</span><span class="rarity61-4">Lendário</span></div>'+
+  qualities.map((name,i)=>'<div class="forge75-guide-odds-row"><span>'+esc(name)+'</span>'+
+   craftOdds[i].map((v,ri)=>'<span class="rarity61-'+ri+'" style="--rar61:'+(tooltipRarity[ri]||'#b9bec6')+'">'+v+'</span>').join('')+
+   '</div>').join('')+
+  '</div></section>'+
+
+  '<div class="forge75-guide-grid2">'+
+  '<section class="forge75-block forge75-guide-section">'+
+  '<header class="forge75-guide-sec-head"><b>Chance de sucesso</b><small>Faixa 40%–96%</small></header>'+
+  '<ul class="forge75-guide-list">'+
+  '<li><b>~60%</b> com maestria igual à receita e qualidade Rudimentar.</li>'+
+  '<li><b>±2,2 p.p.</b> por nível de diferença entre maestria e receita.</li>'+
+  '<li><b>+5 p.p.</b> por grau de qualidade (até Obra-prima).</li>'+
+  '<li><b>+3 p.p.</b> por falha seguida (Foco), até 5 · +15 p.p.</li>'+
+  '<li>Ferraria (ofício) reforça levemente a chance.</li>'+
+  '</ul></section>'+
+  '<section class="forge75-block forge75-guide-section">'+
+  '<header class="forge75-guide-sec-head"><b>XP, base e fila</b><small>Progressão e economia</small></header>'+
+  '<ul class="forge75-guide-list">'+
+  '<li>Receitas acima da maestria pagam mais XP; abaixo, menos.</li>'+
+  '<li>Falha ainda concede XP (~40%+), para o foco valer a pena.</li>'+
+  '<li>Tier 1 (Bosque) dispensa peça base; tier 2+ gasta a base só no sucesso.</li>'+
+  '<li>Na falha, a base fica e parte do ouro volta (10% + 3% por grau).</li>'+
+  '<li>Enfileirar processa o lote em sequência; cada peça é validada no servidor.</li>'+
+  '</ul></section>'+
+  '</div>'+
+  '</div>';
+}
 function forgeCraftForm(c){
  const streak=c.craft.failStreak||0;
  return '<form id="forge" class="forge72-form forge75-form">'+
@@ -1653,16 +1748,7 @@ function forgeShell(feedback){
   '<div class="forge75-pane forge75-grid" data-forge-pane="craft" data-forge-body="craft"'+(tab==='craft'?'':' hidden')+'>'+forgeCraftForm(c)+'</div>'+
   '<div class="forge75-pane" data-forge-pane="stock"'+(tab==='stock'?'':' hidden')+'>'+
   '<section class="forge75-block forge75-stock"><header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">🗃</span><div><b>Estoque</b><small>Materiais na mochila</small></div></header>'+forgeMaterialsBag(c,48)+'</section></div>'+
-  '<div class="forge75-pane" data-forge-pane="guide"'+(tab==='guide'?'':' hidden')+'>'+
-  '<section class="forge75-block forge75-guide-panel"><header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">📜</span><div><b>Guia</b><small>Maestria e regras da forja</small></div></header>'+
-  '<div class="forge72-mastery forge75-guide-mastery"><div class="forge72-mastery-head"><b>Maestria de fabricação</b><span class="px-mono">'+esc(xpLabel)+'</span></div>'+
-  '<progress aria-label="Maestria de fabricação" max="'+c.craftXpNeed+'" value="'+xpVal+'"></progress>'+
-  '<small class="px-mono">'+c.craft.success+' sucessos · '+c.craft.fail+' falhas'+(c.craft.failStreak?' · foco '+c.craft.failStreak+'/5':'')+'</small></div>'+
-  '<div class="forge75-guide"><b>Detalhes da receita</b><ul><li>Nível da peça: automático na faixa da região (ex.: Bosque 1–5).</li>'+
-  '<li>5 monstro · 4 ofício principal · 2 secundário.</li>'+
-  '<li>Metal: arma, peitoral, cabeça, calças, offhand.</li>'+
-  '<li>Madeira: luvas e botas · Ervas: anel e amuleto.</li>'+
-  '<li>Qualidade alta pede chefe · tier 2+ gasta a base só no sucesso.</li></ul></div></section></div>'+
+  '<div class="forge75-pane" data-forge-pane="guide"'+(tab==='guide'?'':' hidden')+'>'+forgeGuidePanel(c)+'</div>'+
   '</div></div>';
 }
 function forge(){return forgeShell('');}
