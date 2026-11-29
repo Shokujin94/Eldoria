@@ -7,32 +7,32 @@ const names=[['Mucor, a Gosma Errante','Lobo de Uivacinza','Tecedeira do Espinha
 const bossNames=['Aldren, o Coração das Raízes','Odran, Rei do Juramento Partido','Karvash, Dragão da Cinza Eterna','Morghessa, Mãe dos Afogados','Nhal, o Arauto sem Primavera','Vortem, Cardeal de Marfim','Veyr, Marechal do Elmo Vazio','Azrak, Titã das Forjas Mortas','Elyr, Prelado do Sol Negro','Nethar, Senhor da Última Noite'];
 export function xpNeed(level){
  const excess=Math.max(0,level-100);
- const base=Math.round(62+22*level+11*level**2+14*level**1.55+excess**2*14);
- return Math.round(base*(1.55+Math.min(level,100)*.011+Math.log2(1+excess)*.08));
+ const base=Math.round(48+18*level+9.2*level**2+11.5*level**1.52+excess**2*14);
+ return Math.round(base*(1.42+Math.min(level,100)*.0095+Math.log2(1+excess)*.08));
 }
 export const rareEvents=Object.freeze([
  'Mercador itinerante','Baú amaldiçoado','Mini-boss errante','Portal secreto','Altar antigo','Criatura rara'
 ]);
 export const skillXpNeed=level=>Math.round((12+level*3)*1.2);
-export const earlyCombatScale=level=>.56+.44*Math.min(1,Math.max(0,(level-1)/29));
+export const earlyCombatScale=level=>.72+.28*Math.min(1,Math.max(0,(level-1)/21));
 export const encounterScale=(zone,index,boss)=>earlyCombatScale(1+10*zone+2*(boss?1:index));
 export const dropRates=[.055,.07,.085,.105,.13];
 export const monsterOdds=[[86,12,1.85,.14,.01],[82,15,2.7,.28,.02],[77,18,4.4,.55,.05],[71,22,6.2,.72,.08],[66,25,7.8,1.08,.12]];
 export const materialOdds=[[65,27,7,.9,.1],[55,30,12,2.7,.3],[47,32,16,4.5,.5],[38,34,20,7,1],[28,35,25,10,2]];
 export const dungeonOdds=[38,38,20,3.8,.2],bossOdds=[48,34,15,2.85,.15];
 export function rollOdds(odds,rng){let n=rng()*100;for(let i=0;i<odds.length;i++){n-=odds[i];if(n<0)return i;}return odds.length-1;}
-function baseEnemy(z,i){const l=1+10*z;return {name:names[z][i],hp:Math.round((36+8.5*(l-1)+1.40*(l-1)**1.38)*[1,1.23,1.48,1.82,2.10][i]*(1+z*.045)),atk:Math.round((7+1.83*(l-1)+.025*(l-1)**1.5)*[1,1.14,1.29,1.52,1.75][i]),xp:Math.round((12+3.7*(l-1)+.19*(l-1)**1.5)*[1,1.16,1.35,1.56,1.83][i]),gold:Math.round((5+.52*(l-1))*[1,1.15,1.3,1.5,1.75][i])};}
+function baseEnemy(z,i){const l=1+10*z;return {name:names[z][i],hp:Math.round((23+4.85*(l-1)+.58*(l-1)**1.15)*[1,1.22,1.48,1.76,2.08][i]*(1+z*.02)),atk:Math.round((9.2+1.58*(l-1)+.018*(l-1)**1.36)*[1,1.12,1.26,1.44,1.62][i]),xp:Math.round((11+3.4*(l-1)+.17*(l-1)**1.48)*[1,1.16,1.35,1.56,1.83][i]),gold:Math.round((5+.5*(l-1))*[1,1.15,1.3,1.5,1.75][i])};}
 export function enemy(z,i,mode='hunt',wave=1,level=1,{difficulty=0,floor=1,affixes=0}={}){
  const boss=mode==='boss'||mode==='dungeon'&&wave===4,a=baseEnemy(z,boss?1:i);
  if(boss){
   const last=baseEnemy(z,4);
-  a.hp=Math.round(Math.round(last.hp*(z===0?4.1:3.2))*balance.regionHP[z]);
-  a.atk=Math.round(Math.round(last.atk*1.08)*balance.regionATK[z]);
-  if(mode==='dungeon'){a.hp=Math.round(a.hp*1.1);a.atk=Math.round(a.atk*1.03);a.xp=Math.round(a.xp*2*1.3);a.gold*=2;}
+  a.hp=Math.round(Math.round(last.hp*(z===0?6.1:5.0))*balance.regionHP[z]);
+  a.atk=Math.round(Math.round(last.atk*1.05)*balance.regionATK[z]);
+  if(mode==='dungeon'){a.hp=Math.round(a.hp*1.08);a.atk=Math.round(a.atk*1.02);a.xp=Math.round(a.xp*2*1.3);a.gold*=2;}
   else{a.xp*=4;a.gold*=4;}
  }else{
   a.hp=Math.round(a.hp*balance.regionHP[z]);a.atk=Math.round(a.atk*balance.regionATK[z]);
-  if(mode==='dungeon'){a.hp=Math.floor(a.hp*(1.05+wave*.12));a.atk=Math.floor(a.atk*(1+wave*.06));}
+  if(mode==='dungeon'){a.hp=Math.floor(a.hp*(1.04+wave*.10));a.atk=Math.floor(a.atk*(1+wave*.055));}
  }
  if(boss)a.name=bossNames[z];else if(mode==='dungeon')a.name+=' de elite';
  if(mode==='trial')return a;
@@ -44,6 +44,8 @@ export function enemy(z,i,mode='hunt',wave=1,level=1,{difficulty=0,floor=1,affix
  a.xp=Math.round(a.xp*(1+d*.24+t*.045+affixes*.20));
  a.gold=Math.round(a.gold*(1+d*.15+t*.03+affixes*.12));
  const over=Math.max(0,level-(10+10*z));
+ const band=clamp41((level-(1+10*z))/9,0,1),bandHP=.92+band*.30,bandATK=.95+band*.16;
+ a.hp=Math.round(a.hp*bandHP);a.atk=Math.round(a.atk*bandATK);
  a.xp=Math.max(1,Math.round(a.xp*Math.max(.12,1/(1+over*.085))));
  a.gold=Math.max(1,Math.round(a.gold*Math.max(.35,1/(1+over*.035))));
  if(boss){a.hp=Math.round(a.hp*1.05);a.xp=Math.round(a.xp*1.13);a.gold=Math.round(a.gold*1.10);}
@@ -54,6 +56,7 @@ export function enemy(z,i,mode='hunt',wave=1,level=1,{difficulty=0,floor=1,affix
  a.atk=Math.max(1,Math.round(a.atk*scale));
  return a;
 }
+
 const qFactor=[.85,1,1.12,1.25],rarFactor=[1,1.19,1.43,1.73,2.10],affixCount=[0,1,2,3,4];
 const slotBase={
  weapon:{damage:7.5},offhand:{def:2.0,damage:1.3},armor:{def:3.1,hp:12},head:{def:1.3,hp:5},legs:{def:1.7,hp:4.5},hands:{damage:1.2,crit:1},feet:{def:1.1,dex:1},ring:{crit:1,skill:1.5},accessory:{crit:1.7,mana:3}
@@ -77,9 +80,9 @@ const powers={
  harvest:{name:'Colheita Vital',min:1,max:2,desc:v=>'Recupera '+v+'% do PV máximo ao derrotar um inimigo em combate.'},
  pact:{name:'Pacto Sepulcral',min:2,max:4,desc:v=>'+'+v+' pontos percentuais de poder dos lacaios do Necromante (limite total de 44%).'}
 };
-export function sourceRange(z,mode,index=0){const lo=1+10*z,hi=lo+9;if(mode==='hunt')return [Math.min(hi,lo+index*2),Math.min(hi,lo+index*2+2)];if(mode==='dungeon')return [lo+3,hi];if(mode==='boss')return [lo+6,hi];return [lo,lo+4];}
+export function sourceRange(z,mode,index=0){const lo=1+10*z,hi=lo+9;if(mode==='hunt')return [Math.min(hi,lo+index*2),Math.min(hi,lo+index*2+2)];if(mode==='dungeon')return [lo+4,hi];if(mode==='boss')return [lo+7,hi];return [lo,lo+4];}
 function bounds(k,n,level,rarity,quality,affix=false){
- const scale=1+(level-1)*.105,rf=rarFactor[rarity],q=qFactor[quality];
+ const scale=1+(level-1)*.092,rf=rarFactor[rarity],q=qFactor[quality];
  const small={crit:[.75,1,5],haste:[.75,1,5],tenacity:[.75,1,6],regen:[.45,.34,3],r30regen:[1,.6,6],r30reduction:[.65,.32,3],r30recovery:[.65,.24,3],r30dodge:[.65,.32,3],r30critmult:[1.2,.70,7],r30special:[1,.45,4],r30heal:[1,.40,4]};
  let center;
  if(small[k]){const [base,slope,cap]=small[k];center=Math.min(cap,(base+slope*Math.sqrt(scale-1))*rf*q*(affix?.85:1));}
