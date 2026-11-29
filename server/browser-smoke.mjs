@@ -301,8 +301,9 @@ try{
  await forgeForm.locator('[name=zone]').selectOption('0');
  assert.equal(await forgeForm.locator('[name=baseId]').evaluate(select=>select.required),false);
  assert.equal(await page.locator('#win-craft [data-forge-tab]').count(),0);
- assert.equal(await page.locator('#win-craft .forge72-tab').count(),1);
- assert.match(await page.locator('#win-craft .forge72-tab').textContent(),/Fabricar/);
+ assert.equal(await page.locator('#win-craft .forge72-card').count()>=2,true);
+ assert.equal(await page.locator('#win-craft .forge72-cta').count(),1);
+ assert.match(await page.locator('#win-craft .forge72-cta').textContent(),/Fabricar/);
  await page.locator('#win-craft [data-close65]').click();
  await page.locator('[data-group65="2"]').click();await page.locator('[data-tab=prof]').click();
  const brew=page.locator('#brew59');
