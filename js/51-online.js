@@ -2897,7 +2897,11 @@ $('code54-close').onclick=()=>{$('recovery54-dialog').close();};$('recovery54-di
 $('recover54').onsubmit=e=>{e.preventDefault();const form=e.target,p=Object.fromEntries(new FormData(form));run(async()=>{const r=await request('/auth/recover','POST',p);form.reset();showRecovery(r.recoveryCode);status('Senha redefinida. Entre com a nova senha.');});};
 $('security54').onclick=()=>{$('security54-status').textContent='';$('security54-dialog').showModal();};$('security54-close').onclick=()=>$('security54-dialog').close();$('security54-dialog').addEventListener('close',()=>{$('security54-form').reset();});
 $('security54-form').onsubmit=e=>{e.preventDefault();const form=e.target,p=Object.fromEntries(new FormData(form)),change=e.submitter?.value==='change';run(async()=>{if(change&&!p.newPassword)throw Error('Informe a nova senha.');const r=await request(change?'/auth/change-password':'/auth/recovery-code','POST',p);form.reset();$('security54-dialog').close();if(change){clearRememberedLogin();clearSession({gate:true});page='play';window.eldoriaChat71?.resetSession?.();display();status('Senha alterada. Entre novamente e gere um novo código de recuperação.');}else showRecovery(r.recoveryCode);});};
-$('logout').onclick=()=>run(async()=>{try{await leaveCityPresence();await request('/auth/logout','POST');}finally{clearSession();page='play';window.eldoriaChat71?.resetSession?.();applyRememberedLogin();display();status('Sessão encerrada.');}});
+$('logout').onclick=()=>run(async()=>{
+ if(!await confirmGame('Deseja encerrar a sessão e voltar à página inicial?',{title:'Sair da conta',cancel:'Continuar',confirm:'Sair'}))return;
+ try{await leaveCityPresence();await request('/auth/logout','POST');}
+ finally{clearSession();page='play';window.eldoriaChat71?.resetSession?.();applyRememberedLogin();display();window.scrollTo({top:0,behavior:'smooth'});status('Sessão encerrada.');}
+});
 $('play71')?.addEventListener('click',enterLogin71);
 $('back71')?.addEventListener('click',leaveLogin71);
 async function confirmReturnToCity(c){
@@ -3080,9 +3084,14 @@ gameConfirmation.setAttribute('aria-labelledby','game-confirmation-title');
 gameConfirmation.setAttribute('aria-describedby','game-confirmation-message');
 gameConfirmation.innerHTML='<form method="dialog"><h3 id="game-confirmation-title">Confirmar ação</h3><p id="game-confirmation-message"></p><div class="confirmation-actions"><button type="submit" value="cancel" class="secondary" autofocus>Cancelar</button><button type="submit" value="confirm">Confirmar</button></div></form>';
 document.body.append(gameConfirmation);
-function confirmGame(message){
+function confirmGame(message,opts={}){
  hide64();
+ $('game-confirmation-title').textContent=opts.title||'Confirmar ação';
  $('game-confirmation-message').textContent=message;
+ const cancelBtn=gameConfirmation.querySelector('button[value=cancel]');
+ const confirmBtn=gameConfirmation.querySelector('button[value=confirm]');
+ if(cancelBtn)cancelBtn.textContent=opts.cancel||'Cancelar';
+ if(confirmBtn)confirmBtn.textContent=opts.confirm||'Confirmar';
  gameConfirmation.returnValue='cancel';
  return new Promise(resolve=>{
   gameConfirmation.addEventListener('close',async()=>{
@@ -3091,6 +3100,7 @@ function confirmGame(message){
    resolve(confirmed);
   },{once:true});
   gameConfirmation.showModal();
+  (cancelBtn||confirmBtn)?.focus();
  });
 }
 $('windowLayer65').addEventListener('click',e=>{
