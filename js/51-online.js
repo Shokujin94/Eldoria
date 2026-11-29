@@ -59,7 +59,33 @@ function abilityIcon(n,color='#d7b775'){
   '<path transform="translate(4.8 4.8) scale(.6)" d="'+glyph+'" fill="'+color+'29" stroke="'+color+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
 
-const defs65={character:['hero','Personagem',620,640],bag:['bag','Inventário',540,520],talent:['talent','Talentos',700,560],sub:['sub','Subclasses',560,640],achieve:['achieve','Conquistas',520,500],play:['zones','Regiões',620,560],bestiary:['bestiary','Bestiário',560,500],hunt:['hunt','Caçadas',320,280],dungeon:['dungeon','Dungeons',640,540],boss:['boss','Bosses',320,280],city:['city','Cidade',360,360],train:['train','Treinamento',320,260],prof:['train','Ofícios',560,540],craft:['forge','Forja',680,720],merchant:['merchant','Mercador',460,520],vault:['vault','Depósito',540,520],market:['bag','Mercado',620,520],cons:['cons','Consumíveis',440,480],rotation:['talent','Rotação',440,500],analyzer:['analyzer','Hunt Analyzer',440,520],log:['log','Registro',360,360],chronicles:['records','Crônicas',440,460],ranking:['records','Ranking',520,480],settings:['settings','Configurações',400,440]};
+/* Janelas fixas · ref 1920×1080: S 480×420 · M 660×580 · L 780×660 · XL 860×740 */
+const defs65={
+ character:['hero','Personagem',780,660],
+ bag:['bag','Inventário',660,580],
+ talent:['talent','Talentos',860,740],
+ sub:['sub','Subclasses',780,660],
+ achieve:['achieve','Conquistas',660,580],
+ play:['zones','Regiões',780,660],
+ bestiary:['bestiary','Bestiário',660,580],
+ hunt:['hunt','Caçadas',480,420],
+ dungeon:['dungeon','Dungeons',780,660],
+ boss:['boss','Bosses',480,420],
+ city:['city','Cidade',480,420],
+ train:['train','Treinamento',480,420],
+ prof:['train','Ofícios',780,660],
+ craft:['forge','Forja',860,740],
+ merchant:['merchant','Mercador',660,580],
+ vault:['vault','Depósito',660,580],
+ market:['bag','Mercado',780,660],
+ cons:['cons','Consumíveis',660,580],
+ rotation:['talent','Rotação',660,580],
+ analyzer:['analyzer','Hunt Analyzer',660,580],
+ log:['log','Registro',480,420],
+ chronicles:['records','Crônicas',660,580],
+ ranking:['records','Ranking',660,580],
+ settings:['settings','Configurações',660,580]
+};
 const windows65=new Map(),prefs65=new Map();let z65=20;
 function compactSize65(def){return {w:def[2],h:def[3]};}
 try{
