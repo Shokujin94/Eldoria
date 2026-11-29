@@ -849,8 +849,10 @@ body.play14 .floating65 .window-body .vocation-sheet .sheet65{
 .vocation-sheet .sheet-meter-copy b{font:700 9px/1.1 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase}
 .vocation-sheet .sheet-meter-copy span,.vocation-sheet .sheet-meter>small{color:#9f9588;font-size:9px}
 .vocation-sheet .sheet-meter progress{
- width:100%;height:6px;border:1px solid #3a3030;background:#0c0a0e
+ width:100%;height:6px;border:1px solid #3a3030;background:#0c0a0e;
+ appearance:none;-webkit-appearance:none
 }
+.vocation-sheet .sheet-meter progress::-webkit-progress-bar{background:#0c0a0e}
 .vocation-sheet .sheet-meter-xp .sheet-meter-copy b{color:#d8c27a}
 .vocation-sheet .sheet-meter-xp progress{
  border-color:#6a5a38;accent-color:#d4b45c;
