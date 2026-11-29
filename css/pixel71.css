@@ -1518,6 +1518,18 @@ body.forge-stage-open .floating65:not(.floating65-stage){
 .bag71-slot.is-equip img,.bag71-slot.is-equip svg{width:30px!important;height:30px!important}
 .bag71-slot .tile42-level{font-size:9px!important;color:#c4c8ce!important}
 .bag71-slot.is-locked{box-shadow:inset 0 0 0 1px #d7b77555}
+.bag71-equipped .bag71-slot.is-equip[class*="rarity61-"]{
+ --rar:var(--rar61,#b9bec6);
+ border:1px solid color-mix(in srgb,var(--rar) 82%,#292d35)!important;
+ background:radial-gradient(ellipse at 50% 22%,color-mix(in srgb,var(--rar) 16%,#1c222b),#14171d 78%)!important;
+ box-shadow:inset 0 0 7px color-mix(in srgb,var(--rar) 16%,transparent),0 2px 5px #0006!important
+}
+.bag71-equipped .bag71-slot.is-equip[class*="rarity61-"] :is(img,svg){
+ filter:drop-shadow(0 0 4px color-mix(in srgb,var(--rar) 50%,transparent))
+}
+.bag71-equipped .bag71-slot.is-equip.active{
+ outline:2px solid var(--rar,var(--rar61,#d7b775));outline-offset:-3px
+}
 .bag71-filters{display:flex;flex-wrap:wrap;gap:4px;margin:0}
 .bag71-filters button{padding:4px 7px!important;min-height:26px;font:650 10px system-ui!important;border-radius:4px!important}
 .bag71-body{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}

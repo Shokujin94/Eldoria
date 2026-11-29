@@ -2315,13 +2315,24 @@ function wrapStageHall75(id,body,opts={}){
  if(typeof body==='string'&&body.includes('data-hall-id="'+id+'"'))return body;
  return hallShell75({id,...opts,body});
 }
-async function renderPanel(id=page,open=true){if(!data?.character||!defs65[id])return;const w=win65(id),panel=w.querySelector('.panel65');if(open){const was=w.hidden;w.hidden=false;if(was)fit65(id);focus65(id);}else if(w.hidden)return;pressed65();if(id==='play'){
+function captureHallScroll65(w){
+ const body=w.querySelector('.window-body'),panel=w.querySelector('.panel65'),scroll=w.querySelector('.forge75-scroll');
+ return {body:body?.scrollTop||0,panel:panel?.scrollTop||0,hall:scroll?.scrollTop||0};
+}
+function restoreHallScroll65(w,snap){
+ if(!snap)return;
+ const body=w.querySelector('.window-body'),panel=w.querySelector('.panel65'),scroll=w.querySelector('.forge75-scroll');
+ if(body)body.scrollTop=snap.body;
+ if(panel)panel.scrollTop=snap.panel;
+ if(scroll)scroll.scrollTop=snap.hall;
+}
+async function renderPanel(id=page,open=true){if(!data?.character||!defs65[id])return;const w=win65(id),panel=w.querySelector('.panel65');const scrollSnap=!w.hidden?captureHallScroll65(w):null;if(open){const was=w.hidden;w.hidden=false;if(was)fit65(id);focus65(id);}else if(w.hidden)return;pressed65();if(id==='play'){
  panel.innerHTML=hallShell75({id:'play',meta:hallMetaGold75(data.character),body:'<div data-hall-journey class="hall77-journey"></div><section class="forge75-block hall77-live"><header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">◎</span><div><b>Ao vivo</b><small>Estado da atividade</small></div></header>'+play()+'</section>'});
  const host=panel.querySelector('[data-hall-journey]');
  if(host){host.append($('journey61'));$('journey61').hidden=false;journey61(data.character);}
 }
 else if(id==='character')panel.innerHTML=character();
-else if(id==='bag'){panel.innerHTML=inventoryHall66();positionBagActions(panel);}
+else if(id==='bag')panel.innerHTML=inventoryHall66();
 else if(id==='vault')panel.innerHTML=vaultPanel();
 else if(id==='chronicles')panel.innerHTML=wrapStageHall75('chronicles',chronicles65());
 else if(id==='dungeon')panel.innerHTML=wrapStageHall75('dungeon',dungeon65(),{meta:hallMetaGold75(data.character)});
@@ -2377,6 +2388,8 @@ for(const [attribute,property] of [
 ]){
  for(const element of panel.querySelectorAll('['+attribute+']'))element.style.setProperty(property,element.getAttribute(attribute));
 }
+ if(scrollSnap)restoreHallScroll65(w,scrollSnap);
+ if(id==='bag')positionBagActions(panel);
 }
 async function refresh65(){const id=page;await renderPanel(id);for(const [k,w] of windows65)if(k!==id&&!w.hidden&&!['market','ranking'].includes(k))await renderPanel(k,false);}
 async function run(fn){if(busy)return;busy=true;try{if(polling)await polling;await fn();}catch(e){status(e.message);}finally{busy=false;}}
@@ -2524,6 +2537,11 @@ document.addEventListener('focusin',show64);
 document.addEventListener('pointerout',leave64);
 document.addEventListener('focusout',leave64);
 document.addEventListener('pointerdown',e=>{
+ const bagTile=e.target.closest?.('[data-bag64]');
+ if(bagTile){
+  // Evita o foco nativo rolar a lista até o slot clicado.
+  e.preventDefault();
+ }
  const popup=document.querySelector('#win-bag:not([hidden]) .bag-action-popup:not([hidden])');
  if(popup&&!e.target.closest('.bag-action-popup,[data-bag64]')){
   popup.hidden=true;
@@ -2755,7 +2773,7 @@ $('windowLayer65').addEventListener('click',e=>{
  }const merchantButton=e.target.closest('[data-merchant-tab]');if(merchantButton){merchantTab=merchantButton.dataset.merchantTab;merchantSearch='';hide64();run(()=>renderPanel('merchant'));return;}const marketPick=e.target.closest('[data-market-pick]');if(marketPick){
  const select=marketPick.closest('form').elements.itemId;select.value=marketPick.dataset.marketPick;
  select.dispatchEvent(new Event('input',{bubbles:true}));return;
- }const m=e.target.closest('[data-market65]');if(m){marketTab65=m.dataset.market65;run(renderPanel);return;}const tab=e.target.closest('[data-bag64],[data-character61],[data-filter61],[data-path61],[data-node62],[data-tfilter62],[data-jump62]');if(tab){hide64();if(tab.dataset.bag64)selectedBag64=selectedBag64===tab.dataset.bag64?null:tab.dataset.bag64;if(tab.dataset.character61)characterTab61=tab.dataset.character61;if(tab.dataset.filter61)bagFilter61=tab.dataset.filter61;if(tab.dataset.path61!==undefined){talentPath61=Number(tab.dataset.path61);talentSelected61=null;talentFilter61='all';}if(tab.dataset.node62)talentSelected61=tab.dataset.node62;if(tab.dataset.tfilter62)talentFilter61=tab.dataset.tfilter62;if(tab.dataset.jump62){const i=data.character.talentTree.findIndex(p=>p.nodes.some(n=>n.id===tab.dataset.jump62));if(i>=0){talentPath61=i;talentSelected61=tab.dataset.jump62;talentFilter61='all';}}run(renderPanel);return;}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;run(async()=>{const a=b.dataset.act;if(a==='prev'||a==='next'){rankPage=Math.max(0,rankPage+(a==='next'?1:-1));await renderPanel();return;}if(a==='buy'||a==='cancel'){if(a==='buy'&&!await confirmGame('Comprar por '+nf(+b.dataset.price)+' ouro?'))return;await request('/market','POST',{action:a,id:b.dataset.id,price:+b.dataset.price});data=await request('/state');}else {if(['presetSave','presetLoad','presetDelete'].includes(a)&&!await confirmGame(a==='presetLoad'?'Restaurar perfil? Mudanças de atributos ou talentos têm custo de reset.':a==='presetDelete'?'Excluir perfil salvo?':'Salvar ou substituir perfil?'))return;if(['sellItem','salvage','resetAttrs'].includes(a)&&!await confirmGame(a==='resetAttrs'?'Gastar ouro para redistribuir atributos?':a==='sellItem'?'Vender o equipamento? A recompra fica disponível até fechar a mercadora.':'Esta ação consome o equipamento permanentemente. Confirmar?'))return;if(a==='corrupt'&&!await confirmGame('Corrupção é irreversível e pode não conceder bônus. Continuar?'))return;if(a==='removeRune'&&!await confirmGame('Destruir esta runa permanentemente?'))return;if(a==='resetAnalyzer'&&data.character.analyzer?.seconds&&!await confirmGame('Arquivar os resultados atuais e iniciar uma nova medição?'))return;if(a==='stop'&&!await confirmReturnToCity(data.character))return;if(a==='resetTalents'){const c=data.character,n=Object.values(c.talents).reduce((a,b)=>a+b,0),cost=100+50*c.level+25*n;if(!await confirmGame('Recuperar '+n+' pontos por '+nf(cost)+' ouro? Saldo após reset: '+nf(c.gold-cost)+' ouro.'))return;}data=await request('/action','POST',{action:a,itemId:b.dataset.id,merchantId,key:a==='trackCreature'&&data.character.trackCreature===b.dataset.id?null:b.dataset.id,points:b.dataset.points61?Number(b.dataset.points61):undefined,locked:b.dataset.locked==='true',enabled:b.dataset.enabled==='true',prof:b.dataset.prof,choice:Number(b.dataset.choice),index:Number(b.dataset.index??b.dataset.id),form:b.dataset.form,rune:b.dataset.rune,element:b.closest('article')?.querySelector('[data-element53]')?.value,confirm:['corrupt','sellItem','salvage'].includes(a)});}display();await refresh65();if(a==='salvage')showSalvageReceipt(win);});});
+ }const m=e.target.closest('[data-market65]');if(m){marketTab65=m.dataset.market65;run(renderPanel);return;}const tab=e.target.closest('[data-bag64],[data-character61],[data-filter61],[data-path61],[data-node62],[data-tfilter62],[data-jump62]');if(tab){hide64();if(tab.dataset.bag64){e.preventDefault();selectedBag64=selectedBag64===tab.dataset.bag64?null:tab.dataset.bag64;}if(tab.dataset.character61)characterTab61=tab.dataset.character61;if(tab.dataset.filter61)bagFilter61=tab.dataset.filter61;if(tab.dataset.path61!==undefined){talentPath61=Number(tab.dataset.path61);talentSelected61=null;talentFilter61='all';}if(tab.dataset.node62)talentSelected61=tab.dataset.node62;if(tab.dataset.tfilter62)talentFilter61=tab.dataset.tfilter62;if(tab.dataset.jump62){const i=data.character.talentTree.findIndex(p=>p.nodes.some(n=>n.id===tab.dataset.jump62));if(i>=0){talentPath61=i;talentSelected61=tab.dataset.jump62;talentFilter61='all';}}run(()=>renderPanel(page,false));return;}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;run(async()=>{const a=b.dataset.act;if(a==='prev'||a==='next'){rankPage=Math.max(0,rankPage+(a==='next'?1:-1));await renderPanel();return;}if(a==='buy'||a==='cancel'){if(a==='buy'&&!await confirmGame('Comprar por '+nf(+b.dataset.price)+' ouro?'))return;await request('/market','POST',{action:a,id:b.dataset.id,price:+b.dataset.price});data=await request('/state');}else {if(['presetSave','presetLoad','presetDelete'].includes(a)&&!await confirmGame(a==='presetLoad'?'Restaurar perfil? Mudanças de atributos ou talentos têm custo de reset.':a==='presetDelete'?'Excluir perfil salvo?':'Salvar ou substituir perfil?'))return;if(['sellItem','salvage','resetAttrs'].includes(a)&&!await confirmGame(a==='resetAttrs'?'Gastar ouro para redistribuir atributos?':a==='sellItem'?'Vender o equipamento? A recompra fica disponível até fechar a mercadora.':'Esta ação consome o equipamento permanentemente. Confirmar?'))return;if(a==='corrupt'&&!await confirmGame('Corrupção é irreversível e pode não conceder bônus. Continuar?'))return;if(a==='removeRune'&&!await confirmGame('Destruir esta runa permanentemente?'))return;if(a==='resetAnalyzer'&&data.character.analyzer?.seconds&&!await confirmGame('Arquivar os resultados atuais e iniciar uma nova medição?'))return;if(a==='stop'&&!await confirmReturnToCity(data.character))return;if(a==='resetTalents'){const c=data.character,n=Object.values(c.talents).reduce((a,b)=>a+b,0),cost=100+50*c.level+25*n;if(!await confirmGame('Recuperar '+n+' pontos por '+nf(cost)+' ouro? Saldo após reset: '+nf(c.gold-cost)+' ouro.'))return;}data=await request('/action','POST',{action:a,itemId:b.dataset.id,merchantId,key:a==='trackCreature'&&data.character.trackCreature===b.dataset.id?null:b.dataset.id,points:b.dataset.points61?Number(b.dataset.points61):undefined,locked:b.dataset.locked==='true',enabled:b.dataset.enabled==='true',prof:b.dataset.prof,choice:Number(b.dataset.choice),index:Number(b.dataset.index??b.dataset.id),form:b.dataset.form,rune:b.dataset.rune,element:b.closest('article')?.querySelector('[data-element53]')?.value,confirm:['corrupt','sellItem','salvage'].includes(a)});}if(a==='equip'||a==='unequip'){selectedBag64=null;hide64();}display();await refresh65();if(a==='salvage')showSalvageReceipt(win);});});
 $('windowLayer65').addEventListener('change',e=>{if(e.target.id==='market-slot'){marketSlot=e.target.value;hide64();run(()=>renderPanel('market'));return;}if(e.target.id==='rankcat'){focus65('ranking');category=e.target.value;rankPage=0;run(renderPanel);}});
 $('windowLayer65').addEventListener('input',e=>{
  const form=e.target.closest('[data-merchant-trade]');
