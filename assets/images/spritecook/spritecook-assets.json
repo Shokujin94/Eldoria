@@ -18,5 +18,10 @@
       "native_size": "190x190"
     }
   ],
-  "notes": "Dark fantasy boss inspired by Berserk aesthetics (original design). Generated 2026-11-29 with gemini-nano-banana-2.1. Idle/attack animation pending (~20 credits; 16 remaining after stills)."
+  "notes": "Integrated as zone 8 boss (Domínio do Eclipse) as Elyr, Senhor do Eclipse. Game art: assets/images/64c089e809423f1fcd4e.png (96x96, flipped left). Idle/attack animation pending (~20 credits; 16 remaining).",
+  "game_integration": {
+    "zone": 8,
+    "boss_name": "Elyr, Senhor do Eclipse",
+    "art_path": "assets/images/64c089e809423f1fcd4e.png"
+  }
 }
