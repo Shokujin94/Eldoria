@@ -433,7 +433,7 @@ function potionHudChip(c,kind){
   '<span class="c22-grades" role="group" aria-label="Grau da poção de '+(kind==='hp'?'vida':'mana')+'">'+grades+'</span>'+
  '</span>';
 }
-function journey61(c){$('city61').hidden=!!c.activity;const mode=journeyMode61,z=journeyZone61,level=mode==='gather'?c.prof[journeyProf61].level:c.level,needs=mode==='gather'?c.gatherGates[z]:1+10*z+({hunt:0,dungeon:2,boss:4}[mode]||0),active=!!c.activity,paused=!!c.activity?.paused;document.body.classList.toggle('activity-paused',paused);const el=$('journey61'),signature=JSON.stringify([mode,z,journeyProf61,level,active,paused,c.catchupSeconds>0]);if(el.dataset.signature!==signature){el.dataset.signature=signature;el.innerHTML=atlas66(c,mode,z,level,needs,active);}const quick=$('quick61');const combatHUD=$('combatHUD22');if(combatHUD){combatHUD.classList.toggle('is-paused',paused);combatHUD.dataset.activityMode=c.activity?.mode||'';}const quickMarkup=(active?'<button type="button" class="c22-act c22-pause'+(paused?' is-paused':'')+'" data-quick61="'+(paused?'resumeActivity':'pauseActivity')+'" title="'+(paused?'Retomar atividade (P)':'Pausar atividade (P)')+'" aria-pressed="'+paused+'" '+(c.catchupSeconds?'disabled':'')+'>'+(paused?'▶ Retomar':'Ⅱ Pausar')+'</button>':'')+
+function journey61(c){const mode=journeyMode61,z=journeyZone61,level=mode==='gather'?c.prof[journeyProf61].level:c.level,needs=mode==='gather'?c.gatherGates[z]:1+10*z+({hunt:0,dungeon:2,boss:4}[mode]||0),active=!!c.activity,paused=!!c.activity?.paused;document.body.classList.toggle('activity-paused',paused);const el=$('journey61'),signature=JSON.stringify([mode,z,journeyProf61,level,active,paused,c.catchupSeconds>0]);if(el.dataset.signature!==signature){el.dataset.signature=signature;el.innerHTML=atlas66(c,mode,z,level,needs,active);}const quick=$('quick61');const combatHUD=$('combatHUD22');if(combatHUD){combatHUD.classList.toggle('is-paused',paused);combatHUD.dataset.activityMode=c.activity?.mode||'';}const quickMarkup=(active?'<button type="button" class="c22-act c22-pause'+(paused?' is-paused':'')+'" data-quick61="'+(paused?'resumeActivity':'pauseActivity')+'" title="'+(paused?'Retomar atividade (P)':'Pausar atividade (P)')+'" aria-pressed="'+paused+'" '+(c.catchupSeconds?'disabled':'')+'>'+(paused?'▶ Retomar':'Ⅱ Pausar')+'</button>':'')+
  '<button type="button" class="c22-act c22-stop" data-quick61="stop" title="Retornar a Vespera" '+(!active||c.catchupSeconds?'disabled':'')+'>⚑ Vespera</button>'+['hp','mp'].map(kind=>potionHudChip(c,kind)).join('');if(previousQuickMarkup!==quickMarkup){previousQuickMarkup=quickMarkup;quick.innerHTML=quickMarkup;}
 }
 const heroStatuses={bleed:['Sangramento','bleed'],poison:['Veneno','poison'],burn:['Queimadura','fire'],
@@ -1437,7 +1437,7 @@ $('quick61').onclick=e=>{
 };
 $('quick61').oncontextmenu=e=>{const b=e.target.closest('[data-potion-kind]');if(!b||e.target.closest('[data-potion-set]'))return;e.preventDefault();run(()=>cyclePotionGrade(b.dataset.potionKind));};
 $('skill52').onclick=e=>{if(!e.target.closest('.c22-slot,[data-hud-skill]'))return;run(async()=>{data=await request('/state');display();await renderPanel('rotation');});};
-$('interact61').onclick=()=>window.eldoria52Scene.interact();$('zoomIn61').onclick=()=>window.eldoria52Scene.zoom(.15);$('zoomOut61').onclick=()=>window.eldoria52Scene.zoom(-.15);
+$('zoomIn61').onclick=()=>window.eldoria52Scene.zoom(.15);$('zoomOut61').onclick=()=>window.eldoria52Scene.zoom(-.15);
 
 $('character63').onclick=()=>run(async()=>{data=await request('/state');display();await renderPanel('character');});
 $('tabs').onclick=e=>{const g=e.target.closest('[data-group65]');if(g){const d=g.parentElement.querySelector('.navDrawer13'),show=d.hidden;menus65();d.hidden=!show;g.setAttribute('aria-expanded',String(show));return;}if(e.target.closest('#fold65')){$('tabs').classList.toggle('fold14');$('fold65').textContent=$('tabs').classList.contains('fold14')?'›':'‹';menus65();return;}const b=e.target.closest('[data-tab]');if(!b)return;const id=b.dataset.tab;menus65();if(id==='security'){$('security54').click();return;}if(id==='logout'){$('logout').click();return;}run(async()=>{if(windows65.has(id)&&!windows65.get(id).hidden){close65(id);return;}data=await request('/state');display();await renderPanel(id);});};
@@ -1613,9 +1613,9 @@ $('windowLayer65').addEventListener('change',e=>{
  baseId.required=z>0;
  refreshCraftQuote(form);
 });
-const hudParts=document.querySelectorAll('#tabs,.world52-top,#resource63,#target60,#combatHUD22,.maptools61,#city61,#buffbar11');
+const hudParts=document.querySelectorAll('#tabs,.world52-top,#resource63,#target60,#combatHUD22,.maptools61,#buffbar11');
 const hudStorage='eldoria-online-hud';
-const hudLabels={'world52-top':'Região',resource63:'Ouro',target60:'Alvo',combatHUD22:'Barra de combate',city61:'Interação',buffbar11:'Efeitos ativos'};
+const hudLabels={'world52-top':'Região',resource63:'Ouro',target60:'Alvo',combatHUD22:'Barra de combate',buffbar11:'Efeitos ativos'};
 const hudKey=part=>part.id||part.classList[0];
 let hiddenHud={};
 let hudPositions={};
