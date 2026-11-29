@@ -518,12 +518,12 @@ function combatGlyph(c,shape,r,t){
  }
 }
 const titleColors=['#b9bec6','#88c88f','#7aaff0','#c29ae5','#efc36e'];
-// Arte 0.48.5+: monstros miram para a direita no PNG; bosses seguem nativo à esquerda.
-// faceRight recebe enemyOnLeft do combate (herói à esq. → monstro deve olhar p/ esq. → flip).
+// Arte 0.48.7+: monstros e bosses miram à direita no PNG.
+// faceRight recebe enemyOnLeft do combate (herói à esq. → inimigo deve olhar p/ esq. → flip).
 const leftFacingMonsters=[[],[],[],[],[],[],[],[],[],[]];
+const leftFacingBosses=new Set();
 function monsterFlip(zone,index,boss,faceRight){
- if(boss)return !!faceRight;
- const nativeRight=!leftFacingMonsters[zone|0]?.includes(index|0);
+ const nativeRight=boss?!leftFacingBosses.has(zone|0):!leftFacingMonsters[zone|0]?.includes(index|0);
  return faceRight!==nativeRight;
 }
 function drawCombatLabel(c,x,y,text,color,font){

@@ -8,6 +8,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { OUT, killBg, fitToCanvas, encodePng } from './lib-sprite-polish.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -15,7 +16,6 @@ const sharp = createRequire(import.meta.url)(path.join(__dirname, 'node_modules/
 const SRC = path.join(root, 'assets/images/creature-source');
 const IMG = path.join(root, 'assets/images');
 const ART = path.join(root, 'js/52-scene-art.js');
-const OUT = 96;
 
 const MAT_ORDER = ['mob', 'mining', 'wood', 'herb', 'boss'];
 
@@ -26,21 +26,6 @@ function hashName(buf) {
 async function loadRgba(file) {
   const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   return { data: Buffer.from(data), w: info.width, h: info.height };
-}
-
-function isBg(r, g, b, a) {
-  if (a < 12) return true;
-  const max = Math.max(r, g, b);
-  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return max < 28 && lum < 22;
-}
-
-function killBg(data) {
-  for (let i = 0; i < data.length; i += 4) {
-    if (isBg(data[i], data[i + 1], data[i + 2], data[i + 3])) {
-      data[i] = data[i + 1] = data[i + 2] = data[i + 3] = 0;
-    }
-  }
 }
 
 function findBlobs(data, w, h) {
@@ -75,7 +60,7 @@ function findBlobs(data, w, h) {
 }
 
 async function cropBlob(data, w, h, blob) {
-  const pad = 6;
+  const pad = 8;
   const x0 = Math.max(0, blob.minX - pad);
   const y0 = Math.max(0, blob.minY - pad);
   const x1 = Math.min(w - 1, blob.maxX + pad);
@@ -87,45 +72,7 @@ async function cropBlob(data, w, h, blob) {
     const di = (y * cw + x) * 4;
     raw[di] = data[si]; raw[di + 1] = data[si + 1]; raw[di + 2] = data[si + 2]; raw[di + 3] = data[si + 3];
   }
-  const scale = Math.min((OUT - 6) / cw, (OUT - 6) / ch);
-  const nw = Math.max(1, Math.round(cw * scale));
-  const nh = Math.max(1, Math.round(ch * scale));
-  const resized = await sharp(raw, { raw: { width: cw, height: ch, channels: 4 } })
-    .resize(nw, nh, { kernel: sharp.kernel.nearest })
-    .raw()
-    .toBuffer();
-  const canvas = Buffer.alloc(OUT * OUT * 4);
-  const ox = ((OUT - nw) / 2) | 0, oy = ((OUT - nh) / 2) | 0;
-  for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) {
-    const si = (y * nw + x) * 4;
-    if (resized[si + 3] < 8) continue;
-    const di = ((oy + y) * OUT + (ox + x)) * 4;
-    canvas[di] = resized[si];
-    canvas[di + 1] = resized[si + 1];
-    canvas[di + 2] = resized[si + 2];
-    canvas[di + 3] = resized[si + 3];
-  }
-  outline(canvas);
-  return canvas;
-}
-
-function outline(buf) {
-  const src = Buffer.from(buf);
-  for (let y = 0; y < OUT; y++) for (let x = 0; x < OUT; x++) {
-    const i = (y * OUT + x) * 4;
-    if (src[i + 3] > 20) continue;
-    let near = false;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const nx = x + dx, ny = y + dy;
-      if (nx < 0 || ny < 0 || nx >= OUT || ny >= OUT) continue;
-      if (src[((ny * OUT + nx) * 4) + 3] > 40) { near = true; break; }
-    }
-    if (near) { buf[i] = 10; buf[i + 1] = 8; buf[i + 2] = 9; buf[i + 3] = 255; }
-  }
-}
-
-async function encodePng(raw) {
-  return sharp(raw, { raw: { width: OUT, height: OUT, channels: 4 } }).png().toBuffer();
+  return fitToCanvas(raw, cw, ch, { padFit: 6 });
 }
 
 /** N blobs maiores, ordenados L→R (e Y se bandas). */
@@ -223,10 +170,30 @@ async function main() {
 
   const bosses = [];
   {
-    const a = await sliceRow(path.join(SRC, 'bosses-0-4.jpg'), 5);
-    const b = await sliceRow(path.join(SRC, 'bosses-5-9.jpg'), 5);
-    for (let i = 0; i < 5; i++) bosses[i] = a[i];
-    for (let i = 0; i < 5; i++) bosses[i + 5] = b[i];
+    // Prefer solos (mais detalhe); fallback para folhas 0–4 / 5–9
+    let sheetA = null, sheetB = null;
+    for (let z = 0; z < 10; z++) {
+      const soloJpg = path.join(SRC, `boss-solo-${z}.jpg`);
+      const soloPng = path.join(SRC, `boss-solo-${z}.png`);
+      const solo = fs.existsSync(soloJpg) ? soloJpg : (fs.existsSync(soloPng) ? soloPng : null);
+      if (solo) {
+        const { data, w, h } = await loadRgba(solo);
+        killBg(data);
+        const blobs = findBlobs(data, w, h).sort((a, b) => b.n - a.n);
+        if (!blobs.length) throw new Error('boss solo vazio: ' + solo);
+        bosses[z] = await cropBlob(data, w, h, blobs[0]);
+        console.log('boss solo', z, path.basename(solo));
+      } else {
+        if (z < 5) {
+          if (!sheetA) sheetA = await sliceRow(path.join(SRC, 'bosses-0-4.jpg'), 5);
+          bosses[z] = sheetA[z];
+        } else {
+          if (!sheetB) sheetB = await sliceRow(path.join(SRC, 'bosses-5-9.jpg'), 5);
+          bosses[z] = sheetB[z - 5];
+        }
+        console.log('boss sheet', z);
+      }
+    }
     for (let z = 0; z < 10; z++) fs.writeFileSync(path.join(dbg, `boss-${z}.png`), await encodePng(bosses[z]));
     console.log('bosses ok');
   }

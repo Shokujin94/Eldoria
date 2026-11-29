@@ -9,11 +9,13 @@ import path from 'path';
 import crypto from 'crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import {
+  OUT, killBg, isBg, fitToCanvas, encodePng, outline, refineColors, rimLight
+} from './lib-sprite-polish.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 const sharp = createRequire(import.meta.url)(path.join(__dirname, 'node_modules/sharp'));
-const OUT = 96;
 const SRC = path.join(root, 'assets/images/gear-source');
 const IMG = path.join(root, 'assets/images');
 const ART = path.join(root, 'js/52-scene-art.js');
@@ -34,21 +36,6 @@ function hashName(buf) {
 async function loadRgba(file) {
   const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   return { data: Buffer.from(data), w: info.width, h: info.height };
-}
-
-function isBg(r, g, b, a) {
-  if (a < 12) return true;
-  const max = Math.max(r, g, b);
-  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return max < 28 && lum < 22;
-}
-
-function killBg(data) {
-  for (let i = 0; i < data.length; i += 4) {
-    if (isBg(data[i], data[i + 1], data[i + 2], data[i + 3])) {
-      data[i] = data[i + 1] = data[i + 2] = data[i + 3] = 0;
-    }
-  }
 }
 
 function findBlobs(data, w, h) {
@@ -117,7 +104,7 @@ function pickNine(blobs, w, h) {
 }
 
 async function cropBlob(data, w, h, blob) {
-  const pad = 4;
+  const pad = 6;
   const x0 = Math.max(0, blob.minX - pad);
   const y0 = Math.max(0, blob.minY - pad);
   const x1 = Math.min(w - 1, blob.maxX + pad);
@@ -129,42 +116,7 @@ async function cropBlob(data, w, h, blob) {
     const di = (y * cw + x) * 4;
     raw[di] = data[si]; raw[di + 1] = data[si + 1]; raw[di + 2] = data[si + 2]; raw[di + 3] = data[si + 3];
   }
-  // Fit into OUT×OUT with NN, keep aspect, center
-  const scale = Math.min((OUT - 8) / cw, (OUT - 8) / ch);
-  const nw = Math.max(1, Math.round(cw * scale));
-  const nh = Math.max(1, Math.round(ch * scale));
-  const resized = await sharp(raw, { raw: { width: cw, height: ch, channels: 4 } })
-    .resize(nw, nh, { kernel: sharp.kernel.nearest })
-    .raw()
-    .toBuffer();
-  const canvas = Buffer.alloc(OUT * OUT * 4);
-  const ox = ((OUT - nw) / 2) | 0, oy = ((OUT - nh) / 2) | 0;
-  for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) {
-    const si = (y * nw + x) * 4;
-    if (resized[si + 3] < 8) continue;
-    const di = ((oy + y) * OUT + (ox + x)) * 4;
-    canvas[di] = resized[si];
-    canvas[di + 1] = resized[si + 1];
-    canvas[di + 2] = resized[si + 2];
-    canvas[di + 3] = resized[si + 3];
-  }
-  outline(canvas, OUT, OUT);
-  return canvas;
-}
-
-function outline(buf, w, h) {
-  const src = Buffer.from(buf);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const i = (y * w + x) * 4;
-    if (src[i + 3] > 20) continue;
-    let near = false;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const nx = x + dx, ny = y + dy;
-      if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
-      if (src[((ny * w + nx) * 4) + 3] > 40) { near = true; break; }
-    }
-    if (near) { buf[i] = 10; buf[i + 1] = 8; buf[i + 2] = 9; buf[i + 3] = 255; }
-  }
+  return fitToCanvas(raw, cw, ch, { padFit: 8 });
 }
 
 function tierGrade(src, tier) {
@@ -174,46 +126,56 @@ function tierGrade(src, tier) {
     : tier >= 6
       ? [240, 140, 50]
       : tier >= 3
-        ? [200, 160, 70]
+        ? [212, 176, 90]
         : null;
-  const metalBoost = 1 + tier * 0.018;
-  const warm = tier * 1.2;
+  const metalBoost = 1 + tier * 0.022;
+  const warm = tier * 1.4;
   for (let i = 0; i < buf.length; i += 4) {
     if (buf[i + 3] < 8) continue;
     let r = buf[i], g = buf[i + 1], b = buf[i + 2];
-    // crush mid-brights toward cold iron, then warm with tier
     r = Math.min(255, Math.round(r * metalBoost + warm));
-    g = Math.min(255, Math.round(g * (0.97 + tier * 0.004)));
-    b = Math.min(255, Math.round(b * (0.95 + (tier >= 8 ? 0.08 : 0))));
-    if (tier >= 5) {
-      const spark = ((i / 4) * 17 + tier * 31) % 97;
-      if (spark < 2 + tier) {
-        r = Math.min(255, r + 40); g = Math.min(255, g + 28); b = Math.min(255, b + 10);
+    g = Math.min(255, Math.round(g * (0.97 + tier * 0.005)));
+    b = Math.min(255, Math.round(b * (0.94 + (tier >= 8 ? 0.1 : tier * 0.004))));
+    // micro-riscos de metal / gemas em tiers altos
+    if (tier >= 3) {
+      const spark = ((i / 4) * 19 + tier * 37) % 89;
+      if (spark < 1 + Math.floor(tier / 2)) {
+        r = Math.min(255, r + 48 + tier * 2);
+        g = Math.min(255, g + 34 + tier);
+        b = Math.min(255, b + 12 + (tier >= 8 ? 30 : 0));
+      }
+    }
+    // runas pontuais (tiers 6+)
+    if (tier >= 6) {
+      const rune = ((i / 4) * 13 + tier * 7) % 211;
+      if (rune < 2) {
+        if (glow) {
+          r = Math.min(255, Math.round(r * 0.35 + glow[0] * 0.65));
+          g = Math.min(255, Math.round(g * 0.35 + glow[1] * 0.65));
+          b = Math.min(255, Math.round(b * 0.35 + glow[2] * 0.65));
+        }
       }
     }
     buf[i] = r; buf[i + 1] = g; buf[i + 2] = b;
   }
   if (glow && tier >= 3) {
     const cx = OUT / 2, cy = OUT / 2;
-    const rad = 28 + tier;
+    const rad = 26 + tier;
     for (let y = 0; y < OUT; y++) for (let x = 0; x < OUT; x++) {
       const i = (y * OUT + x) * 4;
       if (buf[i + 3] > 20) continue;
       const d = Math.hypot(x - cx, y - cy);
-      if (d > rad || d < rad - 4) continue;
-      // sparse arc ornament
+      if (d > rad || d < rad - 3) continue;
       const ang = Math.atan2(y - cy, x - cx);
-      if ((Math.sin(ang * (3 + (tier % 3)) + tier) + 1) / 2 < 0.55) continue;
-      const a = Math.round(90 + tier * 8);
+      if ((Math.sin(ang * (3 + (tier % 3)) + tier) + 1) / 2 < 0.5) continue;
+      const a = Math.round(70 + tier * 10);
       buf[i] = glow[0]; buf[i + 1] = glow[1]; buf[i + 2] = glow[2]; buf[i + 3] = a;
     }
   }
+  refineColors(buf);
+  if (tier >= 4) rimLight(buf);
   outline(buf, OUT, OUT);
   return buf;
-}
-
-async function encodePng(raw) {
-  return sharp(raw, { raw: { width: OUT, height: OUT, channels: 4 } }).png().toBuffer();
 }
 
 async function sliceSheet(file) {
@@ -272,13 +234,24 @@ async function main() {
     console.log('sliced', cls, SLOTS.map((sl, i) => `${sl}:${cells[i] ? 'ok' : '?'}`).join(' '));
   }
 
-  // Fixes pontuais (folhas erraram pés/anel/cajado em alguns packs)
-  const warFix = await slicePair(path.join(SRC, 'gear-fix-war.jpg'));
-  if (warFix[0]) bases.war.feet = warFix[0];
-  bases.war.ring = await sliceOne(path.join(SRC, 'gear-fix-war-ring.jpg'));
-  bases.cleric.feet = await sliceOne(path.join(SRC, 'gear-fix-cleric.jpg'));
-  bases.mage.weapon = await sliceOne(path.join(SRC, 'gear-fix-mage-staff.jpg'));
-  console.log('applied feet/ring/staff fixes');
+  // Fixes pontuais opcionais (só se o arquivo existir e for mais novo que a folha)
+  const maybeFix = async (file, apply) => {
+    const abs = path.join(SRC, file);
+    if (!fs.existsSync(abs)) return;
+    await apply(abs);
+  };
+  await maybeFix('gear-fix-war-ring.jpg', async (f) => {
+    bases.war.ring = await sliceOne(f);
+    console.log('fix war.ring');
+  });
+  await maybeFix('gear-fix-mage-staff.jpg', async (f) => {
+    // só aplica se o fix for claramente um cajado solo recente — desligado por padrão na v2
+    if (process.env.GEAR_FORCE_FIXES === '1') {
+      bases.mage.weapon = await sliceOne(f);
+      console.log('fix mage.weapon');
+    }
+  });
+  console.log('sheet bases ready');
 
   // Preview debug dumps
   const dbg = path.join(SRC, 'preview');
