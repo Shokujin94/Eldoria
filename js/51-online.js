@@ -1521,6 +1521,8 @@ function renderCraftPanel(panel){
  panel.innerHTML=forgeShell(feedback);
  bindCraftForms(panel,selected);
  paintCraftQueue();
+ panel.querySelector('[data-forge-close]')?.addEventListener('click',()=>close65('craft'));
+ panel.querySelector('[data-forge-refresh]')?.addEventListener('click',()=>run(async()=>{data=await request('/state');display();await renderPanel('craft');status('Dados atualizados.');}));
  const zone=panel.querySelector('#forge select[name="zone"]');
  if(zone&&document.activeElement?.tagName!=='SELECT'&&document.activeElement?.tagName!=='INPUT'){
   requestAnimationFrame(()=>zone.focus({preventScroll:true}));
@@ -1554,7 +1556,7 @@ function forgeCraftForm(c){
  return '<form id="forge" class="forge72-form forge75-form">'+
   '<aside class="forge75-rail forge75-rail-left">'+
   '<section class="forge75-block">'+
-  '<header class="forge75-block-head"><span aria-hidden="true">🗺</span><div><b>Receita</b><small>Região e peça</small></div></header>'+
+  '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">1</span><div><b>Receita</b><small>Região e peça</small></div></header>'+
   '<div class="forge72-selects forge72-selects-2">'+
   '<label class="forge72-field forge72-field-media"><span>Região</span><div class="forge72-media"><img data-forge-zone-art src="assets/maps/zone0-mini.webp" alt="" width="36" height="36" loading="lazy"><select name="zone">'+options(regions)+'</select></div></label>'+
   '<label class="forge72-field forge72-field-media"><span>Slot</span><div class="forge72-media"><span data-forge-slot-ico class="forge72-slot-ico">'+emblem63('equip')+'</span><select name="slot">'+options(slots)+'</select></div></label>'+
@@ -1562,8 +1564,8 @@ function forgeCraftForm(c){
   '<div class="forge72-band" data-forge-band><span class="forge72-band-ico" aria-hidden="true">⚒</span><div><b>Nível automático</b><small>pela faixa da região</small></div></div>'+
   '</section>'+
   '<section class="forge75-block">'+
-  '<header class="forge75-block-head"><span aria-hidden="true">📦</span><div><b>Materiais</b><small>Qualidade por raridade</small></div></header>'+
-  '<div class="forge72-grades">'+['mob','mining','wood','herb'].map(k=>
+  '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">2</span><div><b>Materiais</b><small>Qualidade por raridade</small></div></header>'+
+  '<div class="forge72-grades forge75-grades">'+['mob','mining','wood','herb'].map(k=>
    '<label class="forge72-field forge72-field-media" data-forge-mat="'+k+'"><span>'+esc(forgeKindLabels[k])+'</span>'+
    '<div class="forge72-media"><span data-forge-mat-ico="'+k+'" class="forge72-mat-ico">'+forgeMatThumb(k,0)+'</span>'+
    '<select name="grade_'+k+'" class="forge72-grade rarity61-0">'+options(rar)+'</select></div></label>'
@@ -1573,33 +1575,41 @@ function forgeCraftForm(c){
   '</section>'+
   '</aside>'+
   '<section class="forge75-anvil" aria-label="Bigorna">'+
+  '<header class="forge75-block-head forge75-anvil-head"><span class="forge75-step" aria-hidden="true">3</span><div><b>Bigorna</b><small>Prévia e fabricação</small></div></header>'+
   '<div class="forge75-hearth" aria-hidden="true"><span class="forge75-ember"></span><span class="forge75-ember"></span><span class="forge75-ember"></span><div class="forge75-anvil-mark">⚒</div></div>'+
   '<div class="forge75-workbench">'+
   '<div class="forge71-quote forge72-quote" data-craft-quote></div>'+
+  '</div>'+
   '<div class="forge74-actions forge75-actions">'+
   '<label class="forge72-field forge74-qty"><span>Quantidade</span><input name="qty" type="number" min="1" max="20" value="1" inputmode="numeric"></label>'+
   '<button type="submit" class="forge72-cta" data-forge-cta '+(c.activity?'disabled':'')+'><span class="forge72-cta-ico" aria-hidden="true">⚒</span><span>Fabricar</span></button>'+
   '<button type="button" class="secondary forge74-enqueue" data-forge-enqueue '+(c.activity?'disabled':'')+'>Enfileirar</button>'+
-  '</div></div></section>'+
+  '</div></section>'+
   '</form>';
 }
 function forgeShell(feedback){
  const c=data.character;
+ const xpLabel=c.craft.level===100?'Máximo':nf(c.craft.xp)+' / '+nf(c.craftXpNeed)+' XP';
+ const xpVal=c.craft.level===100?c.craftXpNeed:c.craft.xp;
  return '<div class="forge72 forge75-hall">'+
   '<header class="forge75-top">'+
   '<div class="forge75-top-brand"><span class="forge75-top-ico" aria-hidden="true">'+emblem63('forge')+'</span>'+
-  '<div><p class="forge75-kicker">Oficina de Vespera</p><h3>Forja</h3><p>Escolha região e materiais · o nível sai na faixa da região.</p></div></div>'+
-  '<div class="forge75-top-meta"><span class="px-chip forge72-mastery-chip">Maestria Nv. '+c.craft.level+'</span>'+
-  '<span class="forge75-gold px-mono" title="Ouro">◈ '+nf(c.gold)+'</span></div></header>'+
+  '<div><p class="forge75-kicker">Oficina de Vespera</p><h3>Forja</h3><p>Receita → materiais → fabricar na bigorna</p></div></div>'+
+  '<div class="forge75-top-meta">'+
+  '<div class="forge75-mastery-inline" title="Maestria de fabricação"><span class="px-chip">Nv. '+c.craft.level+'</span>'+
+  '<progress aria-label="Maestria de fabricação" max="'+c.craftXpNeed+'" value="'+xpVal+'"></progress>'+
+  '<small class="px-mono">'+esc(xpLabel)+' · '+c.craft.success+'✓ '+c.craft.fail+'✗</small></div>'+
+  '<span class="forge75-gold px-mono" title="Ouro">◈ '+nf(c.gold)+'</span>'+
+  '<div class="forge75-top-actions">'+
+  '<button type="button" class="secondary" data-forge-refresh title="Atualizar" aria-label="Atualizar Forja">↻</button>'+
+  '<button type="button" class="forge75-close" data-forge-close title="Fechar" aria-label="Fechar Forja">×</button>'+
+  '</div></div></header>'+
   '<p data-forge-feedback class="forge72-feedback" role="status" '+(feedback?'':'hidden')+'>'+esc(feedback||'')+'</p>'+
-  '<section class="forge74-queue" data-forge-queue hidden></section>'+
+  '<section class="forge74-queue forge75-queue" data-forge-queue hidden></section>'+
   '<div class="forge75-grid" data-forge-body="craft">'+
   forgeCraftForm(c)+
   '<aside class="forge75-rail forge75-rail-right">'+
-  '<section class="forge75-block forge72-mastery"><div class="forge72-mastery-head"><b>Maestria</b><span class="px-mono">'+(c.craft.level===100?'Máximo':nf(c.craft.xp)+' / '+nf(c.craftXpNeed)+' XP')+'</span></div>'+
-  '<progress aria-label="Maestria de fabricação" max="'+c.craftXpNeed+'" value="'+(c.craft.level===100?c.craftXpNeed:c.craft.xp)+'"></progress>'+
-  '<small class="px-mono">'+c.craft.success+' sucessos · '+c.craft.fail+' falhas'+(c.craft.failStreak?' · foco '+c.craft.failStreak+'/5':'')+'</small></section>'+
-  '<section class="forge75-block"><header class="forge75-block-head"><span aria-hidden="true">🗃</span><div><b>Estoque</b><small>Materiais na mochila</small></div></header>'+forgeMaterialsBag(c)+'</section>'+
+  '<section class="forge75-block forge75-stock"><header class="forge75-block-head"><span aria-hidden="true">🗃</span><div><b>Estoque</b><small>Materiais na mochila</small></div></header>'+forgeMaterialsBag(c)+'</section>'+
   '<details class="forge72-guide forge75-guide"><summary>Detalhes da receita</summary>'+
   '<ul><li>Nível da peça: automático na faixa da região (ex.: Bosque 1–5).</li>'+
   '<li>5 monstro · 4 ofício principal · 2 secundário.</li>'+
