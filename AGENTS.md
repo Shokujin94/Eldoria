@@ -82,7 +82,7 @@ Não rebalanceie valores, remova conteúdo ou altere fórmulas sem necessidade o
 - Branch de trabalho compartilhada atual: `eldoria-online-0460` (confirme antes de operar).
 - Inspecione git status, git diff, git log e git remote -v antes de integrar mudanças.
 - Use commits descritivos e focados. Preserve histórico e resolva conflitos por intenção funcional, não aceitando automaticamente um lado inteiro.
-- **Ao concluir cada entrega, faça commit, push e publicação sem esperar novo pedido explícito**, salvo risco de perda de dados ou operação destrutiva.
+- **Sempre faça commit ao concluir cada entrega** — sem pedir confirmação e sem esperar o usuário pedir. Em seguida faça push e publicação. Isso prevalece sobre qualquer preferência genérica de “só commitar quando pedido”. Não invente commit vazio se a árvore já estiver limpa. Exceção apenas para risco de perda de dados ou operação destrutiva.
 - Fluxo de publicação compartilhada: árvore limpa na branch correta e `bash scripts/share-update.sh`. Se o túnel estiver inativo, use `beta-update.sh` + `share-start.sh` e relate o bloqueio.
 - Não confunda publicar o código no GitHub com atualizar o processo que roda na máquina do proprietário; execute os dois quando a entrega afetar o jogo online.
 - Ao concluir, informe o commit, o resultado da publicação e o bash usado. Não invente comandos, caminhos ou nomes de serviços.
