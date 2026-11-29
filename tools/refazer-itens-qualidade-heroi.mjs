@@ -10,7 +10,7 @@ import crypto from 'crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import {
-  OUT, killBg, isBg, fitToCanvas, encodePng, outline, refineColors, rimLight
+  OUT, killBg, fitToCanvas, encodePng, outline
 } from './lib-sprite-polish.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -158,30 +158,18 @@ function tierGrade(src, tier) {
     }
     buf[i] = r; buf[i + 1] = g; buf[i + 2] = b;
   }
-  if (glow && tier >= 3) {
-    const cx = OUT / 2, cy = OUT / 2;
-    const rad = 26 + tier;
-    for (let y = 0; y < OUT; y++) for (let x = 0; x < OUT; x++) {
-      const i = (y * OUT + x) * 4;
-      if (buf[i + 3] > 20) continue;
-      const d = Math.hypot(x - cx, y - cy);
-      if (d > rad || d < rad - 3) continue;
-      const ang = Math.atan2(y - cy, x - cx);
-      if ((Math.sin(ang * (3 + (tier % 3)) + tier) + 1) / 2 < 0.5) continue;
-      const a = Math.round(70 + tier * 10);
-      buf[i] = glow[0]; buf[i + 1] = glow[1]; buf[i + 2] = glow[2]; buf[i + 3] = a;
-    }
-  }
-  refineColors(buf);
-  if (tier >= 4) rimLight(buf);
+  // sem arco semi-transparente (parecia sprite incompleta) — só tinta opaca no interior
   outline(buf, OUT, OUT);
+  for (let i = 0; i < buf.length; i += 4) {
+    if (buf[i + 3] > 0 && buf[i + 3] < 255) buf[i + 3] = 255;
+  }
   return buf;
 }
 
 async function sliceSheet(file) {
   // Grade fixa 3×3: mais estável que blobs (objetos aninhados/assinados trocam de ordem).
   const { data, w, h } = await loadRgba(file);
-  killBg(data);
+  killBg(data, w, h);
   const cells = [];
   const cw = Math.floor(w / 3), ch = Math.floor(h / 3);
   for (let row = 0; row < 3; row++) {
@@ -209,7 +197,7 @@ async function sliceSheet(file) {
 
 async function slicePair(file) {
   const { data, w, h } = await loadRgba(file);
-  killBg(data);
+  killBg(data, w, h);
   const blobs = findBlobs(data, w, h).sort((a, b) => a.cx - b.cx || b.n - a.n);
   const top = blobs.filter(b => b.n > 200).sort((a, b) => a.cx - b.cx);
   if (!top.length) throw new Error('fix vazio: ' + file);
@@ -220,7 +208,7 @@ async function slicePair(file) {
 
 async function sliceOne(file) {
   const { data, w, h } = await loadRgba(file);
-  killBg(data);
+  killBg(data, w, h);
   const blobs = findBlobs(data, w, h).sort((a, b) => b.n - a.n);
   if (!blobs.length) throw new Error('fix vazio: ' + file);
   return cropBlob(data, w, h, blobs[0]);

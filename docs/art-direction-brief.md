@@ -7,7 +7,7 @@ Dark fantasy brutal, silhuetas agressivas, metal gasto e ossos. Referência tem�
 - Canvas nativo: **96×96** PNG com alpha
 - Equipamento: folhas no estilo dos heróis → fatiadas → grade por tier (`tools/refazer-itens-qualidade-heroi.mjs`); fontes em `assets/images/gear-source/`
 - Monstros/bosses/materiais: `tools/refazer-criaturas-materiais.mjs` (bosses preferem `boss-solo-*`); fontes em `assets/images/creature-source/`
-- Pós-processamento compartilhado: `tools/lib-sprite-polish.mjs` (lanczos, unsharp, despill, contraste, rim light, contorno)
+- Pós-processamento compartilhado: `tools/lib-sprite-polish.mjs` (alpha binário, solidify/morph-close, underpaint, median, nearest, contorno — sem detalhe semi-transparente)
 - Elyr (zona 8): arte dedicada em `assets/images/spritecook/` / `boss-solo-8.png`
 - Filtro: `image-rendering: pixelated`
 - Contorno: `#0a0809` 1px lógico

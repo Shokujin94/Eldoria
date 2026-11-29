@@ -75,44 +75,41 @@ async function cropBlob(data, w, h, blob) {
   return fitToCanvas(raw, cw, ch, { padFit: 6 });
 }
 
-/** N blobs maiores, ordenados L→R (e Y se bandas). */
-async function sliceRow(file, n, { bands = 1 } = {}) {
+/** Grade 1×N fixa (monstros em fila) — mais estável que blobs em folhas com fill sólido. */
+async function sliceRow(file, n) {
   const { data, w, h } = await loadRgba(file);
-  killBg(data);
-  let blobs = findBlobs(data, w, h).sort((a, b) => b.n - a.n).slice(0, Math.max(n * 2, n));
-  if (blobs.length < n) throw new Error(`${path.basename(file)}: ${blobs.length}/${n} blobs`);
-  blobs = blobs.slice(0, n);
-  if (bands === 2) {
-    const ys = blobs.map(b => b.cy).sort((a, b) => a - b);
-    const cut = (ys[Math.floor(ys.length / 2) - 1] + ys[Math.floor(ys.length / 2)]) / 2;
-    const top = blobs.filter(b => b.cy < cut).sort((a, b) => a.cx - b.cx);
-    const bot = blobs.filter(b => b.cy >= cut).sort((a, b) => a.cx - b.cx);
-    if (top.length + bot.length !== n) {
-      // fallback: sort by cy then cx in reading order using 2 equal rows of n/2
-      blobs.sort((a, b) => a.cy - b.cy || a.cx - b.cx);
-      const half = n / 2;
-      const flat = [];
-      const byY = [...blobs].sort((a, b) => a.cy - b.cy);
-      const row1 = byY.slice(0, half).sort((a, b) => a.cx - b.cx);
-      const row2 = byY.slice(half, n).sort((a, b) => a.cx - b.cx);
-      flat.push(...row1, ...row2);
-      blobs = flat;
-    } else {
-      blobs = [...top, ...bot];
-    }
-  } else {
-    blobs.sort((a, b) => a.cx - b.cx);
-  }
-  if (blobs.length !== n) throw new Error(`${path.basename(file)}: ordenou ${blobs.length}, queria ${n}`);
+  killBg(data, w, h);
   const cells = [];
-  for (const b of blobs) cells.push(await cropBlob(data, w, h, b));
+  const cw = Math.floor(w / n);
+  for (let col = 0; col < n; col++) {
+    const x0 = col * cw;
+    const x1 = col === n - 1 ? w - 1 : x0 + cw - 1;
+    const y0 = 0, y1 = h - 1;
+    const cellW = x1 - x0 + 1, cellH = y1 - y0 + 1;
+    const cell = Buffer.alloc(cellW * cellH * 4);
+    for (let y = 0; y < cellH; y++) for (let x = 0; x < cellW; x++) {
+      const si = ((y0 + y) * w + (x0 + x)) * 4;
+      const di = (y * cellW + x) * 4;
+      cell[di] = data[si]; cell[di + 1] = data[si + 1]; cell[di + 2] = data[si + 2]; cell[di + 3] = data[si + 3];
+    }
+    let blobs = findBlobs(cell, cellW, cellH).sort((a, b) => b.n - a.n);
+    if (!blobs.length) {
+      // fallback: abaixa limiar — blob mínimo menor
+      const loose = [];
+      const seen = new Uint8Array(cellW * cellH);
+      // reuse findBlobs via temporary lower threshold by scanning opaque
+      for (let i = 0; i < cell.length; i += 4) if (cell[i + 3] > 40) { /* has content */ }
+      throw new Error(`${path.basename(file)} célula vazia col=${col}`);
+    }
+    cells.push(await cropBlob(cell, cellW, cellH, blobs[0]));
+  }
   return cells;
 }
 
 /** Grade 2×5 fixa (materiais). */
 async function sliceGrid2x5(file) {
   const { data, w, h } = await loadRgba(file);
-  killBg(data);
+  killBg(data, w, h);
   const cells = [];
   const cw = Math.floor(w / 5), ch = Math.floor(h / 2);
   for (let row = 0; row < 2; row++) {
@@ -163,7 +160,11 @@ async function main() {
     const cells = await sliceRow(path.join(SRC, `monsters-z${z}.jpg`), 5);
     monsters[z] = cells;
     for (let i = 0; i < 5; i++) {
-      fs.writeFileSync(path.join(dbg, `mon-${z}-${i}.png`), await encodePng(cells[i]));
+      try {
+        fs.writeFileSync(path.join(dbg, `mon-${z}-${i}.png`), await encodePng(cells[i]));
+      } catch (e) {
+        console.warn('preview skip', `mon-${z}-${i}`, e.code || e.message);
+      }
     }
     console.log('monsters zone', z, 'ok');
   }
@@ -178,7 +179,7 @@ async function main() {
       const solo = fs.existsSync(soloJpg) ? soloJpg : (fs.existsSync(soloPng) ? soloPng : null);
       if (solo) {
         const { data, w, h } = await loadRgba(solo);
-        killBg(data);
+        killBg(data, w, h);
         const blobs = findBlobs(data, w, h).sort((a, b) => b.n - a.n);
         if (!blobs.length) throw new Error('boss solo vazio: ' + solo);
         bosses[z] = await cropBlob(data, w, h, blobs[0]);
@@ -194,7 +195,10 @@ async function main() {
         console.log('boss sheet', z);
       }
     }
-    for (let z = 0; z < 10; z++) fs.writeFileSync(path.join(dbg, `boss-${z}.png`), await encodePng(bosses[z]));
+    for (let z = 0; z < 10; z++) {
+      try { fs.writeFileSync(path.join(dbg, `boss-${z}.png`), await encodePng(bosses[z])); }
+      catch (e) { console.warn('preview skip', `boss-${z}`, e.code || e.message); }
+    }
     console.log('bosses ok');
   }
 
@@ -207,7 +211,8 @@ async function main() {
         const kind = MAT_ORDER[col];
         const key = `${kind}:${z}`;
         materials[key] = cells[row * 5 + col];
-        fs.writeFileSync(path.join(dbg, `mat-${kind}-${z}.png`), await encodePng(materials[key]));
+        try { fs.writeFileSync(path.join(dbg, `mat-${kind}-${z}.png`), await encodePng(materials[key])); }
+        catch (e) { console.warn('preview skip', `mat-${kind}-${z}`, e.code || e.message); }
       }
     }
     console.log('materials', file, 'ok');
