@@ -628,19 +628,30 @@ function gatherResourcePreview(c,kind,zone){
  const name=c.professionResources[kind][zone],img=window.eldoria52Art.materials[kind+':'+zone];
  const rows=c.professionOdds[kind].map((chance,grade)=>{
   const key=kind+':'+zone+':'+grade,stock=c.materials[key]||0;
-  return '<li'+materialTarget(key)+'>'+rar[grade]+' · '+chance.toLocaleString('pt-BR',{maximumFractionDigits:2})+
-   '% · '+nf(stock)+' em estoque</li>';
+  return '<li class="prof72-odd rarity61-'+grade+'"'+materialTarget(key)+'>'+
+   '<span class="prof72-odd-name">'+rar[grade]+'</span>'+
+   '<span class="prof72-odd-chance px-mono">'+chance.toLocaleString('pt-BR',{maximumFractionDigits:2})+'%</span>'+
+   '<span class="prof72-odd-stock px-mono">×'+nf(stock)+'</span></li>';
  });
- return '<div class="item">'+(img?'<img class="mat52" src="'+esc(img)+'" alt="">':'')+
-  '<strong>'+esc(name)+'</strong></div><p>+'+nf(c.gatherXP[kind][zone])+' XP por coleta base</p><ul>'+rows.join('')+'</ul>';
+ return '<div class="prof72-preview">'+
+  '<div class="prof72-preview-head">'+(img?'<img class="mat52" src="'+esc(img)+'" alt="" width="40" height="40">':'<span class="prof72-preview-fallback" aria-hidden="true">◆</span>')+
+  '<div><b>'+esc(name)+'</b><small>+'+nf(c.gatherXP[kind][zone])+' XP por coleta base</small></div></div>'+
+  '<ul class="prof72-odds" aria-label="Chances por raridade">'+rows.join('')+'</ul></div>';
 }
 function gatherTravel(c){
  if(c.activity)return '';
  const kind=gatherChoice.prof;
- return '<form id="gatherTravel"><label>Profissão<select name="prof">'+options(prof,kind)+'</select></label>'+
-  '<label>Área de coleta<select name="zone" required>'+gatherRegions(c,kind,gatherChoice.zone)+'</select></label>'+
+ return '<form id="gatherTravel" class="prof72-travel">'+
+  '<div class="prof72-card">'+
+  '<header class="prof72-card-head"><span class="prof72-card-ico" aria-hidden="true">⛏</span>'+
+  '<div><b>Iniciar coleta</b><small>Escolha a profissão e a área</small></div></header>'+
+  '<div class="prof72-fields">'+
+  '<label class="prof72-field"><span>Profissão</span><select name="prof">'+options(prof,kind)+'</select></label>'+
+  '<label class="prof72-field"><span>Área de coleta</span><select name="zone" required>'+gatherRegions(c,kind,gatherChoice.zone)+'</select></label>'+
+  '</div>'+
   '<div data-gather-resources>'+gatherResourcePreview(c,kind,gatherChoice.zone)+'</div>'+
-  '<button type="submit">Viajar e iniciar coleta</button></form>';
+  '<button type="submit" class="prof72-cta"><span class="prof72-cta-ico" aria-hidden="true">→</span>Viajar e iniciar coleta</button>'+
+  '</div></form>';
 }
 function professionMastery(c){
  const specNames={mining:['Veio profundo','Lapidação'],wood:['Corte seletivo','Resinas antigas'],herb:['Colheita cuidadosa','Botânica ritual']};
@@ -673,7 +684,14 @@ function professions(){
    (src?'<img src="'+esc(src)+'" alt="" width="22" height="22" loading="lazy">':'<span aria-hidden="true">◆</span>')+
    '<span><b>'+esc(name)+'</b><small>'+esc(rar[grade]||'Especial')+'</small></span><strong class="px-mono">×'+nf(v)+'</strong></article>';
  }).join('')||'<p class="muted">Nenhum material em estoque.</p>';
- return '<div class="px-banner"><div><h3>Ofícios</h3><p>Coleta e especializações · progresso validado pelo servidor. Joias e oficina ficam abaixo.</p></div><span class="px-chip">'+Object.keys(c.prof).length+' profissões</span></div><section id="gatheringStatus">'+gatheringStatus(c)+'</section>'+gatherTravel(c)+'<div id="professionMastery" class="grid px-grid prof71-grid">'+professionMastery(c)+'</div><section class="prof71-mats"><header><h3>Materiais</h3><small class="muted">Toque para detalhes</small></header><div class="prof71-mat-grid">'+mats+'</div></section>'+rareRecipes()+tradePanel()+gearServices();
+ return '<div class="prof72">'+
+  '<div class="px-banner prof72-hero"><div><h3>Ofícios</h3><p>Coleta e especializações · progresso validado pelo servidor. Joias e oficina ficam abaixo.</p></div><span class="px-chip">'+Object.keys(c.prof).length+' profissões</span></div>'+
+  '<section id="gatheringStatus" class="prof72-live">'+(gatheringStatus(c)||'')+'</section>'+
+  gatherTravel(c)+
+  '<section class="prof72-mastery-block"><header class="prof72-section-head"><h3>Maestria</h3><small class="muted">Nível, ferramenta e talentos</small></header>'+
+  '<div id="professionMastery" class="grid px-grid prof71-grid">'+professionMastery(c)+'</div></section>'+
+  '<section class="prof71-mats"><header><h3>Materiais</h3><small class="muted">Toque para detalhes</small></header><div class="prof71-mat-grid">'+mats+'</div></section>'+
+  rareRecipes()+tradePanel()+gearServices()+'</div>';
 }
 function vaultPanel(){const c=data.character,btn=(a,i,t)=>'<button data-act="'+a+'" data-id="'+esc(i.id)+'" '+(c.activity||i.equipped||i.escrow||i.starter?'disabled':'')+'>'+t+'</button>',row=i=>'<article class="px-card item" style="--rar61:var(--rar'+i.rarity+')">'+itemIcon(i)+'<span>'+label(i)+itemDetails(i)+'</span>'+btn(i.vaulted||data.vault.some(v=>v.id===i.id)?'withdraw':'deposit',i,data.vault.some(v=>v.id===i.id)?'Retirar':'Depositar')+'</article>';return '<div class="px-banner"><div><h3>Orven · Depósito</h3><p>Cofre seguro · '+data.vault.length+'/500 · Mochila '+data.items.length+'/120</p></div></div><div class="vault71-cols"><section><h4>Mochila</h4>'+data.items.filter(i=>!i.starter&&!i.equipped&&!i.escrow).map(i=>'<article class="px-card item" style="--rar61:var(--rar'+i.rarity+')">'+itemIcon(i)+'<span>'+label(i)+itemDetails(i)+'</span>'+btn('deposit',i,'Depositar')+'</article>').join('')+'</section><section><h4>Depositados</h4>'+data.vault.map(i=>'<article class="px-card item" style="--rar61:var(--rar'+i.rarity+')">'+itemIcon(i)+'<span>'+label(i)+itemDetails(i)+'</span>'+btn('withdraw',i,'Retirar')+'</article>').join('')+'</section></div>';}
 function analysisPanel(){const c=data.character,card=a=>'<article><b>'+esc(regions[a.z])+' · '+esc(a.mode)+(a.reason?' · '+esc(a.reason):'')+'</b><p>'+nf(a.seconds)+' s · '+nf(a.offlineSeconds||0)+' s offline · '+nf(a.kills)+' abates · '+nf(a.items)+' equipamentos</p><p>'+nf(a.xp)+' XP · '+nf(a.gold)+' ouro bruto · '+(a.itemValue!==undefined&&a.consumableCost!==undefined?nf(a.gold+(a.sellableValue??a.itemValue)-a.consumableCost)+' lucro estimado · ':'')+nf(a.procs)+' golpes fortalecidos</p><p>DPS registrado '+nf(Math.round(analyzerDamage(a)/Math.max(1,a.seconds)))+' · Perda líquida de PV '+nf(Math.round(a.received))+'</p></article>';return '<h3>Analisador de combate</h3>'+(c.analyzer?card(c.analyzer):'<p>Nenhuma sessão ativa.</p>')+'<h3>Últimas 20 sessões</h3>'+ (c.history.map(card).join('')||'<p>Sem histórico.</p>');}
@@ -2074,8 +2092,10 @@ setInterval(()=>{
  const kind=c.activity?.prof;
  if(kind&&c.prof[kind].total!==old.prof[kind].total)$('professionMastery').innerHTML=professionMastery(c);
  const a=c.activity,key=a?.mode==='gather'?[a.prof,a.z,!!a.paused].join(':'):null;
- if(progress&&c.gatherCycle&&gather.querySelector('h3').dataset.gatherKey===key){progress.value=c.gatherCycle.interval-c.gatherCycle.remaining;
- gather.querySelector('p').textContent=c.activity.paused?'Coleta pausada':c.catchupSeconds?'Sincronizando progresso offline':'Próxima coleta em '+Math.ceil(c.gatherCycle.remaining)+' s';
+ const statusEl=gather.querySelector('[data-gather-key]');
+ if(progress&&c.gatherCycle&&statusEl?.dataset.gatherKey===key){progress.value=c.gatherCycle.interval-c.gatherCycle.remaining;
+ const msg=gather.querySelector('.prof72-status-msg');
+ if(msg)msg.textContent=c.activity.paused?'Coleta pausada':c.catchupSeconds?'Sincronizando progresso offline':'Próxima coleta em '+Math.ceil(c.gatherCycle.remaining)+' s';
  for(const button of gather.querySelectorAll('button'))button.disabled=!!c.catchupSeconds;
  }else if(progress||c.gatherCycle)gather.innerHTML=gatheringStatus(c);
 }if(c)paintAnalyzer66();if(c&&windows65.has('play')&&!windows65.get('play').hidden){if($('live-event'))$('live-event').textContent=c.lastEvent;if($('live-activity'))$('live-activity').textContent=activityText(c);if($('live-enemy'))$('live-enemy').innerHTML=enemyHTML(c);if($('live-cast'))$('live-cast').textContent=c.lastCast?'Última habilidade: '+c.lastCast:'';}})().catch(e=>{if(pollingNotice!==e.message)clearPollingNotice();pollingNotice=e.message;status(pollingNotice);}).finally(()=>{polling=null;});},500);
