@@ -14,6 +14,22 @@ Nethar · Última Vigília é um Idle MMORPG. Evolua o jogo preservando a experi
 - Não invente resultados de testes, commits, merges ou deploys. Informe bloqueios e decisões não especificadas.
 - Não interrompa a execução por escolhas técnicas reversíveis; peça confirmação quando houver risco de perda de dados, mudança de escopo ou operação destrutiva.
 
+
+## 2.1 Skills de game development (obrigatório)
+
+Em **toda** tarefa de jogo neste repositório, carregue e siga as skills de game-dev relevantes **antes** de implementar:
+
+1. Use o roteador `skills/router` (ou `router/SKILL.md`) para identificar engine, disciplina e skills mínimas.
+2. Leia os `SKILL.md` escolhidos e aplique o workflow deles (não só o nome).
+3. Disciplinas comuns neste projeto:
+   - `game-ui-ux` — HUD, janelas, layout, foco e hierarquia
+   - `game-feel` — juice de ações (shake, hit-stop, tweens, feedback de craft/combate)
+   - `rpg` — progressão, XP, raridade, equipamento e números
+   - `survival-crafting` — receitas, escassez, ladder de materiais e crafting atômico
+   - `audio-design` — quando houver som de feedback
+4. Se a sessão listar skills do usuário, **leia o arquivo da skill** na primeira ação pertinente.
+5. Na resposta final, cite quais skills orientaram a entrega.
+
 ## 3. Prioridade atual: paridade funcional e visual
 
 1. Inventarie as funcionalidades da versão original e da versão online.

@@ -386,3 +386,37 @@ body.play14 .floating65 .window-head h2,body.playing61 .floating65 .window-head 
 .playing61 #hero .hero61-power,.play14 #hero .hero61-power{min-width:62px;padding:5px 7px}
 .playing61 #hero .hero61-power small,.play14 #hero .hero61-power small{font-size:8px!important;margin-bottom:3px}
 .playing61 #hero .hero61-power b,.play14 #hero .hero61-power b{font-size:16px!important}
+
+
+/* Forja revelação · race sucesso/falha */
+.forge72-dual{display:flex;height:10px;overflow:hidden;border:1px solid #3a3030;background:#0c0a10;margin:6px 0}
+.forge72-dual>i{display:block;height:100%}
+.forge72-dual>i.ok{background:linear-gradient(90deg,#4a7a48,#b6d48a)}
+.forge72-dual>i.fail{background:linear-gradient(90deg,#7a3a3a,#d49a8a)}
+.forge72-ready{margin:6px 0 0;color:#aee0a8;font-size:12px}
+.forge72-checks-list{list-style:none;margin:6px 0 0;padding:0}
+.forge72-base-preview{opacity:.92}
+.forge73-reveal{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:12px;background:#0a090ce8;backdrop-filter:blur(2px)}
+.forge73-card{width:min(100%,360px);padding:14px;border:2px solid var(--px-brass);background:linear-gradient(160deg,#241c22,#100e14);box-shadow:4px 4px 0 #000c;display:grid;gap:10px}
+.forge73-card h3{margin:0;font:400 18px "DM Serif Text",Georgia,serif;color:var(--px-brass);text-align:center}
+.forge73-race{display:grid;gap:10px}
+.forge73-lane-head{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--px-ash);margin-bottom:4px}
+.forge73-lane-head b{color:var(--px-bone);font-variant-numeric:tabular-nums}
+.forge73-bar{height:14px;border:1px solid #3a3030;background:#0c0a10;overflow:hidden}
+.forge73-bar>i{display:block;height:100%;width:0;transition:none}
+.forge73-lane.ok .forge73-bar>i{background:linear-gradient(90deg,#3f6b3d,#c6e08a)}
+.forge73-lane.fail .forge73-bar>i{background:linear-gradient(90deg,#6b3a3a,#e0a08a)}
+.forge73-status{margin:0;text-align:center;color:var(--px-ash);font-size:13px;min-height:1.2em}
+.forge73-finale{padding:10px;border:1px solid #3a3030;text-align:center}
+.forge73-finale.ok{border-color:#6a8f5a;background:#1a241c;color:#c8efbe;animation:forge73-pop .45s cubic-bezier(.2,1.4,.4,1) both}
+.forge73-finale.fail{border-color:#8f5a5a;background:#241a1a;color:#efc8c8;animation:forge73-shake .5s ease-out both}
+.forge73-finale b{display:block;font:400 20px "DM Serif Display",Georgia,serif;margin-bottom:4px}
+.forge73-finale p{margin:0;font-size:12px;color:inherit}
+.forge73-win .forge73-card{box-shadow:0 0 0 1px #6a8f5a88,4px 4px 0 #000c}
+.forge73-lose .forge73-card{box-shadow:0 0 0 1px #8f5a5a88,4px 4px 0 #000c}
+#win-craft .panel65,#win-craft .window-body{position:relative}
+@keyframes forge73-pop{0%{transform:scale(.86);opacity:0}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes forge73-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@media(prefers-reduced-motion:reduce){
+ .forge73-finale.ok,.forge73-finale.fail{animation:none}
+}
