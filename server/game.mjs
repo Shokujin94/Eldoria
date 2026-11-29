@@ -184,13 +184,34 @@ CREATE TABLE IF NOT EXISTS ledger(id TEXT PRIMARY KEY,listing TEXT UNIQUE NOT NU
  if(!db.prepare('PRAGMA table_info(listings)').all().some(column=>column.name==='listing_fee')){
   db.exec('ALTER TABLE listings ADD COLUMN listing_fee INTEGER NOT NULL DEFAULT 0 CHECK(listing_fee BETWEEN 0 AND 100)');
  }
- const legacy=db.prepare("SELECT id,name,slot,tier,source,rarity,json_extract(data,'$.vocation') vocation FROM items WHERE starter=0 AND instr(name,' · ')>0").all()
-  .filter(i=>i.name===slots[i.slot]+' · '+regions[i.tier]);
- if(legacy.length)tx(db,()=>{
-  const rename=db.prepare('UPDATE items SET name=? WHERE id=? AND name=?');
-  for(const i of legacy)rename.run(equipmentName(i.slot,i.tier,i.source,i.rarity,i.vocation),i.id,i.name);
- });
+ // Migração de nomenclatura: regrava nomes de peças já persistidas (inventário, cofre, escrow/mercado).
+ // Uniques seguem o catálogo atual por zona+slot; demais usam equipmentName. Não toca aprendizes.
+ migrateItemNames(db);
 }
+function migrateItemNames(db){
+ if(!db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='items'").get())return 0;
+ const rows=db.prepare("SELECT id,name,slot,tier,source,rarity,starter,json_extract(data,'$.vocation') vocation,json_extract(data,'$.unique') isUnique,json_extract(data,'$.relic') relic FROM items").all();
+ if(!rows.length)return 0;
+ const rename=db.prepare('UPDATE items SET name=? WHERE id=? AND name=?');
+ let changed=0;
+ db.exec('BEGIN IMMEDIATE');
+ try{
+  for(const i of rows){
+   if(i.starter)continue;
+   if(i.relic!=null)continue; // nomes de relíquia vêm do catálogo de relíquias
+   let next=null;
+   if(i.isUnique){
+    const hit=(content.uniqueCatalog[i.tier|0]||[]).find(u=>u.slot===i.slot);
+    if(hit)next=hit.name;
+   }else next=equipmentName(i.slot,i.tier,i.source,i.rarity,i.vocation);
+   if(next&&next!==i.name){rename.run(next,i.id,i.name);changed++;}
+  }
+  db.exec('COMMIT');
+ }catch(e){db.exec('ROLLBACK');throw e;}
+ return changed;
+}
+/** Exposto para testes de migração de nomenclatura. */
+export {equipmentName,migrateItemNames};
 // Mensagens de chat só são publicadas depois do COMMIT; ROLLBACK as descarta.
 let chatQueue=[];
 const announce=(db,fn)=>{if(db.isTransaction)chatQueue.push(fn);else fn();};

@@ -1,8 +1,37 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
-import {schema,game,quote} from './game.mjs';
+import {schema,game,quote,equipmentName,migrateItemNames} from './game.mjs';
 import * as content from './content.mjs';
+test('migrateItemNames rewrites legacy gear names and skips starter/relic',()=>{
+ const db=new DatabaseSync(':memory:');schema(db);
+ const g=game(db,{clock:()=>100000});
+ db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('m','m','test',0);
+ g.create('m','Migr','war');
+ const expectHunt=equipmentName('weapon',0,'hunt',0,'war');
+ const expectRare=equipmentName('armor',2,'hunt',3,'war');
+ const expectCraft=equipmentName('head',1,'craft',0,'war');
+ const unique=(content.uniqueCatalog[0]||[]).find(u=>u.slot==='weapon');
+ const ins=(id,name,slot,tier,level,rarity,source,power,data,starter=0)=>
+  db.prepare('INSERT INTO items(id,owner,name,slot,tier,level,rarity,source,power,data,starter) VALUES(?,?,?,?,?,?,?,?,?,?,?)')
+   .run(id,'m',name,slot,tier,level,rarity,source,power,JSON.stringify(data),starter);
+ ins('old','Espada do Bosque','weapon',0,1,0,'hunt',10,{vocation:'war'});
+ ins('rare','Couraça · Profana','armor',2,21,3,'hunt',40,{vocation:'war'});
+ ins('craft','Elmo de Artesão','head',1,11,0,'craft',20,{vocation:'war'});
+ ins('start','Arma de aprendiz','weapon',0,1,0,'hunt',5,{vocation:'war'},1);
+ ins('rel','Relíquia Antiga','ring',0,1,4,'boss',99,{relic:0});
+ if(unique)ins('uniq','Nome Antigo Unique','weapon',0,5,4,'boss',80,{vocation:'war',unique:true});
+ const changed=migrateItemNames(db);
+ assert.ok(changed>=3);
+ assert.equal(db.prepare('SELECT name FROM items WHERE id=?').get('old').name,expectHunt);
+ assert.equal(db.prepare('SELECT name FROM items WHERE id=?').get('rare').name,expectRare);
+ assert.equal(db.prepare('SELECT name FROM items WHERE id=?').get('craft').name,expectCraft);
+ assert.equal(db.prepare('SELECT name FROM items WHERE id=?').get('start').name,'Arma de aprendiz');
+ assert.equal(db.prepare('SELECT name FROM items WHERE id=?').get('rel').name,'Relíquia Antiga');
+ if(unique)assert.equal(db.prepare('SELECT name FROM items WHERE id=?').get('uniq').name,unique.name);
+ assert.equal(migrateItemNames(db),0);
+ db.close();
+});
 test('returning voluntarily restores current maximum health from an active or paused hunt',()=>{
  const db=new DatabaseSync(':memory:');schema(db);
  const g=game(db,{clock:()=>100000,random:()=>.5});

@@ -5,9 +5,10 @@ Dark fantasy brutal, silhuetas agressivas, metal gasto e ossos. Referência tem�
 
 ## Técnico
 - Canvas nativo: **96×96** PNG com alpha
-- Lógica de desenho: **32×32** escalado NN ×3 (pixel art limpo)
+- Lógica de desenho: **48×48** escalado NN ×2 (pixel art limpo, silhueta legível no inventário)
 - Filtro: `image-rendering: pixelated`
 - Contorno: `#0a0809` 1px lógico
+- Pipeline: `tools/gerar-sprites-1para1.mjs` (gear/monstros/materiais/relíquias); bosses via `tools/import-boss-sprites.mjs`
 
 ## Paleta base
 | Papel | Hex |
