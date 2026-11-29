@@ -495,13 +495,24 @@ body.forge-stage-open .floating65:not(.floating65-stage){
 #win-character.floating65-stage .gear74-card{padding:12px 14px}
 
 #win-talent.floating65-stage #content-talent,
-#win-talent.floating65-stage .tal47{display:grid;gap:12px}
-#win-talent.floating65-stage .tal47-top{padding:12px 14px;gap:12px}
-#win-talent.floating65-stage .tal47-paths{
- grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px
+#win-talent.floating65-stage .tal47,
+#win-talent.floating65-stage .tal95{display:grid;gap:14px;width:min(1280px,100%);margin:0 auto}
+#win-talent.floating65-stage .tal95-hero,
+#win-talent.floating65-stage .tal95-paths-block,
+#win-talent.floating65-stage .tal95-tree,
+#win-talent.floating65-stage .tal95-details,
+#win-talent.floating65-stage .tal95-synergy{padding:14px 16px}
+#win-talent.floating65-stage .tal95-meta{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+#win-talent.floating65-stage .tal95-lead{margin:4px 0 10px;color:#c5ced6;font-size:12px}
+#win-talent.floating65-stage .tal95-hero-actions{display:flex;flex-wrap:wrap;gap:8px}
+#win-talent.floating65-stage .tal47-paths,
+#win-talent.floating65-stage .tal95-paths{
+ grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:8px 0
 }
-#win-talent.floating65-stage .tal47-tools nav{gap:8px;flex-wrap:wrap}
-#win-talent.floating65-stage .tal47-work{
+#win-talent.floating65-stage .tal47-tools nav,
+#win-talent.floating65-stage .tal95-tools nav{gap:8px;flex-wrap:wrap}
+#win-talent.floating65-stage .tal47-work,
+#win-talent.floating65-stage .tal95-work{
  grid-template-columns:minmax(0,1.35fr) minmax(280px,0.95fr);gap:16px
 }
 #win-talent.floating65-stage .tal47-tier{margin:10px 0;gap:8px}
@@ -510,7 +521,24 @@ body.forge-stage-open .floating65:not(.floating65-stage){
 }
 #win-talent.floating65-stage .tal47-node,
 #win-talent.floating65-stage .codex62-node{min-height:64px;padding:10px 12px;gap:8px}
-#win-talent.floating65-stage .tal47-details{padding:14px;min-height:280px}
+#win-talent.floating65-stage .tal47-details,
+#win-talent.floating65-stage .tal95-details{padding:14px;min-height:280px}
+#win-talent.floating65-stage .tal95-syn-grid{
+ display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:8px
+}
+#win-talent.floating65-stage .tal95-syn-card{
+ display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;padding:12px 14px;
+ border:1px solid color-mix(in srgb,var(--node,#a3d5bc) 35%,#46515d);
+ border-radius:8px;background:linear-gradient(140deg,color-mix(in srgb,var(--node,#a3d5bc) 10%,#1b232c),#141b23)
+}
+#win-talent.floating65-stage .tal95-syn-card b{color:var(--node,#a3d5bc)}
+#win-talent.floating65-stage .tal95-syn-card p{margin:6px 0 0;font-size:12px;color:#d5dce2}
+#win-talent.floating65-stage .tal95-tips{margin:12px 0 0;padding-left:1.1em;color:#b7c2cb;font-size:12px;display:grid;gap:4px}
+.necro95-grimoire{display:grid;gap:10px}
+.necro95-slot{display:grid;gap:8px;padding:10px 12px;border:1px solid #46515d;border-radius:8px;background:#151c24}
+.necro95-roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.necro95-roles button{display:grid;gap:4px;text-align:left;padding:10px!important;white-space:normal;min-height:72px}
+.necro95-roles button small{font-size:10px;color:#aeb8c2;line-height:1.35}
 
 #win-play.floating65-stage .hall77-live{margin-top:4px}
 #win-play.floating65-stage #content-zones,

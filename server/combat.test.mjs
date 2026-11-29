@@ -152,6 +152,32 @@ test('servants retry every tick while out of range and wait two ticks after land
  assert(c.minionStrike(s,st,a)>0);
 });
 
+test('minion roles seek distinct stations and archer prefers volley when ready',()=>{
+ const s=c.normalize({level:30,subclass:0,hp:100,minions:[
+  {role:'sentinel',x:.25,y:0,left:10,cd:0,guard:0,nextStrike:0},
+  {role:'archer',x:.25,y:0,left:10,cd:0,guard:0,nextStrike:0}
+ ]});
+ // Freeze hero/enemy so stations settle against a fixed lane.
+ const a={mode:'hunt',enemy:{hp:1000,atk:10},enemyHp:1000,effects:{stun:{left:30}},heroEffects:{stun:{left:30}},positions:{hero:.25,enemy:.75,servant:.34}};
+ const st={move:0,damage:100,hp:100};
+ for(let i=0;i<12;i++)c.move('necro',s,st,a,false);
+ const [guard,kite]=s.minions;
+ assert.equal(guard.intent,'guard');
+ assert.equal(kite.intent,'kite');
+ assert.equal(a.positions.hero,.25);
+ assert.equal(a.positions.enemy,.75);
+ assert(Math.abs(guard.x-.25)<Math.abs(kite.x-.25));
+ assert(Math.abs(kite.x-.75)<=c.servantRoles.archer.reach+.08);
+ assert(guard.x<.55);
+ const before=a.enemyHp;
+ assert(c.minionStrike(s,st,a)>0);
+ assert(a.enemyHp<before);
+ assert.equal(kite.cd,4);
+ assert.equal(Object.keys(c.servantRoles).length,4);
+ assert(c.servantRoles.sentinel.desc.length>10);
+ assert.equal(c.vocationIdentity.necro.role,'Comando de almas');
+});
+
 test('ranged hunt escape crosses both ways and returns to the lane',()=>{
  const s=c.normalize({level:30});
  for(const [hero,enemy,direction] of [[.09,.21,1],[.91,.79,-1]]){

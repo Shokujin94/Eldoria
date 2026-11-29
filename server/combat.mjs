@@ -54,6 +54,13 @@ const pathSynergies={
  cleric:[['Veredito sagrado','alvo exposto','dano da habilidade',.05,.02],['Misericórdia','habilidade de cura com PV abaixo de 60%','cura adicional dos PV máximos',.01,.006],['Voto inabalável','guarda ativa','redução de dano recebido',.03,.015]],
  necro:[['Comando funerário','lacaio ativo','+1 s para o lacaio com menos tempo restante',0,0],['Pacto de sangue','PV abaixo de 60%','dano efetivo recuperado como PV',.015,.008],['Decomposição','alvo envenenado ou exposto','dano da habilidade',.05,.02]]
 };
+export const vocationIdentity={
+ war:{role:'Linha de frente',fantasy:'Ímpeto, sangramento e muralha',attrs:'Força · Vitalidade',tips:['Aposte em sangramento antes da execução.','Guarda cobre janelas perigosas de chefes.','Crítico brilha no caminho de duelo.']},
+ ranger:{role:'Distância',fantasy:'Precisão, veneno e mobilidade',attrs:'Destreza · Vitalidade',tips:['Mantenha alcance alto para crítico e Foco.','Veneno escala com tempo em pelea.','Em arena, use esquiva e recuo.']},
+ mage:{role:'Controle elemental',fantasy:'Fogo, gelo e éter',attrs:'Inteligência · Vitalidade',tips:['Troque elementos para convergência.','Gelo compra tempo; fogo explode DoTs.','Éter premia reserva alta de PM.']},
+ cleric:{role:'Fé em combate',fantasy:'Julgamento, cura e égide',attrs:'Sabedoria · Vitalidade',tips:['Exposição prepara o veredito.','Cura e guarda sustentam pelea longa.','Inquisidor troca sustentação por burst.']},
+ necro:{role:'Comando de almas',fantasy:'Lacaios, maldições e sacrifício',attrs:'Inteligência · Vitalidade',tips:['Escolha papéis no grimório antes da caça.','Maldições amplificam lacaios do Tecelão.','Ceifador sacrifica servos por cura e crítico.']}
+};
 function synergyValue(cl,path,rank){
  const [,,,base,perRank]=pathSynergies[cl][path];
  return base+perRank*rank;
@@ -257,19 +264,54 @@ function moveArena(p,cl,range,step,speed,a,ranged){
  }
  arenaStep(p,'enemy','hero',enemyMovement(ranged,combatGap(p),speed));
 }
+function clampMinionX(x,arena){
+ return Math.max(arena?arenaFloor.left:.08,Math.min(arena?arenaFloor.right:.96,x));
+}
+function minionGoal(minion,positions,index,arena){
+ const role=servantRoles[minion.role]||servantRoles.bone;
+ const side=index===0?1:-1;
+ const heroX=positions.hero??.25,enemyX=positions.enemy??.75;
+ const heroY=positions.heroY??0,enemyY=positions.enemyY??0;
+ const toward=Math.sign(enemyX-heroX)||1;
+ const depth=arena?.075:52/1200;
+ let targetX,targetY;
+ if(role.stance==='guard'){
+  const cover=heroX+(enemyX-heroX)*.2;
+  targetX=cover+side*role.reach*.18;
+  targetY=arena?heroY+(enemyY-heroY)*.22+side*depth*.4:side*depth*.45;
+ }else if(role.stance==='kite'){
+  const prefer=Math.max(.22,role.reach*.9);
+  targetX=enemyX-toward*prefer+side*role.reach*.08;
+  targetY=arena?enemyY+side*depth*.7:side*depth;
+ }else if(role.stance==='flank'){
+  targetX=enemyX+side*role.reach*.92;
+  targetY=arena?enemyY+side*depth:side*depth;
+ }else{
+  targetX=enemyX+side*role.reach*.72;
+  targetY=arena?enemyY+side*depth*.55:side*depth;
+ }
+ if(arena){
+  targetY=Math.max(arenaFloor.top,Math.min(arenaFloor.bottom,targetY));
+  return {x:clampMinionX(targetX,true),y:targetY-enemyY};
+ }
+ return {x:clampMinionX(targetX,false),y:targetY};
+}
 function moveMinions(minions,positions,mode){
- const arena=arenaMode(mode),depth=arena?.075:52/1200;
+ const arena=arenaMode(mode);
  for(const [index,minion] of (minions||[]).entries()){
-  const reach=servantRoles[minion.role].reach,side=index===0?1:-1;
-  const targetX=Math.max(arena?arenaFloor.left:.08,Math.min(arena?arenaFloor.right:.96,positions.enemy+side*reach*.88));
-  const targetY=arena
-   ?Math.max(arenaFloor.top-positions.enemyY,Math.min(arenaFloor.bottom-positions.enemyY,side*depth))
-   :side*depth;
-  const y=minion.y??0,dx=targetX-minion.x,dy=targetY-y;
+  const role=servantRoles[minion.role]||servantRoles.bone;
+  const goal=minionGoal(minion,positions,index,arena);
+  const y=minion.y??0,dx=goal.x-minion.x,dy=goal.y-y;
   const distance=Math.hypot(dx,dy*.75);
-  const t=distance?Math.min(1,.14/distance):1;
+  const enemyDist=Math.hypot(minion.x-(positions.enemy??.75),(y)*.75);
+  const outOfReach=enemyDist>role.reach+.04;
+  const stuck=(minion.stuck||0)+(distance<.02&&outOfReach?1:0);
+  minion.stuck=outOfReach?Math.min(8,stuck):0;
+  const pace=.14*(role.speed||1)*(outOfReach?1.35:1)*(1+.12*minion.stuck);
+  const t=distance?Math.min(1,pace/distance):1;
   minion.x+=dx*t;
   minion.y=y+dy*t;
+  minion.intent=role.stance;
  }
 }
 export function move(cl,s,st,a,boss){
@@ -557,7 +599,40 @@ function incoming(s,st,a,n,boss,random,element){let d=n*damageByStatus(a.effects
 function noteBossMechanic(a,kind,name,element){a.mechanicEvent={seq:(a.mechanicEvent?.seq||0)+1,kind,name,element};}
 export function bossMechanic(s,st,a,random,cl){if(a.mode==='trial'||a.enemyHp<=0||s.hp<=0)return;const r=a.enemyHp/a.enemy.hp;a.phase=Math.max(a.phase||0,r<=.10?3:r<=.35?2:r<=.70?1:0);a.bossClock=(a.bossClock||0)+1;if(a.warning){a.warning=null;if(s.defensive&&s.hp/st.hp<=.30){a.lastMechanic='Recuo defensivo';noteBossMechanic(a,'retreat',a.lastMechanic);return;}const [name,k]=mechanics[a.z],element=affinities[a.z],resist=st.advanced?.resist?.[element]||0;const n=Math.max(1,Math.round(a.enemy.atk*.45*(1-resist)));incoming(s,st,a,defensiveSynergy(arenaIncomingDamage(n,cl,s,a,true),cl,s,a),true,random,element);if(s.hp>0)heroEffect(a,k,n,st.tenacity);a.lastMechanic=name;noteBossMechanic(a,'impact',name,element);}else if(a.bossClock%Math.max(4,9-a.phase)===0){a.warning=mechanics[a.z][0];noteBossMechanic(a,'warning',a.warning,affinities[a.z]);}}
 
-export const servantRoles={bone:{name:'Servo original',reach:.16,mult:1},sentinel:{name:'Sentinela Óssea',reach:.16,mult:.70},archer:{name:'Arqueiro Espectral',reach:.36,mult:.85},herald:{name:'Arauto das Cinzas',reach:.30,mult:.65}};
-function summon(s,st,a,v){if(s.subclass===2&&s.minions.length&&a.enemyHp>0){s.minions.shift();a.enemyHp=Math.max(0,a.enemyHp-Math.round(st.damage*.45));s.hp=Math.min(st.hp,s.hp+Math.round(st.hp*.025));}else{s.minions=Array.from({length:s.subclass===0?2:1},(_,i)=>({role:Object.hasOwn(servantRoles,s.servantChoices[i])?s.servantChoices[i]:'bone',left:(s.subclass===0?10:s.subclass===2?12:8)+(v.duration||0),x:a.positions?.hero??.25,y:0,nextStrike:2,cd:0,guard:0}));}s.servant=Math.max(0,...s.minions.map(m=>m.left));}
-export function minionStrike(s,st,a,boss=false){if(s.hp<=0)return 0;const v=values('necro',s),pow=st.powers||{},before=a.enemyHp;for(const m of s.minions||[]){const role=servantRoles[m.role];if(a.enemyHp<=0)break;m.nextStrike=Math.max(0,(m.nextStrike??2)-1);if(m.nextStrike)continue;if(Math.hypot(m.x-(a.positions?.enemy??.75),(m.y??0)*.75)>role.reach+.025)continue;m.nextStrike=2;let dmg=st.damage*Math.min(.44,.24+(v.servant||0)+(pow.pact||0))*role.mult*(s.subclass===0?.76:s.subclass===1?1.12:1);if(s.subclass===1&&(a.effects.poison||a.effects.expose))dmg*=1.12;if(m.role==='archer'&&!m.cd){dmg*=1.3;m.cd=4;}if(m.role==='herald'&&!m.cd){effect(a,'slow',dmg,v,boss);m.cd=5;}a.enemyHp=Math.max(0,a.enemyHp-Math.max(1,Math.round(dmg)));}const dealt=before-a.enemyHp;recordDamage(s,'Lacaios',dealt);return dealt;}
+export const servantRoles={
+ bone:{name:'Servo original',reach:.16,mult:1,speed:1.18,stance:'melee',desc:'Avança e golpeia de perto; prioriza o alvo ferido.'},
+ sentinel:{name:'Sentinela Óssea',reach:.16,mult:.70,speed:.95,stance:'guard',desc:'Fica entre você e o inimigo; intercepta golpes próximos.'},
+ archer:{name:'Arqueiro Espectral',reach:.36,mult:.85,speed:1.08,stance:'kite',desc:'Mantém distância e dispara rajadas quando a recarga permite.'},
+ herald:{name:'Arauto das Cinzas',reach:.30,mult:.65,speed:1.12,stance:'flank',desc:'Flanqueia o alvo e aplica lentidão em ciclos.'}
+};
+function summon(s,st,a,v){if(s.subclass===2&&s.minions.length&&a.enemyHp>0){s.minions.shift();a.enemyHp=Math.max(0,a.enemyHp-Math.round(st.damage*.45));s.hp=Math.min(st.hp,s.hp+Math.round(st.hp*.025));}else{s.minions=Array.from({length:s.subclass===0?2:1},(_,i)=>({role:Object.hasOwn(servantRoles,s.servantChoices[i])?s.servantChoices[i]:'bone',left:(s.subclass===0?10:s.subclass===2?12:8)+(v.duration||0),x:a.positions?.hero??.25,y:0,nextStrike:2,cd:0,guard:0,stuck:0,intent:'melee'}));}s.servant=Math.max(0,...s.minions.map(m=>m.left));}
+export function minionStrike(s,st,a,boss=false){
+ if(s.hp<=0)return 0;
+ const v=values('necro',s),pow=st.powers||{},before=a.enemyHp,enemyX=a.positions?.enemy??.75;
+ const low=a.enemy?.hp?a.enemyHp/a.enemy.hp<.35:false;
+ const cursed=!!(a.effects?.poison||a.effects?.expose);
+ for(const m of s.minions||[]){
+  const role=servantRoles[m.role]||servantRoles.bone;
+  if(a.enemyHp<=0)break;
+  m.nextStrike=Math.max(0,(m.nextStrike??2)-1);
+  if(m.nextStrike)continue;
+  const dist=Math.hypot(m.x-enemyX,(m.y??0)*.75);
+  if(dist>role.reach+.03)continue;
+  m.nextStrike=2;
+  let dmg=st.damage*Math.min(.44,.24+(v.servant||0)+(pow.pact||0))*role.mult*(s.subclass===0?.76:s.subclass===1?1.12:1);
+  if(s.subclass===1&&cursed)dmg*=1.12;
+  if(role.stance==='melee'&&low)dmg*=1.08;
+  if(role.stance==='guard'&&Math.abs(m.x-(a.positions?.hero??.25))<=.4)dmg*=1.06;
+  // Utility: prefer special when ready (inertia keeps basic strikes otherwise).
+  const specialReady=!m.cd;
+  const wantVolley=m.role==='archer'&&specialReady&&(dist>role.reach*.45||low);
+  const wantHex=m.role==='herald'&&specialReady&&(!a.effects?.slow||cursed||low);
+  if(wantVolley){dmg*=1.32;m.cd=4;}
+  else if(wantHex){effect(a,'slow',dmg,v,boss);m.cd=5;dmg*=1.08;}
+  else if(m.role==='archer'&&specialReady&&dist<=role.reach*.5){dmg*=1.18;m.cd=4;}
+  else if(m.role==='herald'&&specialReady){effect(a,'slow',dmg*.85,v,boss);m.cd=5;}
+  a.enemyHp=Math.max(0,a.enemyHp-Math.max(1,Math.round(dmg)));
+ }
+ const dealt=before-a.enemyHp;recordDamage(s,'Lacaios',dealt);return dealt;
+}
 export const subclassInfo=cl=>ASC12[cl].map((a,i)=>({name:a[0],element:a[1],passives:[[a[2],a[3],a[4]],[a[5],a[6],a[7]],[a[8],a[9],a[10]]].map(([name,stat,value])=>({name,stat,value})),active:{name:a[11],mana:a[12],cd:a[13],power:a[14],heal:a[15],guard:a[16],effects:a[17]},path:{name:paths[cl][i][0],focus:paths[cl][i][1],procEffect:paths[cl][i][2],procBonus:paths[cl][i][3],oaths:paths[cl][i][6]}}));

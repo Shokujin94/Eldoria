@@ -237,7 +237,7 @@ function clearPollingNotice(){
  pollingNotice='';
 }
 const options=(o,sel)=>Object.entries(o).map(([k,v])=>'<option value="'+esc(k)+'" '+(String(sel)===k?'selected':'')+'>'+esc(v)+'</option>').join('');
-$('vocations').innerHTML=options(voc);const classDesc={war:'Corpo a corpo · resistência e ímpeto',ranger:'Distância · precisão e mobilidade',mage:'Magia · controle elemental',cleric:'Devoção · cura e proteção',necro:'Almas · invocações e maldições'};const vocFemale={war:'Guerreira',ranger:'Arqueira',mage:'Maga',cleric:'Clériga',necro:'Necromante'};const heroPortrait=(cls,gender)=>esc((window.eldoria52Art.heroFrames?.(cls,gender)||window.eldoria52Art.hero[cls])[0]);let createGender71='m';const classCards=$('class61');
+$('vocations').innerHTML=options(voc);const classDesc={war:'Linha de frente · ímpeto, sangramento e muralha',ranger:'Distância · precisão, veneno e mobilidade',mage:'Éter · fogo, gelo e convergência',cleric:'Fé · julgamento, cura e égide',necro:'Almas · lacaios, maldições e sacrifício'};const vocFemale={war:'Guerreira',ranger:'Arqueira',mage:'Maga',cleric:'Clériga',necro:'Necromante'};const heroPortrait=(cls,gender)=>esc((window.eldoria52Art.heroFrames?.(cls,gender)||window.eldoria52Art.hero[cls])[0]);let createGender71='m';const classCards=$('class61');
 function renderClassCards71(){const names=createGender71==='f'?vocFemale:voc;classCards.innerHTML=Object.entries(voc).map(([k])=>'<button type="button" data-cls61="'+k+'" aria-pressed="'+(($('vocations').value||'war')===k)+'"><img src="'+heroPortrait(k,createGender71)+'" alt=""><b>'+esc(names[k])+'</b><small>'+classDesc[k]+'</small></button>').join('');}
 renderClassCards71();
 classCards.onclick=e=>{const b=e.target.closest('[data-cls61]');if(!b)return;$('vocations').value=b.dataset.cls61;for(const x of classCards.querySelectorAll('button'))x.setAttribute('aria-pressed',String(x===b));};
@@ -765,7 +765,7 @@ function enemyHTML(c){
 }
 function play(){const c=data.character;return '<section><h2>Atividade</h2><p id="live-event">'+esc(c.lastEvent)+'</p><p id="live-activity">'+activityText(c)+'</p><div id="live-enemy">'+enemyHTML(c)+'</div><p id="live-cast">'+esc(c.lastCast||'')+'</p><form id="activity"><label>Atividade<select name="mode"><option value="hunt">Caçada</option><option value="dungeon">Dungeon</option><option value="boss">Boss</option><option value="gather">Coleta</option><option value="train">Treinamento (Vespera, região 1)</option></select></label><label>Profissão<select name="prof">'+options(prof)+'</select></label><label>Região<select name="zone">'+options(regions.map((x,i)=>x+' · Nv. '+(1+10*i)))+'</select></label><div class="row"><button>Iniciar</button><button type="button" data-act="stop">Parar</button></div></form></section>';}
 function professionProgress(){const c=data.character,names={mining:['Veio profundo','Lapidação'],wood:['Corte seletivo','Resinas antigas'],herb:['Colheita cuidadosa','Botânica ritual']};return '<div class="px-banner"><div><h3>Talentos, ferramentas e técnicas</h3><p>Invista pontos de ofício, aprimore a ferramenta e escolha uma especialização.</p></div></div>'+Object.entries(c.prof).map(([k,p])=>{const pts=c.professionState?.[k]?.free??(p.level-1-Object.values(p.talents).reduce((a,b)=>a+b,0)),btn=(a,id,name,disabled)=>'<button data-act="'+a+'" data-prof="'+k+'" data-id="'+id+'" '+(disabled||c.activity?'disabled':'')+'>'+name+'</button>';return '<details class="talentpath"><summary>'+esc(prof[k])+' · Nv. '+p.level+' · '+pts+' pontos</summary><p>Coleta a cada '+(6-(p.talents.speed||0))+' s · Ferramenta +'+p.tool+'/3</p>'+Object.entries(c.professionTalents).map(([id,n])=>'<article><b>'+esc(n.name)+' '+(p.talents[id]||0)+'/'+n.max+'</b><p>'+esc(n.desc)+'</p>'+btn('professionTalent',id,'Investir',pts<=0||p.level<n.level||(p.talents[id]||0)>=n.max)+'</article>').join('')+'<article><b>Ferramenta +'+p.tool+'/3</b><p>+8 p.p. de chance de recurso comum por grau. 100 ouro e 5 minérios comuns.</p>'+btn('professionTool','tool','Aprimorar',p.tool>=3||c.gold<100||(c.materials['mining:0:0']||0)<5)+'</article><article><b>Especialização · Nv.15/40</b><p>Rendimento adicional ou melhoria de raridades. Troca: '+(120+p.level*8)+' ouro.</p>'+['yield','quality'].map((id,i)=>btn('professionSpec',id,names[k][i]+(p.spec===id?' ✓':''),p.level<15||p.spec===id)).join('')+'</article><p>Chances: '+c.professionOdds[k].map((n,i)=>rar[i]+' '+n.toLocaleString('pt-BR',{maximumFractionDigits:2})+'%').join(' · ')+'</p></details>';}).join('');}
-function grimoire(){const c=data.character;if(c.cls!=='necro')return '';return '<section><h3>Grimório de invocações</h3><p>Escolha na cidade a função de cada servo.</p>'+Array.from({length:c.subclass===0?2:1},(_,i)=>'<article><b>Invocação '+(i+1)+'</b>'+Object.entries(c.servantRoles).map(([k,r])=>'<button data-act="servantRole" data-id="'+k+'" data-index="'+i+'" '+(c.activity||c.servantChoices[i]===k?'disabled':'')+'>'+esc(r.name)+'</button>').join('')+'</article>').join('')+'</section>';}
+function grimoire(){const c=data.character;if(c.cls!=='necro')return '';return '<section class="forge75-block necro95-grimoire"><header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">☠</span><div><b>Grimório de invocações</b><small>Papéis com IA própria — escolha na cidade</small></div></header><p class="muted">Sentinela guarda, arqueiro mantém distância, arauto flanqueia e aplica lentidão.</p>'+Array.from({length:c.subclass===0?2:1},(_,i)=>'<article class="necro95-slot"><b>Invocação '+(i+1)+'</b><div class="necro95-roles">'+Object.entries(c.servantRoles).map(([k,r])=>'<button data-act="servantRole" data-id="'+k+'" data-index="'+i+'" title="'+esc(r.desc||r.name)+'" '+(c.activity||c.servantChoices[i]===k?'disabled':'')+'><b>'+esc(r.name)+'</b><small>'+esc(r.desc||'')+'</small></button>').join('')+'</div></article>').join('')+'</section>';}
 function oathsPanel(){
  const c=data.character;
  const ranks=c.oathCatalog.length?c.oathCatalog:[{level:30,z:2,available:false,selected:null},{level:60,z:5,available:false,selected:null},{level:90,z:8,available:false,selected:null}];
@@ -1487,12 +1487,13 @@ function talentText61(n){const k=n.skill,s=n.synergy;
  const synergy=s?s.name+' · '+s.condition+' · '+s.effect+' · '+s.requirement+(s.rank?' · Grau '+s.rank:' · Prévia do grau 1'):null;
  if(!k)return [n.desc||n.name,synergy].filter(Boolean).join(' · ');const effects={bleed:'Sangramento',poison:'Veneno',burn:'Queimadura',slow:'Lentidão',freeze:'Congelamento',stun:'Atordoamento',expose:'Exposição',shock:'Choque',curse:'Maldição'};return [k.mana+' PM',k.lowManaCost!==undefined?k.lowManaCost+' PM abaixo de 35% de mana':null,k.cd+' s de recarga',k.power?nf(k.power)+'× potência':null,k.heal?nf(k.heal*100)+'% de cura base':null,k.guard?'Guarda':null,k.buff13?'Bônus '+k.buff13.stat+' · '+k.buff13.duration+' s':null,...(k.effects||[]).map(e=>effects[e]||e),synergy].filter(Boolean).join(' · ');}
 const themes64={
- war:{accent:'#dc9b82',colors:['#dc9b82','#a8bed2','#dfbd7c'],icons:['blade','guard','bleed'],paths:['Escola do carrasco','Disciplina da muralha','Ritmo da batalha'],focus:['Execução e sangramento','Guarda e resistência','Cadência e recursos']},
- ranger:{accent:'#a4cf91',colors:['#e0c58a','#a4cf91','#94cbb7'],icons:['bow','slow','poison'],paths:['Olho do falcão','Passos da vigília','Toxinas e armadilhas'],focus:['Precisão e crítico','Mobilidade e evasão','Veneno e controle']},
- mage:{accent:'#b9a9ef',colors:['#f0aa80','#9ed8f3','#b9a9ef'],icons:['fire','ice','arcane'],paths:['Fornalha dos mártires','Círculo do inverno','Constelação do éter'],focus:['Fogo e explosão','Gelo e controle','Mana e convergência']},
- cleric:{accent:'#efd296',colors:['#efd296','#a7d7ba','#b3c5ee'],icons:['holy','hp','guard'],paths:['Tribunal da luz','Liturgia da misericórdia','Voto de proteção'],focus:['Julgamento e dano','Cura e recuperação','Guarda e proteção']},
- necro:{accent:'#a3d5bc',colors:['#a3d5bc','#dc99ae','#b9a0e7'],icons:['dark','bleed','poison'],paths:['Ossuário de comando','Pacto vital','Livro da decadência'],focus:['Invocações e comando','Drenagem e sustento','Maldições e veneno']}
+ war:{accent:'#dc9b82',colors:['#dc9b82','#a8bed2','#dfbd7c'],icons:['blade','guard','bleed'],paths:['Escola do carrasco','Disciplina da muralha','Ritmo da batalha'],focus:['Execução e sangramento','Guarda e resistência','Cadência e recursos'],synergy:['Ferida de execução','Contra-guarda','Ritmo de ferro']},
+ ranger:{accent:'#a4cf91',colors:['#e0c58a','#a4cf91','#94cbb7'],icons:['bow','slow','poison'],paths:['Olho do falcão','Passos da vigília','Toxinas e armadilhas'],focus:['Precisão e crítico','Mobilidade e evasão','Veneno e controle'],synergy:['Disparo de precisão','Recuo tático','Toxina recuperadora']},
+ mage:{accent:'#b9a9ef',colors:['#f0aa80','#9ed8f3','#b9a9ef'],icons:['fire','ice','arcane'],paths:['Fornalha dos mártires','Círculo do inverno','Constelação do éter'],focus:['Fogo e explosão','Gelo e controle','Mana e convergência'],synergy:['Combustão','Prisma glacial','Convergência elemental']},
+ cleric:{accent:'#efd296',colors:['#efd296','#a7d7ba','#b3c5ee'],icons:['holy','hp','guard'],paths:['Tribunal da luz','Liturgia da misericórdia','Voto de proteção'],focus:['Julgamento e dano','Cura e recuperação','Guarda e proteção'],synergy:['Veredito sagrado','Misericórdia','Voto inabalável']},
+ necro:{accent:'#a3d5bc',colors:['#a3d5bc','#dc99ae','#b9a0e7'],icons:['dark','bleed','poison'],paths:['Ossuário de comando','Pacto vital','Livro da decadência'],focus:['Invocações e comando','Drenagem e sustento','Maldições e veneno'],synergy:['Comando funerário','Pacto de sangue','Decomposição']}
 };
+let talentTab95='tree';
 const canChangeTalents=c=>!c.activity||['hunt','dungeon','boss'].includes(c.activity.mode);
 const masteryForms={
  power:{name:'Potência',preview:'+7% no efeito, +10% de mana',details:'Aumenta dano, cura ou bônus em 7%. Com 120 conjurações, o bônus passa a 12%. O custo de mana aumenta em 10%.'},
@@ -1513,18 +1514,91 @@ function talentMastery(n,c){
   '<p>'+nf(casts)+' conjurações · '+(casts>=120?'Domínio alcançado':casts>=30?'Forma desbloqueada · domínio em 120':'Desbloqueia com 30')+'</p><div class="talent-mastery-forms">'+forms+'</div></section>';
 }
 function talents(){
- const c=data.character,all=c.talentTree.flatMap(p=>p.nodes),lookup=new Map(all.map(n=>[n.id,n]));if(talentPath61>=c.talentTree.length)talentPath61=0;const path=c.talentTree[talentPath61],theme=themes64[c.cls],pathColor=theme.colors[talentPath61]||theme.accent,spent=Object.values(c.talents).reduce((a,b)=>a+b,0),cost=100+50*c.level+25*spent;
+ const c=data.character,all=c.talentTree.flatMap(p=>p.nodes),lookup=new Map(all.map(n=>[n.id,n]));
+ if(talentPath61>=c.talentTree.length)talentPath61=0;
+ const path=c.talentTree[talentPath61],theme=themes64[c.cls],pathColor=theme.colors[talentPath61]||theme.accent;
+ const spent=Object.values(c.talents).reduce((a,b)=>a+b,0),cost=100+50*c.level+25*spent;
+ const identity=c.vocationIdentity||{};
  const visible=path.nodes.filter(n=>talentFilter61==='all'||talentFilter61==='active'&&n.active||talentFilter61==='passive'&&!n.active||talentFilter61==='learned'&&n.rank>0||talentFilter61==='ready'&&n.available);
  if(!visible.some(n=>n.id===talentSelected61))talentSelected61=visible.find(n=>n.available)?.id||visible[0]?.id||null;
- const selected=lookup.get(talentSelected61),depths=new Map(),depth=(id,seen=new Set())=>{if(depths.has(id))return depths.get(id);if(seen.has(id))return 0;const n=lookup.get(id);if(!n)return 0;const next=new Set(seen).add(id),d=n.req.length?1+Math.max(...n.req.map(k=>depth(k,next))):0;depths.set(id,d);return d;};
+ const selected=lookup.get(talentSelected61),depths=new Map();
+ const depth=(id,seen=new Set())=>{if(depths.has(id))return depths.get(id);if(seen.has(id))return 0;const n=lookup.get(id);if(!n)return 0;const next=new Set(seen).add(id),d=n.req.length?1+Math.max(...n.req.map(k=>depth(k,next))):0;depths.set(id,d);return d;};
  const groups=new Map();for(const n of visible){const d=depth(n.id);if(!groups.has(d))groups.set(d,[]);groups.get(d).push(n);}
  const glyph=n=>n.active?abilityIcon(n):skillIcon63(theme.icons[talentPath61]||'attr',pathColor);
  const tile=n=>'<button type="button" class="codex62-node tal47-node '+(n.rank===n.max?'max':n.rank?'learned':n.available?'ready':'locked')+(n.id===talentSelected61?' selected':'')+'" data-node-color="'+pathColor+'" data-node62="'+esc(n.id)+'" aria-pressed="'+(n.id===talentSelected61)+'" title="'+esc(talentText61(n))+'"><span class="tal47-symbol">'+glyph(n)+'</span><span class="tal47-nodecopy"><small>'+(n.active?'ATIVA':'PASSIVA')+' · Nv. '+n.level+'</small><b>'+esc(n.name)+'</b><span class="tal47-ranks">'+Array.from({length:n.max},(_,i)=>'<i class="'+(i<n.rank?'on':'')+'"></i>').join('')+'</span></span><strong>'+n.rank+'/'+n.max+'</strong></button>';
  const req=n=>'<div class="tal47-req '+(c.level>=n.level?'ok':'')+'"><span>Nível do personagem</span><b>'+c.level+'/'+n.level+'</b></div>'+n.req.map(id=>{const parent=lookup.get(id),need=Math.min(2,parent?.max||2);return '<div class="tal47-req '+((parent?.rank||0)>=need?'ok':'')+'"><button class="tal47-link" type="button" data-jump62="'+esc(id)+'">'+esc(parent?.name||id)+'</button><b>'+(parent?.rank||0)+'/'+need+'</b></div>';}).join('');
  const n=selected,max=n?Math.min(c.freeTalents,n.max-n.rank):0,allowed=n&&n.available&&canChangeTalents(c)&&!c.catchupSeconds;
- const detail=n?'<div class="tal47-detailhead"><span class="tal47-symbol">'+glyph(n)+'</span><div><small>'+(n.active?'HABILIDADE ATIVA':'TALENTO PASSIVO')+'</small><h3>'+esc(n.name)+'</h3></div><strong>'+n.rank+'/'+n.max+'</strong></div><p class="tal47-state '+(n.rank===n.max?'max':n.available?'ready':'locked')+'">'+(n.rank===n.max?'Dominado':n.available?'Disponível':n.rank?'Aprendido':'Bloqueado')+' · '+n.rank+'/'+n.max+'</p><h4>'+(n.rank?'Efeito atual':'Efeito ao aprender')+'</h4><p>'+esc(talentText61(n))+'</p><h4>Requisitos</h4>'+req(n)+'<div class="tal47-buy"><button class="primary" data-act="talent" data-id="'+esc(n.id)+'" data-points61="1" '+(!allowed?'disabled':'')+'>+1 ponto</button><button class="secondary" data-act="talent" data-id="'+esc(n.id)+'" data-points61="'+max+'" '+(!allowed||max<2?'disabled':'')+'>Investir +'+max+'</button></div>'+talentMastery(n,c):'<p>Nenhum talento neste filtro.</p>';
- const learnedActive=all.filter(n=>n.active&&n.rank).length,learnedPassive=all.filter(n=>!n.active&&n.rank).length,sampleActive=all.find(n=>n.active&&n.rank)||all.find(n=>n.active),intro='<div class="px-banner"><div><h3>Árvore de talentos</h3><p>'+esc(voc[c.cls])+' · escolha um caminho, selecione um nó e invista pontos.</p></div><div class="px-mono"><span class="px-chip" title="Habilidades ativas aprendidas">'+(sampleActive?abilityIcon(sampleActive,pathColor):skillIcon63(theme.icons[talentPath61]||'attr',pathColor))+' '+learnedActive+' ativas</span> <span class="px-chip" title="Talentos passivos aprendidos">'+skillIcon63(theme.icons[talentPath61]||'attr',pathColor)+' '+learnedPassive+' passivas</span></div></div>';
- return '<div id="content-talent">'+intro+'<div class="tal47" data-vocation-color="'+theme.accent+'" data-path-color="'+pathColor+'"><header class="tal47-top"><div><small>VOCAÇÃO · '+esc(voc[c.cls])+'</small><h2>Talentos</h2><span>'+spent+' pontos investidos</span></div><div class="tal47-free"><strong>'+c.freeTalents+'</strong><small>PONTOS LIVRES</small></div><button class="secondary tal47-reset" data-act="resetTalents" '+(!canChangeTalents(c)||c.catchupSeconds||!spent||c.gold<cost?'disabled':'')+'>Redistribuir<small>'+nf(cost)+' ouro</small></button></header><nav class="tal47-paths">'+c.talentTree.map((p,i)=>{const color=theme.colors[i]||theme.accent;return '<button type="button" data-path61="'+i+'" data-tal47-path="'+i+'" aria-pressed="'+(talentPath61===i)+'" data-node-color="'+color+'"><span class="tal47-symbol">'+skillIcon63(theme.icons[i]||'arcane',color)+'</span><span><b>'+esc(theme.paths[i]||p.name)+'</b><small>'+esc(theme.focus[i]||'Especialização avançada')+'</small><small>'+p.nodes.reduce((s,n)=>s+n.rank,0)+' pontos</small></span></button>';}).join('')+'</nav><div class="tal47-tools"><nav>'+[['all','Todos'],['active','Ativas'],['passive','Passivas'],['ready','Disponíveis'],['learned','Aprendidos']].map(([k,label])=>'<button type="button" data-tfilter62="'+k+'" data-tal47-filter="'+k+'" aria-pressed="'+(talentFilter61===k)+'">'+label+'</button>').join('')+'</nav></div><div class="tal47-work"><section class="tal47-tree"><header><h3>'+esc(theme.paths[talentPath61]||path.name)+'</h3><small>'+visible.length+'/'+path.nodes.length+' talentos</small></header><div class="tal47-legend"><span>Disponível</span><span>Investido</span><span>Bloqueado</span></div><div class="tal47-grid"><svg class="tal47-edges" aria-hidden="true"></svg>'+[...groups].sort((a,b)=>a[0]-b[0]).map(([d,nodes])=>'<div class="tal47-tier"><small>ETAPA '+(d+1)+'</small><div>'+nodes.map(tile).join('')+'</div></div>').join('')+'</div></section><aside class="tal47-details codex62-detail">'+detail+'</aside></div><p class="tal47-foot">Saldo: '+nf(c.gold)+' ouro · Maestria de combate '+c.skill+' · Ajustes na cidade e em combate.</p><h3>Ascensão</h3><p>Nv. 16, maestria 5, dungeon e boss de Valdren.</p>'+(c.subclass!=null?'<b>'+esc(c.subclasses[c.subclass])+'</b>':c.subclasses.map((n,i)=>'<button data-act="trial" data-id="'+i+'" '+(!c.trialReady||c.activity?'disabled':'')+'>'+esc(n)+'</button>').join(' '))+'</div></div>';}
+ const detail=n?'<div class="tal47-detailhead"><span class="tal47-symbol">'+glyph(n)+'</span><div><small>'+(n.active?'HABILIDADE ATIVA':'TALENTO PASSIVO')+'</small><h3>'+esc(n.name)+'</h3></div><strong>'+n.rank+'/'+n.max+'</strong></div><p class="tal47-state '+(n.rank===n.max?'max':n.available?'ready':'locked')+'">'+(n.rank===n.max?'Dominado':n.available?'Disponível':n.rank?'Aprendido':'Bloqueado')+' · '+n.rank+'/'+n.max+'</p><h4>'+(n.rank?'Efeito atual':'Efeito ao aprender')+'</h4><p>'+esc(talentText61(n))+'</p><h4>Requisitos</h4>'+req(n)+'<div class="tal47-buy"><button class="primary" data-act="talent" data-id="'+esc(n.id)+'" data-points61="1" '+(!allowed?'disabled':'')+'>+1 ponto</button><button class="secondary" data-act="talent" data-id="'+esc(n.id)+'" data-points61="'+max+'" '+(!allowed||max<2?'disabled':'')+'>Investir +'+max+'</button></div>'+talentMastery(n,c):'<p class="muted">Nenhum talento neste filtro.</p>';
+ const learnedActive=all.filter(x=>x.active&&x.rank).length,learnedPassive=all.filter(x=>!x.active&&x.rank).length;
+ const pathPts=path.nodes.reduce((s,node)=>s+node.rank,0);
+ const tips=(identity.tips||[]).map(t=>'<li>'+esc(t)+'</li>').join('');
+ const hero=
+  '<section class="forge75-block tal95-hero">'+
+   '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">'+vocationCrest(c.cls,theme.accent)+'</span>'+
+    '<div><b>'+esc(voc[c.cls])+'</b><small>'+esc(identity.fantasy||theme.focus[talentPath61]||'Especialização')+'</small></div>'+
+    '<div class="tal95-meta">'+
+     '<span class="px-chip px-mono" title="Pontos livres">'+nf(c.freeTalents)+' livres</span>'+
+     '<span class="px-chip px-mono" title="Pontos investidos">'+nf(spent)+' investidos</span>'+
+     '<span class="px-chip px-mono">'+learnedActive+' ativas · '+learnedPassive+' passivas</span>'+
+    '</div></header>'+
+   '<p class="tal95-lead">'+(identity.role?'<b>'+esc(identity.role)+'</b> · ':'')+esc(identity.attrs||'')+(identity.fantasy?' · '+esc(identity.fantasy):'')+'</p>'+
+   '<div class="tal95-hero-actions">'+
+    '<button class="secondary tal47-reset" data-act="resetTalents" '+(!canChangeTalents(c)||c.catchupSeconds||!spent||c.gold<cost?'disabled':'')+'>Redistribuir · '+nf(cost)+' ◈</button>'+
+    '<button type="button" class="secondary" data-open65="sub">Subclasses</button>'+
+   '</div>'+
+  '</section>';
+ const pathNav='<nav class="tal47-paths tal95-paths" aria-label="Caminhos de talento">'+c.talentTree.map((p,i)=>{
+  const color=theme.colors[i]||theme.accent,pts=p.nodes.reduce((s,node)=>s+node.rank,0);
+  return '<button type="button" data-path61="'+i+'" data-tal47-path="'+i+'" aria-pressed="'+(talentPath61===i)+'" data-node-color="'+color+'">'+
+   '<span class="tal47-symbol">'+skillIcon63(theme.icons[i]||'arcane',color)+'</span>'+
+   '<span><b>'+esc(theme.paths[i]||p.name)+'</b><small>'+esc(theme.focus[i]||'Especialização')+'</small>'+
+   '<small>'+pts+' pts · '+(theme.synergy?.[i]?esc(theme.synergy[i]):'Sinergia do caminho')+'</small></span></button>';
+ }).join('')+'</nav>';
+ const filters='<div class="tal47-tools tal95-tools"><nav aria-label="Filtros">'+
+  [['all','Todos'],['active','Ativas'],['passive','Passivas'],['ready','Disponíveis'],['learned','Aprendidos']].map(([k,label])=>
+   '<button type="button" data-tfilter62="'+k+'" data-tal47-filter="'+k+'" aria-pressed="'+(talentFilter61===k)+'">'+label+'</button>'
+  ).join('')+'</nav></div>';
+ const treePane=
+  '<section class="forge75-block tal47-tree tal95-tree">'+
+   '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">▣</span>'+
+    '<div><b>'+esc(theme.paths[talentPath61]||path.name)+'</b><small>'+esc(theme.focus[talentPath61]||'')+' · '+pathPts+' pts neste caminho</small></div>'+
+    '<span class="px-chip px-mono">'+visible.length+'/'+path.nodes.length+'</span></header>'+
+   '<div class="tal47-legend"><span>Disponível</span><span>Investido</span><span>Bloqueado</span></div>'+
+   '<div class="tal47-grid"><svg class="tal47-edges" aria-hidden="true"></svg>'+
+   [...groups].sort((a,b)=>a[0]-b[0]).map(([d,nodes])=>'<div class="tal47-tier"><small>ETAPA '+(d+1)+'</small><div>'+nodes.map(tile).join('')+'</div></div>').join('')+
+   '</div></section>';
+ const detailPane='<aside class="forge75-block tal47-details tal95-details codex62-detail">'+
+  '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">◎</span><div><b>Inspeção</b><small>Efeito, requisitos e maestria</small></div></header>'+
+  detail+'</aside>';
+ const synergyPane=
+  '<section class="forge75-block tal95-synergy">'+
+   '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">✦</span>'+
+    '<div><b>Sinergias da vocação</b><small>Cada caminho reforça uma condição de combate</small></div></header>'+
+   '<div class="tal95-syn-grid">'+c.talentTree.slice(0,3).map((p,i)=>{
+    const root=p.nodes.find(node=>!node.active)||p.nodes[0];
+    const syn=root?.synergy;
+    const color=theme.colors[i]||theme.accent;
+    return '<article class="tal95-syn-card" style="--node:'+color+'">'+
+     '<span class="tal47-symbol">'+skillIcon63(theme.icons[i]||'arcane',color)+'</span>'+
+     '<div><b>'+esc(theme.paths[i]||p.name)+'</b><small>'+esc(theme.focus[i]||'')+'</small>'+
+     (syn?'<p><b>'+esc(syn.name)+'</b> · '+esc(syn.condition)+' → '+esc(syn.effect)+'</p>':
+      '<p class="muted">Aprenda a passiva raiz para ativar a sinergia.</p>')+
+     '</div></article>';
+   }).join('')+'</div>'+
+   (tips?'<ul class="tal95-tips">'+tips+'</ul>':'')+
+  '</section>';
+ const treeBody=hero+
+  '<section class="forge75-block tal95-paths-block">'+
+   '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">1</span>'+
+    '<div><b>Caminhos</b><small>Escolha a especialização e filtre os nós</small></div></header>'+
+   pathNav+filters+
+  '</section>'+
+  '<div class="tal47-work tal95-work">'+treePane+detailPane+'</div>'+
+  '<p class="tal47-foot">Saldo: '+nf(c.gold)+' ouro · Maestria '+c.skill+' · Ajustes na cidade e em combate.</p>';
+ const body=talentTab95==='synergy'?hero+synergyPane:treeBody;
+ return '<div id="content-talent" class="tal47 tal95" data-vocation-color="'+theme.accent+'" data-path-color="'+pathColor+'" style="--sheet-accent:'+theme.accent+'">'+body+'</div>';
+}
+
 const elementNames={physical:'Físico',fire:'Fogo',ice:'Gelo',shock:'Elétrico',arcane:'Arcano',holy:'Sagrado',dark:'Sombrio',poison:'Veneno',bleed:'Sangramento'};
 function equipmentSockets(d,c){
  const runes=d.runes||[],count=Math.max(d.sockets||0,runes.length);
@@ -1780,7 +1854,7 @@ const forgeTabs75=[
 const hallBlurbs65={
  character:'Ficha, atributos e equipamentos',
  bag:'Mochila, materiais e runas',
- talent:'Árvore de especialização da vocação',
+ talent:'Caminhos, sinergias e maestria da vocação',
  sub:'Caminhos após a Ascensão',
  achieve:'Títulos e marcos da jornada',
  play:'Caça, coleta, dungeon e treino',
@@ -2757,7 +2831,7 @@ else if(id==='merchant'){
 else if(id==='bestiary')panel.innerHTML=wrapStageHall75('bestiary',bestiary(),{meta:hallMetaGold75(data.character)});
 else if(id==='prof')renderProfPanel(panel);
 else if(id==='craft')renderCraftPanel(panel);
-else if(id==='talent'){const html=talents(),at=html.indexOf('<h3>Ascensão');const body=at>=0?html.slice(0,at)+'</div></div>':html;panel.innerHTML=wrapStageHall75('talent',body,{meta:'<span class="px-chip">'+data.character.freeTalents+' pts</span>'+hallMetaGold75(data.character)});requestAnimationFrame(connect64);}
+else if(id==='talent'){panel.innerHTML=hallShell75({id:'talent',meta:'<span class="px-chip px-mono">'+data.character.freeTalents+' pts</span>'+hallMetaGold75(data.character),tabs:[{id:'tree',label:'Árvore',ico:'▣',hint:'Caminhos e nós'},{id:'synergy',label:'Sinergias',ico:'✦',hint:'Identidade da vocação'}],tab:talentTab95,tabAttr:'data-talenttab95',body:talents()});requestAnimationFrame(connect64);}
 else if(id==='market'){market=await request('/market');marketClock={server:market.serverNow??Date.now(),observed:performance.now()};panel.innerHTML=market65();updateMarketCountdown();}
 else if(id==='ranking'){
  const r=await request('/ranking?category='+encodeURIComponent(category)+'&page='+rankPage);
@@ -3235,7 +3309,7 @@ $('windowLayer65').addEventListener('click',e=>{
   status('Fila de craft cancelada.');
   return;
  }
- if(busy)return;const win=e.target.closest('.floating65');if(!win)return;focus65(win.dataset.page);const pick=e.target.closest('[data-gearslot66],[data-geartab66],[data-bagtab66],[data-dungeon-zone],[data-bestiary-zone],[data-analyzer66],[data-gearbag66]');if(pick){hide64();const d=pick.dataset;if(d.gearslot66)gearSlot66=d.gearslot66;if(d.geartab66)gearTab66=d.geartab66;if(d.bagtab66)bagTab66=d.bagtab66;if(d.dungeonZone!==undefined){dungeonZone66=Number(d.dungeonZone);const maxDiff=Math.max(0,Math.min(4,Math.floor(Math.max(0,(data?.character?.level||1)-(5+10*dungeonZone66))/2)));if(dungeonDiff66>maxDiff)dungeonDiff66=maxDiff;}if(d.bestiaryZone!==undefined)bestiaryZone66=Number(d.bestiaryZone);if(d.analyzer66)analyzerTab66=d.analyzer66;if(d.gearbag66){bagTab66='equip';bagFilter61=d.gearbag66;selectedBag64=null;run(()=>renderPanel('bag'));return;}run(renderPanel);return;}const open=e.target.closest('[data-open65]');if(open){run(()=>renderPanel(open.dataset.open65));return;}const ui=e.target.closest('[data-ui65]');if(ui){const k=ui.dataset.ui65;if(k==='security')$('security54').click();else if(k==='logout'){run(logout71);return;}else{prefs65.clear();try{localStorage.removeItem('eldoria-online-layout-65');}catch{}for(const [id,w] of windows65)if(!w.hidden)fit65(id);}return;}const batchButton=e.target.closest('[data-merchant-batch]');if(batchButton&&!batchButton.disabled){
+ if(busy)return;const win=e.target.closest('.floating65');if(!win)return;focus65(win.dataset.page);const pick=e.target.closest('[data-gearslot66],[data-geartab66],[data-bagtab66],[data-talenttab95],[data-dungeon-zone],[data-bestiary-zone],[data-analyzer66],[data-gearbag66]');if(pick){hide64();const d=pick.dataset;if(d.gearslot66)gearSlot66=d.gearslot66;if(d.geartab66)gearTab66=d.geartab66;if(d.bagtab66)bagTab66=d.bagtab66;if(d.talenttab95)talentTab95=d.talenttab95;if(d.dungeonZone!==undefined){dungeonZone66=Number(d.dungeonZone);const maxDiff=Math.max(0,Math.min(4,Math.floor(Math.max(0,(data?.character?.level||1)-(5+10*dungeonZone66))/2)));if(dungeonDiff66>maxDiff)dungeonDiff66=maxDiff;}if(d.bestiaryZone!==undefined)bestiaryZone66=Number(d.bestiaryZone);if(d.analyzer66)analyzerTab66=d.analyzer66;if(d.gearbag66){bagTab66='equip';bagFilter61=d.gearbag66;selectedBag64=null;run(()=>renderPanel('bag'));return;}run(renderPanel);return;}const open=e.target.closest('[data-open65]');if(open){run(()=>renderPanel(open.dataset.open65));return;}const ui=e.target.closest('[data-ui65]');if(ui){const k=ui.dataset.ui65;if(k==='security')$('security54').click();else if(k==='logout'){run(logout71);return;}else{prefs65.clear();try{localStorage.removeItem('eldoria-online-layout-65');}catch{}for(const [id,w] of windows65)if(!w.hidden)fit65(id);}return;}const batchButton=e.target.closest('[data-merchant-batch]');if(batchButton&&!batchButton.disabled){
  const selected=merchantSelection(win),operation=batchButton.dataset.merchantBatch;
  const equipped=new Map(data.items.filter(i=>i.equipped).map(i=>[i.slot,i.power]));
  const valuable=selected.some(i=>i.rarity>=3||equipped.has(i.slot)&&i.power>equipped.get(i.slot));

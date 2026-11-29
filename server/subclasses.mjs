@@ -26,37 +26,37 @@ export const subclassBonuses=Object.freeze({
   Object.freeze({healMultiplier:1.80})
  ]),
  necro:Object.freeze([
-  Object.freeze({hp:1.06,reduction:.02}),
-  Object.freeze({special:1.035,damage:1.04}),
-  Object.freeze({heal:.04,critMult:.12})
+  Object.freeze({hp:1.10,reduction:.035,special:1.04}),
+  Object.freeze({special:1.08,damage:1.06}),
+  Object.freeze({heal:.05,critMult:.14,damage:1.04})
  ])
 });
 
 const subclassLore=Object.freeze({
  war:Object.freeze([
-  Object.freeze(['Dano bruto e sangramento','Guerreiros que trocam o escudo pela fúria; cada ferida aberta alimenta o próximo golpe.','Sinergia: sangramento + execução; pune alvos feridos.']),
-  Object.freeze(['Tanque e contra-ataque','Sentinelas da Vigília que seguram a linha enquanto o inimigo se desgasta.','Sinergia: guarda + redução de dano; sobrevive a chefes longos.']),
-  Object.freeze(['Duelo e precisão','Espadachins que vencem com técnica: críticos frequentes e cortes que expõem.','Sinergia: crítico + exposição; ritmo marcial acelera a cadência.'])
+  Object.freeze(['Dano bruto e sangramento','Berserkers da Vigília que trocam o escudo pela fúria; cada ferida aberta alimenta a execução.','Sinergia: sangramento + execução; pune alvos feridos e consome Ímpeto em carnificina.']),
+  Object.freeze(['Tanque e contra-ataque','Guardiões que seguram a linha com muralha e retaliação enquanto o inimigo se desgasta.','Sinergia: guarda + redução; sobrevive a chefes longos e devolve pressão.']),
+  Object.freeze(['Duelo e precisão','Mestres de armas que vencem com técnica: críticos, exposição e cadência marcial.','Sinergia: crítico + exposição; ritmo acelera a cadência e o duelo.'])
  ]),
  ranger:Object.freeze([
-  Object.freeze(['Crítico à distância','Atiradores de elite que fazem cada flecha contar.','Sinergia: marca fatal + crítico; forte em alcance longo.']),
-  Object.freeze(['Veneno e evasão','Patrulheiros que desgastam o inimigo e evitam golpes.','Sinergia: veneno + lentidão; esquiva elevada.']),
-  Object.freeze(['Chefes e arenas','Caçadores de titãs: dano concentrado e crítico leve em dungeons, chefes e provações.','Sinergia: marca do algoz + lentidão; bônus de dano só em arenas.'])
+  Object.freeze(['Crítico à distância','Atiradores que fazem cada flecha contar em alcance longo e marcas fatais.','Sinergia: marca fatal + crítico; forte quando mantém distância.']),
+  Object.freeze(['Veneno e evasão','Patrulheiros que desgastam com toxinas, lentidão e esquiva nas trilhas.','Sinergia: veneno + lentidão; esquiva elevada no corpo a corpo.']),
+  Object.freeze(['Chefes e arenas','Caçadores de titãs: dano concentrado em dungeon, chefe e provação.','Sinergia: marca do algoz + lentidão; bônus de arena fora da caça aberta.'])
  ]),
  mage:Object.freeze([
-  Object.freeze(['Fogo e explosão','Piromantes que acumulam queimadura e detonam em habilidades.','Sinergia: queimadura + habilidades especiais.']),
-  Object.freeze(['Gelo e controle','Criomantes que congelam o campo e resistem a golpes.','Sinergia: lentidão/congelamento + PV e redução de dano.']),
-  Object.freeze(['Mana e éter','Arcanistas que transformam reserva de mana em poder arcano e críticos de habilidade.','Sinergia: PM alto + habilidades fortalecidas.'])
+  Object.freeze(['Fogo e explosão','Piromantes que acumulam queimadura e detonam habilidades especiais.','Sinergia: queimadura + especial; troca resiliência por burst.']),
+  Object.freeze(['Gelo e controle','Criomantes que congelam o campo, compram tempo e resistem a golpes.','Sinergia: lentidão/congelamento + PV e redução de dano.']),
+  Object.freeze(['Mana e éter','Arcanistas que transformam reserva de PM em poder arcano e shock.','Sinergia: PM alto + habilidades fortalecidas e convergência elemental.'])
  ]),
  cleric:Object.freeze([
-  Object.freeze(['Dano sagrado','Inquisidores que punem com fé e luz.','Sinergia: exposição + habilidades sagradas.']),
-  Object.freeze(['Escudo e defesa','Templários que sustentam a linha com guarda e vida.','Sinergia: guarda + PV elevado.']),
-  Object.freeze(['Cura e suporte','Curandeiros cujo poder de cura é muito superior.','Sinergia: cura potente + sobrevivência prolongada.'])
+  Object.freeze(['Dano sagrado','Inquisidores que punem com fé, exposição e luz abrasadora.','Sinergia: exposição + habilidades sagradas; burst em troca de sustentação.']),
+  Object.freeze(['Escudo e defesa','Templários que sustentam a linha com guarda, PV e juramento de ferro.','Sinergia: guarda + PV elevado; ritmo mais lento na limpeza.']),
+  Object.freeze(['Cura e suporte','Curandeiros cuja graça supera o burst — pelea longa e milagres.','Sinergia: cura potente + regeneração; pouco burst ofensivo.'])
  ]),
  necro:Object.freeze([
-  Object.freeze(['Servos e legião','Senhores dos Ossos comandam dois servos de longa duração e ganham vida extra.','Sinergia: servos + lentidão; ganha PV e leve redução de dano.']),
-  Object.freeze(['Maldições e veneno','Tecelões que espalham veneno e expõem o alvo; servos mais fortes contra afligidos.','Sinergia: veneno/exposição + servos; ganha dano e potência especial.']),
-  Object.freeze(['Sangue e sacrifício','Ceifadores que sacrificam servos para curar e atingir críticos devastadores.','Sinergia: sangramento + sacrifício; cura e dano crítico.'])
+  Object.freeze(['Servos e legião','Senhores dos Ossos erguem dois lacaios com papéis distintos — sentinela, arqueiro ou arauto — e sustentam a linha com PV extra.','Sinergia: dois servos + lentidão do proc; PV e redução cobrem erros de posicionamento.']),
+  Object.freeze(['Maldições e veneno','Tecelões preparam o campo com peste e exposição; cada lacaio escala contra alvos afligidos.','Sinergia: veneno/exposição + potência de servo; especial e dano pessoal sobem juntos.']),
+  Object.freeze(['Sangue e sacrifício','Ceifadores consumem o servo no golpe fortalecido para curar e desferir críticos devastadores.','Sinergia: sangramento + sacrifício; cura flat e multiplicador crítico.'])
  ])
 });
 
