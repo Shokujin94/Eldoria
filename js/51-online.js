@@ -59,32 +59,32 @@ function abilityIcon(n,color='#d7b775'){
   '<path transform="translate(4.8 4.8) scale(.6)" d="'+glyph+'" fill="'+color+'29" stroke="'+color+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
 
-/* Janelas fixas · ref 1920×1080: S 480×420 · M 660×580 · L 780×660 · XL 860×740 */
+/* Janelas fixas · ref 1920×1080: S 480×420 · M 660×560 · L 740×620 · XL 800×680 (folga p/ HUD) */
 const defs65={
- character:['hero','Personagem',780,660],
- bag:['bag','Inventário',660,580],
- talent:['talent','Talentos',860,740],
- sub:['sub','Subclasses',780,660],
- achieve:['achieve','Conquistas',660,580],
- play:['zones','Regiões',780,660],
- bestiary:['bestiary','Bestiário',660,580],
+ character:['hero','Personagem',740,620],
+ bag:['bag','Inventário',660,560],
+ talent:['talent','Talentos',800,680],
+ sub:['sub','Subclasses',740,620],
+ achieve:['achieve','Conquistas',660,560],
+ play:['zones','Regiões',740,620],
+ bestiary:['bestiary','Bestiário',660,560],
  hunt:['hunt','Caçadas',480,420],
- dungeon:['dungeon','Dungeons',780,660],
+ dungeon:['dungeon','Dungeons',740,620],
  boss:['boss','Bosses',480,420],
  city:['city','Cidade',480,420],
  train:['train','Treinamento',480,420],
- prof:['train','Ofícios',780,660],
- craft:['forge','Forja',860,740],
- merchant:['merchant','Mercador',660,580],
- vault:['vault','Depósito',660,580],
- market:['bag','Mercado',780,660],
- cons:['cons','Consumíveis',660,580],
- rotation:['talent','Rotação',660,580],
- analyzer:['analyzer','Hunt Analyzer',660,580],
+ prof:['train','Ofícios',740,620],
+ craft:['forge','Forja',800,680],
+ merchant:['merchant','Mercador',660,560],
+ vault:['vault','Depósito',660,560],
+ market:['bag','Mercado',740,620],
+ cons:['cons','Consumíveis',660,560],
+ rotation:['talent','Rotação',660,560],
+ analyzer:['analyzer','Hunt Analyzer',660,560],
  log:['log','Registro',480,420],
- chronicles:['records','Crônicas',660,580],
- ranking:['records','Ranking',660,580],
- settings:['settings','Configurações',660,580]
+ chronicles:['records','Crônicas',660,560],
+ ranking:['records','Ranking',660,560],
+ settings:['settings','Configurações',660,560]
 };
 const windows65=new Map(),prefs65=new Map();let z65=20;
 function compactSize65(def){return {w:def[2],h:def[3]};}
@@ -105,12 +105,15 @@ function focus65(id){const w=windows65.get(id);if(w&&!w.hidden){page=id;w.style.
 function remember65(id){const w=windows65.get(id);if(!w||w.hidden||innerWidth<=620)return;const r=w.getBoundingClientRect();prefs65.set(id,{x:r.left,y:r.top});try{localStorage.setItem('eldoria-online-layout-65',JSON.stringify(Object.fromEntries(prefs65)));}catch{}}
 function fit65(id){
  const w=windows65.get(id),defaults=compactSize65(defs65[id]),saved=prefs65.get(id),mobile=innerWidth<=620;
+ // Reserva topo (nav) e base (orbs/skills) para a janela não cobrir a HUD.
+ const topPad=mobile?104:56,botPad=mobile?16:130;
  const width=Math.min(mobile?innerWidth-12:defaults.w,innerWidth-12);
- const height=Math.min(defaults.h,innerHeight-(mobile?116:12));
+ const height=Math.min(defaults.h,Math.max(240,innerHeight-topPad-botPad));
  const offset=Math.max(0,[...windows65.values()].filter(window=>!window.hidden).length-1);
- const x=mobile?6:saved?.x??(id==='analyzer'?innerWidth-width-18:(innerWidth-width)/2+offset*20);
- const y=mobile?104:saved?.y??Math.max(6,Math.min(150+offset*24,innerHeight-height-75));
- Object.assign(w.style,{width:width+'px',height:height+'px',left:Math.max(0,Math.min(x,innerWidth-width))+'px',top:Math.max(0,Math.min(y,innerHeight-height))+'px'});
+ const maxX=Math.max(0,innerWidth-width),maxY=Math.max(topPad,innerHeight-height-botPad);
+ const x=mobile?6:Math.max(0,Math.min(saved?.x??(id==='analyzer'?innerWidth-width-18:(innerWidth-width)/2+offset*20),maxX));
+ const y=mobile?topPad:Math.max(topPad,Math.min(saved?.y??Math.min(topPad+offset*24,maxY),maxY));
+ Object.assign(w.style,{width:width+'px',height:height+'px',left:x+'px',top:y+'px'});
 }
 function close65(id){const w=windows65.get(id);if(!w||w.hidden)return;hide64();remember65(id);w.hidden=true;pressed65();if(id==='merchant'&&merchantId){const id=merchantId;merchantId=null;merchantTab='sell';merchantSearch='';request('/action','POST',{action:'closeMerchant',merchantId:id}).catch(e=>status(e.message));}if(id==='play')$('journey61').hidden=true;if(page===id)page=[...windows65.entries()].filter(([,v])=>!v.hidden).sort((a,b)=>Number(b[1].style.zIndex)-Number(a[1].style.zIndex))[0]?.[0]||'play';}
 function closeAll65(){for(const id of windows65.keys())close65(id);menus65();}
@@ -1028,8 +1031,104 @@ function itemDetails(i){
    ['Corrupção',({power:'Aumenta o dano em 3,5%.',ward:'Aumenta as resistências em 2,5 pontos percentuais.',scar:'Cicatriz sem bônus.'})[d.corrupt]]
   ].filter(([,description])=>description))+equipmentSockets(d,c)+'</details>';
 }
-function advancedServices(i,c){const q=i.advancedQuotes,d=i.data;if(!q)return '';const btn=(a,n)=>'<button data-act="'+a+'" data-id="'+esc(i.id)+'" '+(!q[a].allowed||c.activity?'disabled':'')+'>'+n+' · '+nf(q[a].cost)+' ◈</button><small>'+Object.entries(q[a].req).map(([k,n])=>esc(materialLabel(k,c))+' '+(c.materials[k]||0)+'/'+n).join(' · ')+'</small>';return '<details><summary>Encantamento, despertar e corrupção</summary><label>Resistência<select data-element53>'+options(elementNames,d.enchant)+'</select></label>'+btn('enchant','Encantar')+btn('awaken',d.awake?'Desperto':'Despertar')+btn('addSocket','Abrir encaixe')+btn('reroll','Recalibrar último atributo')+btn('corrupt',d.corrupt?'Corrompido':'Corromper')+'<p class="muted">Corrupção única: +3,5% dano, +2,5 p.p. resistências ou cicatriz sem bônus. Despertar: +4% potência.</p></details>';}
-function gearServices(){const c=data.character,stock=Object.entries(c.runeStock||{}).filter(([k,n])=>n>0);const req=q=>Object.entries(q.req).map(([k,n])=>esc(materialLabel(k,c))+' '+(c.materials[k]||0)+'/'+n).join(' · ');return '<section><h3>Melhorias e runas</h3><p>Serviços na cidade. Aprimoramento garantido até +10, refino até III. Remover runa a destrói.</p>'+data.items.filter(i=>!i.starter&&!i.escrow).map(i=>{const d=i.data,q=i.upgradeQuote,r=i.refineQuote;return '<article><b>'+label(i)+'</b>'+itemDetails(i)+advancedServices(i,c)+'<p>Refino '+d.refine+'/3 · Encaixes '+d.runes.length+'/'+d.sockets+'</p><p class="muted">'+Object.entries(d.mods).map(([k,v])=>esc(itemStatName(k)+' '+itemStatValue(k,v))).join(' · ')+'</p><div class="row"><button data-act="upgrade" data-id="'+esc(i.id)+'" '+(!q.allowed||c.activity?'disabled':'')+'>Aprimorar · '+nf(q.cost)+' ◈</button><button data-act="refine" data-id="'+esc(i.id)+'" '+(!r.allowed||c.activity?'disabled':'')+'>Refinar · '+nf(r.cost)+' ◈</button></div><small>'+req(q)+'</small>'+ (r.allowed?'<p class="muted">Refino: '+req(r)+'</p>':'')+d.runes.map((k,j)=>'<div class="row"><span>'+esc(c.runeCatalog[k]?.name||k)+'</span><button data-act="removeRune" data-id="'+esc(i.id)+'" data-index="'+j+'" '+(c.activity?'disabled':'')+'>Destruir</button></div>').join('')+stock.filter(([k])=>c.runeCatalog[k]?.slot===i.slot).map(([k,n])=>'<div class="row"><span>'+esc(c.runeCatalog[k].name)+' ×'+n+'</span><button data-act="socketRune" data-id="'+esc(i.id)+'" data-rune="'+esc(k)+'" '+(c.activity||d.runes.length>=d.sockets?'disabled':'')+'>Inserir · 25 ◈</button></div>').join('')+'</article>';}).join('')+'<h3>Runas guardadas</h3>'+ (stock.map(([k,n])=>'<p>'+esc(c.runeCatalog[k]?.name||k)+' ×'+n+'</p>').join('')||'<p class="muted">Chefes finais de dungeons podem conceder runas (11%).</p>')+'</section>';}
+function gearMatChips(req,c){
+ return '<ul class="gear74-mats">'+(Object.entries(req||{}).map(([k,need])=>{
+  const have=c.materials[k]||0,ok=have>=need,{name,grade}=materialInfo(k,c);
+  return '<li class="'+(ok?'ok':'short')+'"'+materialTarget(k)+'><b>'+esc(name)+'</b><small>'+esc(rar[grade]||'Especial')+'</small><strong>'+nf(have)+'/'+nf(need)+'</strong></li>';
+ }).join('')||'<li class="muted">Sem materiais</li>')+'</ul>';
+}
+function gearMeter(label,cur,max){
+ const cap=Math.max(0,max|0),val=Math.min(Math.max(0,cur|0),cap||cur|0);
+ return '<div class="gear74-meter"><span>'+esc(label)+' <b>'+nf(val)+(cap?'/'+nf(cap):'')+'</b></span><progress max="'+(cap||1)+'" value="'+(cap?val:0)+'" aria-label="'+esc(label)+'"></progress></div>';
+}
+function advancedServices(i,c){
+ const q=i.advancedQuotes,d=i.data;if(!q)return '';
+ const busy=!!c.activity;
+ const row=(a,title,blurb,doneLabel)=>{
+  const quote=q[a],done=!!doneLabel,allowed=!done&&quote?.allowed&&!busy;
+  return '<div class="gear74-adv'+(done?' is-done':'')+(quote?.allowed?'':' is-locked')+'">'+
+   '<div><b>'+esc(title)+'</b><p>'+esc(blurb)+'</p>'+(!done?gearMatChips(quote.req,c):'')+'</div>'+
+   '<button type="button" data-act="'+a+'" data-id="'+esc(i.id)+'" '+(allowed?'':'disabled')+'>'+
+   (done?esc(doneLabel):esc(title)+' · '+nf(quote.cost)+' ◈')+'</button></div>';
+ };
+ const corruptDone=d.corrupt?({power:'Poder (+3,5% dano)',ward:'Égide (+2,5 p.p. resistências)',scar:'Cicatriz (sem bônus)'})[d.corrupt]||'Corrompido':null;
+ return '<details class="gear74-adv-wrap"><summary>Serviços avançados</summary>'+
+  '<p class="gear74-adv-lead">Encantamento, despertar, encaixes extras e corrupção. Todos exigem cidade e consomem ouro + materiais da cotação.</p>'+
+  '<label class="gear74-element">Resistência do encanto<select data-element53>'+options(elementNames,d.enchant)+'</select></label>'+
+  row('enchant',d.enchant?'Trocar encanto':'Encantar','+6% resistência ao elemento escolhido (+0,3% por tier da peça). Substitui o encanto anterior.')+
+  row('awaken','Despertar','+4% potência de habilidades. Exige relíquia, ou raridade Épica+ com aprimoramento +5.',d.awake?'Desperto':null)+
+  row('addSocket','Abrir encaixe','Adiciona 1 encaixe de runa (máximo 3). Útil em peças com poucos sockets naturais.')+
+  row('reroll','Recalibrar afixo','Sorteia de novo o último atributo base da peça. Guarda o valor original na primeira vez.')+
+  row('corrupt','Corromper','Único e irreversível: +3,5% dano, +2,5 p.p. resistências, ou cicatriz sem bônus.',corruptDone)+
+  '</details>';
+}
+function gearServices(){
+ const c=data.character,busy=!!c.activity;
+ const stock=Object.entries(c.runeStock||{}).filter(([,n])=>n>0);
+ const items=data.items.filter(i=>!i.starter&&!i.escrow);
+ const refineMark=['—','I','II','III'];
+ const cards=items.map(i=>{
+  const d=i.data,q=i.upgradeQuote,r=i.refineQuote;
+  const up=d.upgrade||0,rf=d.refine||0,sock=d.sockets||0,filled=(d.runes||[]).length;
+  const mods=Object.entries(d.mods||{}).filter(([,v])=>Number.isFinite(v)&&v!==0)
+   .map(([k,v])=>esc(itemStatName(k)+' '+itemStatValue(k,v))).join(' · ');
+  const nextUp=up+1,upBlurb=up>=10
+   ?'Aprimoramento no teto (+10). Atributos base já em ×'+(1+.1*up).toLocaleString('pt-BR',{maximumFractionDigits:1})+'.'
+   :'Próximo nível +'+nextUp+': atributos base ×'+(1+.1*nextUp).toLocaleString('pt-BR',{maximumFractionDigits:1})+' (hoje ×'+(1+.1*up).toLocaleString('pt-BR',{maximumFractionDigits:1})+'). Sucesso garantido.';
+  const rfBlurb=rf>=3
+   ?'Refino máximo (III). Multiplicador acumulado +'+(3*3.5).toLocaleString('pt-BR',{maximumFractionDigits:1})+'% sobre a base aprimorada.'
+   :'Grau '+(refineMark[rf+1])+' : +3,5% sobre atributos base já aprimorados (acumulativo até III = +10,5%).';
+  const canUp=q.allowed&&!busy,canRf=r.allowed&&!busy;
+  const socketDots=Array.from({length:Math.max(sock,filled)},(_,j)=>{
+   const id=d.runes[j],rune=id?c.runeCatalog?.[id]:null;
+   return '<span class="gear74-sock'+(id?' filled rarity61-'+(rune?.rarity??0):'')+'" title="'+(id?esc(rune?.name||id):'Encaixe vazio')+'"></span>';
+  }).join('')||'<span class="muted">Sem encaixes</span>';
+  const installed=(d.runes||[]).map((k,j)=>{
+   const rune=c.runeCatalog?.[k];
+   return '<div class="gear74-rune rarity61-'+(rune?.rarity??0)+'">'+
+    '<div class="gear74-rune-info">'+runeIcon(rune)+'<div><b>'+esc(rune?.name||k)+'</b>'+(rune?.desc?'<p>'+esc(rune.desc)+'</p>':'')+'</div></div>'+
+    '<button type="button" class="secondary gear74-danger" data-act="removeRune" data-id="'+esc(i.id)+'" data-index="'+j+'" '+(busy?'disabled':'')+' title="Remove e destrói a runa">Remover</button></div>';
+  }).join('');
+  const candidates=stock.filter(([k])=>c.runeCatalog[k]?.slot===i.slot).map(([k,n])=>{
+   const rune=c.runeCatalog[k],full=filled>=sock;
+   return '<div class="gear74-rune rarity61-'+(rune?.rarity??0)+'">'+
+    '<div class="gear74-rune-info">'+runeIcon(rune)+'<div><b>'+esc(rune.name)+' ×'+nf(n)+'</b>'+(rune.desc?'<p>'+esc(rune.desc)+'</p>':'<p>Só encaixa em '+esc(slots[rune.slot]||rune.slot)+'.</p>')+'</div></div>'+
+    '<button type="button" class="primary" data-act="socketRune" data-id="'+esc(i.id)+'" data-rune="'+esc(k)+'" '+(busy||full?'disabled':'')+' title="'+(full?'Sem encaixe livre':'Custo fixo 25 ◈')+'">Inserir · 25 ◈</button></div>';
+  }).join('');
+  return '<article class="gear74-card rarity61-'+i.rarity+'">'+
+   '<header class="gear74-head">'+itemIcon(i)+'<div><small>'+esc(slots[i.slot]||i.slot)+(i.equipped?' · Equipado':'')+'</small><b>'+label(i)+'</b></div></header>'+
+   '<div class="gear74-meters">'+gearMeter('Aprimoramento',up,10)+gearMeter('Refino',rf,3)+gearMeter('Encaixes',filled,sock)+'</div>'+
+   itemDetails(i)+
+   (mods?'<p class="gear74-mods">'+mods+'</p>':'')+
+   '<div class="gear74-actions">'+
+    '<div class="gear74-action'+(canUp?'':' is-disabled')+'">'+
+     '<header><small>APRIMORAR</small><b>+'+up+' → '+(up>=10?'máx':'+'+nextUp)+'</b></header>'+
+     '<p>'+esc(upBlurb)+'</p>'+gearMatChips(q.req,c)+
+     '<button type="button" class="primary" data-act="upgrade" data-id="'+esc(i.id)+'" '+(canUp?'':'disabled')+'>Aprimorar · '+nf(q.cost)+' ◈</button></div>'+
+    '<div class="gear74-action'+(canRf?'':' is-disabled')+'">'+
+     '<header><small>REFINAR</small><b>'+esc(refineMark[rf])+' → '+(rf>=3?'máx':refineMark[rf+1])+'</b></header>'+
+     '<p>'+esc(rfBlurb)+'</p>'+gearMatChips(r.req,c)+
+     '<button type="button" class="secondary" data-act="refine" data-id="'+esc(i.id)+'" '+(canRf?'':'disabled')+'>Refinar · '+nf(r.cost)+' ◈</button></div>'+
+   '</div>'+
+   '<section class="gear74-runes"><header><h4>Runas</h4><div class="gear74-socks" aria-label="Encaixes">'+socketDots+'</div></header>'+
+    '<p class="gear74-rune-lead">Inserir custa 25 ◈ e só aceita runas do slot <b>'+esc(slots[i.slot]||i.slot)+'</b>. Remover <em>destrói</em> a runa — não devolve ao estoque.</p>'+
+    (installed||'<p class="muted">Nenhuma runa inserida.</p>')+
+    (candidates?'<h5>Disponíveis no estoque</h5>'+candidates:(sock?'<p class="muted">Sem runas compatíveis no estoque. Chefes finais de dungeon têm ~11% de chance.</p>':''))+
+   '</section>'+
+   advancedServices(i,c)+
+  '</article>';
+ }).join('');
+ const vault=stock.length
+  ?'<ul class="gear74-stock">'+stock.map(([k,n])=>{
+   const rune=c.runeCatalog[k];
+   return '<li class="rarity61-'+(rune?.rarity??0)+'" tabindex="0" data-rune-tip="'+esc(k)+'">'+runeIcon(rune)+'<span><b>'+esc(rune?.name||k)+'</b><small>'+esc(slots[rune?.slot]||'')+' · ×'+nf(n)+'</small></span></li>';
+  }).join('')+'</ul>'
+  :'<p class="muted">Nenhuma runa no estoque. Chefes finais de dungeons podem conceder runas (~11%).</p>';
+ return '<section class="gear74">'+
+  '<div class="px-banner"><div><h3>Oficina · Melhorias e runas</h3><p>Serviços só na cidade. Aprimorar reforça a base (+10%/nível, máx +10). Refinar multiplica a base aprimorada (+3,5%/grau, máx III). Runas são por slot.</p></div></div>'+
+  (cards||'<p class="muted">Nenhum equipamento elegível na mochila (itens iniciais e em escrow ficam de fora).</p>')+
+  '<div class="gear74-vault"><h3>Runas guardadas</h3>'+vault+'</div></section>';
+}
 const craftQuoteRequests=new WeakMap();
 const forgeKindLabels={mob:'Monstro',mining:'Mineração',wood:'Lenhador',herb:'Herbalismo'};
 const forgeKindGlyph={mob:'⚔',mining:'⛏',wood:'🪓',herb:'🌿'};

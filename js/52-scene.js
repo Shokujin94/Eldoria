@@ -576,14 +576,16 @@ function drawCitySpeechBubble(c,px,feetY,actorH,bubble,now){
  const top=actorSpriteTop(feetY,actorH);
  const baseY=top-nameplateOffset(bubble.hasTitle?36:22);
  let alpha=1,scale=1;
- if(age<160){
+ const fadeIn=age<160,fadeOut=age>SPEECH_LIFE_MS-700;
+ if(fadeIn){
   const t=age/160;
   scale=.72+.28*easeOutBack(Math.min(1,t));
-  alpha=Math.min(1,t*1.4);
- }else if(age>SPEECH_LIFE_MS-700){
+  alpha=Math.min(1,Math.max(0.08,t*1.4));
+ }else if(fadeOut){
   alpha=Math.max(0,(SPEECH_LIFE_MS-age)/700);
  }
- if(alpha<=0.02)return false;
+ // Só considera "morto" no fim do fade-out — no fade-in alpha baixo não pode apagar o balão.
+ if(alpha<=0.02)return !fadeOut?true:false;
  c.save();
  c.translate(px,baseY);
  c.scale(1/projection.scale,1/projection.scaleY);
@@ -627,12 +629,13 @@ function showCitySpeech(name,text,speechId){
  if(!who||!msg)return false;
  if(msg.length>SPEECH_MAX_CHARS)msg=msg.slice(0,SPEECH_MAX_CHARS-1)+'…';
  const isSelf=state.name===who;
- const isPeer=cityPeers.some(p=>p.name===who);
- if(!isSelf&&!isPeer)return false;
- const id=Number.isFinite(speechId)?Number(speechId):null;
+ const peer=cityPeers.find(p=>p.name===who);
+ if(!isSelf&&!peer)return false;
+ const id=Number.isFinite(Number(speechId))?Number(speechId):null;
  const cur=citySpeech.get(who);
- if(id!=null&&cur&&cur.id===id)return false;
- citySpeech.set(who,{text:msg,at:performance.now(),id,hasTitle:!!(isSelf?state.activeTitle:cityPeers.find(p=>p.name===who)?.title)});
+ // Mesmo id: mantém o balão ativo (não reinicia o timer).
+ if(id!=null&&cur&&cur.id===id)return true;
+ citySpeech.set(who,{text:msg,at:performance.now(),id,hasTitle:!!(isSelf?state.activeTitle:peer?.title)});
  return true;
 }
 function setCityPeers(list){
