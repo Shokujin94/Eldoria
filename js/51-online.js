@@ -603,23 +603,37 @@ function gatherTravel(c){
 }
 function professionMastery(c){
  const specNames={mining:['Veio profundo','Lapidação'],wood:['Corte seletivo','Resinas antigas'],herb:['Colheita cuidadosa','Botânica ritual']};
+ const accents={mining:'#8aa0b8',wood:'#8faf6e',herb:'#7cbc9a'};
  return Object.entries(c.prof).map(([kind,p])=>{
-  const max=c.gatherXpNeed[kind],complete=p.level>=100,st=c.professionState?.[kind];
+  const max=c.gatherXpNeed[kind],complete=p.level>=100,st=c.professionState?.[kind],tone=accents[kind]||'#d7b775';
   let state='';
   if(st){
    const learned=Object.entries(st.talents||{}),cost=st.tool?.nextCost,spec=st.spec?specNames[kind]?.[st.spec==='quality'?1:0]||st.spec:null;
-   state='<div class="px-mono">'+
-    '<span class="px-chip" title="Pontos de talento de ofício: '+st.used+' usados de '+st.points+'">'+st.free+' pts livres</span> '+
-    '<span class="px-chip" title="'+(cost?'Próximo grau: '+nf(cost.gold)+' ouro e '+nf(Object.values(cost.materials||{}).reduce((a,b)=>a+b,0))+' materiais comuns':'Ferramenta no grau máximo')+'">Ferramenta +'+st.tool.rank+'/'+st.tool.max+'</span> '+
-    '<span class="px-chip" title="'+(spec?'Troca de especialização: '+nf(st.specChangeCost)+' ouro':'Desbloqueia no nível '+st.specUnlockLevel)+'">'+(spec?esc(spec):p.level>=st.specUnlockLevel?'Sem especialização':'Espec. Nv. '+st.specUnlockLevel)+'</span></div>'+
-    '<div class="px-mono">'+learned.map(([key,t])=>'<span class="px-chip" title="'+esc((c.professionTalents?.[key]?.desc||'')+(t.unlocked?'':' · Desbloqueia no nível '+t.unlockLevel))+'">'+esc(c.professionTalents?.[key]?.name||key)+' '+t.rank+'/'+t.max+(t.unlocked?'':' 🔒')+'</span>').join(' ')+'</div>';
+   const freeCls=st.free>0?' is-free':'';
+   state='<div class="prof71-chips">'+
+    '<span class="prof71-chip'+freeCls+'" title="Pontos de talento de ofício: '+st.used+' usados de '+st.points+'. Gaste para Eficiência, Rendimento e Perícia."><b>'+st.free+'</b> pts livres</span>'+
+    '<span class="prof71-chip is-tool" title="'+(cost?'Próximo grau: '+nf(cost.gold)+' ◈ e materiais comuns':'Ferramenta no grau máximo')+'">Ferramenta <b>+'+st.tool.rank+'/'+st.tool.max+'</b></span>'+
+    '<span class="prof71-chip'+(spec?' is-spec':' is-locked')+'" title="'+(spec?'Troca de especialização: '+nf(st.specChangeCost)+' ◈':'Desbloqueia no Nv. '+st.specUnlockLevel)+'">'+(spec?esc(spec):p.level>=st.specUnlockLevel?'Sem especialização':'Espec. Nv. '+st.specUnlockLevel)+'</span></div>'+
+    '<div class="prof71-chips">'+learned.map(([key,t])=>{
+     const tip=esc((c.professionTalents?.[key]?.desc||'')+(t.unlocked?'':' · Desbloqueia no Nv. '+t.unlockLevel));
+     return '<span class="prof71-chip'+(t.unlocked?(t.rank>=t.max?' is-max':' is-rank'):' is-locked')+'" title="'+tip+'">'+esc(c.professionTalents?.[key]?.name||key)+' <b>'+t.rank+'/'+t.max+'</b>'+(t.unlocked?'':' 🔒')+'</span>';
+    }).join('')+'</div>';
   }
-  return '<article class="px-card prof71-card"><small>'+esc(prof[kind])+'</small><b>Nv. '+p.level+'/100</b>'+state+
+  return '<article class="px-card prof71-card" data-prof="'+esc(kind)+'" style="--prof-tone:'+tone+'"><header class="prof71-head"><small>'+esc(prof[kind])+'</small><b>Nv. '+p.level+'<small>/100</small></b></header>'+state+
    '<progress aria-label="XP de '+esc(prof[kind])+'" max="'+max+'" value="'+(complete?max:p.xp)+'"></progress>'+
-   '<span class="px-mono">'+(complete?'Nível máximo':nf(p.xp)+' / '+nf(max)+' XP')+' · '+nf(p.total)+' coletados</span></article>';
+   '<footer class="prof71-foot">'+(complete?'Nível máximo':nf(p.xp)+' / '+nf(max)+' XP')+' · '+nf(p.total)+' coletados</footer></article>';
  }).join('');
 }
-function professions(){const c=data.character;return '<div class="px-banner"><div><h3>Ofícios</h3><p>Coleta, ferramentas, joias e oficina · progresso validado pelo servidor.</p></div><span class="px-chip">'+Object.keys(c.prof).length+' profissões</span></div><section id="gatheringStatus">'+gatheringStatus(c)+'</section>'+gatherTravel(c)+'<div id="professionMastery" class="grid px-grid">'+professionMastery(c)+'</div><section><h3>Materiais</h3>'+Object.entries(c.materials).filter(([k,v])=>v>0).map(([k,v])=>'<article class="item"'+materialTarget(k)+'><span>'+esc(materialLabel(k,c))+'</span><b>×'+nf(v)+'</b></article>').join('')+'</section>'+rareRecipes()+tradePanel()+gearServices();}
+function professions(){
+ const c=data.character;
+ const mats=Object.entries(c.materials).filter(([,v])=>v>0).map(([k,v])=>{
+  const {name,grade,src}=materialInfo(k,c);
+  return '<article class="prof71-mat rarity61-'+(Number.isInteger(grade)?grade:0)+'"'+materialTarget(k)+'>'+
+   (src?'<img src="'+esc(src)+'" alt="" width="22" height="22" loading="lazy">':'<span aria-hidden="true">◆</span>')+
+   '<span><b>'+esc(name)+'</b><small>'+esc(rar[grade]||'Especial')+'</small></span><strong class="px-mono">×'+nf(v)+'</strong></article>';
+ }).join('')||'<p class="muted">Nenhum material em estoque.</p>';
+ return '<div class="px-banner"><div><h3>Ofícios</h3><p>Coleta e especializações · progresso validado pelo servidor. Joias e oficina ficam abaixo.</p></div><span class="px-chip">'+Object.keys(c.prof).length+' profissões</span></div><section id="gatheringStatus">'+gatheringStatus(c)+'</section>'+gatherTravel(c)+'<div id="professionMastery" class="grid px-grid prof71-grid">'+professionMastery(c)+'</div><section class="prof71-mats"><header><h3>Materiais</h3><small class="muted">Toque para detalhes</small></header><div class="prof71-mat-grid">'+mats+'</div></section>'+rareRecipes()+tradePanel()+gearServices();
+}
 function vaultPanel(){const c=data.character,btn=(a,i,t)=>'<button data-act="'+a+'" data-id="'+esc(i.id)+'" '+(c.activity||i.equipped||i.escrow||i.starter?'disabled':'')+'>'+t+'</button>',row=i=>'<article class="px-card item" style="--rar61:var(--rar'+i.rarity+')">'+itemIcon(i)+'<span>'+label(i)+itemDetails(i)+'</span>'+btn(i.vaulted||data.vault.some(v=>v.id===i.id)?'withdraw':'deposit',i,data.vault.some(v=>v.id===i.id)?'Retirar':'Depositar')+'</article>';return '<div class="px-banner"><div><h3>Orven · Depósito</h3><p>Cofre seguro · '+data.vault.length+'/500 · Mochila '+data.items.length+'/120</p></div></div><div class="vault71-cols"><section><h4>Mochila</h4>'+data.items.filter(i=>!i.starter&&!i.equipped&&!i.escrow).map(i=>'<article class="px-card item" style="--rar61:var(--rar'+i.rarity+')">'+itemIcon(i)+'<span>'+label(i)+itemDetails(i)+'</span>'+btn('deposit',i,'Depositar')+'</article>').join('')+'</section><section><h4>Depositados</h4>'+data.vault.map(i=>'<article class="px-card item" style="--rar61:var(--rar'+i.rarity+')">'+itemIcon(i)+'<span>'+label(i)+itemDetails(i)+'</span>'+btn('withdraw',i,'Retirar')+'</article>').join('')+'</section></div>';}
 function analysisPanel(){const c=data.character,card=a=>'<article><b>'+esc(regions[a.z])+' · '+esc(a.mode)+(a.reason?' · '+esc(a.reason):'')+'</b><p>'+nf(a.seconds)+' s · '+nf(a.offlineSeconds||0)+' s offline · '+nf(a.kills)+' abates · '+nf(a.items)+' equipamentos</p><p>'+nf(a.xp)+' XP · '+nf(a.gold)+' ouro bruto · '+(a.itemValue!==undefined&&a.consumableCost!==undefined?nf(a.gold+(a.sellableValue??a.itemValue)-a.consumableCost)+' lucro estimado · ':'')+nf(a.procs)+' golpes fortalecidos</p><p>DPS registrado '+nf(Math.round(analyzerDamage(a)/Math.max(1,a.seconds)))+' · Perda líquida de PV '+nf(Math.round(a.received))+'</p></article>';return '<h3>Analisador de combate</h3>'+(c.analyzer?card(c.analyzer):'<p>Nenhuma sessão ativa.</p>')+'<h3>Últimas 20 sessões</h3>'+ (c.history.map(card).join('')||'<p>Sem histórico.</p>');}
 function lootPanel(){const c=data.character,opts=Object.fromEntries(rar.map((n,i)=>[i,n]));return '<section><h3>Filtros de loot</h3><p>Proteção ao receber item e venda automática somente no retorno à cidade. Relíquias e itens de perfis são preservados.</p><form id="loot58"><label>Proteger a partir de<select name="protect">'+options({...opts,5:'Nunca (exceto relíquias)'},c.loot.protect)+'</select></label><label>Vender até<select name="sell">'+options({'-1':'Desativado',...opts},c.loot.sell)+'</select></label><label>Destacar avisos a partir de<select name="notify">'+options({...opts,5:'Só relíquias'},c.loot.notify)+'</select></label><button '+(c.activity?'disabled':'')+'>Salvar filtros</button></form>'+(c.lastAutoSale?'<p>Última venda: '+nf(c.lastAutoSale.items)+' itens · '+nf(c.lastAutoSale.gold)+' ouro</p>':'')+'<h3>Perfis de personagem</h3><p>Três perfis de atributos, talentos, equipamentos, rotação e poções. Redistribuição tem custo normal de reset.</p>'+[1,2,3].map(i=>'<article><b>Perfil '+i+' · '+(c.presets[i]?'Nv. '+c.presets[i].level:'Vazio')+'</b><div class="row">'+[['presetSave','Salvar'],['presetLoad','Restaurar'],['presetDelete','Excluir']].map(([a,n])=>'<button data-act="'+a+'" data-id="'+i+'" '+(c.activity||a!=='presetSave'&&!c.presets[i]?'disabled':'')+'>'+n+'</button>').join('')+'</div></article>').join('')+'</section>';}
@@ -691,17 +705,12 @@ function inventory(){
 function positionBagActions(panel){
  const popup=panel.querySelector('.bag-action-popup'),anchor=panel.querySelector('[data-bag64].active');
  if(!popup||!anchor)return;
- if(popup.classList.contains('bag71-inspect')){
-  popup.style.left='';popup.style.top='';popup.style.maxHeight='';
-  return;
- }
- const r=anchor.getBoundingClientRect(),w=popup.offsetWidth,h=popup.offsetHeight;
- popup.style.left=Math.max(6,Math.min(innerWidth-w-6,r.right+8+w<=innerWidth?r.right+8:r.left-w-8))+'px';
- const filterBottom=panel.querySelector('.filter61')?.getBoundingClientRect().bottom??0;
- const topLimit=Math.max(6,Math.min(filterBottom+6,innerHeight-150));
- const top=Math.max(topLimit,Math.min(r.top,innerHeight-h-6));
+ const r=anchor.getBoundingClientRect(),w=popup.offsetWidth||280,h=popup.offsetHeight||220;
+ const left=Math.max(8,Math.min(innerWidth-w-8,r.right+10+w<=innerWidth?r.right+10:r.left-w-10));
+ const top=Math.max(8,Math.min(r.top,innerHeight-h-8));
+ popup.style.left=left+'px';
  popup.style.top=top+'px';
- popup.style.maxHeight=Math.max(0,innerHeight-top-6)+'px';
+ popup.style.maxHeight=Math.max(160,innerHeight-top-10)+'px';
 }
 
 let merchantId=null,merchantTab='sell',merchantSearch='';
@@ -839,18 +848,18 @@ function attributeIcon(key,color,size=16){
   '<path d="'+glyph.mark+'" fill="none" stroke="'+color+'" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 }
 const attributeDescriptions={
- str:'Impulsiona o dano físico e o multiplicador de crítico.',
- dex:'Afinidade com precisão: crítico, ataque extra e esquiva.',
- int:'Alimenta mana, regeneração e a potência das habilidades.',
- vit:'Sustenta PV, defesa e resistência a condições.',
- wis:'Equilibra mana, cura e potência espiritual.'
+ str:'Pilar do combate corpo a corpo: eleva o dano bruto e o multiplicador de críticos. Em Guerreiro, é o atributo principal e pesa mais no DPS.',
+ dex:'Precisão e mobilidade: crítico, ataques extras e esquiva. Em Arqueiro, é o principal — cada ponto melhora acerto e sobrevivência evasiva.',
+ int:'Canaliza mana e magia: máximo de PM, regeneração e potência de habilidades. Principal de Mago e Necromante.',
+ vit:'Resiliência: PV, defesa e tenacidade contra controle. Essencial em qualquer build que precise aguentar chefes longos.',
+ wis:'Espírito e suporte: mana, cura e potência espiritual. Principal do Clérigo; também ajuda builds híbridas a sustentar rotações.'
 };
 const attributeTags={
- str:['Dano','Dano crítico'],
+ str:['Dano','Dano crítico','Peso de vocação'],
  dex:['Dano','Crítico','Ataque extra','Esquiva'],
  int:['Dano','Mana','Potência','Regen. mana'],
- vit:['PV','Defesa','Tenacidade'],
- wis:['Dano','Mana','Cura','Potência']
+ vit:['PV','Defesa','Tenacidade','Sobrevivência'],
+ wis:['Dano','Mana','Cura','Potência','Suporte']
 };
 const attributePalette={
  str:'#e08a72',
@@ -861,24 +870,29 @@ const attributePalette={
 };
 const attributeEffectLines={
  str:[
-  'Contribui para o dano (peso maior se for o atributo principal da vocação).',
-  '+0,30 p.p. de dano crítico por ponto, até o teto de combate.'
+  'Dano: entra na fórmula base; se for o atributo principal da vocação, o peso é maior.',
+  '+0,30 p.p. de multiplicador de crítico por ponto (respeita o teto de combate).',
+  'Sinergia: talentos de sangramento/execução e armas físicas escalam melhor com Força alta.'
  ],
  dex:[
-  'Contribui para o dano (peso maior se for o atributo principal da vocação).',
-  '+0,65 p.p. de chance crítica · +0,20 p.p. de ataque extra · +0,35 p.p. de esquiva por ponto.'
+  'Dano: contribui com peso maior quando é o atributo principal.',
+  '+0,65 p.p. crítico · +0,20 p.p. ataque extra · +0,35 p.p. esquiva por ponto.',
+  'Sinergia: builds de ritmo (haste) e veneno aproveitam crítico + proc juntos.'
  ],
  int:[
-  'Contribui para o dano (peso maior se for o atributo principal da vocação).',
-  '+4 mana máxima e +0,08 regeneração bruta por ponto; eleva a potência das habilidades.'
+  'Dano mágico/habilidade: peso maior se for o principal da vocação.',
+  '+4 mana máxima e +0,08 regeneração bruta por ponto; eleva potência de habilidades.',
+  'Sinergia: rotações longas e skills caras ficam estáveis com Inteligência + Sabedoria.'
  ],
  vit:[
-  'Aumenta PV máximos e defesa pela curva de progressão do servidor.',
-  '+0,30 p.p. de tenacidade por ponto contra atordoamento e lentidão.'
+  'PV máximos e defesa sobem pela curva de progressão do servidor (não é flat linear).',
+  '+0,30 p.p. de tenacidade por ponto contra atordoamento e lentidão.',
+  'Sinergia: reduz tempo morto em DG/boss; combina com títulos e sets defensivos.'
  ],
  wis:[
-  'Contribui para o dano (peso maior se for o atributo principal da vocação).',
-  '+2 mana · +0,12 regeneração bruta · +0,20 p.p. de cura e potência espiritual por ponto.'
+  'Dano espiritual/suporte: peso maior se for o principal (Clérigo).',
+  '+2 mana · +0,12 regeneração bruta · +0,20 p.p. de cura e potência espiritual por ponto.',
+  'Sinergia: cura, guarda e buffs de litania escalam; ajuda híbridos a não secar PM.'
  ]
 };
 const vocationPrimaryAttribute={war:'str',ranger:'dex',mage:'int',cleric:'wis',necro:'int'};
@@ -1371,7 +1385,21 @@ function itemStatValue(key,value){
  return (amount>0?'+':'')+nf(amount)+unit;
 }
 
-function achieve67(){const c=data.character,colors=['#a8afb6','#73b88d','#75a9dc','#c28de5','#e2bd75'];return '<div class="px-banner"><div><h3>Conquistas</h3><p>Títulos com bônus permanentes e recompensas únicas ao equipar pela primeira vez.</p><small>'+esc(c.activeTitle?.name||'Sem título equipado')+'</small></div></div><div class="achieve71">'+c.titles.map(t=>'<article class="px-card achievement11" style="--ach:'+colors[t.rarity]+'" data-achievement-color="'+colors[t.rarity]+'"><div><span class="px-chip">'+esc(rar[t.rarity]||'Título')+'</span><b>'+esc(t.name)+'</b><small>'+esc(t.desc)+'</small><small>'+esc(t.bonusText||('+'+t.bonus+' '+attrNames67[t.attribute]))+(t.rewardText?' · '+esc(t.rewardText):'')+(t.claimed?' · recompensa reivindicada':'')+'</small><progress max="'+t.goal+'" value="'+Math.min(t.progress,t.goal)+'"></progress><small class="px-mono">'+nf(t.progress)+' / '+nf(t.goal)+'</small></div><button class="secondary" data-act="title" data-id="'+(c.title===t.id?'none':t.id)+'" '+(!t.earned||c.activity?'disabled':'')+'>'+(c.title===t.id?'Remover':t.earned?'Equipar':'Bloqueado')+'</button></article>').join('')+'</div>';}
+function achieve67(){
+ const c=data.character,colors=['#a8afb6','#73b88d','#75a9dc','#c28de5','#e2bd75'];
+ const cats={level:'Nível',skill:'Power/Maestria',miningLevel:'Profissão',woodLevel:'Profissão',herbLevel:'Profissão',gather:'Profissão',craftSuccess:'Craft',craftLevel:'Craft',dungeons:'Dungeon',bosses:'Dungeon',towerRecord:'Dungeon',zonesBossed:'Dungeon',kills:'Power',deaths:'Nível',bestiaryKinds:'Power'};
+ const active=c.activeTitle;
+ const activeHtml=active?'<div class="achieve71-active rarity-shine" style="--ach:'+colors[active.rarity]+'"><span class="px-chip">Equipado</span><b class="title-shine">'+esc(active.name)+'</b><small>'+esc(active.bonusText||'')+'</small></div>':'<div class="achieve71-active is-empty"><small>Sem título equipado</small></div>';
+ return '<div class="px-banner"><div><h3>Conquistas</h3><p>Metas de progressão · gold, atributos e títulos com brilho ao equipar.</p></div></div>'+activeHtml+
+  '<div class="achieve71">'+c.titles.map(t=>{
+   const cat=cats[t.metric]||'Geral',done=t.earned,shine=t.rarity>=3?' title-shine':'';
+   return '<article class="px-card achievement11'+(done?' is-earned':'')+(c.title===t.id?' is-equipped':'')+'" style="--ach:'+colors[t.rarity]+'" data-achievement-color="'+colors[t.rarity]+'" data-ach-cat="'+esc(cat)+'">'+
+    '<div><span class="px-chip">'+esc(rar[t.rarity]||'Título')+' · '+esc(cat)+'</span><b class="'+shine.trim()+'">'+esc(t.name)+'</b><small>'+esc(t.desc)+'</small>'+
+    '<small>'+esc(t.bonusText||('+'+t.bonus+' '+attrNames67[t.attribute]))+(t.rewardText?' · '+esc(t.rewardText):'')+(t.claimed?' · recompensa ok':'')+'</small>'+
+    '<progress max="'+t.goal+'" value="'+Math.min(t.progress,t.goal)+'"></progress><small class="px-mono">'+nf(t.progress)+' / '+nf(t.goal)+'</small></div>'+
+    '<button class="secondary" data-act="title" data-id="'+(c.title===t.id?'none':t.id)+'" '+(!t.earned||c.activity?'disabled':'')+'>'+(c.title===t.id?'Remover':t.earned?'Equipar':'Bloqueado')+'</button></article>';
+  }).join('')+'</div>';
+}
 function potionRecharge(c,kind){
  const seconds=Math.ceil(c.potionCD[kind]||0),max=c.potionCDMax?.[kind]||Math.max(1,seconds);
  return '<span class="potion-recharge" data-potion-recharge="'+kind+'" '+(seconds?'':'hidden')+'><progress aria-label="Progresso da recarga" max="'+max+'" value="'+Math.max(0,max-seconds)+'"></progress><small>'+seconds+' s</small></span>';
@@ -1400,7 +1428,32 @@ function updatePotionRecharge(c){
 }
 function cons65(){const c=data.character,desc=(k,p)=>p.kind==='attr'?'+3 '+attrNames67[p.attribute]+' · '+p.cd+' s':p.kind==='loot'?'+15% relativo na chance de equipamento em caçada · '+p.cd+' s':'Recupera '+Math.round(p.fraction*100)+'% · '+p.cd+' s de recarga',opts=Object.entries(c.potionsCatalog);return '<div class="section-banner11 px-banner"><div><h3>Bolsa de consumíveis</h3><p>Frascos empilháveis. Recargas e duração avançam no servidor, inclusive offline.</p></div></div><div class="cons-settings11">'+['hp','mp'].map(k=>potionAutomation(c,k,opts)).join('')+'</div><div class="cons-grid11">'+opts.map(([k,p])=>{const cd=p.kind==='hp'||p.kind==='mp'?c.potionCD[p.kind]||0:c.elixirs[k]||0;return '<article class="service-card cons-item11"><div class="cons-ico11" tabindex="0" data-potion-tip="'+esc(k)+'" aria-label="'+esc(p.name)+'">'+potionIcon(k,p)+'</div><div><b>'+esc(p.name)+'</b><small>'+esc(desc(k,p))+'</small><p>Estoque: '+nf(c.potions[k]||0)+(cd?' · '+cd+' s':'')+'</p><div class="row"><button data-act="usePotion" data-id="'+k+'" '+(!c.potions[k]||cd?'disabled':'')+'>Usar</button><form class="potion-buy-batch" data-buy-potion="'+esc(k)+'" data-unit-price="'+p.price+'"><label>Quantidade<input name="count" type="number" min="1" max="99" value="1" required></label><button type="submit" '+(c.activity||c.gold<p.price?'disabled':'')+'>Comprar · <span data-potion-total>'+nf(p.price)+'</span> ◈</button><small>'+nf(p.price)+' ◈ por unidade</small></form></div></div></article>';}).join('')+'</div>';}
 
-function sub65(){const c=data.character,cards=c.subclassCards||c.subclasses.map((n,i)=>({index:i,name:n,role:'Ascensão',lore:'Prove seu valor na provação.',synergy:'',bonusLines:[],chosen:c.subclass===i}));return '<div class="px-banner"><div><h3>Subclasses</h3><p>Nv. 16 · maestria 5 · dungeon e boss de Valdren. Cada caminho redefine a identidade da vocação.</p></div></div><div class="sub71-grid">'+(cards.map(card=>'<article class="sub71-card'+(card.chosen?' chosen':'')+'"><span class="px-chip">'+(esc(card.element||card.role||'Via'))+'</span><h4>'+esc(card.name)+'</h4><p>'+esc(card.lore||'')+'</p><small>'+esc(card.synergy||'')+'</small>'+(card.bonusLines?.length?'<ul>'+card.bonusLines.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>':'')+(card.passives?.length?'<small>Passivas · '+esc(card.passives.map(p=>p.name||p).join(' · '))+'</small>':'')+(card.active?'<small>Ativa · '+esc(card.active.name||'')+' · '+nf(card.active.mana||0)+' PM · CD '+nf(card.active.cd||0)+'s</small>':'')+(c.subclass==null?'<button class="primary" data-act="trial" data-id="'+card.index+'" '+(!c.trialReady||c.activity?'disabled':'')+'>Iniciar provação</button>':card.chosen?'<b class="bestiary71-complete">Caminho ativo</b>':'')+'</article>').join(''))+'</div>'+oathsPanel()+grimoire();}
+function sub65(){
+ const c=data.character;
+ const cards=c.subclassCards||c.subclasses.map((n,i)=>({index:i,name:n,role:'Ascensão',lore:'Prove seu valor na provação.',synergy:'',bonusLines:[],chosen:c.subclass===i}));
+ const reqs=[
+  {ok:c.level>=18,label:'Nível 18+',detail:'Atual · Nv. '+c.level},
+  {ok:(c.skill||0)>=5,label:'Maestria 5+',detail:'Atual · '+nf(c.skill||0)},
+  {ok:(c.zoneDungeons?.[1]||0)>=1,label:'Dungeon de Valdren',detail:(c.zoneDungeons?.[1]||0)>=1?'Concluída':'Pendente'},
+  {ok:(c.zoneBosses?.[1]||0)>=1,label:'Chefe de Valdren',detail:(c.zoneBosses?.[1]||0)>=1?'Derrotado':'Pendente'}
+ ];
+ const gate='<ul class="sub71-reqs">'+(reqs.map(r=>'<li class="'+(r.ok?'ok':'miss')+'"><span>'+(r.ok?'✓':'○')+'</span><div><b>'+esc(r.label)+'</b><small>'+esc(r.detail)+'</small></div></li>').join(''))+'</ul>';
+ const ready=c.trialReady&&!c.activity&&c.subclass==null;
+ return '<div class="px-banner"><div><h3>Subclasses</h3><p>Cada caminho redefine a identidade da vocação. Provação em Valdren · compromisso permanente neste personagem.</p></div><span class="px-chip">'+(c.subclass!=null?'Caminho ativo':ready?'Elegível':'Bloqueada')+'</span></div>'+
+  '<section class="sub71-gate"><h4>Requisitos da provação</h4>'+gate+(c.subclass!=null?'<p class="muted">Troca de subclasse não está disponível — o caminho escolhido é definitivo.</p>':ready?'<p class="muted">Escolha um caminho e inicie a provação. Vitória aplica a subclasse no servidor.</p>':'<p class="muted">Complete os requisitos acima para liberar “Iniciar provação”.</p>')+'</section>'+
+  '<div class="sub71-grid">'+(cards.map(card=>{
+   const locked=c.subclass==null&&!ready;
+   return '<article class="sub71-card'+(card.chosen?' chosen':'')+(locked?' is-locked':'')+'">'+
+    '<span class="px-chip">'+(esc(card.element||card.role||'Via'))+'</span><h4>'+esc(card.name)+'</h4>'+
+    '<p>'+esc(card.lore||'')+'</p>'+
+    (card.synergy?'<p class="sub71-syn"><b>Sinergia</b> · '+esc(card.synergy)+'</p>':'')+
+    (card.bonusLines?.length?'<ul class="sub71-bonus">'+card.bonusLines.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>':'')+
+    (card.passives?.length?'<small><b>Passivas</b> · '+esc(card.passives.map(p=>p.name||p).join(' · '))+'</small>':'')+
+    (card.active?'<small><b>Ativa</b> · '+esc(card.active.name||'')+' · '+nf(card.active.mana||0)+' PM · CD '+nf(card.active.cd||0)+'s</small>':'')+
+    (c.subclass==null?'<button class="primary" data-act="trial" data-id="'+card.index+'" '+(!ready?'disabled':'')+'>'+(ready?'Iniciar provação':'Requisitos incompletos')+'</button>':card.chosen?'<b class="bestiary71-complete">Caminho ativo</b>':'<small class="muted">Outro caminho escolhido</small>')+
+   '</article>';
+  }).join(''))+'</div>'+oathsPanel()+grimoire();
+}
 function activity65(id){const c=data.character,train=id==='train',gate=id==='boss'?7:id==='dungeon'?4:0,desc={hunt:'Enfrente monstros da região para obter experiência, ouro e equipamentos.',boss:'Enfrente chefes e dispute relíquias exclusivas.',train:'Aprimore a habilidade da vocação sem obter XP de personagem, ouro ou loot.'};return '<div class="activity-card"><p>'+desc[id]+'</p><form id="activity-'+id+'"><input name="mode" type="hidden" value="'+id+'">'+(train?'<input name="zone" type="hidden" value="0">'+masteryProgress(c):'<label>Região<select name="zone">'+regions.map((n,i)=>'<option value="'+i+'" '+(c.level<1+i*10+gate?'disabled':'')+'>'+esc(n)+' · Nv. '+(1+i*10+gate)+'</option>').join('')+'</select></label>')+'<button class="primary" '+(c.activity||c.catchupSeconds||train&&c.skill>=100?'disabled':'')+'>Iniciar atividade</button></form></div>';}
 function dungeon65(){const c=data.character,z=dungeonZone66,req=3+10*z;return '<div id="content-dungeon"><div class="dungeon11"><aside><div class="atlas-heading">EXPEDIÇÕES</div>'+original66.names.map((n,i)=>'<button class="atlas-select '+(i===z?'sel':'')+'" data-dungeon-zone="'+i+'" aria-pressed="'+(i===z)+'"><img src="assets/maps/crypt'+i+'-mini.webp" alt=""><span><b>'+esc(n)+'</b><small>Nv. '+(3+i*10)+'+</small></span></button>').join('')+'</aside><div class="atlas66-body"><div class="atlas-hero" data-atlas-map="crypt'+z+'"><div><small>'+esc(regions[z])+' · 4 CÂMARAS</small><h2>'+esc(original66.names[z])+'</h2><p>'+esc(original66.descs[z])+'</p></div></div><div class="dungeon-summary11"><div><small>Entrada</small><b>Nv. '+req+'+</b></div><div><small>Nível sugerido</small><b>'+(req+3)+'+</b></div><div><small>Inimigos</small><b>9 elites + chefe</b></div></div><form id="expedition57"><input type="hidden" name="zone" value="'+z+'"><label>Dificuldade<select name="difficulty">'+options(['Normal','Heroica','Pesadelo','Abissal','Profana'])+'</select></label><label>Expedição<select name="tower"><option value="false">Dungeon</option><option value="true">Torre Infinita</option></select></label><button class="primary" '+(c.activity||c.catchupSeconds||c.level<req?'disabled':'')+'>Viajar à entrada</button></form><p id="dungeon-progress66" role="status">'+esc(c.activity?.z===z?dungeonProgress(c.activity):'')+'</p><h3>Loot pool da dungeon</h3>'+lootPool71('dungeon',z)+'<small>Chefe final usa tabela de boss · '+lootOdds71.boss.map((p,i)=>esc(rar[i])+' '+p+'%').join(' · ')+'</small><h3>Andares e inimigos</h3>'+original66.rooms[z].map((n,i)=>'<div class="dungeon-floor11 px-card"><b>'+(i+1)+' · '+esc(n)+'</b>'+creatures66(c,z)+'</div>').join('')+'<div class="dungeon-floor11 px-card"><b>Câmara final</b>'+creatures66(c,z,true)+'</div><p>Recorde da Torre Infinita: '+nf(c.towerRecord)+'</p></div></div></div>';}
 function chronicles65(){const html=chronicles();return html.slice(html.indexOf('<h3>Eventos raros'));}
@@ -1643,7 +1696,16 @@ document.addEventListener('scroll',e=>{
  if(!anchor.isConnected||rect.bottom<=0||rect.top>=innerHeight||bounds&&(rect.bottom<=bounds.top||rect.top>=bounds.bottom))hide64();
  else positionTooltip64(anchor);
 },true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tooltip64.hidden){e.preventDefault();e.stopImmediatePropagation();hide64();}},true);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&selectedBag64&&document.querySelector('#win-bag:not([hidden]) .bag71-inspect')){
+  e.preventDefault();e.stopImmediatePropagation();
+  selectedBag64=null;hide64();
+  const panel=document.querySelector('#win-bag .panel65');
+  if(panel)run(()=>renderPanel('bag',false));
+  return;
+ }
+ if(e.key==='Escape'&&!tooltip64.hidden){e.preventDefault();e.stopImmediatePropagation();hide64();}
+},true);
 window.addEventListener('resize',()=>{hide64();connect64();});
 
 

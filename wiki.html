@@ -5,7 +5,7 @@
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <title>Wiki · Nethar · Última Vigília</title>
  <link rel="icon" href="assets/nethar-emblem.svg" type="image/svg+xml">
- <link rel="stylesheet" href="css/wiki.css?v=04738-ff">
+ <link rel="stylesheet" href="css/wiki.css?v=04749-wiki">
 </head>
 <body>
  <header class="wiki-shell">
@@ -30,6 +30,7 @@
     <summary>Começar</summary>
     <a href="#inicio">Visão geral</a>
     <a href="#controles">Controles</a>
+    <a href="#chat">Chat</a>
    </details>
    <details open>
     <summary>Aventura</summary>
@@ -41,13 +42,16 @@
    <details open>
     <summary>Progressão</summary>
     <a href="#vocações">Vocações e talentos</a>
+    <a href="#subclasses">Subclasses e provação</a>
     <a href="#atributos">Atributos</a>
+    <a href="#conquistas">Conquistas e títulos</a>
     <a href="#equipamentos">Equipamentos e runas</a>
     <a href="#pocoes">Poções</a>
    </details>
    <details open>
     <summary>Economia</summary>
     <a href="#coleta">Coleta e ofícios</a>
+    <a href="#forja">Forja</a>
     <a href="#mercado">Mercadora e mercado</a>
    </details>
   </nav>
@@ -59,7 +63,9 @@
     <div class="wiki-quick">
      <a class="wiki-quick-card" href="#cidade"><b>Vespera</b><span>Cidade segura e NPCs</span></a>
      <a class="wiki-quick-card" href="#combate"><b>Caçadas</b><span>Combate e progresso offline</span></a>
-     <a class="wiki-quick-card" href="#vocações"><b>Vocações</b><span>Cinco estilos distintos</span></a>
+     <a class="wiki-quick-card" href="#subclasses"><b>Provação</b><span>Subclasse a partir do Nv. 18</span></a>
+     <a class="wiki-quick-card" href="#forja"><b>Forja</b><span>Peças por região</span></a>
+     <a class="wiki-quick-card" href="#conquistas"><b>Títulos</b><span>Conquistas e bônus</span></a>
      <a class="wiki-quick-card" href="#mercado"><b>Economia</b><span>Mercadora e mercado</span></a>
     </div>
    </header>
@@ -90,6 +96,18 @@
       <div class="wiki-key"><kbd>Som</kbd><span>Trilha e efeitos</span></div>
      </div>
      <p>Na cidade, o botão <b>E · Interagir</b> aparece perto de um habitante. Em atividade, use a barra de habilidades, poções e pausar/retomar conforme o HUD.</p>
+    </section>
+
+    <section class="wiki-section" id="chat">
+     <div class="wiki-kicker"><span>Começar</span><small>Social</small></div>
+     <h2>Chat</h2>
+     <p>Com o personagem em jogo, o painel de chat aparece na tela. Arraste pelo cabeçalho para reposicionar; <kbd class="wiki-inline-kbd">Enter</kbd> (fora do campo) recolhe ou expande.</p>
+     <div class="wiki-channels">
+      <article><b>World</b><p>Mensagens entre jogadores (até 160 caracteres). Único canal em que você envia texto.</p></article>
+      <article><b>Market</b><p>Feed automático quando alguém anuncia item no mercado.</p></article>
+      <article><b>Loot</b><p>Feed automático de drops destacados.</p></article>
+     </div>
+     <aside class="wiki-callout">Clique no nome de um jogador no chat para ver resumo rápido (vocação, nível, poder).</aside>
     </section>
 
     <section class="wiki-section" id="cidade">
@@ -212,6 +230,31 @@
      <aside class="wiki-callout">Redistribuir talentos custa ouro (escala com nível e pontos investidos). Em caça, dungeon ou boss ainda é possível ajustar; coleta e treino pedem retorno à cidade.</aside>
     </section>
 
+    <section class="wiki-section" id="subclasses">
+     <div class="wiki-kicker"><span>Progressão</span><small>Ascensão</small></div>
+     <h2>Subclasses e provação</h2>
+     <p>Cada vocação oferece três caminhos. A escolha é definitiva após vencer a <b>provação</b> — um confronto especial que reescreve passivas, habilidade ativa e o recurso exclusivo da classe.</p>
+     <div class="wiki-gate">
+      <div class="wiki-gate-head">
+       <span class="wiki-gate-badge">Portão</span>
+       <b>Requisitos da provação</b>
+      </div>
+      <ul class="wiki-req">
+       <li><b>Nv. 18</b><span>nível do personagem</span></li>
+       <li><b>Maestria 5</b><span>treino de habilidade em Vespera</span></li>
+       <li><b>Dungeon de Valdren</b><span>ao menos uma conclusão</span></li>
+       <li><b>Boss de Valdren</b><span>ao menos uma vitória</span></li>
+      </ul>
+     </div>
+     <div class="wiki-fact-grid">
+      <article><b>Onde iniciar</b><p>Fale com o Mestre de Provas ou abra Subclasses no menu. Só um caminho por personagem.</p></article>
+      <article><b>Juramentos</b><p>Após a ascensão, etapas em Nv. 30 / 60 / 90 reforçam o caminho (troca com custo em ouro).</p></article>
+      <article><b>Recurso exclusivo</b><p>Ao encher a barra (Ímpeto, Foco, Éter…), o golpe fortalecido segue o perfil escolhido: sempre, chefes ou PV baixo.</p></article>
+      <article><b>Necromante</b><p>A subclasse define quantos lacaios e papéis do grimório ficam disponíveis.</p></article>
+     </div>
+     <aside class="wiki-callout wiki-callout-warn">O servidor exige Nv. 18 — ignore textos antigos que falavam em Nv. 16.</aside>
+    </section>
+
     <section class="wiki-section" id="atributos">
      <div class="wiki-kicker"><span>Progressão</span><small>Ficha</small></div>
      <h2>Atributos</h2>
@@ -256,20 +299,58 @@
      <aside class="wiki-callout">Para desativar a automação, desmarque a opção e salve novamente.</aside>
     </section>
 
+    <section class="wiki-section" id="conquistas">
+     <div class="wiki-kicker"><span>Progressão</span><small>Prestígio</small></div>
+     <h2>Conquistas e títulos</h2>
+     <p>No menu Personagem → Conquistas, cada título tem meta, raridade e bônus permanente de atributo. Equipar pela primeira vez concede a recompensa única (ouro, poções ou materiais).</p>
+     <div class="wiki-fact-grid">
+      <article><b>Progresso</b><p>Barras acompanham abates, dungeons, chefes, coleta, forja, nível e bestiário.</p></article>
+      <article><b>Equipar</b><p>Só na cidade. Um título ativo por vez; o nome aparece na ficha.</p></article>
+      <article><b>Exemplos</b><p>O Sobrevivente (100 abates), Veterano da Vigília (Nv. 30), Mão da Forja (25 fabricados).</p></article>
+      <article><b>Raridade</b><p>Do comum ao lendário — a cor do cartão indica o prestígio do feito.</p></article>
+     </div>
+     <aside class="wiki-callout wiki-callout-ok">A recompensa de primeira equipagem é validada no servidor e não se repete.</aside>
+    </section>
+
     <section class="wiki-section" id="coleta">
      <div class="wiki-kicker"><span>Economia</span><small>Profissões</small></div>
      <h2>Coleta e ofícios</h2>
-     <p>Selecione a atividade de coleta na Jornada. Minérios, madeira e ervas abastecem receitas. Ofícios: ferraria, alquimia, encantamento e joalheria.</p>
-     <div class="wiki-chip-row">
-      <span>Mineração</span>
-      <span>Lenhador</span>
-      <span>Herbalismo</span>
-      <span>Ferraria</span>
-      <span>Alquimia</span>
-      <span>Encantamento</span>
-      <span>Joalheria</span>
+     <p>Na Jornada, abra Coleta e escolha a profissão. Minérios, madeira e ervas alimentam a Forja, a alquimia e as joias. A janela Ofícios reúne talentos, ferramentas, joalheria básica e a oficina.</p>
+     <div class="wiki-split">
+      <div>
+       <h3>Coleta</h3>
+       <div class="wiki-chip-row">
+        <span>Mineração</span>
+        <span>Lenhador</span>
+        <span>Herbalismo</span>
+       </div>
+       <p>Cada região tem nível mínimo de ofício. Talentinhos aceleram o ciclo, aumentam rendimento ou qualidade; a ferramenta sobe até +3.</p>
+      </div>
+      <div>
+       <h3>Fabricação</h3>
+       <div class="wiki-chip-row">
+        <span>Ferraria</span>
+        <span>Alquimia</span>
+        <span>Encantamento</span>
+        <span>Joalheria</span>
+       </div>
+       <p>XP de ofício sobe ao fabricar. Alquimia prepara poções em lote; joias e oficina ficam nos Ofícios — a Forja cuida do equipamento de combate.</p>
+      </div>
      </div>
      <p>Confira tipo, nível e raridade do material pelo tooltip. Desmantelar equipamento alimenta a ferraria e devolve materiais à produção.</p>
+    </section>
+
+    <section class="wiki-section" id="forja">
+     <div class="wiki-kicker"><span>Economia</span><small>Bigorna</small></div>
+     <h2>Forja</h2>
+     <p>A Forja fabrica equipamento pela região escolhida: a peça sai no melhor nível da faixa daquela zona (ex.: Bosque 1–5). Não há seletor de nível — só região, slot e materiais.</p>
+     <div class="wiki-fact-grid">
+      <article><b>Prévia</b><p>Custo em ouro, chance de sucesso/falha, XP e materiais necessários antes de confirmar.</p></article>
+      <article><b>Raridade</b><p>No sucesso, a faixa de raridade segue as odds mostradas; os selects de material pintam pela raridade.</p></article>
+      <article><b>Revelação</b><p>~5 s de animação com barras de sucesso e falha antes do resultado final.</p></article>
+      <article><b>Escopo</b><p>Só Fabricar equipamento. Joias e oficina ficam em Ofícios.</p></article>
+     </div>
+     <aside class="wiki-callout">Fale com Bram ou abra Forja no menu Ofícios. Fabricar exige estar fora de atividade.</aside>
     </section>
 
     <section class="wiki-section" id="mercado">
