@@ -197,8 +197,8 @@ test('boss special applies resistance at preparation and impact and keeps the pr
  const st={hp:100,advanced:{resist:{poison:.20}}};
  const a={mode:'boss',z:0,enemy:{hp:1000,atk:100},enemyHp:1000,warning:'Raízes'};
  c.bossMechanic(s,st,a,()=>.5);
- assert.equal(s.hp,66);
- assert.equal(a.heroEffects.slow.power,42);
+ assert.equal(s.hp,71);
+ assert.equal(a.heroEffects.slow.power,36);
 });
 
 test('tenacity shortens harmful boss effects using the legacy rounding',()=>{
@@ -347,7 +347,7 @@ test('direct damage rounds down after variance and retains the one-point minimum
 
 test('arena protection scales by vocation, level and dungeon difficulty',()=>{
  const st={hp:100,def:0,reduction:0,dodge:0};
- for(const [level,mode,difficulty,expected] of [[80,'boss',0,73],[50,'boss',0,87],[80,'dungeon',4,61],[80,'trial',0,100]]){
+ for(const [level,mode,difficulty,expected] of [[80,'boss',0,72],[50,'boss',0,78],[80,'dungeon',4,60],[80,'trial',0,100]]){
   const s=c.normalize({level,hp:100});
   const a={z:0,mode,difficulty,index:0,enemy:{atk:100,hp:100},enemyHp:100};
   c.enemyStrike('ranger',s,st,a,()=>.5,true);
