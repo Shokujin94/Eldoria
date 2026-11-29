@@ -1,7 +1,23 @@
 import test from 'node:test';import assert from 'node:assert/strict';import * as c from './combat.mjs';
 test('all five catalogues, valid prerequisites, rank gates and mana',()=>{for(const cls of ['war','ranger','mage','cleric','necro']){const s=c.normalize({level:2,skill:1,hp:100});const all=c.tree(cls,s).flatMap(p=>p.nodes);assert.equal(new Set(all.map(n=>n.id)).size,all.length);for(const n of all)for(const k of n.req)assert(all.some(x=>x.id===k),cls+' '+k);assert(c.canLearn(cls,s,'x'));s.talents.x=1;assert(!c.canLearn(cls,s,'x'));assert(!c.canLearn(cls,s,'s160'));const st={hp:100,mana:100,manaRegen:1,damage:10,crit:0,critMult:1.6,haste:0,special:1.5,heal:0,def:4,dodge:0,reduction:0};s.mana=100;const a={z:0,turn:2,enemy:{hp:100,atk:3},enemyHp:100,effects:{}};c.turn(cls,s,st,a,()=>.5,false);assert(s.mana<100);assert(a.enemyHp<100);assert(s.cooldowns.x>=4);assert(s.casts.x===1);assert.equal(typeof a.lastAttackElement,'string');assert.equal(typeof a.lastAttackSkill,'string');assert(!c.eligibleTrial(s));}});
 
-test('potions consume stock, enforce cooldown and auto thresholds',()=>{const s=c.normalize({hp:20,mana:10,level:2});s.potions.hp1=2;s.autoPotion.hp=30;const st={hp:100,mana:100};c.autoPotion(s,st);assert.equal(s.hp,45);assert.equal(s.potions.hp1,1);assert.equal(c.usePotion(s,st,'hp1'),false);assert.equal(c.usePotion(s,st,'__proto__'),false);s.potionCD.hp=0;assert(c.usePotion(s,st,'hp1'));assert.equal(s.potions.hp1,0);});
+test('potions consume stock, enforce cooldown and auto thresholds',()=>{const s=c.normalize({hp:20,mana:10,level:2});s.potions.hp1=2;s.autoPotion.hp=30;const st={hp:100,mana:100};c.autoPotion(s,st);assert.equal(s.hp,40);assert.equal(s.potions.hp1,1);assert.equal(c.usePotion(s,st,'hp1'),false);assert.equal(c.usePotion(s,st,'__proto__'),false);s.potionCD.hp=0;assert(c.usePotion(s,st,'hp1'));assert.equal(s.potions.hp1,0);});
+test('potion grades keep heal, cooldown and shop price ladders with craft savings',()=>{
+ const herb=3;
+ for(const kind of ['hp','mp']){
+  const grades=[1,2,3].map(n=>c.potions[kind+n]);
+  assert.ok(grades[0].fraction<grades[1].fraction&&grades[1].fraction<grades[2].fraction);
+  assert.ok(grades[0].cd<grades[1].cd&&grades[1].cd<grades[2].cd);
+  assert.ok(grades[0].price<grades[1].price&&grades[1].price<grades[2].price);
+  for(const [i,potion] of grades.entries()){
+   const recipe=c.potionRecipes[kind+(i+1)];
+   const craft=recipe.gold+recipe.herbs*herb;
+   assert.ok(craft<potion.price,kind+(i+1)+' craft should undercut shop');
+  }
+ }
+ assert.ok(c.potions.hp2.fraction/c.potions.hp2.cd>c.potions.hp1.fraction/c.potions.hp1.cd);
+ assert.ok(c.potions.hp1.fraction/c.potions.hp1.price>c.potions.hp3.fraction/c.potions.hp3.price);
+});
 
 test('movement approaches target without overlap; slowed enemy and servant',()=>{const s=c.normalize({level:2,servant:10}),a={positions:{hero:.25,enemy:.75,servant:.34},effects:{slow:{left:3}}};const st={move:0};c.move('necro',s,st,a,false);assert(a.positions.hero>.25);assert(a.positions.enemy<.75);assert(a.positions.servant>.34);for(let i=0;i<20;i++)c.move('necro',s,st,a,false);assert(a.positions.enemy-a.positions.hero>=.1199);assert(a.positions.enemy-a.positions.servant<=.16);});
 
@@ -26,7 +42,7 @@ test('grimoire roles and legacy normalization',()=>{const s=c.normalize({level:3
 
 test('minions strike independently of hero range and synchronize lifetime',()=>{const s=c.normalize({level:30,subclass:0,hp:100,mana:100,minions:[{role:'archer',x:.4,left:4,cd:0,guard:0},{role:'bone',x:.1,left:4,cd:0,guard:0}]});const a={z:0,mode:'hunt',enemy:{hp:100,atk:10},enemyHp:100,effects:{},positions:{hero:.1,enemy:.7,servant:.4}};const st={damage:100,hp:100,mana:100,manaRegen:1};assert.equal(c.minionStrike(s,st,a),0);assert(c.minionStrike(s,st,a)>0);assert.equal(s.minions[0].cd,4);assert.equal(s.minions[1].cd,0);c.tick(s,st,a);assert.equal(s.servant,3);assert.equal(s.minions[0].cd,3);s.hp=0;assert.equal(c.minionStrike(s,st,a),0);});
 
-test('automatic potion uses selected strength',()=>{const s=c.normalize({hp:20,mana:10,level:2});s.potions.hp1=5;s.potions.hp2=1;s.autoPotion.hp=50;s.autoPotion.hpKey='hp2';const st={hp:100,mana:100};c.autoPotion(s,st);assert.equal(s.hp,65);assert.equal(s.potions.hp1,5);assert.equal(s.potions.hp2,0);s.hp=20;s.potionCD.hp=0;c.autoPotion(s,st);assert.equal(s.hp,20);s.autoPotion.hpFallback=true;c.autoPotion(s,st);assert.equal(s.hp,45);assert.equal(s.potions.hp1,4);});
+test('automatic potion uses selected strength',()=>{const s=c.normalize({hp:20,mana:10,level:2});s.potions.hp1=5;s.potions.hp2=1;s.autoPotion.hp=50;s.autoPotion.hpKey='hp2';const st={hp:100,mana:100};c.autoPotion(s,st);assert.equal(s.hp,65);assert.equal(s.potions.hp1,5);assert.equal(s.potions.hp2,0);s.hp=20;s.potionCD.hp=0;c.autoPotion(s,st);assert.equal(s.hp,20);s.autoPotion.hpFallback=true;c.autoPotion(s,st);assert.equal(s.hp,40);assert.equal(s.potions.hp1,4);});
 
 test('two legacy servants reach separate lanes and stay in attack range',()=>{
  const s=c.normalize({level:30,subclass:0,hp:100,minions:[

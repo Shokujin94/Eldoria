@@ -82,13 +82,15 @@ export function catalog(cl,s){
 export const subclassNames=cl=>ASC12[cl].map(x=>x[0]);
 export function eligibleTrial(s){return s.level>=16&&s.skill>=5&&s.zoneDungeons[1]>=1&&s.zoneBosses[1]>=1&&s.subclass==null;}
 export function clear(s){s.buffs={};s.guard=0;s.servant=0;s.minions=[];s.energy=0;}
-export const potions=Object.freeze(Object.fromEntries([['hp1','Poção de vida menor','hp',.25,8,4],['hp2','Poção de vida','hp',.45,19,7],['hp3','Poção de vida superior','hp',.7,45,12],['mp1','Poção de mana menor','mp',.25,8,4],['mp2','Poção de mana','mp',.45,19,7],['mp3','Poção de mana superior','mp',.7,45,12]].map(([id,name,kind,fraction,price,cd])=>[id,{name,kind,fraction,price,cd}])));
+/* Online ladder: T1 deixa de ser o melhor throughput; T2/T3 preservam a cura legada.
+   Craft permanece ~75% do preço de loja (erva comum = 3 ◈). */
+export const potions=Object.freeze(Object.fromEntries([['hp1','Poção de vida menor','hp',.20,7,8],['hp2','Poção de vida','hp',.45,18,9],['hp3','Poção de vida superior','hp',.70,42,14],['mp1','Poção de mana menor','mp',.20,7,8],['mp2','Poção de mana','mp',.45,18,9],['mp3','Poção de mana superior','mp',.70,42,14]].map(([id,name,kind,fraction,price,cd])=>[id,{name,kind,fraction,price,cd}])));
 export const elixirs=Object.freeze(Object.fromEntries([{"id":"might","name":"Elixir da força","kind":"attr","attribute":"str","fraction":0,"price":45,"cd":180},{"id":"focus","name":"Elixir da precisão","kind":"attr","attribute":"dex","fraction":0,"price":45,"cd":180},{"id":"mind","name":"Elixir do arcano","kind":"attr","attribute":"int","fraction":0,"price":45,"cd":180},{"id":"faith","name":"Elixir da fé","kind":"attr","attribute":"wis","fraction":0,"price":45,"cd":180},{"id":"guard","name":"Elixir da vigília","kind":"attr","attribute":"vit","fraction":0,"price":45,"cd":180},{"id":"fortune","name":"Elixir da fortuna","kind":"loot","attribute":null,"fraction":0.15,"price":90,"cd":180}].map(({id,...p})=>[id,p])));
 export const consumables=Object.freeze({...potions,...elixirs});
 const recipeGrades=[
- {herbs:1,gold:3,xp:10},
- {herbs:2,gold:9,xp:15},
- {herbs:4,gold:24,xp:25}
+ {herbs:1,gold:2,xp:10},
+ {herbs:2,gold:8,xp:15},
+ {herbs:4,gold:22,xp:25}
 ];
 export const potionRecipes=Object.freeze(Object.fromEntries(Object.keys(potions).map(id=>[id,Object.freeze(recipeGrades[Number(id[2])-1])])));
 function spendConsumable(s,key){
