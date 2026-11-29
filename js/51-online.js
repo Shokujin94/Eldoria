@@ -49,16 +49,15 @@ function abilityIcon(n,color='#d7b775'){
   '<path transform="translate(4.8 4.8) scale(.6)" d="'+glyph+'" fill="'+color+'29" stroke="'+color+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
 
-const defs65={character:['hero','Personagem',640,620],bag:['bag','Inventário',560,560],talent:['talent','Talentos',820,670],sub:['sub','Subclasses',440,570],achieve:['achieve','Conquistas',660,620],play:['zones','Regiões',660,740],bestiary:['bestiary','Bestiário',620,540],hunt:['hunt','Caçadas',340,320],dungeon:['dungeon','Dungeons',740,660],boss:['boss','Bosses',340,320],city:['city','Cidade',400,420],train:['train','Treinamento',350,300],prof:['train','Ofícios',660,690],craft:['forge','Forja',520,650],merchant:['merchant','Mercador',490,620],vault:['vault','Depósito',610,640],market:['bag','Mercado',720,620],cons:['cons','Consumíveis',490,580],rotation:['talent','Rotação',490,620],analyzer:['analyzer','Hunt Analyzer',380,600],log:['log','Registro',390,400],chronicles:['records','Crônicas',490,550],ranking:['records','Ranking',620,540],settings:['settings','Configurações',430,500]};
+const defs65={character:['hero','Personagem',560,520],bag:['bag','Inventário',540,520],talent:['talent','Talentos',700,560],sub:['sub','Subclasses',420,480],achieve:['achieve','Conquistas',520,500],play:['zones','Regiões',620,560],bestiary:['bestiary','Bestiário',560,500],hunt:['hunt','Caçadas',320,280],dungeon:['dungeon','Dungeons',640,540],boss:['boss','Bosses',320,280],city:['city','Cidade',360,360],train:['train','Treinamento',320,260],prof:['train','Ofícios',560,540],craft:['forge','Forja',480,520],merchant:['merchant','Mercador',460,520],vault:['vault','Depósito',540,520],market:['bag','Mercado',620,520],cons:['cons','Consumíveis',440,480],rotation:['talent','Rotação',440,500],analyzer:['analyzer','Hunt Analyzer',440,520],log:['log','Registro',360,360],chronicles:['records','Crônicas',440,460],ranking:['records','Ranking',520,480],settings:['settings','Configurações',400,440]};
 const windows65=new Map(),prefs65=new Map();let z65=20;
-function compactSize65(def){return {w:Math.round(def[2]*.89),h:Math.round(def[3]*.84)};}
+function compactSize65(def){return {w:def[2],h:def[3]};}
 try{
  const saved=JSON.parse(localStorage.getItem('eldoria-online-layout-65')||'{}');
  for(const [id,def] of Object.entries(defs65)){
   const pref=saved[id];
-  if(!pref||![pref.x,pref.y,pref.w,pref.h].every(Number.isFinite))continue;
-  const oldDefault=Math.abs(pref.w-def[2])<2&&Math.abs(pref.h-def[3])<2;
-  prefs65.set(id,oldDefault?{...pref,...compactSize65(def)}:pref);
+  if(!pref||!Number.isFinite(pref.x)||!Number.isFinite(pref.y))continue;
+  prefs65.set(id,{x:pref.x,y:pref.y});
  }
 }catch{}
 const groups65=[['Personagem','hero',['sub','achieve','rotation','cons']],['Ofícios','forge',['prof','craft','merchant','vault','market']],['Gestão','settings',['log','chronicles','ranking','settings','security','logout']]];
@@ -67,11 +66,11 @@ $('tabs').innerHTML=['bag','character','talent','play','bestiary','dungeon','ana
 function menus65(){for(const g of $('tabs').querySelectorAll('.navgroup12')){g.querySelector('.navDrawer13').hidden=true;g.querySelector('.navToggle13').setAttribute('aria-expanded','false');}}
 function pressed65(){for(const b of $('tabs').querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',String(windows65.has(b.dataset.tab)&&!windows65.get(b.dataset.tab).hidden));}
 function focus65(id){const w=windows65.get(id);if(w&&!w.hidden){page=id;w.style.zIndex=String(++z65);}}
-function remember65(id){const w=windows65.get(id);if(!w||w.hidden||innerWidth<=620)return;const r=w.getBoundingClientRect();prefs65.set(id,{x:r.left,y:r.top,w:r.width,h:r.height});try{localStorage.setItem('eldoria-online-layout-65',JSON.stringify(Object.fromEntries(prefs65)));}catch{}}
+function remember65(id){const w=windows65.get(id);if(!w||w.hidden||innerWidth<=620)return;const r=w.getBoundingClientRect();prefs65.set(id,{x:r.left,y:r.top});try{localStorage.setItem('eldoria-online-layout-65',JSON.stringify(Object.fromEntries(prefs65)));}catch{}}
 function fit65(id){
  const w=windows65.get(id),defaults=compactSize65(defs65[id]),saved=prefs65.get(id),mobile=innerWidth<=620;
- const width=Math.min(mobile?innerWidth-12:saved?.w||defaults.w,innerWidth-12);
- const height=Math.min(mobile?defaults.h:saved?.h||defaults.h,innerHeight-(mobile?116:12));
+ const width=Math.min(mobile?innerWidth-12:defaults.w,innerWidth-12);
+ const height=Math.min(defaults.h,innerHeight-(mobile?116:12));
  const offset=Math.max(0,[...windows65.values()].filter(window=>!window.hidden).length-1);
  const x=mobile?6:saved?.x??(id==='analyzer'?innerWidth-width-18:(innerWidth-width)/2+offset*20);
  const y=mobile?104:saved?.y??Math.max(6,Math.min(150+offset*24,innerHeight-height-75));
@@ -334,11 +333,59 @@ function analyzerLoot(a,rareOnly){
  const drops=rareOnly?a.drops.filter(d=>d.rarity>=2):a.drops;
  return '<section class="an44-section"><h3>Equipamentos por raridade</h3>'+a.rarities.map((count,i)=>'<div class="an44-row"><span>'+rar[i]+'</span><b>'+nf(count)+'</b></div>').join('')+(a.bestDrop?'<h3>Melhor saque</h3>'+row(a.bestDrop):'')+'</section><section class="an44-section"><h3>Saque recente</h3><p class="an44-note">Últimos 60 equipamentos · Valor estimado de venda ao mercador</p>'+(drops.map(row).join('')||'<p class="an44-empty">Nenhum equipamento nesta lista.</p>')+'</section>'+analyzerSupplies(a,rareOnly);
 }
-function analyzer66(){const c=data.character,a=c.analyzer||c.history[0],active=!!c.analyzer,sellable=a?.sellableValue??a?.itemValue,gross=(a?.gold||0)+(sellable||0),cost=a?.consumableCost||0,complete=a?.itemValue!==undefined&&a?.consumableCost!==undefined,fmt=n=>nf(Math.round(n||0)),time=n=>[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':'),card=(n,v,tone='')=>'<article class="an44-metric '+tone+'"><small>'+n+'</small><b>'+v+'</b></article>';return '<div id="content-analyzer" class="analyzer71"><header class="an44-header"><div><small>SESSÃO DE COMBATE</small><h2>'+esc(a?regions[a.z]:'Vespera')+'</h2><span>'+(active?(c.activity?.paused?'○ Pausada':'● Ativa'):a?'○ Encerrada':'○ Sem sessão')+'</span></div><div class="an44-clock"><strong>'+time(a?.seconds||0)+'</strong><small>Offline '+time(a?.offlineSeconds||0)+'</small></div></header>'+(active?'<button type="button" class="secondary" data-act="resetAnalyzer" '+(c.catchupSeconds?'disabled':'')+'>Nova medição</button>':'')+'<nav class="an44-nav">'+[['summary','Resumo'],['combat','Combate'],['history','Histórico'],['loot','Saque'],['rare','Raros e superiores']].map(([k,n])=>'<button class="secondary" data-analyzer66="'+k+'" aria-pressed="'+(analyzerTab66===k)+'">'+n+'</button>').join('')+'</nav>'+(analyzerTab66==='history'?analysisPanel():['loot','rare'].includes(analyzerTab66)?analyzerLoot(a,analyzerTab66==='rare'):analyzerTab66==='combat'?'<div class="an44-grid">'+card('DPS registrado',a?.seconds?fmt(analyzerDamage(a)/a.seconds):'—','red44')+card('Dano causado',fmt(analyzerDamage(a)),'blue44')+card('Perda líquida PV',fmt(a?.received),'red44')+card('Dano recebido',a?.damageTaken===undefined?'—':fmt(a.damageTaken),'red44')+card('Dano recebido/s',a?.seconds&&a.damageTaken!==undefined?fmt(a.damageTaken/a.seconds):'—','red44')+card('Tempo/abate',a?.kills?fmt(a.seconds/a.kills)+' s':'—','xp44')+card('Derrotas',a?.deaths===undefined?'—':fmt(a.deaths),'red44')+card('Golpes fortalecidos',fmt(a?.procs),'blue44')+'</div>'+analyzerDamageSources(a)+analyzerEnemies(a):'<div class="an44-grid">'+card('Experiência',fmt(a?.xp),'xp44')+card('Ouro bruto',fmt(a?.gold),'gold44')+card('Abates',fmt(a?.kills),'green44')+card('Abates/h',a?.seconds?fmt(a.kills*3600/a.seconds):'—','green44')+card('Equipamentos',fmt(a?.items),'blue44')+card('Equipamentos/h',a?.seconds?fmt(a.items*3600/a.seconds):'—','blue44')+card('XP/h',fmt((a?.xp||0)*3600/Math.max(1,a?.seconds||1)),'xp44')+card('Ouro/h',fmt((a?.gold||0)*3600/Math.max(1,a?.seconds||1)),'gold44')+card('Valor de venda do saque',sellable===undefined?'—':fmt(sellable),'gold44')+(a?.sellableValue!==undefined?card('Valor de reposição das runas',fmt(a.itemValue-a.sellableValue),'blue44'):'')+card('Saque total estimado',complete?fmt(gross):'—','gold44')+card('Reposição de consumíveis',complete?fmt(cost):'—','gold44')+card('Consumíveis usados',a?.consumablesUsed===undefined?'—':fmt(a.consumablesUsed),'blue44')+card('Poções encontradas',a?.potionsFound===undefined?'—':fmt(a.potionsFound),'green44')+card('Lucro estimado',complete?fmt(gross-cost):'—','gold44')+card('Lucro/h',complete&&a.seconds?fmt((gross-cost)*3600/a.seconds):'—','gold44')+'</div>')+'</div>';}
+function analyzer66(){
+ const c=data.character,a=c.analyzer||c.history[0],active=!!c.analyzer;
+ const sellable=a?.sellableValue??a?.itemValue,gross=(a?.gold||0)+(sellable||0),cost=a?.consumableCost||0;
+ const complete=a?.itemValue!==undefined&&a?.consumableCost!==undefined;
+ const fmt=n=>nf(Math.round(n||0)),sec=Math.max(1,a?.seconds||1);
+ const time=n=>[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':');
+ const modeLabel={hunt:'Caçada',dungeon:'Dungeon',boss:'Boss',train:'Treino',gather:'Coleta',trial:'Prova'}[a?.mode]||(a?.reason||'Sessão');
+ const status=active?(c.activity?.paused?'Pausada':'Ativa'):a?'Encerrada':'Sem sessão';
+ const card=(n,v,tone='',hint='')=>'<article class="an44-metric '+tone+'"'+(hint?' title="'+esc(hint)+'"':'')+'><small>'+n+'</small><b>'+v+'</b></article>';
+ const profit=complete?gross-cost:null;
+ const tabs=[['summary','Resumo'],['combat','Combate'],['history','Histórico'],['loot','Saque'],['rare','Raros+']];
+ const summary=
+  '<div class="an71-highlight">'+
+   card('Lucro estimado',profit==null?'—':fmt(profit),'gold44','Ouro bruto + venda do saque − consumíveis')+
+   card('Lucro/h',profit==null?'—':fmt(profit*3600/sec),'gold44')+
+   card('XP/h',fmt((a?.xp||0)*3600/sec),'xp44')+
+  '</div>'+
+  '<div class="an44-grid an71-grid">'+
+   card('Experiência',fmt(a?.xp),'xp44')+
+   card('Ouro bruto',fmt(a?.gold),'gold44')+
+   card('Abates',fmt(a?.kills),'green44')+
+   card('Abates/h',a?.seconds?fmt(a.kills*3600/sec):'—','green44')+
+   card('Equipamentos',fmt(a?.items),'blue44')+
+   card('Itens/h',a?.seconds?fmt(a.items*3600/sec):'—','blue44')+
+   card('Venda do saque',sellable===undefined?'—':fmt(sellable),'gold44')+
+   (a?.sellableValue!==undefined?card('Valor runas',fmt(a.itemValue-a.sellableValue),'blue44','Diferença entre valor total e venda NPC'):'')+
+   card('Saque estimado',complete?fmt(gross):'—','gold44')+
+   card('Custo poções',complete?fmt(cost):'—','gold44')+
+   card('Consumíveis',a?.consumablesUsed===undefined?'—':fmt(a.consumablesUsed),'blue44')+
+   card('Poções achadas',a?.potionsFound===undefined?'—':fmt(a.potionsFound),'green44')+
+  '</div>'+
+  '<p class="an44-note an71-foot">Duração '+time(a?.seconds||0)+(a?.offlineSeconds?' · Offline '+time(a.offlineSeconds):'')+(a?.kills?' · '+fmt((a.seconds||0)/Math.max(1,a.kills))+' s/abate':'')+'</p>';
+ const combat=
+  '<div class="an44-grid an71-grid">'+
+   card('DPS',a?.seconds?fmt(analyzerDamage(a)/sec):'—','red44')+
+   card('Dano causado',fmt(analyzerDamage(a)),'blue44')+
+   card('Dano recebido',a?.damageTaken===undefined?'—':fmt(a.damageTaken),'red44')+
+   card('Recebido/s',a?.seconds&&a.damageTaken!==undefined?fmt(a.damageTaken/sec):'—','red44')+
+   card('Perda líquida PV',fmt(a?.received),'red44')+
+   card('Tempo/abate',a?.kills?fmt(a.seconds/a.kills)+' s':'—','xp44')+
+   card('Derrotas',a?.deaths===undefined?'—':fmt(a.deaths),'red44')+
+   card('Procs',fmt(a?.procs),'blue44')+
+  '</div>'+analyzerDamageSources(a)+analyzerEnemies(a);
+ return '<div id="content-analyzer" class="analyzer71">'+
+  '<header class="an44-header an71-head"><div><small>ANALYZER · '+esc(modeLabel)+'</small><h2>'+esc(a?regions[a.z]:'Vespera')+'</h2>'+
+  '<span class="an71-status'+(active?' is-live':'')+'">'+esc(status)+'</span></div>'+
+  '<div class="an44-clock"><strong>'+time(a?.seconds||0)+'</strong><small>Offline '+time(a?.offlineSeconds||0)+'</small></div></header>'+
+  (active?'<div class="an71-toolbar"><button type="button" class="secondary" data-act="resetAnalyzer" '+(c.catchupSeconds?'disabled':'')+'>Nova medição</button></div>':'')+
+  '<nav class="an44-nav an71-nav">'+tabs.map(([k,n])=>'<button class="secondary" data-analyzer66="'+k+'" aria-pressed="'+(analyzerTab66===k)+'">'+n+'</button>').join('')+'</nav>'+
+  (analyzerTab66==='history'?analysisPanel():['loot','rare'].includes(analyzerTab66)?analyzerLoot(a,analyzerTab66==='rare'):analyzerTab66==='combat'?combat:summary)+
+ '</div>';
+}
 
-/* Atualiza o Analyzer ao vivo a cada leitura de estado. Antes, qualquer foco em botão/campo dentro do painel
-   (ex.: aba recém-clicada) suspendia a atualização até trocar de aba ou usar ↻. Agora o foco é preservado e
-   o DOM só é substituído quando o conteúdo muda. */
 function paintAnalyzer66(force=false){
  const win=windows65.get('analyzer');
  if(!win||win.hidden||!data?.character)return;
