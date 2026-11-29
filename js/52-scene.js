@@ -793,9 +793,9 @@ function frame(now){raf=requestAnimationFrame(frame);const realDt=Math.min(64,Ma
  if(now-at<500&&state.activity?.enemy)showCombat(hit,state.cls,now,state.activity.encounter);
 }const c=el.getContext('2d');c.setTransform(d,0,0,d,0,0);const w=W/d,h=H/d,s=state,a=s.activity,z=a?.z||0,key=!a||a.mode==='train'?'city':['boss','dungeon','trial'].includes(a.mode)?'crypt'+z:'zone'+z,full=image('assets/maps/'+key+'.webp'),preview=image('assets/maps/'+key+'-mini.webp'),im=full?.complete&&full.naturalWidth?full:preview;const focus=a?.mode==='gather'?(gatherHero??{x:.5,y:.64}):a?{x:visual.hero,y:visual.heroY??.84}:cityPos;const hunt=a?.mode==='hunt';
 const cityView=!a;
-const fixedScale=clamp(zoom61/(cityView?cityZoom:baseZoom),cityView?.85:1,1.8);
-// Keep scaleY ratio close to the original plaza so feet stay on the cobbles; widen via scale/zoom only.
-let scale=fixedScale*(cityView?.88:1),scaleY=scale*(cityView?.62:.62),panorama=.5;
+// City map must always cover the viewport: scale < 1 + ox clamp left a black letterbox strip.
+const fixedScale=clamp(zoom61/(cityView?cityZoom:baseZoom),1,1.8);
+let scale=Math.max(1,fixedScale),scaleY=scale*.62,panorama=.5;
 let ox=clamp(w*.5-focus.x*w*scale,w*(1-scale),0);
 let backgroundY=clamp(h*(.62-focus.y*scaleY-.33*scale),h*(1-scale),0),oy=backgroundY+h*.33*scale;
 if(hunt){
