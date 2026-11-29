@@ -990,6 +990,26 @@ body.play14 #combatHUD22 .c22-potion{
  background:linear-gradient(180deg,#2a181aee,#0e0c10f2)!important;
  box-shadow:inset 0 1px #c23a3a22,0 1px 2px #0008!important;
 }
+body.playing61 #combatHUD22.is-paused .c22-center,
+body.play14 #combatHUD22.is-paused .c22-center{
+ border-color:color-mix(in srgb,var(--nethar-brass) 55%,#806020)!important;
+ box-shadow:0 0 0 1px #050406,inset 0 0 18px #b08a5228,0 10px 20px #000c!important;
+}
+body.playing61 #combatHUD22.is-paused .c22-skills,
+body.play14 #combatHUD22.is-paused .c22-skills{opacity:.55}
+body.playing61 #combatHUD22 .c22-act.is-paused,
+body.play14 #combatHUD22 .c22-act.is-paused,
+body.playing61 #combatHUD22 .c22-act.c22-pause[aria-pressed=true],
+body.play14 #combatHUD22 .c22-act.c22-pause[aria-pressed=true]{
+ border-color:var(--nethar-brass)!important;color:#f0d9a8!important;
+ background:linear-gradient(180deg,#3a2a18ee,#18140ef2)!important;
+}
+body.playing61.activity-paused .world52-top,
+body.play14.activity-paused .world52-top{color:#e8c878!important}
+body.playing61.activity-paused .world52-top::after,
+body.play14.activity-paused .world52-top::after{
+ content:" · PAUSADO";font:700 11px system-ui,sans-serif;letter-spacing:.08em;color:#e8c878
+}
 body.playing61 #combatHUD22 .c22-potion.c22-hp,
 body.play14 #combatHUD22 .c22-potion.c22-hp{border-color:#8a2a2a!important}
 body.playing61 #combatHUD22 .c22-potion.c22-mp,

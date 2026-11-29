@@ -499,6 +499,7 @@ try{
  await expeditionTalents.locator('.tal47-state').getByText(/1\//).waitFor();
  await expeditionTalents.locator('[data-close65]').click();
  await page.locator('[data-quick61=stop]').click();
+ await page.locator('#game-confirmation[open]').getByRole('button',{name:'Confirmar',exact:true}).click();
  await page.locator('#city61').waitFor({state:'visible'});
  await page.locator('[data-group65="2"]').click();
  await page.locator('[data-tab=merchant]').click();

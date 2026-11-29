@@ -665,3 +665,23 @@ test('pausing preserves the active encounter and excludes paused time from catch
  assert.equal(next.lastOffline,undefined);
  db.close();
 });
+test('rotation can be edited during hunts like talents, but not during gathering',()=>{
+ const db=new DatabaseSync(':memory:');schema(db);
+ const g=game(db,{clock:()=>100000,random:()=>.5});
+ db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('rot','rot','test',0);
+ g.create('rot','Rotacao','war');
+ const original=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('rot').data);
+ db.prepare('UPDATE characters SET data=?,level=5 WHERE account=?').run(JSON.stringify({...original,level:5}),'rot');
+ const skill=g.state('rot').character.talentTree.flatMap(p=>p.nodes).find(n=>n.active)?.id;
+ assert.ok(skill);
+ g.action('rot',{action:'talent',key:skill,points:1});
+ g.action('rot',{action:'start',mode:'hunt',zone:0});
+ const duringHunt=g.action('rot',{action:'rotation',ids:[skill],conditions:{[skill]:'always'}}).character;
+ assert.deepEqual(duringHunt.rotation,[skill]);
+ g.action('rot',{action:'stop'});
+ g.action('rot',{action:'start',mode:'gather',zone:0,prof:'mining'});
+ assert.throws(()=>g.action('rot',{action:'rotation',ids:[skill],conditions:{[skill]:'always'}}),/cidade|coleta|treino/i);
+ g.action('rot',{action:'pauseActivity'});
+ assert.throws(()=>g.action('rot',{action:'rotation',ids:[skill],conditions:{[skill]:'always'}}),/cidade|coleta|treino/i);
+ db.close();
+});
