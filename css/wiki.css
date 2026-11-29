@@ -140,14 +140,15 @@ a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var
 
 .wiki-steps{margin:0 0 1rem;padding:0;list-style:none;counter-reset:wiki-step;display:grid;gap:.45rem}
 .wiki-steps li{
- counter-increment:wiki-step;display:grid;grid-template-columns:1.8rem 1fr;gap:.65rem;align-items:start;
+ counter-increment:wiki-step;display:flex;gap:.65rem;align-items:flex-start;
  padding:.65rem .75rem;border:1px solid #3c383c;background:#120e14;color:#cfc6b8
 }
 .wiki-steps li::before{
- content:counter(wiki-step);display:grid;place-items:center;width:1.8rem;height:1.8rem;
+ content:counter(wiki-step);flex:none;display:grid;place-items:center;width:1.8rem;height:1.8rem;
  border:1px solid var(--wiki-brass);color:var(--wiki-brass);
  font:700 11px/1 system-ui,sans-serif;background:#1a1418
 }
+.wiki-steps li>span{min-width:0;flex:1}
 .wiki-steps b{color:#f0d59c}
 
 .wiki-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.5rem;margin:0 0 1rem}

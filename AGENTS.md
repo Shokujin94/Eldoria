@@ -79,13 +79,15 @@ Não rebalanceie valores, remova conteúdo ou altere fórmulas sem necessidade o
 ## 8. Git e publicação
 
 - Repositório de referência: https://github.com/shokujin94/Eldoria (confirme o remote real).
-- Branch principal esperada: main. Confirme a branch e o fluxo atual antes de trabalhar.
+- Branch de trabalho compartilhada atual: `eldoria-online-0460` (confirme antes de operar).
 - Inspecione git status, git diff, git log e git remote -v antes de integrar mudanças.
 - Use commits descritivos e focados. Preserve histórico e resolva conflitos por intenção funcional, não aceitando automaticamente um lado inteiro.
-- Não faça merge ou push automaticamente sem autorização aplicável. Quando solicitado, valide a integração antes de publicar na main.
-- Não confunda publicar o código no GitHub com atualizar o processo que roda na máquina do proprietário.
-- Ao concluir uma atualização destinada ao online, forneça o bash exato para atualizar e testar o servidor, baseado nos scripts e serviços reais do projeto. Não invente comandos, caminhos ou nomes de serviços.
+- **Ao concluir cada entrega, faça commit, push e publicação sem esperar novo pedido explícito**, salvo risco de perda de dados ou operação destrutiva.
+- Fluxo de publicação compartilhada: árvore limpa na branch correta e `bash scripts/share-update.sh`. Se o túnel estiver inativo, use `beta-update.sh` + `share-start.sh` e relate o bloqueio.
+- Não confunda publicar o código no GitHub com atualizar o processo que roda na máquina do proprietário; execute os dois quando a entrega afetar o jogo online.
+- Ao concluir, informe o commit, o resultado da publicação e o bash usado. Não invente comandos, caminhos ou nomes de serviços.
 - Inclua etapas de backup, migração, reinício e rollback quando pertinentes. Nunca inclua segredos nos comandos compartilhados.
+- Não versionar `install.cmd`, `.env` nem artefatos locais alheios ao jogo.
 
 ## 9. Validação obrigatória
 
