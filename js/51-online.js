@@ -206,7 +206,12 @@ function clearPollingNotice(){
  pollingNotice='';
 }
 const options=(o,sel)=>Object.entries(o).map(([k,v])=>'<option value="'+esc(k)+'" '+(String(sel)===k?'selected':'')+'>'+esc(v)+'</option>').join('');
-$('vocations').innerHTML=options(voc);const classDesc={war:'Corpo a corpo · resistência e ímpeto',ranger:'Distância · precisão e mobilidade',mage:'Magia · controle elemental',cleric:'Devoção · cura e proteção',necro:'Almas · invocações e maldições'};const classCards=$('class61');classCards.innerHTML=Object.entries(voc).map(([k,n])=>'<button type="button" data-cls61="'+k+'" aria-pressed="'+(k==='war')+'"><img src="'+esc(window.eldoria52Art.hero[k][0])+'" alt=""><b>'+n+'</b><small>'+classDesc[k]+'</small></button>').join('');classCards.onclick=e=>{const b=e.target.closest('[data-cls61]');if(!b)return;$('vocations').value=b.dataset.cls61;for(const x of classCards.querySelectorAll('button'))x.setAttribute('aria-pressed',String(x===b));};const invitation=$('inviteField');if(window.ELDORIA_CONFIG.registrationMode==='invite'){invitation.hidden=false;invitation.querySelector('input').disabled=false;}
+$('vocations').innerHTML=options(voc);const classDesc={war:'Corpo a corpo · resistência e ímpeto',ranger:'Distância · precisão e mobilidade',mage:'Magia · controle elemental',cleric:'Devoção · cura e proteção',necro:'Almas · invocações e maldições'};const vocFemale={war:'Guerreira',ranger:'Arqueira',mage:'Maga',cleric:'Clériga',necro:'Necromante'};const heroPortrait=(cls,gender)=>esc((window.eldoria52Art.heroFrames?.(cls,gender)||window.eldoria52Art.hero[cls])[0]);let createGender71='m';const classCards=$('class61');
+function renderClassCards71(){const names=createGender71==='f'?vocFemale:voc;classCards.innerHTML=Object.entries(voc).map(([k])=>'<button type="button" data-cls61="'+k+'" aria-pressed="'+(($('vocations').value||'war')===k)+'"><img src="'+heroPortrait(k,createGender71)+'" alt=""><b>'+esc(names[k])+'</b><small>'+classDesc[k]+'</small></button>').join('');}
+renderClassCards71();
+classCards.onclick=e=>{const b=e.target.closest('[data-cls61]');if(!b)return;$('vocations').value=b.dataset.cls61;for(const x of classCards.querySelectorAll('button'))x.setAttribute('aria-pressed',String(x===b));};
+const genderRow=$('gender71');if(genderRow)genderRow.onclick=e=>{const b=e.target.closest('[data-gender71]');if(!b)return;createGender71=b.dataset.gender71==='f'?'f':'m';const input=$('character')?.elements?.gender;if(input)input.value=createGender71;for(const x of genderRow.querySelectorAll('[data-gender71]')){x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));}renderClassCards71();};
+const invitation=$('inviteField');if(window.ELDORIA_CONFIG.registrationMode==='invite'){invitation.hidden=false;invitation.querySelector('input').disabled=false;}
 function showOfflineReturn(c){
  const el=$('offlineReturn'),summary=c.lastOffline;
  if(c.activity?.offlineUntil){el.hidden=true;return;}
@@ -396,7 +401,7 @@ function gear66(c){
      '<div class="gear-mid"><div class="gear-portrait">'+
       '<div class="gear-id"><strong>'+esc(c.name)+'</strong><small>Nv. '+c.level+(c.activeTitle?.name?' · '+esc(c.activeTitle.name):'')+'</small></div>'+
       '<div class="gear-halo" aria-hidden="true"></div>'+
-      '<img class="paper61-hero" src="'+esc(window.eldoria52Art.hero[c.cls][0])+'" alt="">'+
+      '<img class="paper61-hero" src="'+heroPortrait(c.cls,c.gender)+'" alt="">'+
      '</div>'+slot('feet')+'</div>'+
      '<div class="gear-col">'+['accessory','offhand','hands','ring'].map(slot).join('')+'</div>'+
     '</div>'+
@@ -2068,7 +2073,7 @@ function sheet65(c){
  const free=c.freeAttrs||0;
  const title=c.activeTitle?.name||'Sem título';
  const portrait='<div class="identity13 sheet65"><span class="sheet-atmosphere" aria-hidden="true"></span>'+
-  '<div class="sheet-portrait"><img src="'+esc(window.eldoria52Art.hero[c.cls][0])+'" alt=""><span class="sheet-level-badge">Nv. '+c.level+'</span></div>'+
+  '<div class="sheet-portrait"><img src="'+heroPortrait(c.cls,c.gender)+'" alt=""><span class="sheet-level-badge">Nv. '+c.level+'</span></div>'+
   '<div class="sheet-identity">'+
   '<div class="sheet-identity-top"><small class="sheet-vocation">'+vocationCrest(c.cls,accent)+esc(voc[c.cls])+'</small>'+
   '<span class="sheet-power-inline" title="Poder de combate · índice de ameaça"><small>Poder</small><b>'+nf(c.power)+'</b></span></div>'+
@@ -2138,13 +2143,20 @@ function potionRecharge(c,kind){
 }
 function potionAutomation(c,kind,options){
  const threshold=c.autoPotion[kind],label=kind==='hp'?'Vida':'Mana',key=c.autoPotion[kind+'Key']||kind+'1';
- return '<details class="potion-settings"><summary><b>'+label+'</b><span class="potion-auto">'+(threshold?'Ativa · '+threshold+'%':'Desativada')+'</span></summary>'+potionRecharge(c,kind)+
-  '<form id="auto-'+kind+'" class="service-card"><input type="hidden" name="key" value="'+kind+'">'+
-  '<label class="potion-switch"><input type="checkbox" name="enabled" '+(threshold?'checked':'')+'> Ativar recuperação automática</label>'+
-  '<label>Usar abaixo de (%)<input name="threshold" type="number" min="1" max="95" value="'+(threshold||50)+'" required></label>'+
-  '<label>Poção<select name="potion">'+options.filter(([,p])=>p.kind===kind).map(([id,p])=>'<option value="'+id+'" '+(key===id?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></label>'+
-  '<label class="potion-switch"><input type="checkbox" name="fallback" '+(c.autoPotion[kind+'Fallback']?'checked':'')+'> Usar outro grau se faltar estoque</label>'+
-  '<button class="secondary">Salvar</button></form></details>';
+ const tone=kind==='hp'?'hp':'mp';
+ const ico=kind==='hp'?potionIcon(key,{kind:'hp'}):potionIcon(key,{kind:'mp'});
+ return '<article class="cons79-auto tone-'+tone+'">'+
+  '<header class="cons79-auto-head"><span class="cons79-auto-ico" aria-hidden="true">'+ico+'</span>'+
+  '<div><b>Automação · '+label+'</b><small class="cons79-auto-state'+(threshold?' is-on':'')+'">'+(threshold?'Ativa · '+threshold+'%':'Desativada')+'</small></div>'+
+  potionRecharge(c,kind)+'</header>'+
+  '<form id="auto-'+kind+'" class="cons79-auto-form"><input type="hidden" name="key" value="'+kind+'">'+
+  '<label class="cons79-switch"><input type="checkbox" name="enabled" '+(threshold?'checked':'')+'><span>Ativar recuperação automática</span></label>'+
+  '<div class="cons79-auto-fields">'+
+   '<label class="cons79-field"><span>Usar abaixo de</span><input name="threshold" type="number" min="1" max="95" value="'+(threshold||50)+'" required><small>%</small></label>'+
+   '<label class="cons79-field"><span>Poção preferida</span><select name="potion">'+options.filter(([,p])=>p.kind===kind).map(([id,p])=>'<option value="'+id+'" '+(key===id?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></label>'+
+  '</div>'+
+  '<label class="cons79-switch"><input type="checkbox" name="fallback" '+(c.autoPotion[kind+'Fallback']?'checked':'')+'><span>Usar outro grau se faltar estoque</span></label>'+
+  '<button type="submit" class="cons79-auto-save">Salvar automação</button></form></article>';
 }
 function updatePotionRecharge(c){
  const panel=windows65.get('cons');
@@ -2158,7 +2170,60 @@ function updatePotionRecharge(c){
   badge.querySelector('small').textContent=seconds+' s';
  }
 }
-function cons65(){const c=data.character,desc=(k,p)=>p.kind==='attr'?'+3 '+attrNames67[p.attribute]+' · '+p.cd+' s':p.kind==='loot'?'+15% relativo na chance de equipamento em caçada · '+p.cd+' s':'Recupera '+Math.round(p.fraction*100)+'% · '+p.cd+' s de recarga',opts=Object.entries(c.potionsCatalog);return '<div class="section-banner11 px-banner"><div><h3>Bolsa de consumíveis</h3><p>Frascos empilháveis. Recargas e duração avançam no servidor, inclusive offline.</p></div></div><div class="cons-settings11">'+['hp','mp'].map(k=>potionAutomation(c,k,opts)).join('')+'</div><div class="cons-grid11">'+opts.map(([k,p])=>{const cd=p.kind==='hp'||p.kind==='mp'?c.potionCD[p.kind]||0:c.elixirs[k]||0;return '<article class="service-card cons-item11"><div class="cons-ico11" tabindex="0" data-potion-tip="'+esc(k)+'" aria-label="'+esc(p.name)+'">'+potionIcon(k,p)+'</div><div><b>'+esc(p.name)+'</b><small>'+esc(desc(k,p))+'</small><p>Estoque: '+nf(c.potions[k]||0)+(cd?' · '+cd+' s':'')+'</p><div class="row"><button data-act="usePotion" data-id="'+k+'" '+(!c.potions[k]||cd?'disabled':'')+'>Usar</button><form class="potion-buy-batch" data-buy-potion="'+esc(k)+'" data-unit-price="'+p.price+'"><label>Quantidade<input name="count" type="number" min="1" max="99" value="1" required></label><button type="submit" '+(c.activity||c.gold<p.price?'disabled':'')+'>Comprar · <span data-potion-total>'+nf(p.price)+'</span> ◈</button><small>'+nf(p.price)+' ◈ por unidade</small></form></div></div></article>';}).join('')+'</div>';}
+function cons65(){
+ const c=data.character;
+ const desc=(k,p)=>p.kind==='attr'?'+3 '+attrNames67[p.attribute]+' · '+p.cd+' s':p.kind==='loot'?'+15% relativo na chance de equipamento em caçada · '+p.cd+' s':'Recupera '+Math.round(p.fraction*100)+'% · '+p.cd+' s de recarga';
+ const toneOf=p=>p.kind==='hp'?'hp':p.kind==='mp'?'mp':p.kind==='loot'?'loot':'attr';
+ const kindLabel=p=>p.kind==='hp'?'Vida':p.kind==='mp'?'Mana':p.kind==='loot'?'Fortuna':'Elixir';
+ const opts=Object.entries(c.potionsCatalog);
+ const potions=opts.filter(([,p])=>p.kind==='hp'||p.kind==='mp');
+ const elixirs=opts.filter(([,p])=>p.kind!=='hp'&&p.kind!=='mp');
+ const stockTotal=opts.reduce((n,[k])=>n+(c.potions[k]||0),0);
+ const card=([k,p])=>{
+  const stock=c.potions[k]||0;
+  const cd=p.kind==='hp'||p.kind==='mp'?c.potionCD[p.kind]||0:c.elixirs[k]||0;
+  const tone=toneOf(p);
+  const canUse=stock>0&&!cd;
+  const canBuy=!c.activity&&c.gold>=p.price;
+  return '<article class="cons79-card tone-'+tone+(stock?' is-stocked':' is-empty')+(cd?' is-cd':'')+'">'+
+   '<header class="cons79-card-head">'+
+    '<button type="button" class="cons79-glyph" tabindex="0" data-potion-tip="'+esc(k)+'" aria-label="'+esc(p.name)+'">'+potionIcon(k,p)+'</button>'+
+    '<div class="cons79-card-copy"><span class="cons79-kind">'+kindLabel(p)+'</span><b>'+esc(p.name)+'</b><small>'+esc(desc(k,p))+'</small></div>'+
+    '<div class="cons79-stock" title="Estoque"><strong class="px-mono">'+nf(stock)+'</strong><small>estoque</small></div>'+
+   '</header>'+
+   (cd?'<div class="cons79-cd" role="status"><span class="cons79-cd-dot" aria-hidden="true"></span>Recarga · '+nf(cd)+' s</div>':'')+
+   '<div class="cons79-actions">'+
+    '<button type="button" class="cons79-use" data-act="usePotion" data-id="'+esc(k)+'" '+(canUse?'':'disabled')+'>'+
+     '<span class="cons79-use-ico" aria-hidden="true">✚</span><span>Usar</span></button>'+
+    '<form class="cons79-buy potion-buy-batch" data-buy-potion="'+esc(k)+'" data-unit-price="'+p.price+'">'+
+     '<label class="cons79-field cons79-qty"><span>Qtd.</span><input name="count" type="number" min="1" max="99" value="1" required></label>'+
+     '<button type="submit" class="cons79-buy-btn" '+(canBuy?'':'disabled')+'>Comprar · <span data-potion-total>'+nf(p.price)+'</span> ◈</button>'+
+     '<small class="cons79-unit">'+nf(p.price)+' ◈ / un.</small>'+
+    '</form>'+
+   '</div></article>';
+ };
+ const section=(title,hint,ico,list)=>'<section class="forge75-block cons79-section">'+
+  '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">'+ico+'</span><div><b>'+title+'</b><small>'+hint+'</small></div></header>'+
+  '<div class="cons79-grid">'+list.map(card).join('')+'</div></section>';
+ const body='<div class="cons79">'+
+  '<section class="forge75-block cons79-hero">'+
+   '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">⚗</span><div><b>Bolsa de consumíveis</b><small>Frascos empilháveis · recarga no servidor</small></div></header>'+
+   '<p class="cons79-lead">Poções restauram vida e mana. Elixires concedem bônus temporários. Compras só na cidade; uso funciona em combate quando houver estoque e sem recarga.</p>'+
+   '<div class="cons79-summary">'+
+    '<div class="cons79-stat"><b class="px-mono">'+nf(stockTotal)+'</b><small>Frascos</small></div>'+
+    '<div class="cons79-stat tone-hp"><b>'+(c.autoPotion.hp?'Ativa':'Off')+'</b><small>Auto vida'+(c.autoPotion.hp?' · '+c.autoPotion.hp+'%':'')+'</small></div>'+
+    '<div class="cons79-stat tone-mp"><b>'+(c.autoPotion.mp?'Ativa':'Off')+'</b><small>Auto mana'+(c.autoPotion.mp?' · '+c.autoPotion.mp+'%':'')+'</small></div>'+
+   '</div></section>'+
+  '<div class="cons79-autos">'+['hp','mp'].map(k=>potionAutomation(c,k,opts)).join('')+'</div>'+
+  section('Poções','Vida e mana · graus menor ao superior','❤',potions)+
+  section('Elixirs','Atributos e fortuna de combate','✦',elixirs)+
+ '</div>';
+ return hallShell75({
+  id:'cons',
+  meta:'<span class="px-chip px-mono" title="Frascos na bolsa">'+nf(stockTotal)+' frascos</span>'+hallMetaGold75(c),
+  body
+ });
+}
 
 function formatPassive71(p){
  if(!p||typeof p==='string')return esc(p||'');
@@ -2267,7 +2332,7 @@ else if(id==='city')panel.innerHTML=wrapStageHall75('city',city65());
 else if(['hunt','boss','train'].includes(id))panel.innerHTML=wrapStageHall75(id,activity65(id),{meta:hallMetaGold75(data.character)});
 else if(id==='sub')panel.innerHTML=wrapStageHall75('sub',sub65(),{meta:hallMetaGold75(data.character)});
 else if(id==='achieve')panel.innerHTML=wrapStageHall75('achieve',achieve67());
-else if(id==='cons')panel.innerHTML=wrapStageHall75('cons',cons65(),{meta:hallMetaGold75(data.character)});
+else if(id==='cons')panel.innerHTML=cons65();
 else if(id==='rotation'){panel.innerHTML=rotation();bindRotation78(panel);}
 else if(id==='merchant'){
  if(open&&!merchantId&&!data.character.activity){
