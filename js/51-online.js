@@ -1129,10 +1129,25 @@ async function cyclePotionGrade(kind){
  await setPotionGrade(kind,grades[(Math.max(0,grades.indexOf(current))+1)%grades.length]);
 }
 $('journey61').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.quick66==='city'){run(async()=>{if(!await confirmReturnToCity(data.character))return;data=await request('/action','POST',{action:'stop'});display();close65('play');});return;}if(b.dataset.mode61){journeyMode61=b.dataset.mode61;journeyZone61=0;}else if(b.dataset.zone61!==undefined)journeyZone61=Number(b.dataset.zone61);else if(b.dataset.prof61)journeyProf61=b.dataset.prof61;else if(b.id==='start61'){run(async()=>{data=await request('/action','POST',{action:'start',mode:journeyMode61,zone:journeyMode61==='train'?0:journeyZone61,prof:journeyProf61});display();close65('play');status(data.character.lastEvent);});return;}journey61(data.character);};
+let lastPotionCue=0;
+function flashOrb(kind){
+ const orb=document.querySelector('#combatHUD22 .c22-orb.'+(kind==='mp'?'mp':'hp'));
+ if(!orb)return;
+ orb.classList.remove('is-flash');
+ void orb.offsetWidth;
+ orb.classList.add('is-flash');
+}
+function signalPotion(kind){
+ const now=performance.now();
+ if(now-lastPotionCue<450)return;
+ lastPotionCue=now;
+ window.eldoria52Scene?.cue?.('potion');
+ flashOrb(kind);
+}
 $('quick61').onclick=e=>{
  const grade=e.target.closest('[data-potion-set]');
- if(grade){e.preventDefault();run(()=>setPotionGrade(grade.dataset.potionKind,grade.dataset.potionSet));return;}
- const b=e.target.closest('[data-quick61]');if(!b||b.disabled)return;run(async()=>{const k=b.dataset.quick61;if(k==='stop'){if(!await confirmReturnToCity(data.character))return;await runActivityAction('stop');return;}if(['pauseActivity','resumeActivity'].includes(k)){await runActivityAction(k);return;}data=await request('/action','POST',{action:'usePotion',key:k});display();if(windows65.has('play')&&!windows65.get('play').hidden)await renderPanel('play',false);status(data.character.lastEvent);});
+ if(grade){e.preventDefault();window.eldoria52Scene?.cue?.('ui');run(()=>setPotionGrade(grade.dataset.potionKind,grade.dataset.potionSet));return;}
+ const b=e.target.closest('[data-quick61]');if(!b||b.disabled)return;run(async()=>{const k=b.dataset.quick61;if(k==='stop'){if(!await confirmReturnToCity(data.character))return;await runActivityAction('stop');return;}if(['pauseActivity','resumeActivity'].includes(k)){await runActivityAction(k);return;}const kind=k.startsWith('mp')?'mp':'hp';data=await request('/action','POST',{action:'usePotion',key:k});display();signalPotion(kind);if(windows65.has('play')&&!windows65.get('play').hidden)await renderPanel('play',false);status(data.character.lastEvent);});
 };
 $('quick61').oncontextmenu=e=>{const b=e.target.closest('[data-potion-kind]');if(!b||e.target.closest('[data-potion-set]'))return;e.preventDefault();run(()=>cyclePotionGrade(b.dataset.potionKind));};
 $('skill52').onclick=e=>{if(!e.target.closest('.c22-slot,[data-hud-skill]'))return;run(async()=>{data=await request('/state');display();await renderPanel('rotation');});};
@@ -1278,7 +1293,7 @@ setInterval(()=>{
  const now=performance.now();
  if(now-lastStateRequest<(activeCombat?950:1450))return;
  lastStateRequest=now;
- polling=(async()=>{const old=data.character,snap=await request('/state?compact=1');if(!snap.character){data=snap;}else if(old.level!==snap.character.level||old.subclass!==snap.character.subclass||!!old.activity!==!!snap.character.activity){data=await request('/state');}else data={...data,character:{...old,...snap.character}};clearPollingNotice();display();const c=data?.character;if(c)updatePotionRecharge(c);const gather=$('gatheringStatus');if(c&&gather&&!windows65.get('prof')?.hidden){
+ polling=(async()=>{const old=data.character,snap=await request('/state?compact=1');if(!snap.character){data=snap;}else if(old.level!==snap.character.level||old.subclass!==snap.character.subclass||!!old.activity!==!!snap.character.activity){data=await request('/state');}else data={...data,character:{...old,...snap.character}};clearPollingNotice();display();const c=data?.character;if(c){updatePotionRecharge(c);for(const kind of['hp','mp']){if((c.potionCD?.[kind]||0)>(old.potionCD?.[kind]||0))signalPotion(kind);}}const gather=$('gatheringStatus');if(c&&gather&&!windows65.get('prof')?.hidden){
  const progress=gather.querySelector('progress');
  const kind=c.activity?.prof;
  if(kind&&c.prof[kind].total!==old.prof[kind].total)$('professionMastery').innerHTML=professionMastery(c);

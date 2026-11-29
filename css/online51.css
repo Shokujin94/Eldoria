@@ -960,6 +960,7 @@ body.play14 #combatHUD22 .c22-slot{
 }
 body.playing61 #combatHUD22 .c22-slot:not(.dim):not(:disabled):not(:has(.c22-cd)),
 body.play14 #combatHUD22 .c22-slot:not(.dim):not(:disabled):not(:has(.c22-cd)){
+ animation:nethar-slot-ready 3.6s ease-in-out infinite!important;
  border-color:color-mix(in srgb,var(--nethar-crimson) 40%,var(--nethar-brass))!important;
  box-shadow:inset 0 0 0 1px #050406,0 0 8px #8a1e2640!important;
 }
@@ -1076,6 +1077,26 @@ body.play14 #combatHUD22 .c22-orb{
  flex:none;width:var(--orb)!important;height:var(--orb)!important;padding:3px!important;border-radius:50%;
  background:conic-gradient(from 20deg,#1a1214,#6a6258 18%,#2a2224 40%,#b08a52 52%,#2a2224 68%,#5a3030 86%,#1a1214)!important;
  box-shadow:0 0 0 1px #050406,0 0 0 2px #3a2a2a88,0 4px 12px #000c,inset 0 1px #e6dcc828!important;
+}
+body.playing61 #combatHUD22 .c22-orb.is-flash,
+body.play14 #combatHUD22 .c22-orb.is-flash{animation:nethar-orb-flash .55s ease-out}
+body.playing61 #combatHUD22 .c22-orb.hp.is-flash,
+body.play14 #combatHUD22 .c22-orb.hp.is-flash{box-shadow:0 0 0 1px #050406,0 0 0 3px #c0505088,0 0 18px #c23a3a66,0 4px 12px #000c!important}
+body.playing61 #combatHUD22 .c22-orb.mp.is-flash,
+body.play14 #combatHUD22 .c22-orb.mp.is-flash{box-shadow:0 0 0 1px #050406,0 0 0 3px #5070a088,0 0 18px #4a70c066,0 4px 12px #000c!important}
+@keyframes nethar-orb-flash{
+ 0%{transform:scale(1.08)}
+ 100%{transform:scale(1)}
+}
+@keyframes nethar-slot-ready{
+ 0%,100%{box-shadow:inset 0 0 0 1px #050406,0 0 6px #8a1e2630}
+ 50%{box-shadow:inset 0 0 0 1px #050406,0 0 12px #b08a5248}
+}
+@media(prefers-reduced-motion:reduce){
+ body.playing61 #combatHUD22 .c22-orb.is-flash,
+ body.play14 #combatHUD22 .c22-orb.is-flash,
+ body.playing61 #combatHUD22 .c22-slot:not(.dim):not(:disabled):not(:has(.c22-cd)),
+ body.play14 #combatHUD22 .c22-slot:not(.dim):not(:disabled):not(:has(.c22-cd)){animation:none!important}
 }
 body.playing61 #combatHUD22 .c22-orb:before,
 body.play14 #combatHUD22 .c22-orb:before,
