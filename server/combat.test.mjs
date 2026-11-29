@@ -21,7 +21,7 @@ test('potion grades keep heal, cooldown and shop price ladders with craft saving
 
 test('movement approaches target without overlap; slowed enemy and servant',()=>{const s=c.normalize({level:2,servant:10}),a={positions:{hero:.25,enemy:.75,servant:.34},effects:{slow:{left:3}}};const st={move:0};c.move('necro',s,st,a,false);assert(a.positions.hero>.25);assert(a.positions.enemy<.75);assert(a.positions.servant>.34);for(let i=0;i<20;i++)c.move('necro',s,st,a,false);assert(a.positions.enemy-a.positions.hero>=.1199);assert(a.positions.enemy-a.positions.servant<=.16);});
 
-test('affixes, elemental combo and boss warnings follow server rules',()=>{const a={mode:'dungeon',difficulty:4,wave:1,z:0,enemy:{hp:100,atk:20,xp:10,gold:10}};c.encounterTraits(a,()=>.5);assert.equal(a.affixes.length,3);assert.equal(new Set(a.affixes).size,3);a.effects={poison:{left:4}};assert.equal(c.combo(a,'fire',100),25);assert.equal(a.lastComboElement,'fire');assert.equal(a.effects.poison,undefined);assert.equal(c.enemyResistance({mode:'hunt',z:0,affixes:['armor','ghost']},'physical',false),.60);const b={mode:'boss',z:0,enemy:{hp:100,atk:20},enemyHp:30,bossClock:6};const s=c.normalize({hp:25,defensive:true});const st={hp:100,reduction:0};c.bossMechanic(s,st,b,()=>.5);assert.equal(b.phase,2);assert.equal(b.warning,'Raízes');c.bossMechanic(s,st,b,()=>.5);assert.equal(s.hp,25);assert.equal(b.lastMechanic,'Recuo defensivo');assert.equal(b.mechanicEvent.kind,'retreat');s.defensive=false;b.warning='Raízes';c.bossMechanic(s,st,b,()=>.5);assert(s.hp<25);assert(b.heroEffects.slow);assert.equal(b.mechanicEvent.kind,'impact');assert.equal(b.mechanicEvent.element,'poison');});
+test('affixes, elemental combo and boss warnings follow server rules',()=>{const a={mode:'dungeon',difficulty:4,wave:1,z:0,enemy:{hp:100,atk:20,xp:10,gold:10}};c.encounterTraits(a,()=>.5);assert.equal(a.affixes.length,3);assert.equal(new Set(a.affixes).size,3);a.effects={poison:{left:4}};assert.equal(c.combo(a,'fire',100),30);assert.equal(a.lastComboElement,'fire');assert.equal(a.effects.poison,undefined);assert.equal(c.enemyResistance({mode:'hunt',z:0,affixes:['armor','ghost']},'physical',false),.60);const b={mode:'boss',z:0,enemy:{hp:100,atk:20},enemyHp:30,bossClock:6};const s=c.normalize({hp:25,defensive:true});const st={hp:100,reduction:0};c.bossMechanic(s,st,b,()=>.5);assert.equal(b.phase,2);assert.equal(b.warning,'Raízes');c.bossMechanic(s,st,b,()=>.5);assert.equal(s.hp,25);assert.equal(b.lastMechanic,'Recuo defensivo');assert.equal(b.mechanicEvent.kind,'retreat');s.defensive=false;b.warning='Raízes';c.bossMechanic(s,st,b,()=>.5);assert(s.hp<25);assert(b.heroEffects.slow);assert.equal(b.mechanicEvent.kind,'impact');assert.equal(b.mechanicEvent.element,'poison');});
 test('rarer affixes scale rewards and difficulty within a cap',()=>{
  assert.equal(c.affixStrength([]),0);
  assert.ok(c.affixStrength(['profane'])>c.affixStrength(['armor']));
@@ -198,7 +198,7 @@ test('shock and exposure affect damage in both directions and defense caps at 63
  const s=c.normalize({level:16,hp:100,mana:100,rotation:[]});
  const st={hp:100,mana:100,damage:100,crit:0,haste:0,dodge:0,reduction:0,def:0};
  const a={z:0,turn:2,enemy:{hp:1000,atk:100},enemyHp:1000,effects:{expose:{left:2}},heroEffects:{shock:{left:2}}};
- assert.equal(c.turn('war',s,st,a,()=>.5,false),96);
+ assert.equal(c.turn('war',s,st,a,()=>.5,false),100);
  a.effects={shock:{left:2}};
  a.heroEffects={expose:{left:2}};
  c.enemyStrike('war',s,st,a,()=>.5,false);
@@ -351,9 +351,9 @@ test('elemental combo damage is credited separately without inflating overkill',
  assert.equal(s.analyzer.damageSources[a.lastCombo],1);
 });
 
-test('extra attacks add 65 percent of basic damage within the same boss cap',()=>{
+test('extra attacks add 70 percent of basic damage within the same boss cap',()=>{
  const st={hp:100,mana:100,damage:20,crit:0,critMult:1.6,haste:1,special:1.5,heal:0};
- for(const [boss,expected] of [[false,33],[true,29]]){
+ for(const [boss,expected] of [[false,34],[true,29]]){
   const s=c.normalize({level:20,hp:100,mana:100});
   const a={z:0,index:0,enemy:{hp:100,atk:4},enemyHp:100,effects:{}};
   c.turn('war',s,st,a,()=>.5,boss);

@@ -19,20 +19,22 @@ const names=[['Mucor, a Gosma Errante','Lobo de Uivacinza','Tecedeira do Espinha
 
 const bossNames=['Aldren, o Coração das Raízes','Odran, Rei do Juramento Partido','Karvash, Dragão da Cinza Eterna','Morghessa, Mãe dos Afogados','Nhal, o Arauto sem Primavera','Vortem, Cardeal de Marfim','Veyr, Marechal do Elmo Vazio','Azrak, Titã das Forjas Mortas','Elyr, Prelado do Sol Negro','Nethar, Senhor da Última Noite'];
 export function xpNeed(level){
- const excess=Math.max(0,level-100);
- const base=Math.round(48+18*level+9.2*level**2+11.5*level**1.52+excess**2*14);
- return Math.round(base*(1.42+Math.min(level,100)*.0095+Math.log2(1+excess)*.08));
+ const l=Math.max(1,level|0),excess=Math.max(0,l-100);
+ // Early ladder is short and punchy; mid/late stretch without flattening rewards.
+ const pace=l<=8?.48+l*.028:l<=18?.72+l*.012:l<=40?.92+l*.002:1;
+ const base=Math.round(34+12*l+6.8*l*l+8.6*l**1.5+excess**2*14);
+ return Math.max(40,Math.round(base*(1.22+Math.min(l,100)*.0085+Math.log2(1+excess)*.08)*pace));
 }
 export const rareEvents=Object.freeze([
  'Mercador itinerante','Baú amaldiçoado','Mini-boss errante','Portal secreto','Altar antigo','Criatura rara'
 ]);
-export const skillXpNeed=level=>Math.round((12+level*3)*1.2);
-export const earlyCombatScale=level=>.72+.28*Math.min(1,Math.max(0,(level-1)/21));
+export const skillXpNeed=level=>Math.round((10+level*2.6)*1.15);
+export const earlyCombatScale=level=>.78+.22*Math.min(1,Math.max(0,(level-1)/18));
 export const encounterScale=(zone,index,boss)=>earlyCombatScale(1+10*zone+2*(boss?1:index));
-export const dropRates=[.055,.07,.085,.105,.13];
-export const monsterOdds=[[86,12,1.85,.14,.01],[82,15,2.7,.28,.02],[77,18,4.4,.55,.05],[71,22,6.2,.72,.08],[66,25,7.8,1.08,.12]];
-export const materialOdds=[[65,27,7,.9,.1],[55,30,12,2.7,.3],[47,32,16,4.5,.5],[38,34,20,7,1],[28,35,25,10,2]];
-export const dungeonOdds=[38,38,20,3.8,.2],bossOdds=[48,34,15,2.85,.15];
+export const dropRates=[.065,.082,.095,.115,.14];
+export const monsterOdds=[[82,14,3.2,.7,.1],[78,16,4.2,1.5,.3],[72,18,6.2,3,.8],[66,22,7.5,3.5,1],[60,24,9,5.5,1.5]];
+export const materialOdds=[[60,28,9,2.5,.5],[52,30,13,4,1],[44,32,16,6,2],[36,34,18,8.5,3.5],[28,34,22,11,5]];
+export const dungeonOdds=[34,36,22,6.5,1.5],bossOdds=[42,34,16,6,2];
 export const difficultyNames=Object.freeze(['Normal','Heroica','Pesadelo','Abissal','Profana']);
 export function rollOdds(odds,rng){let n=rng()*100;for(let i=0;i<odds.length;i++){n-=odds[i];if(n<0)return i;}return odds.length-1;}
 /** Multipliers and budgets for dungeon / Torre Infinita, including level-band awareness. */
@@ -67,7 +69,21 @@ export function towerMilestone(floor){
 export function dungeonDifficultyGate(zone,difficulty=0){
  return 1+10*(zone|0)+4+2*clamp41(difficulty|0,0,4);
 }
-function baseEnemy(z,i){const l=1+10*z;return {name:names[z][i],hp:Math.round((23+4.85*(l-1)+.58*(l-1)**1.15)*[1,1.22,1.48,1.76,2.08][i]*(1+z*.02)),atk:Math.round((9.2+1.58*(l-1)+.018*(l-1)**1.36)*[1,1.12,1.26,1.44,1.62][i]),xp:Math.round((11+3.4*(l-1)+.17*(l-1)**1.48)*[1,1.16,1.35,1.56,1.83][i]),gold:Math.round((5+.5*(l-1))*[1,1.15,1.3,1.5,1.75][i])};}
+function baseEnemy(z,i){
+ const l=1+10*z;
+ // Zone 0 is intentionally soft; later regions keep pressure without becoming sponge fights.
+ const hpCurve=z===0?18+3.6*(l-1):23+4.85*(l-1)+.58*(l-1)**1.15;
+ const atkCurve=z===0?7.4+1.2*(l-1):9.2+1.58*(l-1)+.018*(l-1)**1.36;
+ const xpCurve=z===0?14+4.2*(l-1):11+3.4*(l-1)+.17*(l-1)**1.48;
+ const goldCurve=z===0?7+.65*(l-1):5+.5*(l-1);
+ return {
+  name:names[z][i],
+  hp:Math.round(hpCurve*[1,1.18,1.40,1.66,1.95][i]*(1+z*.02)),
+  atk:Math.round(atkCurve*[1,1.10,1.22,1.38,1.55][i]),
+  xp:Math.round(xpCurve*[1,1.18,1.38,1.62,1.92][i]),
+  gold:Math.round(goldCurve*[1,1.18,1.35,1.55,1.82][i])
+ };
+}
 export function enemy(z,i,mode='hunt',wave=1,level=1,{difficulty=0,floor=1,affixes=0,tower=false}={}){
  const boss=mode==='boss'||mode==='dungeon'&&wave===4,a=baseEnemy(z,boss?1:i);
  if(boss){
@@ -94,8 +110,9 @@ export function enemy(z,i,mode='hunt',wave=1,level=1,{difficulty=0,floor=1,affix
  a.xp=Math.max(1,Math.round(a.xp*Math.max(.12,1/(1+over*.085))));
  a.gold=Math.max(1,Math.round(a.gold*Math.max(.35,1/(1+over*.035))));
  if(boss){a.hp=Math.round(a.hp*1.05);a.xp=Math.round(a.xp*1.13);a.gold=Math.round(a.gold*1.10);}
- const goldScale=(z===0?.85:.64-z*.019)/(1+.012*over);
- a.gold=Math.max(1,Math.round(a.gold*goldScale*(1+.045*d)));
+ const goldScale=(z===0?1.05:.72-z*.016)/(1+.010*over);
+ a.gold=Math.max(1,Math.round(a.gold*goldScale*(1+.05*d)));
+ a.xp=Math.max(1,Math.round(a.xp*(z===0?1.18:1)*(1+.02*d)));
  const scale=encounterScale(z,i,boss);
  a.hp=Math.max(1,Math.round(a.hp*scale));
  a.atk=Math.max(1,Math.round(a.atk*scale));

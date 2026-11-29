@@ -38,6 +38,16 @@ function readRememberedLogin(){try{const raw=JSON.parse(localStorage.getItem(REM
 function writeRememberedLogin(username){try{localStorage.setItem(REMEMBER_KEY,JSON.stringify({u:String(username)}));}catch{}}
 function clearRememberedLogin(){try{localStorage.removeItem(REMEMBER_KEY);}catch{}}
 function applyRememberedLogin(){const form=$('auth');if(!form)return;const saved=readRememberedLogin(),box=form.querySelector('[name=remember]');if(!saved){if(box)box.checked=false;return;}form.username.value=saved.u;form.password.value='';if(box)box.checked=true;}
+document.addEventListener('click',e=>{
+ const btn=e.target.closest?.('[data-pass-toggle]');if(!btn)return;
+ e.preventDefault();
+ const wrap=btn.closest('.gate71-pass'),input=wrap?.querySelector('input');if(!input)return;
+ const show=input.type==='password';
+ input.type=show?'text':'password';
+ btn.setAttribute('aria-pressed',show?'true':'false');
+ btn.setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');
+ btn.title=show?'Ocultar senha':'Mostrar senha';
+});
 try{for(const k of Object.keys(localStorage))if(/^eldoria-(idle-v\d+|autosave-v\d+)(?:-.*)?$/.test(k))localStorage.removeItem(k);}catch{}
 token=readStoredToken();
 
@@ -1483,9 +1493,32 @@ function characterBody61(){const c=data.character,free=c.freeAttrs||0;
  }).join('')+
  '<button data-act="resetAttrs" '+(c.activity?'disabled':'')+'>Redistribuir · '+nf(100+25*(c.level-1))+' ◈</button></section>'+
  '<section><h3>Equipamentos equipados</h3><p class="muted">Conjuntos ativos: '+c.stats.sets.counts.map((n,i)=>n>=2?'T'+(i+1)+' ('+n+'/5)':'').filter(Boolean).join(' · ')+'</p>' +data.items.filter(i=>i.equipped).map(i=>'<article class="item"><span>'+label(i)+(i.escrow?' · Anunciado':i.equipped?' · Equipado':'')+itemDetails(i)+'</span><button data-act="'+(i.equipped?'unequip':'equip')+'" data-id="'+esc(i.id)+'" '+(i.escrow||i.level>c.level||i.equipped&&c.activity?'disabled':'')+'>'+(i.equipped?'Desequipar':'Equipar')+'</button></article>').join('')+'</section><section><h3>Consumíveis</h3><form id="potions"><div class="grid"><label>Poção<select name="key">'+Object.entries(c.potionsCatalog).map(([k,p])=>'<option value="'+k+'">'+esc(p.name)+' · '+p.price+' ◈</option>').join('')+'</select></label><label>Quantidade<input name="count" type="number" min="1" max="99" value="1" required></label></div><button>Comprar na cidade</button></form>'+Object.entries(c.potionsCatalog).map(([k,p])=>'<div class="row"><span>'+esc(p.name)+' ×'+(c.potions[k]||0)+'</span><button data-act="usePotion" data-id="'+k+'" '+(!(c.potions[k]>0)||c.potionCD[p.kind]>0?'disabled':'')+'>Usar</button></div>').join('')+'<form id="auto52"><label>Tipo<select name="key"><option value="hp">Vida</option><option value="mp">Mana</option></select></label><label>Usar automaticamente abaixo de % (0 desativa)<input name="threshold" type="number" min="0" max="90" value="0" required></label><button>Configurar</button></form></section>';}
+const effectNames61={bleed:'Sangramento',poison:'Veneno',burn:'Queimadura',slow:'Lentidão',freeze:'Congelamento',stun:'Atordoamento',expose:'Exposição',shock:'Choque',curse:'Maldição',guard:'Guarda',heal:'Cura',buff:'Buff pessoal'};
 function talentText61(n){const k=n.skill,s=n.synergy;
  const synergy=s?s.name+' · '+s.condition+' · '+s.effect+' · '+s.requirement+(s.rank?' · Grau '+s.rank:' · Prévia do grau 1'):null;
- if(!k)return [n.desc||n.name,synergy].filter(Boolean).join(' · ');const effects={bleed:'Sangramento',poison:'Veneno',burn:'Queimadura',slow:'Lentidão',freeze:'Congelamento',stun:'Atordoamento',expose:'Exposição',shock:'Choque',curse:'Maldição'};return [k.mana+' PM',k.lowManaCost!==undefined?k.lowManaCost+' PM abaixo de 35% de mana':null,k.cd+' s de recarga',k.power?nf(k.power)+'× potência':null,k.heal?nf(k.heal*100)+'% de cura base':null,k.guard?'Guarda':null,k.buff13?'Bônus '+k.buff13.stat+' · '+k.buff13.duration+' s':null,...(k.effects||[]).map(e=>effects[e]||e),synergy].filter(Boolean).join(' · ');}
+ if(!k){
+  const pass=n.passive,body=pass?(n.rank?pass.label+' · total '+nf(pass.total):n.desc||pass.label+' · '+nf(pass.value)+' por graduação'):(n.desc||n.name);
+  return [body,synergy].filter(Boolean).join(' · ');
+ }
+ return [k.mana+' PM',k.lowManaCost!==undefined?k.lowManaCost+' PM abaixo de 35% de mana':null,k.cd+' s de recarga',k.power?nf(k.power)+'× potência':null,k.heal?nf(k.heal*100)+'% de cura base':null,k.guard?'Guarda':null,k.buff13?'Bônus '+k.buff13.stat+' · '+k.buff13.duration+' s':null,n.rider?n.rider.label:null,n.activeHint?'+'+(nf(n.activeHint.bonus*100))+'% se '+n.activeHint.when:null,...(k.effects||[]).map(e=>effectNames61[e]||e),synergy].filter(Boolean).join(' · ');
+}
+function talentMetrics61(n){
+ const k=n.skill;if(!k){const p=n.passive;if(!p)return '';const shown=n.rank?p.total:p.value;return '<div class="tal96-metrics"><div><small>Tipo</small><b>'+esc(p.label)+'</b></div><div><small>'+(n.rank?'Total':'Por grau')+'</small><b>'+esc(nf(shown))+(typeof shown==='number'&&Math.abs(shown)<1?'': '')+'</b></div></div>';}
+ const rows=[['Mana',nf(k.mana)+' PM'],['Recarga',nf(k.cd)+' s']];
+ if(k.power&&!k.buff13)rows.push(['Potência',nf(k.power)+'×']);
+ if(k.heal)rows.push(['Cura',nf(k.heal*100)+'%']);
+ if(k.guard)rows.push(['Guarda','3 s']);
+ if(k.buff13)rows.push(['Buff',k.buff13.stat+' · '+nf(k.buff13.duration)+' s']);
+ if(k.lowManaCost!==undefined)rows.push(['Mana baixa',nf(k.lowManaCost)+' PM']);
+ return '<div class="tal96-metrics">'+rows.map(([a,b])=>'<div><small>'+esc(a)+'</small><b>'+esc(b)+'</b></div>').join('')+'</div>';
+}
+function talentTags61(n){
+ const tags=[...(n.tags||[])];
+ if(n.active&&n.skill?.element)tags.unshift(n.skill.element);
+ if(!tags.length&&n.passive)tags.push(n.passive.type);
+ if(!tags.length)return '';
+ return '<div class="tal96-tags">'+tags.map(t=>'<span>'+esc(effectNames61[t]||n.passive?.label||t)+'</span>').join('')+'</div>';
+}
 const themes64={
  war:{accent:'#dc9b82',colors:['#dc9b82','#a8bed2','#dfbd7c'],icons:['blade','guard','bleed'],paths:['Escola do carrasco','Disciplina da muralha','Ritmo da batalha'],focus:['Execução e sangramento','Guarda e resistência','Cadência e recursos'],synergy:['Ferida de execução','Contra-guarda','Ritmo de ferro']},
  ranger:{accent:'#a4cf91',colors:['#e0c58a','#a4cf91','#94cbb7'],icons:['bow','slow','poison'],paths:['Olho do falcão','Passos da vigília','Toxinas e armadilhas'],focus:['Precisão e crítico','Mobilidade e evasão','Veneno e controle'],synergy:['Disparo de precisão','Recuo tático','Toxina recuperadora']},
@@ -1525,15 +1558,31 @@ function talents(){
  const depth=(id,seen=new Set())=>{if(depths.has(id))return depths.get(id);if(seen.has(id))return 0;const n=lookup.get(id);if(!n)return 0;const next=new Set(seen).add(id),d=n.req.length?1+Math.max(...n.req.map(k=>depth(k,next))):0;depths.set(id,d);return d;};
  const groups=new Map();for(const n of visible){const d=depth(n.id);if(!groups.has(d))groups.set(d,[]);groups.get(d).push(n);}
  const glyph=n=>n.active?abilityIcon(n):skillIcon63(theme.icons[talentPath61]||'attr',pathColor);
- const tile=n=>'<button type="button" class="codex62-node tal47-node '+(n.rank===n.max?'max':n.rank?'learned':n.available?'ready':'locked')+(n.id===talentSelected61?' selected':'')+'" data-node-color="'+pathColor+'" data-node62="'+esc(n.id)+'" aria-pressed="'+(n.id===talentSelected61)+'" title="'+esc(talentText61(n))+'"><span class="tal47-symbol">'+glyph(n)+'</span><span class="tal47-nodecopy"><small>'+(n.active?'ATIVA':'PASSIVA')+' · Nv. '+n.level+'</small><b>'+esc(n.name)+'</b><span class="tal47-ranks">'+Array.from({length:n.max},(_,i)=>'<i class="'+(i<n.rank?'on':'')+'"></i>').join('')+'</span></span><strong>'+n.rank+'/'+n.max+'</strong></button>';
+ const tile=n=>'<button type="button" class="codex62-node tal47-node tal96-node '+(n.rank===n.max?'max':n.rank?'learned':n.available?'ready':'locked')+(n.id===talentSelected61?' selected':'')+(n.active?' is-active':' is-passive')+'" data-node-color="'+pathColor+'" data-node62="'+esc(n.id)+'" aria-pressed="'+(n.id===talentSelected61)+'" title="'+esc(talentText61(n))+'"><span class="tal47-symbol">'+glyph(n)+'</span><span class="tal47-nodecopy"><small>'+(n.active?'ATIVA':'PASSIVA')+' · Nv. '+n.level+'</small><b>'+esc(n.name)+'</b><span class="tal47-ranks">'+Array.from({length:n.max},(_,i)=>'<i class="'+(i<n.rank?'on':'')+'"></i>').join('')+'</span></span><strong>'+n.rank+'/'+n.max+'</strong></button>';
  const req=n=>'<div class="tal47-req '+(c.level>=n.level?'ok':'')+'"><span>Nível do personagem</span><b>'+c.level+'/'+n.level+'</b></div>'+n.req.map(id=>{const parent=lookup.get(id),need=Math.min(2,parent?.max||2);return '<div class="tal47-req '+((parent?.rank||0)>=need?'ok':'')+'"><button class="tal47-link" type="button" data-jump62="'+esc(id)+'">'+esc(parent?.name||id)+'</button><b>'+(parent?.rank||0)+'/'+need+'</b></div>';}).join('');
  const n=selected,max=n?Math.min(c.freeTalents,n.max-n.rank):0,allowed=n&&n.available&&canChangeTalents(c)&&!c.catchupSeconds;
- const detail=n?'<div class="tal47-detailhead"><span class="tal47-symbol">'+glyph(n)+'</span><div><small>'+(n.active?'HABILIDADE ATIVA':'TALENTO PASSIVO')+'</small><h3>'+esc(n.name)+'</h3></div><strong>'+n.rank+'/'+n.max+'</strong></div><p class="tal47-state '+(n.rank===n.max?'max':n.available?'ready':'locked')+'">'+(n.rank===n.max?'Dominado':n.available?'Disponível':n.rank?'Aprendido':'Bloqueado')+' · '+n.rank+'/'+n.max+'</p><h4>'+(n.rank?'Efeito atual':'Efeito ao aprender')+'</h4><p>'+esc(talentText61(n))+'</p><h4>Requisitos</h4>'+req(n)+'<div class="tal47-buy"><button class="primary" data-act="talent" data-id="'+esc(n.id)+'" data-points61="1" '+(!allowed?'disabled':'')+'>+1 ponto</button><button class="secondary" data-act="talent" data-id="'+esc(n.id)+'" data-points61="'+max+'" '+(!allowed||max<2?'disabled':'')+'>Investir +'+max+'</button></div>'+talentMastery(n,c):'<p class="muted">Nenhum talento neste filtro.</p>';
+ const detailBody=n
+  ?'<div class="tal47-detailhead tal96-head"><span class="tal47-symbol">'+glyph(n)+'</span><div><small>'+(n.active?'HABILIDADE ATIVA':'TALENTO PASSIVO')+' · '+esc(theme.paths[talentPath61]||path.name)+'</small><h3>'+esc(n.name)+'</h3></div><strong>'+n.rank+'/'+n.max+'</strong></div>'+
+   '<p class="tal47-state '+(n.rank===n.max?'max':n.available?'ready':'locked')+'">'+(n.rank===n.max?'Dominado':n.available?'Disponível':n.rank?'Aprendido':'Bloqueado')+'</p>'+
+   talentTags61(n)+talentMetrics61(n)+
+   '<h4>'+(n.rank?'Efeito atual':'Efeito ao aprender')+'</h4>'+
+   '<div class="tal96-desc">'+(n.active
+    ?'<p>'+esc(n.desc||n.skill?.name||'')+'</p>'+(n.rider?'<p class="tal96-rider"><b>Extra:</b> '+esc(n.rider.label)+(typeof n.rider.value==='number'?(Math.abs(n.rider.value)<1?' · '+nf(n.rider.value*100)+'%':' · '+nf(n.rider.value)):' · '+esc(String(n.rider.value)))+'</p>':'')+(n.activeHint?'<p class="tal96-rider"><b>Bônus condicional:</b> +'+nf(n.activeHint.bonus*100)+'% se '+esc(n.activeHint.when)+'</p>':'')+(n.synergy?'<p class="tal96-syn"><b>'+esc(n.synergy.name)+'</b> · '+esc(n.synergy.condition)+' → '+esc(n.synergy.effect)+'</p>':'')
+    :'<p>'+esc(n.desc||'')+'</p>'+(n.passive&&n.rank?'<p class="tal96-rider"><b>Total investido:</b> '+esc(n.passive.label)+' · '+nf(n.passive.total)+'</p>':'')+(n.synergy?'<p class="tal96-syn"><b>'+esc(n.synergy.name)+'</b> · '+esc(n.synergy.condition)+' → '+esc(n.synergy.effect)+'</p>':'')
+   )+'</div>'+
+   '<h4>Requisitos</h4>'+req(n)+
+   '<div class="tal47-buy"><button class="primary" data-act="talent" data-id="'+esc(n.id)+'" data-points61="1" '+(!allowed?'disabled':'')+'>'+(n.rank===n.max?'Dominado':!n.available?'Requisitos pendentes':!c.freeTalents?'Sem pontos':'+1 ponto')+'</button><button class="secondary" data-act="talent" data-id="'+esc(n.id)+'" data-points61="'+max+'" '+(!allowed||max<2?'disabled':'')+'>Investir +'+max+'</button></div>'+
+   talentMastery(n,c)
+  :'<p class="muted">Nenhum talento neste filtro.</p>';
  const learnedActive=all.filter(x=>x.active&&x.rank).length,learnedPassive=all.filter(x=>!x.active&&x.rank).length;
  const pathPts=path.nodes.reduce((s,node)=>s+node.rank,0);
  const tips=(identity.tips||[]).map(t=>'<li>'+esc(t)+'</li>').join('');
+ const tabs='<nav class="tal96-tabs" aria-label="Visões de talentos">'+
+  [['tree','Árvore'],['synergy','Sinergias'],['actives','Ativas']].map(([k,label])=>
+   '<button type="button" data-tal96-tab="'+k+'" aria-pressed="'+(talentTab95===k)+'">'+label+'</button>'
+  ).join('')+'</nav>';
  const hero=
-  '<section class="forge75-block tal95-hero">'+
+  '<section class="forge75-block tal95-hero tal96-hero">'+
    '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">'+vocationCrest(c.cls,theme.accent)+'</span>'+
     '<div><b>'+esc(voc[c.cls])+'</b><small>'+esc(identity.fantasy||theme.focus[talentPath61]||'Especialização')+'</small></div>'+
     '<div class="tal95-meta">'+
@@ -1542,6 +1591,7 @@ function talents(){
      '<span class="px-chip px-mono">'+learnedActive+' ativas · '+learnedPassive+' passivas</span>'+
     '</div></header>'+
    '<p class="tal95-lead">'+(identity.role?'<b>'+esc(identity.role)+'</b> · ':'')+esc(identity.attrs||'')+(identity.fantasy?' · '+esc(identity.fantasy):'')+'</p>'+
+   tabs+
    '<div class="tal95-hero-actions">'+
     '<button class="secondary tal47-reset" data-act="resetTalents" '+(!canChangeTalents(c)||c.catchupSeconds||!spent||c.gold<cost?'disabled':'')+'>Redistribuir · '+nf(cost)+' ◈</button>'+
     '<button type="button" class="secondary" data-open65="sub">Subclasses</button>'+
@@ -1566,10 +1616,11 @@ function talents(){
    '<div class="tal47-legend"><span>Disponível</span><span>Investido</span><span>Bloqueado</span></div>'+
    '<div class="tal47-grid"><svg class="tal47-edges" aria-hidden="true"></svg>'+
    [...groups].sort((a,b)=>a[0]-b[0]).map(([d,nodes])=>'<div class="tal47-tier"><small>ETAPA '+(d+1)+'</small><div>'+nodes.map(tile).join('')+'</div></div>').join('')+
+   (visible.length?'':'<p class="tal47-empty">Nenhum talento neste filtro.</p>')+
    '</div></section>';
- const detailPane='<aside class="forge75-block tal47-details tal95-details codex62-detail">'+
-  '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">◎</span><div><b>Inspeção</b><small>Efeito, requisitos e maestria</small></div></header>'+
-  detail+'</aside>';
+ const detailPane='<aside class="forge75-block tal47-details tal95-details tal96-details codex62-detail">'+
+  '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">◎</span><div><b>Inspeção</b><small>Métricas, tags, requisitos e maestria</small></div></header>'+
+  detailBody+'</aside>';
  const synergyPane=
   '<section class="forge75-block tal95-synergy">'+
    '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">✦</span>'+
@@ -1587,16 +1638,30 @@ function talents(){
    }).join('')+'</div>'+
    (tips?'<ul class="tal95-tips">'+tips+'</ul>':'')+
   '</section>';
+ const activesPane=
+  '<section class="forge75-block tal96-actives">'+
+   '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">⚔</span>'+
+    '<div><b>Habilidades ativas</b><small>Aprenda, melhore e prepare a rotação</small></div></header>'+
+   '<div class="tal96-active-grid">'+all.filter(x=>x.active).map(node=>{
+    const color=theme.colors[node.pathIndex]||theme.accent;
+    return '<article class="tal96-active-card'+(node.rank?' learned':'')+(node.id===talentSelected61?' selected':'')+'" style="--node:'+color+'">'+
+     '<button type="button" data-node62="'+esc(node.id)+'" class="tal96-active-pick">'+
+      '<span class="tal47-symbol">'+abilityIcon(node)+'</span>'+
+      '<div><small>'+(node.rank?'Grau '+node.rank+'/'+node.max:'Não aprendida')+' · Nv. '+node.level+'</small><b>'+esc(node.name)+'</b>'+
+      talentTags61(node)+
+      '<p>'+esc(talentText61(node).split(' · ').slice(0,4).join(' · '))+'</p></div>'+
+     '</button></article>';
+   }).join('')+'</div></section>';
  const treeBody=hero+
   '<section class="forge75-block tal95-paths-block">'+
    '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">1</span>'+
-    '<div><b>Caminhos</b><small>Escolha a especialização e filtre os nós</small></div></header>'+
+    '<div><b>Caminhos</b><small>Especialize ativas e passivas por escola</small></div></header>'+
    pathNav+filters+
   '</section>'+
-  '<div class="tal47-work tal95-work">'+treePane+detailPane+'</div>'+
-  '<p class="tal47-foot">Saldo: '+nf(c.gold)+' ouro · Maestria '+c.skill+' · Ajustes na cidade e em combate.</p>';
- const body=talentTab95==='synergy'?hero+synergyPane:treeBody;
- return '<div id="content-talent" class="tal47 tal95" data-vocation-color="'+theme.accent+'" data-path-color="'+pathColor+'" style="--sheet-accent:'+theme.accent+'">'+body+'</div>';
+  '<div class="tal47-work tal95-work tal96-work">'+treePane+detailPane+'</div>'+
+  '<p class="tal47-foot">Saldo: '+nf(c.gold)+' ouro · Maestria '+c.skill+' · Combos e status agora alimentam o recurso de vocação.</p>';
+ const body=talentTab95==='synergy'?hero+synergyPane:talentTab95==='actives'?hero+activesPane+detailPane:treeBody;
+ return '<div id="content-talent" class="tal47 tal95 tal96" data-vocation-color="'+theme.accent+'" data-path-color="'+pathColor+'" style="--sheet-accent:'+theme.accent+'">'+body+'</div>';
 }
 
 const elementNames={physical:'Físico',fire:'Fogo',ice:'Gelo',shock:'Elétrico',arcane:'Arcano',holy:'Sagrado',dark:'Sombrio',poison:'Veneno',bleed:'Sangramento'};
@@ -3322,7 +3387,7 @@ $('windowLayer65').addEventListener('click',e=>{
  const select=marketPick.closest('form').elements.itemId;select.value=marketPick.dataset.marketPick;
  select.dispatchEvent(new Event('input',{bubbles:true}));return;
  }const m=e.target.closest('[data-market65]');if(m){marketTab65=m.dataset.market65;run(renderPanel);return;}const achievePick=e.target.closest('[data-achieve82]');if(achievePick){achieveTab82=achievePick.dataset.achieve82;hide64();run(()=>renderPanel('achieve'));return;}
- const tab=e.target.closest('[data-bag64],[data-character61],[data-filter61],[data-path61],[data-node62],[data-tfilter62],[data-jump62]');if(tab){hide64();if(tab.dataset.bag64){e.preventDefault();selectedBag64=selectedBag64===tab.dataset.bag64?null:tab.dataset.bag64;}if(tab.dataset.character61)characterTab61=tab.dataset.character61;if(tab.dataset.filter61)bagFilter61=tab.dataset.filter61;if(tab.dataset.path61!==undefined){talentPath61=Number(tab.dataset.path61);talentSelected61=null;talentFilter61='all';}if(tab.dataset.node62)talentSelected61=tab.dataset.node62;if(tab.dataset.tfilter62)talentFilter61=tab.dataset.tfilter62;if(tab.dataset.jump62){const i=data.character.talentTree.findIndex(p=>p.nodes.some(n=>n.id===tab.dataset.jump62));if(i>=0){talentPath61=i;talentSelected61=tab.dataset.jump62;talentFilter61='all';}}run(()=>renderPanel(page,false));return;}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;run(async()=>{const a=b.dataset.act;if(a==='prev'||a==='next'){rankPage=Math.max(0,rankPage+(a==='next'?1:-1));await renderPanel();return;}if(a==='buy'||a==='cancel'){if(a==='buy'&&!await confirmGame('Comprar por '+nf(+b.dataset.price)+' ouro?'))return;await request('/market','POST',{action:a,id:b.dataset.id,price:+b.dataset.price});data=await request('/state');}else {if(['presetSave','presetLoad','presetDelete'].includes(a)&&!await confirmGame(a==='presetLoad'?'Restaurar perfil? Mudanças de atributos ou talentos têm custo de reset.':a==='presetDelete'?'Excluir perfil salvo?':'Salvar ou substituir perfil?'))return;if(['sellItem','salvage','resetAttrs'].includes(a)&&!await confirmGame(a==='resetAttrs'?'Gastar ouro para redistribuir atributos?':a==='sellItem'?'Vender o equipamento? A recompra fica disponível até fechar a mercadora.':'Esta ação consome o equipamento permanentemente. Confirmar?'))return;if(a==='corrupt'&&!await confirmGame('Corrupção é irreversível e pode não conceder bônus. Continuar?'))return;if(a==='removeRune'&&!await confirmGame('Destruir esta runa permanentemente?'))return;if(a==='resetAnalyzer'&&data.character.analyzer?.seconds&&!await confirmGame('Arquivar os resultados atuais e iniciar uma nova medição?'))return;if(a==='stop'&&!await confirmReturnToCity(data.character))return;if(a==='resetTalents'){const c=data.character,n=Object.values(c.talents).reduce((a,b)=>a+b,0),cost=100+50*c.level+25*n;if(!await confirmGame('Recuperar '+n+' pontos por '+nf(cost)+' ouro? Saldo após reset: '+nf(c.gold-cost)+' ouro.'))return;}data=await request('/action','POST',{action:a,itemId:b.dataset.id,merchantId,key:a==='trackCreature'&&data.character.trackCreature===b.dataset.id?null:b.dataset.id,points:b.dataset.points61?Number(b.dataset.points61):undefined,locked:b.dataset.locked==='true',enabled:b.dataset.enabled==='true',prof:b.dataset.prof,choice:Number(b.dataset.choice),index:Number(b.dataset.index??b.dataset.id),form:b.dataset.form,rune:b.dataset.rune,element:b.closest('article')?.querySelector('[data-element53]')?.value,confirm:['corrupt','sellItem','salvage'].includes(a)});}if(a==='equip'||a==='unequip'){selectedBag64=null;hide64();}display();await refresh65();if(a==='salvage')showSalvageReceipt(win);});});
+ const tab=e.target.closest('[data-bag64],[data-character61],[data-filter61],[data-path61],[data-node62],[data-tfilter62],[data-jump62],[data-tal96-tab]');if(tab){hide64();if(tab.dataset.bag64){e.preventDefault();selectedBag64=selectedBag64===tab.dataset.bag64?null:tab.dataset.bag64;}if(tab.dataset.character61)characterTab61=tab.dataset.character61;if(tab.dataset.filter61)bagFilter61=tab.dataset.filter61;if(tab.dataset.tal96Tab){talentTab95=tab.dataset.tal96Tab;if(talentTab95==='actives')talentFilter61='active';}if(tab.dataset.path61!==undefined){talentPath61=Number(tab.dataset.path61);talentSelected61=null;talentFilter61='all';talentTab95='tree';}if(tab.dataset.node62){talentSelected61=tab.dataset.node62;const pathIdx=data.character?.talentTree?.findIndex(p=>p.nodes.some(n=>n.id===tab.dataset.node62));if(pathIdx>=0)talentPath61=pathIdx;}if(tab.dataset.tfilter62)talentFilter61=tab.dataset.tfilter62;if(tab.dataset.jump62){const i=data.character.talentTree.findIndex(p=>p.nodes.some(n=>n.id===tab.dataset.jump62));if(i>=0){talentPath61=i;talentSelected61=tab.dataset.jump62;talentFilter61='all';talentTab95='tree';}}run(()=>renderPanel(page,false));return;}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;run(async()=>{const a=b.dataset.act;if(a==='prev'||a==='next'){rankPage=Math.max(0,rankPage+(a==='next'?1:-1));await renderPanel();return;}if(a==='buy'||a==='cancel'){if(a==='buy'&&!await confirmGame('Comprar por '+nf(+b.dataset.price)+' ouro?'))return;await request('/market','POST',{action:a,id:b.dataset.id,price:+b.dataset.price});data=await request('/state');}else {if(['presetSave','presetLoad','presetDelete'].includes(a)&&!await confirmGame(a==='presetLoad'?'Restaurar perfil? Mudanças de atributos ou talentos têm custo de reset.':a==='presetDelete'?'Excluir perfil salvo?':'Salvar ou substituir perfil?'))return;if(['sellItem','salvage','resetAttrs'].includes(a)&&!await confirmGame(a==='resetAttrs'?'Gastar ouro para redistribuir atributos?':a==='sellItem'?'Vender o equipamento? A recompra fica disponível até fechar a mercadora.':'Esta ação consome o equipamento permanentemente. Confirmar?'))return;if(a==='corrupt'&&!await confirmGame('Corrupção é irreversível e pode não conceder bônus. Continuar?'))return;if(a==='removeRune'&&!await confirmGame('Destruir esta runa permanentemente?'))return;if(a==='resetAnalyzer'&&data.character.analyzer?.seconds&&!await confirmGame('Arquivar os resultados atuais e iniciar uma nova medição?'))return;if(a==='stop'&&!await confirmReturnToCity(data.character))return;if(a==='resetTalents'){const c=data.character,n=Object.values(c.talents).reduce((a,b)=>a+b,0),cost=100+50*c.level+25*n;if(!await confirmGame('Recuperar '+n+' pontos por '+nf(cost)+' ouro? Saldo após reset: '+nf(c.gold-cost)+' ouro.'))return;}data=await request('/action','POST',{action:a,itemId:b.dataset.id,merchantId,key:a==='trackCreature'&&data.character.trackCreature===b.dataset.id?null:b.dataset.id,points:b.dataset.points61?Number(b.dataset.points61):undefined,locked:b.dataset.locked==='true',enabled:b.dataset.enabled==='true',prof:b.dataset.prof,choice:Number(b.dataset.choice),index:Number(b.dataset.index??b.dataset.id),form:b.dataset.form,rune:b.dataset.rune,element:b.closest('article')?.querySelector('[data-element53]')?.value,confirm:['corrupt','sellItem','salvage'].includes(a)});}if(a==='equip'||a==='unequip'){selectedBag64=null;hide64();}display();await refresh65();if(a==='salvage')showSalvageReceipt(win);});});
 $('windowLayer65').addEventListener('change',e=>{
  if(e.target.matches('[data-dungeon-diff],[data-dungeon-tower]')){
   if(e.target.matches('[data-dungeon-diff]'))dungeonDiff66=Number(e.target.value)||0;

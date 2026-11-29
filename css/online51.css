@@ -1736,6 +1736,21 @@ body.home71 main{max-width:920px;padding-bottom:48px}
  border-radius:0;border-color:#5a4a3e;background:#0e0c12;color:var(--nethar-bone,#e6dcc8);
  padding:11px 12px
 }
+.gate71-pass{
+ position:relative;display:block
+}
+.gate71-pass input{
+ width:100%;padding-right:44px!important
+}
+.gate71-pass-toggle{
+ position:absolute;right:6px;bottom:6px;width:34px;height:34px;padding:0;margin:0;
+ border:1px solid #5a4a3e;background:#16131c;color:#d7c7a8;cursor:pointer;
+ display:grid;place-items:center;line-height:1
+}
+.gate71-pass-toggle:hover{border-color:#b08a52;color:#f0d59c}
+.gate71-pass-toggle[aria-pressed=true]{background:#2a2218;border-color:#b08a52;color:#f0d59c}
+#security54-dialog .gate71-pass{margin:0}
+#security54-dialog .gate71-pass-toggle{bottom:4px}
 #login.gate71 input:focus{
  outline:none;border-color:#b08a52;box-shadow:0 0 0 1px #b08a5244
 }

@@ -14,7 +14,7 @@ for(const [cls,main] of Object.entries(classes)){
   assert(m.hpBase(l,a.vit+1,h)>hp);assert(m.armor(100000,z)<=.56);count++;
  }
 }
-assert.equal(m.itemMod('damage',100),62);assert.equal(m.itemMod('damage',3,true),3);
-assert.equal(m.skill({mana:10,cd:2,power:3,heal:.4}).power,1.8);
-assert.equal(m.hitBudget('hero',300,100),140);assert.equal(m.hitBudget('enemy',20,100),70);
+assert.equal(m.itemMod('damage',100),72);assert.equal(m.itemMod('damage',3,true),3);
+assert.equal(m.skill({mana:10,cd:2,power:3,heal:.4}).power,2.05);
+assert.equal(m.hitBudget('hero',300,100),155);assert.equal(m.hitBudget('enemy',20,100),68);
 console.log(count+' combinações de vocação/região verificadas; limites e retornos marginais OK.');

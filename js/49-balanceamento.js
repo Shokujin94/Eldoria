@@ -43,10 +43,10 @@ const norm0=normalizeWorld;normalizeWorld=function(...args){
 };
 const req0=skillNeed;skillNeed=function(){return Math.max(1,Math.round(req0()*1.20));};
 // Tooltip descriptions use the new base formulas, before additional class and talent modifiers.
-ATTR.str[1]='Força: 0,58 de dano base por ponto para Guerreiro; 0,22 como secundário. Retornos decrescentes após o limite de atributo por nível; melhora dano crítico.';
-ATTR.dex[1]='Destreza: 0,58 de dano base por ponto para Arqueiro; 0,14 como secundário. Retornos decrescentes; melhora crítico, esquiva e ataque extra, sujeitos aos limites.';
-ATTR.int[1]='Inteligência: 0,58 de dano base por ponto para Mago e Necromante; 0,15 como secundário. Retornos decrescentes; melhora mana, habilidades e lacaios.';
-ATTR.wis[1]='Sabedoria: 0,58 de dano base por ponto para Clérigo; 0,12 como secundário. Retornos decrescentes; melhora cura, mana e lacaios.';
-ATTR.vit[1]='Vitalidade: 4,8 PV e 0,32 defesa base por ponto antes dos retornos decrescentes; melhora tenacidade.';
-window.eldoria49Balance=Object.freeze({model:m,version:'0.44.0'});
+ATTR.str[1]='Força: 0,72 de dano base por ponto para Guerreiro; 0,22 como secundário. Cada ponto pesa mais no início; melhora dano crítico.';
+ATTR.dex[1]='Destreza: 0,72 de dano base por ponto para Arqueiro; 0,15 como secundário. Melhora crítico, esquiva e ataque extra, com limites claros.';
+ATTR.int[1]='Inteligência: 0,72 de dano base por ponto para Mago e Necromante; 0,16 como secundário. Melhora mana, habilidades e lacaios.';
+ATTR.wis[1]='Sabedoria: 0,72 de dano base por ponto para Clérigo; 0,13 como secundário. Melhora cura, mana e lacaios.';
+ATTR.vit[1]='Vitalidade: 5,2 PV e 0,32 defesa base por ponto antes dos retornos decrescentes; melhora tenacidade.';
+window.eldoria49Balance=Object.freeze({model:m,version:'0.48.0'});
 })();
