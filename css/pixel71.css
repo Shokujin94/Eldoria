@@ -332,9 +332,9 @@ body:not(.playing61) #chat71{display:none!important}
 .forge71-mat{display:flex;align-items:center;gap:8px}
 .forge71-mat img{width:32px;height:32px;image-rendering:pixelated;object-fit:contain}
 
-/* Forja · estágio fullscreen acima da HUD */
+/* Forja · estágio fullscreen acima da HUD e do chat */
 body.forge-stage-open #windowLayer65{
- z-index:220!important;pointer-events:auto!important
+ z-index:300!important;pointer-events:auto!important
 }
 body.forge-stage-open #tabs,
 body.forge-stage-open #resource63,
@@ -348,6 +348,7 @@ body.forge-stage-open .world52-top,
 body.forge-stage-open .maptools61,
 body.forge-stage-open .mast,
 body.forge-stage-open #status,
+body.forge-stage-open #chat71,
 body.forge-stage-open .floating65:not(#win-craft){
  opacity:0!important;visibility:hidden!important;pointer-events:none!important
 }
@@ -355,7 +356,7 @@ body.forge-stage-open .floating65:not(#win-craft){
  position:fixed!important;inset:0!important;
  width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
  min-width:0!important;min-height:0!important;
- left:0!important;top:0!important;z-index:221!important;
+ left:0!important;top:0!important;z-index:301!important;
  border:0!important;border-radius:0!important;resize:none!important;overflow:hidden!important;
  background:
   radial-gradient(ellipse 70% 55% at 50% 78%,#3a2214aa 0%,transparent 58%),
@@ -383,7 +384,7 @@ body.forge-stage-open .floating65:not(#win-craft){
 }
 .forge75-top{
  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 18px;align-items:center;
- padding:0 0 12px;border-bottom:1px solid #3a3028;flex:0 0 auto
+ padding:0 0 10px;flex:0 0 auto
 }
 .forge75-top-brand{display:flex;align-items:center;gap:12px;min-width:0}
 .forge75-top-ico{
@@ -410,16 +411,50 @@ body.forge-stage-open .floating65:not(#win-craft){
  border:1px solid #6a5438!important;background:linear-gradient(160deg,#3a2418,#160e10)!important;
  color:#f0d9a4!important;font-weight:700
 }
-.forge75-queue{flex:0 0 auto}
-.forge75-grid{
- flex:1;min-height:0;display:grid;
- grid-template-columns:minmax(260px,320px) minmax(0,1.35fr) minmax(240px,300px);
- gap:14px;align-items:stretch
+.forge75-tabs{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:0 0 auto;
+ padding:6px;border:1px solid #3a322c;background:linear-gradient(180deg,#1a161c,#100e14)
+}
+.forge75-tab{
+ position:relative;display:flex;align-items:center;justify-content:center;gap:8px;
+ min-height:42px;margin:0;padding:8px 10px;border:1px solid #4a4038!important;
+ background:linear-gradient(160deg,#221c20,#141018)!important;color:var(--px-ash)!important;
+ font:650 12px system-ui,sans-serif;cursor:pointer;overflow:hidden;
+ transition:border-color .18s ease,color .18s ease,background .18s ease,transform .18s ease
+}
+.forge75-tab-ico{
+ display:inline-grid;place-items:center;width:22px;height:22px;font-size:15px;line-height:1;
+ transition:transform .22s cubic-bezier(.2,1.4,.4,1)
+}
+.forge75-tab-label{letter-spacing:.02em}
+.forge75-tab:hover{border-color:#6a5438!important;color:#e8d4a8!important}
+.forge75-tab:hover .forge75-tab-ico{transform:translateY(-1px) scale(1.08)}
+.forge75-tab.is-on,.forge75-tab[aria-pressed=true]{
+ border-color:var(--px-brass)!important;color:#f0d9a4!important;
+ background:linear-gradient(160deg,#3a2a1c,#1a1410)!important;
+ box-shadow:inset 0 -2px #d7b775aa
+}
+.forge75-tab.is-on .forge75-tab-ico,.forge75-tab[aria-pressed=true] .forge75-tab-ico{
+ animation:forge75-tab-pop .34s cubic-bezier(.2,1.4,.4,1) both
+}
+.forge75-tab.is-on::after,.forge75-tab[aria-pressed=true]::after{
+ content:"";position:absolute;left:12%;right:12%;bottom:0;height:2px;background:var(--px-brass);
+ animation:forge75-tab-line .28s ease-out both
+}
+.forge75-scroll{
+ flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;
+ padding-right:2px;scrollbar-width:thin;scrollbar-color:#6a5438 #120e14
+}
+.forge75-pane[hidden]{display:none!important}
+.forge75-pane.is-on{animation:forge75-pane-in .28s ease-out both}
+.forge75-pane[data-forge-pane=craft].forge75-grid{
+ display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:14px;align-items:start;
+ min-height:min(100%,520px);padding-bottom:8px
 }
 .forge75-form{display:contents}
 .forge75-rail{
- display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto;
- padding:1px;scrollbar-width:thin;scrollbar-color:#6a5438 #120e14
+ display:flex;flex-direction:column;gap:10px;min-height:0;
+ padding:1px
 }
 .forge75-block{
  display:grid;gap:10px;padding:12px;
@@ -436,7 +471,7 @@ body.forge-stage-open .floating65:not(#win-craft){
 .forge75-block-head small{color:var(--px-ash);font-size:11px}
 .forge75-grades{grid-template-columns:1fr 1fr!important}
 .forge75-anvil{
- position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden;
+ position:relative;display:flex;flex-direction:column;min-height:360px;
  border:1px solid #4a3a30;
  background:
   radial-gradient(ellipse 55% 40% at 50% 88%,#c45a2818,transparent 70%),
@@ -459,37 +494,42 @@ body.forge-stage-open .floating65:not(#win-craft){
 .forge75-ember:nth-child(1){left:42%;animation-delay:.2s}
 .forge75-ember:nth-child(2){left:50%;animation-delay:.9s;width:4px;height:4px}
 .forge75-ember:nth-child(3){left:58%;animation-delay:1.5s}
-.forge75-workbench{
- flex:1;min-height:0;overflow:auto;display:grid;gap:10px;align-content:start;
- padding-right:2px;scrollbar-width:thin;scrollbar-color:#6a5438 #120e14
-}
+.forge75-workbench{display:grid;gap:10px;align-content:start}
 .forge75-actions{
  flex:0 0 auto;margin:0;padding-top:10px;border-top:1px solid #3a302888;
  background:linear-gradient(180deg,transparent,#0e0c10ee 28%);
  position:sticky;bottom:0
 }
-.forge75-stock{flex:1;min-height:0;align-content:start}
-.forge75-stock .forge71-mats{grid-template-columns:1fr!important;gap:6px}
-.forge75-guide{margin:0;padding:10px;border:1px dashed #4a3a30;background:#120e14aa;color:var(--px-ash);flex:0 0 auto}
+.forge75-stock .forge71-mats{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important;gap:8px}
+.forge75-queue{margin:0;border-radius:0}
+.forge75-empty{margin:12px 0;padding:14px;border:1px dashed #4a3a30;text-align:center}
+.forge75-guide ul{margin:6px 0 0;padding-left:18px;color:var(--px-ash)}
+.forge75-guide li{margin:4px 0}
 .forge75-hall .forge71-mats{margin-top:0}
 .forge75-hall .forge74-queue{border-radius:0}
 .forge75-hall .forge72-feedback{flex:0 0 auto}
+.forge75-hall .forge72-mastery{margin:0 0 10px;border-radius:0;border-color:#3a322c}
 @keyframes forge75-enter{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+@keyframes forge75-pane-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes forge75-tab-pop{0%{transform:scale(.86)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+@keyframes forge75-tab-line{from{transform:scaleX(.2);opacity:0}to{transform:scaleX(1);opacity:1}}
 @keyframes forge75-glow{0%,100%{filter:drop-shadow(0 0 12px #c45a2844);transform:translateY(0)}50%{filter:drop-shadow(0 0 22px #e8783866);transform:translateY(-2px)}}
 @keyframes forge75-rise{0%{transform:translateY(18px);opacity:0}30%{opacity:.7}100%{transform:translateY(-28px);opacity:0}}
-@media(max-width:1100px){
- .forge75-grid{grid-template-columns:minmax(240px,280px) minmax(0,1fr) minmax(210px,250px);gap:10px}
-}
 @media(max-width:900px){
  .forge75-top{grid-template-columns:1fr}
  .forge75-top-meta{justify-content:flex-start}
- .forge75-grid{grid-template-columns:1fr;grid-template-rows:auto minmax(320px,auto) auto}
- .forge75-rail{max-height:none;overflow:visible}
- .forge75-anvil{order:-1;min-height:300px;overflow:auto}
+ .forge75-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .forge75-pane[data-forge-pane=craft].forge75-grid{grid-template-columns:1fr}
+ .forge75-anvil{min-height:280px}
  .forge75-actions{position:static}
 }
+@media(max-width:520px){
+ .forge75-tab-label{font-size:11px}
+ .forge75-tab{gap:5px;padding:7px 6px}
+}
 @media(prefers-reduced-motion:reduce){
- #win-craft.floating65-stage,.forge75-anvil-mark,.forge75-ember{animation:none!important}
+ #win-craft.floating65-stage,.forge75-anvil-mark,.forge75-ember,.forge75-tab.is-on .forge75-tab-ico,.forge75-pane.is-on,.forge75-tab.is-on::after{animation:none!important}
+ .forge75-tab,.forge75-tab-ico{transition:none!important}
 }
 
 /* Forja 0.47.38 — oficina rica */
@@ -806,7 +846,7 @@ body.play14 .floating65 .window-head h2,body.playing61 .floating65 .window-head 
 .forge72-ready{margin:6px 0 0;color:#aee0a8;font-size:12px}
 .forge72-checks-list{list-style:none;margin:6px 0 0;padding:0}
 .forge72-base-preview{opacity:.92}
-.forge73-reveal{position:fixed;inset:0;z-index:230;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:#0a090cf2;backdrop-filter:blur(3px)}
+.forge73-reveal{position:fixed;inset:0;z-index:320;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:#0a090cf2;backdrop-filter:blur(3px)}
 .forge73-card{width:min(100%,380px);padding:16px;border:2px solid var(--px-brass);background:linear-gradient(160deg,#241c22,#100e14);box-shadow:4px 4px 0 #000c;display:grid;gap:12px}
 .forge73-card h3{margin:0;font:400 18px "DM Serif Text",Georgia,serif;color:var(--px-brass);text-align:center}
 .forge73-race{display:grid;gap:10px}
@@ -858,7 +898,7 @@ body.play14 .floating65 .window-head h2,body.playing61 .floating65 .window-head 
 .forge74-queue-list b{color:#e8dcc0}
 .forge74-queue-list small{color:var(--px-ash)}
 .forge74-float{
- position:fixed;z-index:240;right:max(12px,env(safe-area-inset-right));
+ position:fixed;z-index:330;right:max(12px,env(safe-area-inset-right));
  bottom:max(88px,env(safe-area-inset-bottom));width:min(320px,calc(100vw - 24px));
  padding:10px;border:1px solid color-mix(in srgb,var(--rar61,#d7b775) 50%,#3a3530);
  border-radius:8px;background:linear-gradient(160deg,#241c22,#100e14);box-shadow:0 12px 28px #000c;

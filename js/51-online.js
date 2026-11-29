@@ -1285,6 +1285,29 @@ function refreshCraftQuote(form){
 }
 let pendingCraftFeedback='';
 let forgeRevealBusy=false;
+let forgeTab75='craft';
+const forgeTabs75=[
+ {id:'craft',label:'Fabricar',ico:'⚒',hint:'Receita e bigorna'},
+ {id:'stock',label:'Estoque',ico:'🗃',hint:'Materiais na mochila'},
+ {id:'queue',label:'Fila',ico:'☰',hint:'Fila de craft'},
+ {id:'guide',label:'Guia',ico:'📜',hint:'Regras e maestria'}
+];
+function setForgeTab75(root,tab){
+ if(!root||!forgeTabs75.some(t=>t.id===tab))return;
+ forgeTab75=tab;
+ for(const btn of root.querySelectorAll('[data-forge-tab]')){
+  const on=btn.dataset.forgeTab===tab;
+  btn.setAttribute('aria-pressed',String(on));
+  btn.classList.toggle('is-on',on);
+ }
+ for(const pane of root.querySelectorAll('[data-forge-pane]')){
+  const on=pane.dataset.forgePane===tab;
+  pane.hidden=!on;
+  pane.classList.toggle('is-on',on);
+ }
+ const scroll=root.querySelector('.forge75-scroll');
+ if(scroll)scroll.scrollTop=0;
+}
 const craftQueue=[];
 let craftQueueBusy=false;
 let craftQueueStop=false;
@@ -1431,9 +1454,15 @@ function craftJobsFromForm(form){
 function paintCraftQueue(){
  const host=document.querySelector('[data-forge-queue]');
  if(!host)return;
+ const empty=document.querySelector('[data-forge-queue-empty]');
  const total=craftQueue.length+(craftQueueBusy?1:0);
- if(!total&&!craftQueueBusy){host.hidden=true;host.innerHTML='';return;}
+ if(!total&&!craftQueueBusy){
+  host.hidden=true;host.innerHTML='';
+  if(empty)empty.hidden=false;
+  return;
+ }
  host.hidden=false;
+ if(empty)empty.hidden=true;
  const rows=craftQueue.slice(0,12).map((job,i)=>'<li><b>'+esc(job.label||'Peça')+'</b><small>#'+(i+1)+'</small></li>').join('');
  host.innerHTML='<header class="forge74-queue-head"><b>Fila de craft</b><span class="px-mono">'+nf(craftQueue.length)+(craftQueueBusy?' · forjando':'')+'</span>'+
   '<button type="button" class="secondary" data-forge-queue-clear '+(craftQueue.length||craftQueueBusy?'':'disabled')+'>Cancelar fila</button></header>'+
@@ -1521,10 +1550,17 @@ function renderCraftPanel(panel){
  panel.innerHTML=forgeShell(feedback);
  bindCraftForms(panel,selected);
  paintCraftQueue();
+ setForgeTab75(panel,forgeTab75);
  panel.querySelector('[data-forge-close]')?.addEventListener('click',()=>close65('craft'));
  panel.querySelector('[data-forge-refresh]')?.addEventListener('click',()=>run(async()=>{data=await request('/state');display();await renderPanel('craft');status('Dados atualizados.');}));
+ panel.querySelector('.forge75-tabs')?.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-forge-tab]');
+  if(!btn)return;
+  setForgeTab75(panel,btn.dataset.forgeTab);
+  paintCraftQueue();
+ });
  const zone=panel.querySelector('#forge select[name="zone"]');
- if(zone&&document.activeElement?.tagName!=='SELECT'&&document.activeElement?.tagName!=='INPUT'){
+ if(forgeTab75==='craft'&&zone&&document.activeElement?.tagName!=='SELECT'&&document.activeElement?.tagName!=='INPUT'){
   requestAnimationFrame(()=>zone.focus({preventScroll:true}));
  }
 }
@@ -1543,8 +1579,8 @@ function craftBaseOptions(zone,slot){
  return '<option value="">'+(bases.length?'Selecione uma peça do tier anterior':'Nenhuma peça elegível')+'</option>'+
   bases.map(i=>'<option value="'+esc(i.id)+'">'+label(i)+'</option>').join('');
 }
-function forgeMaterialsBag(c){
- const mats=Object.entries(c.materials).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,12);
+function forgeMaterialsBag(c,limit=40){
+ const mats=Object.entries(c.materials).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,limit);
  if(!mats.length)return '<p class="muted">Nenhum material na mochila.</p>';
  return '<div class="px-grid forge71-mats">'+mats.map(([k,v])=>{
   const info=materialInfo(k,c);
@@ -1591,10 +1627,15 @@ function forgeShell(feedback){
  const c=data.character;
  const xpLabel=c.craft.level===100?'Máximo':nf(c.craft.xp)+' / '+nf(c.craftXpNeed)+' XP';
  const xpVal=c.craft.level===100?c.craftXpNeed:c.craft.xp;
+ const tab=forgeTabs75.some(t=>t.id===forgeTab75)?forgeTab75:'craft';
+ const tabs=forgeTabs75.map(t=>
+  '<button type="button" class="forge75-tab'+(t.id===tab?' is-on':'')+'" data-forge-tab="'+t.id+'" aria-pressed="'+(t.id===tab?'true':'false')+'" title="'+esc(t.hint)+'">'+
+  '<span class="forge75-tab-ico" aria-hidden="true">'+t.ico+'</span><span class="forge75-tab-label">'+esc(t.label)+'</span></button>'
+ ).join('');
  return '<div class="forge72 forge75-hall">'+
   '<header class="forge75-top">'+
   '<div class="forge75-top-brand"><span class="forge75-top-ico" aria-hidden="true">'+emblem63('forge')+'</span>'+
-  '<div><p class="forge75-kicker">Oficina de Vespera</p><h3>Forja</h3><p>Receita → materiais → fabricar na bigorna</p></div></div>'+
+  '<div><p class="forge75-kicker">Oficina de Vespera</p><h3>Forja</h3><p>Use as abas para fabricar, estoque, fila e guia</p></div></div>'+
   '<div class="forge75-top-meta">'+
   '<div class="forge75-mastery-inline" title="Maestria de fabricação"><span class="px-chip">Nv. '+c.craft.level+'</span>'+
   '<progress aria-label="Maestria de fabricação" max="'+c.craftXpNeed+'" value="'+xpVal+'"></progress>'+
@@ -1604,19 +1645,26 @@ function forgeShell(feedback){
   '<button type="button" class="secondary" data-forge-refresh title="Atualizar" aria-label="Atualizar Forja">↻</button>'+
   '<button type="button" class="forge75-close" data-forge-close title="Fechar" aria-label="Fechar Forja">×</button>'+
   '</div></div></header>'+
+  '<nav class="forge75-tabs" role="tablist" aria-label="Seções da Forja">'+tabs+'</nav>'+
   '<p data-forge-feedback class="forge72-feedback" role="status" '+(feedback?'':'hidden')+'>'+esc(feedback||'')+'</p>'+
+  '<div class="forge75-scroll">'+
+  '<div class="forge75-pane forge75-grid" data-forge-pane="craft" data-forge-body="craft"'+(tab==='craft'?'':' hidden')+'>'+forgeCraftForm(c)+'</div>'+
+  '<div class="forge75-pane" data-forge-pane="stock"'+(tab==='stock'?'':' hidden')+'>'+
+  '<section class="forge75-block forge75-stock"><header class="forge75-block-head"><span class="forge75-tab-ico" aria-hidden="true">🗃</span><div><b>Estoque</b><small>Materiais na mochila</small></div></header>'+forgeMaterialsBag(c,48)+'</section></div>'+
+  '<div class="forge75-pane" data-forge-pane="queue"'+(tab==='queue'?'':' hidden')+'>'+
   '<section class="forge74-queue forge75-queue" data-forge-queue hidden></section>'+
-  '<div class="forge75-grid" data-forge-body="craft">'+
-  forgeCraftForm(c)+
-  '<aside class="forge75-rail forge75-rail-right">'+
-  '<section class="forge75-block forge75-stock"><header class="forge75-block-head"><span aria-hidden="true">🗃</span><div><b>Estoque</b><small>Materiais na mochila</small></div></header>'+forgeMaterialsBag(c)+'</section>'+
-  '<details class="forge72-guide forge75-guide"><summary>Detalhes da receita</summary>'+
+  '<p class="forge75-empty muted" data-forge-queue-empty>Nenhum craft na fila. Em Fabricar, use Enfileirar.</p></div>'+
+  '<div class="forge75-pane" data-forge-pane="guide"'+(tab==='guide'?'':' hidden')+'>'+
+  '<section class="forge75-block forge72-mastery"><div class="forge72-mastery-head"><b>Maestria de fabricação</b><span class="px-mono">'+esc(xpLabel)+'</span></div>'+
+  '<progress aria-label="Maestria de fabricação" max="'+c.craftXpNeed+'" value="'+xpVal+'"></progress>'+
+  '<small class="px-mono">'+c.craft.success+' sucessos · '+c.craft.fail+' falhas'+(c.craft.failStreak?' · foco '+c.craft.failStreak+'/5':'')+'</small></section>'+
+  '<section class="forge75-block forge75-guide"><header class="forge75-block-head"><span class="forge75-tab-ico" aria-hidden="true">📜</span><div><b>Detalhes da receita</b><small>Como a forja calcula a peça</small></div></header>'+
   '<ul><li>Nível da peça: automático na faixa da região (ex.: Bosque 1–5).</li>'+
   '<li>5 monstro · 4 ofício principal · 2 secundário.</li>'+
   '<li>Metal: arma, peitoral, cabeça, calças, offhand.</li>'+
   '<li>Madeira: luvas e botas · Ervas: anel e amuleto.</li>'+
-  '<li>Qualidade alta pede chefe · tier 2+ gasta a base só no sucesso.</li></ul></details>'+
-  '</aside></div></div>';
+  '<li>Qualidade alta pede chefe · tier 2+ gasta a base só no sucesso.</li></ul></section></div>'+
+  '</div></div>';
 }
 function forge(){return forgeShell('');}
 let marketSlot='all';
