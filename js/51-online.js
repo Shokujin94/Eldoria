@@ -226,7 +226,7 @@ const original66={"descs":["Bosque úmido e esquecido, tomado por criaturas corr
 const lootOdds71={hunt:[86,12,1.85,.14,.01],dungeon:[38,38,20,3.8,.2],boss:[48,34,15,2.85,.15]};
 function lootPool71(mode,z){const odds=lootOdds71[mode]||lootOdds71.hunt,drop=([5.5,7,8.5,10.5,13][Math.min(4,z)]||5.5);return '<div class="px-loot"><span>Equip. ~'+drop.toLocaleString('pt-BR')+'%</span>'+odds.map((p,i)=>'<span>'+esc(rar[i])+' '+p+'%</span>').join('')+'</div>';}
 function creatures66(c,z,boss=false){return '<div class="atlas-monsters">'+c.creatureCatalog.filter(m=>m.z===z&&m.boss===boss).map(m=>'<div class="px-monster"><img src="'+esc(boss?window.eldoria52Art.boss[z]:window.eldoria52Art.monsters[z][m.index])+'" alt=""><small>'+esc(m.name)+'</small></div>').join('')+'</div>';}
-function atlas66(c,mode,z,level,needs,active){const prefix=mode==='boss'||mode==='dungeon'?'crypt':'zone',gate=j=>mode==='gather'?[1,8,18,28,38,48,58,68,78,88][j]:1+10*j+({hunt:0,dungeon:2,boss:4}[mode]||0),disabled=active||c.catchupSeconds||mode==='train'&&c.skill>=100||mode!=='train'&&level<needs;return '<div id="content-zones"><div class="tal47-tools"><nav>'+[['hunt','Caçadas'],['dungeon','Dungeons'],['boss','Bosses'],['gather','Coleta'],['train','Treino']].map(([k,n])=>'<button class="secondary" type="button" data-mode61="'+k+'" aria-pressed="'+(mode===k)+'">'+n+'</button>').join('')+'</nav></div>'+(mode==='gather'?'<div class="filter61">'+Object.entries(prof).map(([k,n])=>'<button type="button" data-prof61="'+k+'" aria-pressed="'+(journeyProf61===k)+'">'+n+'</button>').join('')+'</div>':'')+(mode==='train'?'<div class="activity-card"><h3>Treinamento em Vespera</h3>'+masteryProgress(c)+'<button id="start61" class="primary" '+(disabled?'disabled':'')+'>Iniciar treino</button></div>':'<div class="atlas10"><aside><div class="atlas-heading">MUNDO DE ELDORIA</div><button class="atlas-select" data-quick66="city"><img src="assets/maps/city-mini.webp" alt=""><span><b>Vespera</b><small>Zona segura</small></span></button>'+regions.map((n,i)=>'<button class="atlas-select '+(z===i?'sel':'')+'" data-zone61="'+i+'" aria-pressed="'+(z===i)+'"><img src="assets/maps/'+prefix+i+'-mini.webp" alt=""><span><b>'+esc(n)+'</b><small>Nv. '+gate(i)+'+ · '+(level<gate(i)?'Bloqueado':'Disponível')+'</small></span></button>').join('')+'</aside><div class="atlas66-body"><div class="atlas-hero" data-atlas-map="'+prefix+z+'"><div><small>REGIÃO</small><h2>'+esc(regions[z])+'</h2><p>'+esc(original66.descs[z])+'</p></div></div><div class="atlas-actions"><button class="primary" type="button" id="start61" '+(disabled?'disabled':'')+'>Iniciar '+(mode==='gather'?'coleta':mode==='hunt'?'caçada':mode==='boss'?'boss':'dungeon')+' · Nv. '+needs+'+</button></div>'+(mode==='gather'?'<p>Ofício: '+esc(prof[journeyProf61])+' · Nível '+level+'</p>':'<h3>Habitantes da região</h3>'+creatures66(c,z)+'<h3>Chefe</h3>'+creatures66(c,z,true)+'<h3>Loot pool · '+esc({hunt:'Caçada',dungeon:'Dungeon',boss:'Boss'}[mode]||mode)+'</h3>'+lootPool71(mode==='dungeon'?'dungeon':mode==='boss'?'boss':'hunt',z))+'</div></div>')+'</div>';}
+function atlas66(c,mode,z,level,needs,active){const prefix=mode==='boss'||mode==='dungeon'?'crypt':'zone',gate=j=>mode==='gather'?[1,8,18,28,38,48,58,68,78,88][j]:1+10*j+({hunt:0,dungeon:4,boss:7}[mode]||0),disabled=active||c.catchupSeconds||mode==='train'&&c.skill>=100||mode!=='train'&&level<needs;return '<div id="content-zones"><div class="tal47-tools"><nav>'+[['hunt','Caçadas'],['dungeon','Dungeons'],['boss','Bosses'],['gather','Coleta'],['train','Treino']].map(([k,n])=>'<button class="secondary" type="button" data-mode61="'+k+'" aria-pressed="'+(mode===k)+'">'+n+'</button>').join('')+'</nav></div>'+(mode==='gather'?'<div class="filter61">'+Object.entries(prof).map(([k,n])=>'<button type="button" data-prof61="'+k+'" aria-pressed="'+(journeyProf61===k)+'">'+n+'</button>').join('')+'</div>':'')+(mode==='train'?'<div class="activity-card"><h3>Treinamento em Vespera</h3>'+masteryProgress(c)+'<button id="start61" class="primary" '+(disabled?'disabled':'')+'>Iniciar treino</button></div>':'<div class="atlas10"><aside><div class="atlas-heading">MUNDO DE ELDORIA</div><button class="atlas-select" data-quick66="city"><img src="assets/maps/city-mini.webp" alt=""><span><b>Vespera</b><small>Zona segura</small></span></button>'+regions.map((n,i)=>'<button class="atlas-select '+(z===i?'sel':'')+'" data-zone61="'+i+'" aria-pressed="'+(z===i)+'"><img src="assets/maps/'+prefix+i+'-mini.webp" alt=""><span><b>'+esc(n)+'</b><small>Nv. '+gate(i)+'+ · '+(level<gate(i)?'Bloqueado':'Disponível')+'</small></span></button>').join('')+'</aside><div class="atlas66-body"><div class="atlas-hero" data-atlas-map="'+prefix+z+'"><div><small>REGIÃO</small><h2>'+esc(regions[z])+'</h2><p>'+esc(original66.descs[z])+'</p></div></div><div class="atlas-actions"><button class="primary" type="button" id="start61" '+(disabled?'disabled':'')+'>Iniciar '+(mode==='gather'?'coleta':mode==='hunt'?'caçada':mode==='boss'?'boss':'dungeon')+' · Nv. '+needs+'+</button></div>'+(mode==='gather'?'<p>Ofício: '+esc(prof[journeyProf61])+' · Nível '+level+'</p>':'<h3>Habitantes da região</h3>'+creatures66(c,z)+'<h3>Chefe</h3>'+creatures66(c,z,true)+'<h3>Loot pool · '+esc({hunt:'Caçada',dungeon:'Dungeon',boss:'Boss'}[mode]||mode)+'</h3>'+lootPool71(mode==='dungeon'?'dungeon':mode==='boss'?'boss':'hunt',z))+'</div></div>')+'</div>';}
 let bestiaryZone66=0,dungeonZone66=0,gearSlot66='weapon',gearTab66='gear',bagTab66='equip',analyzerTab66='summary';
 function setEffectText(effect){
  const bonuses=[];
@@ -433,7 +433,7 @@ function potionHudChip(c,kind){
   '<span class="c22-grades" role="group" aria-label="Grau da poção de '+(kind==='hp'?'vida':'mana')+'">'+grades+'</span>'+
  '</span>';
 }
-function journey61(c){const mode=journeyMode61,z=journeyZone61,level=mode==='gather'?c.prof[journeyProf61].level:c.level,needs=mode==='gather'?c.gatherGates[z]:1+10*z+({hunt:0,dungeon:2,boss:4}[mode]||0),active=!!c.activity,paused=!!c.activity?.paused;document.body.classList.toggle('activity-paused',paused);const el=$('journey61'),signature=JSON.stringify([mode,z,journeyProf61,level,active,paused,c.catchupSeconds>0]);if(el.dataset.signature!==signature){el.dataset.signature=signature;el.innerHTML=atlas66(c,mode,z,level,needs,active);}const quick=$('quick61');const combatHUD=$('combatHUD22');if(combatHUD){combatHUD.classList.toggle('is-paused',paused);combatHUD.dataset.activityMode=c.activity?.mode||'';}const quickMarkup=(active?'<button type="button" class="c22-act c22-pause'+(paused?' is-paused':'')+'" data-quick61="'+(paused?'resumeActivity':'pauseActivity')+'" title="'+(paused?'Retomar atividade (P)':'Pausar atividade (P)')+'" aria-pressed="'+paused+'" '+(c.catchupSeconds?'disabled':'')+'>'+(paused?'▶ Retomar':'Ⅱ Pausar')+'</button>':'')+
+function journey61(c){const mode=journeyMode61,z=journeyZone61,level=mode==='gather'?c.prof[journeyProf61].level:c.level,needs=mode==='gather'?c.gatherGates[z]:1+10*z+({hunt:0,dungeon:4,boss:7}[mode]||0),active=!!c.activity,paused=!!c.activity?.paused;document.body.classList.toggle('activity-paused',paused);const el=$('journey61'),signature=JSON.stringify([mode,z,journeyProf61,level,active,paused,c.catchupSeconds>0]);if(el.dataset.signature!==signature){el.dataset.signature=signature;el.innerHTML=atlas66(c,mode,z,level,needs,active);}const quick=$('quick61');const combatHUD=$('combatHUD22');if(combatHUD){combatHUD.classList.toggle('is-paused',paused);combatHUD.dataset.activityMode=c.activity?.mode||'';}const quickMarkup=(active?'<button type="button" class="c22-act c22-pause'+(paused?' is-paused':'')+'" data-quick61="'+(paused?'resumeActivity':'pauseActivity')+'" title="'+(paused?'Retomar atividade (P)':'Pausar atividade (P)')+'" aria-pressed="'+paused+'" '+(c.catchupSeconds?'disabled':'')+'>'+(paused?'▶ Retomar':'Ⅱ Pausar')+'</button>':'')+
  '<button type="button" class="c22-act c22-stop" data-quick61="stop" title="Retornar a Vespera" '+(!active||c.catchupSeconds?'disabled':'')+'>⚑ Vespera</button>'+['hp','mp'].map(kind=>potionHudChip(c,kind)).join('');if(previousQuickMarkup!==quickMarkup){previousQuickMarkup=quickMarkup;quick.innerHTML=quickMarkup;}
 }
 const heroStatuses={bleed:['Sangramento','bleed'],poison:['Veneno','poison'],burn:['Queimadura','fire'],
@@ -971,8 +971,8 @@ function reduceForgeMotion(){
 }
 function playForgeReveal({ok,message,chance=.6}){
  return new Promise(resolve=>{
-  const host=document.getElementById('win-craft')?.querySelector('.panel65')||document.getElementById('game')||document.body;
-  host.querySelector('.forge73-reveal')?.remove();
+  document.querySelector('.forge73-reveal')?.remove();
+  forgeRevealBusy=true;
   const overlay=document.createElement('div');
   overlay.className='forge73-reveal';
   overlay.setAttribute('role','dialog');
@@ -988,7 +988,7 @@ function playForgeReveal({ok,message,chance=.6}){
    '<div class="forge73-finale" data-forge73-finale hidden></div>'+
    '<button type="button" class="secondary" data-forge73-close hidden>Continuar</button>'+
    '</div>';
-  host.append(overlay);
+  document.body.append(overlay);
   const okBar=overlay.querySelector('[data-forge73-ok-bar]');
   const failBar=overlay.querySelector('[data-forge73-fail-bar]');
   const okLbl=overlay.querySelector('[data-forge73-ok]');
@@ -996,7 +996,7 @@ function playForgeReveal({ok,message,chance=.6}){
   const status=overlay.querySelector('[data-forge73-status]');
   const finale=overlay.querySelector('[data-forge73-finale]');
   const close=overlay.querySelector('[data-forge73-close]');
-  const finish=()=>{overlay.remove();resolve();};
+  const finish=()=>{forgeRevealBusy=false;overlay.remove();resolve();};
   close.onclick=finish;
   const showResult=()=>{
    overlay.classList.add(ok?'forge73-win':'forge73-lose');
@@ -1006,27 +1006,19 @@ function playForgeReveal({ok,message,chance=.6}){
    finale.innerHTML='<b>'+(ok?'Sucesso':'Falha')+'</b><p>'+esc(message||'')+'</p>';
    close.hidden=false;
    close.focus();
-   setTimeout(()=>{if(overlay.isConnected)finish();},ok?2200:2600);
   };
-  if(reduceForgeMotion()){
-   okBar.style.width=(ok?100:Math.round(35+chance*40))+'%';
-   failBar.style.width=(ok?Math.round(30+(1-chance)*40):100)+'%';
-   okLbl.textContent=okBar.style.width;
-   failLbl.textContent=failBar.style.width;
-   showResult();
-   return;
-  }
-  const duration=1500+Math.random()*500;
-  const loserCap=42+Math.random()*38;
+  const calm=reduceForgeMotion();
+  const duration=5000;
+  const loserCap=calm?Math.round(38+chance*22):42+Math.random()*28;
   const start=performance.now();
   const ease=t=>1-Math.pow(1-t,3);
-  const wobble=t=>0.92+0.08*Math.sin(t*18+2.1);
+  const wobble=t=>calm?1:0.92+0.08*Math.sin(t*14+2.1);
   const phrases=ok
-   ?['O metal aquece…','A forma se firma…','Quase lá…']
-   :['O metal aquece…','A peça treme…','O risco sobe…'];
+   ?['O metal aquece…','A bigorna responde…','A forma se firma…','O brilho sobe…','Quase lá…']
+   :['O metal aquece…','A peça treme…','A rachadura avança…','O risco sobe…','O metal cede…'];
   let phrase=0;
   const frame=now=>{
-   if(!overlay.isConnected){resolve();return;}
+   if(!overlay.isConnected){forgeRevealBusy=false;resolve();return;}
    const u=Math.min(1,(now-start)/duration);
    const win=ease(u)*100;
    const lose=ease(u)*loserCap*wobble(u);
@@ -1040,12 +1032,15 @@ function playForgeReveal({ok,message,chance=.6}){
    if(u<1){requestAnimationFrame(frame);return;}
    okBar.style.width=(ok?100:loserCap)+'%';
    failBar.style.width=(ok?loserCap:100)+'%';
+   okLbl.textContent=Math.round(ok?100:loserCap)+'%';
+   failLbl.textContent=Math.round(ok?loserCap:100)+'%';
    showResult();
   };
   requestAnimationFrame(frame);
  });
 }
 function renderCraftPanel(panel){
+ if(forgeRevealBusy)return;
  const name=data.character.name,same=panel.dataset.crafter===name;
  const selected=new Map();
  if(same)for(const form of panel.querySelectorAll('#forge,#rare58'))selected.set(form.id,new FormData(form));
@@ -1284,7 +1279,7 @@ function updatePotionRecharge(c){
 function cons65(){const c=data.character,desc=(k,p)=>p.kind==='attr'?'+3 '+attrNames67[p.attribute]+' · '+p.cd+' s':p.kind==='loot'?'+15% relativo na chance de equipamento em caçada · '+p.cd+' s':'Recupera '+Math.round(p.fraction*100)+'% · '+p.cd+' s de recarga',opts=Object.entries(c.potionsCatalog);return '<div class="section-banner11 px-banner"><div><h3>Bolsa de consumíveis</h3><p>Frascos empilháveis. Recargas e duração avançam no servidor, inclusive offline.</p></div></div><div class="cons-settings11">'+['hp','mp'].map(k=>potionAutomation(c,k,opts)).join('')+'</div><div class="cons-grid11">'+opts.map(([k,p])=>{const cd=p.kind==='hp'||p.kind==='mp'?c.potionCD[p.kind]||0:c.elixirs[k]||0;return '<article class="service-card cons-item11"><div class="cons-ico11" tabindex="0" data-potion-tip="'+esc(k)+'" aria-label="'+esc(p.name)+'">'+potionIcon(k,p)+'</div><div><b>'+esc(p.name)+'</b><small>'+esc(desc(k,p))+'</small><p>Estoque: '+nf(c.potions[k]||0)+(cd?' · '+cd+' s':'')+'</p><div class="row"><button data-act="usePotion" data-id="'+k+'" '+(!c.potions[k]||cd?'disabled':'')+'>Usar</button><form class="potion-buy-batch" data-buy-potion="'+esc(k)+'" data-unit-price="'+p.price+'"><label>Quantidade<input name="count" type="number" min="1" max="99" value="1" required></label><button type="submit" '+(c.activity||c.gold<p.price?'disabled':'')+'>Comprar · <span data-potion-total>'+nf(p.price)+'</span> ◈</button><small>'+nf(p.price)+' ◈ por unidade</small></form></div></div></article>';}).join('')+'</div>';}
 
 function sub65(){const c=data.character,cards=c.subclassCards||c.subclasses.map((n,i)=>({index:i,name:n,role:'Ascensão',lore:'Prove seu valor na provação.',synergy:'',bonusLines:[],chosen:c.subclass===i}));return '<div class="px-banner"><div><h3>Subclasses</h3><p>Nv. 16 · maestria 5 · dungeon e boss de Valdren. Cada caminho redefine a identidade da vocação.</p></div></div><div class="sub71-grid">'+(cards.map(card=>'<article class="sub71-card'+(card.chosen?' chosen':'')+'"><span class="px-chip">'+(esc(card.element||card.role||'Via'))+'</span><h4>'+esc(card.name)+'</h4><p>'+esc(card.lore||'')+'</p><small>'+esc(card.synergy||'')+'</small>'+(card.bonusLines?.length?'<ul>'+card.bonusLines.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>':'')+(card.passives?.length?'<small>Passivas · '+esc(card.passives.map(p=>p.name||p).join(' · '))+'</small>':'')+(card.active?'<small>Ativa · '+esc(card.active.name||'')+' · '+nf(card.active.mana||0)+' PM · CD '+nf(card.active.cd||0)+'s</small>':'')+(c.subclass==null?'<button class="primary" data-act="trial" data-id="'+card.index+'" '+(!c.trialReady||c.activity?'disabled':'')+'>Iniciar provação</button>':card.chosen?'<b class="bestiary71-complete">Caminho ativo</b>':'')+'</article>').join(''))+'</div>'+oathsPanel()+grimoire();}
-function activity65(id){const c=data.character,train=id==='train',desc={hunt:'Enfrente monstros da região para obter experiência, ouro e equipamentos.',boss:'Enfrente chefes e dispute relíquias exclusivas.',train:'Aprimore a habilidade da vocação sem obter XP de personagem, ouro ou loot.'};return '<div class="activity-card"><p>'+desc[id]+'</p><form id="activity-'+id+'"><input name="mode" type="hidden" value="'+id+'">'+(train?'<input name="zone" type="hidden" value="0">'+masteryProgress(c):'<label>Região<select name="zone">'+regions.map((n,i)=>'<option value="'+i+'" '+(c.level<1+i*10+(id==='boss'?4:0)?'disabled':'')+'>'+esc(n)+' · Nv. '+(1+i*10+(id==='boss'?4:0))+'</option>').join('')+'</select></label>')+'<button class="primary" '+(c.activity||c.catchupSeconds||train&&c.skill>=100?'disabled':'')+'>Iniciar atividade</button></form></div>';}
+function activity65(id){const c=data.character,train=id==='train',gate=id==='boss'?7:id==='dungeon'?4:0,desc={hunt:'Enfrente monstros da região para obter experiência, ouro e equipamentos.',boss:'Enfrente chefes e dispute relíquias exclusivas.',train:'Aprimore a habilidade da vocação sem obter XP de personagem, ouro ou loot.'};return '<div class="activity-card"><p>'+desc[id]+'</p><form id="activity-'+id+'"><input name="mode" type="hidden" value="'+id+'">'+(train?'<input name="zone" type="hidden" value="0">'+masteryProgress(c):'<label>Região<select name="zone">'+regions.map((n,i)=>'<option value="'+i+'" '+(c.level<1+i*10+gate?'disabled':'')+'>'+esc(n)+' · Nv. '+(1+i*10+gate)+'</option>').join('')+'</select></label>')+'<button class="primary" '+(c.activity||c.catchupSeconds||train&&c.skill>=100?'disabled':'')+'>Iniciar atividade</button></form></div>';}
 function dungeon65(){const c=data.character,z=dungeonZone66,req=3+10*z;return '<div id="content-dungeon"><div class="dungeon11"><aside><div class="atlas-heading">EXPEDIÇÕES</div>'+original66.names.map((n,i)=>'<button class="atlas-select '+(i===z?'sel':'')+'" data-dungeon-zone="'+i+'" aria-pressed="'+(i===z)+'"><img src="assets/maps/crypt'+i+'-mini.webp" alt=""><span><b>'+esc(n)+'</b><small>Nv. '+(3+i*10)+'+</small></span></button>').join('')+'</aside><div class="atlas66-body"><div class="atlas-hero" data-atlas-map="crypt'+z+'"><div><small>'+esc(regions[z])+' · 4 CÂMARAS</small><h2>'+esc(original66.names[z])+'</h2><p>'+esc(original66.descs[z])+'</p></div></div><div class="dungeon-summary11"><div><small>Entrada</small><b>Nv. '+req+'+</b></div><div><small>Nível sugerido</small><b>'+(req+3)+'+</b></div><div><small>Inimigos</small><b>9 elites + chefe</b></div></div><form id="expedition57"><input type="hidden" name="zone" value="'+z+'"><label>Dificuldade<select name="difficulty">'+options(['Normal','Heroica','Pesadelo','Abissal','Profana'])+'</select></label><label>Expedição<select name="tower"><option value="false">Dungeon</option><option value="true">Torre Infinita</option></select></label><button class="primary" '+(c.activity||c.catchupSeconds||c.level<req?'disabled':'')+'>Viajar à entrada</button></form><p id="dungeon-progress66" role="status">'+esc(c.activity?.z===z?dungeonProgress(c.activity):'')+'</p><h3>Loot pool da dungeon</h3>'+lootPool71('dungeon',z)+'<small>Chefe final usa tabela de boss · '+lootOdds71.boss.map((p,i)=>esc(rar[i])+' '+p+'%').join(' · ')+'</small><h3>Andares e inimigos</h3>'+original66.rooms[z].map((n,i)=>'<div class="dungeon-floor11 px-card"><b>'+(i+1)+' · '+esc(n)+'</b>'+creatures66(c,z)+'</div>').join('')+'<div class="dungeon-floor11 px-card"><b>Câmara final</b>'+creatures66(c,z,true)+'</div><p>Recorde da Torre Infinita: '+nf(c.towerRecord)+'</p></div></div></div>';}
 function chronicles65(){const html=chronicles();return html.slice(html.indexOf('<h3>Eventos raros'));}
 function city65(){return '<h3>Vespera</h3><div class="city65-grid">'+[['train','Treinamento'],['play','Regiões'],['craft','Forja'],['merchant','Mercador'],['sub','Subclasses'],['prof','Ofícios'],['vault','Depósito'],['market','Mercado']].map(([id,n])=>'<button type="button" class="secondary" data-open65="'+id+'">'+emblem63(defs65[id][0])+esc(n)+'</button>').join('')+'</div><button data-act="stop" '+(!data.character.activity?'disabled':'')+'>Retornar a Vespera</button>';}

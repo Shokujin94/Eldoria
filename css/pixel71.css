@@ -396,8 +396,8 @@ body.play14 .floating65 .window-head h2,body.playing61 .floating65 .window-head 
 .forge72-ready{margin:6px 0 0;color:#aee0a8;font-size:12px}
 .forge72-checks-list{list-style:none;margin:6px 0 0;padding:0}
 .forge72-base-preview{opacity:.92}
-.forge73-reveal{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:12px;background:#0a090ce8;backdrop-filter:blur(2px)}
-.forge73-card{width:min(100%,360px);padding:14px;border:2px solid var(--px-brass);background:linear-gradient(160deg,#241c22,#100e14);box-shadow:4px 4px 0 #000c;display:grid;gap:10px}
+.forge73-reveal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:#0a090cf2;backdrop-filter:blur(3px)}
+.forge73-card{width:min(100%,380px);padding:16px;border:2px solid var(--px-brass);background:linear-gradient(160deg,#241c22,#100e14);box-shadow:4px 4px 0 #000c;display:grid;gap:12px}
 .forge73-card h3{margin:0;font:400 18px "DM Serif Text",Georgia,serif;color:var(--px-brass);text-align:center}
 .forge73-race{display:grid;gap:10px}
 .forge73-lane-head{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--px-ash);margin-bottom:4px}
@@ -414,7 +414,7 @@ body.play14 .floating65 .window-head h2,body.playing61 .floating65 .window-head 
 .forge73-finale p{margin:0;font-size:12px;color:inherit}
 .forge73-win .forge73-card{box-shadow:0 0 0 1px #6a8f5a88,4px 4px 0 #000c}
 .forge73-lose .forge73-card{box-shadow:0 0 0 1px #8f5a5a88,4px 4px 0 #000c}
-#win-craft .panel65,#win-craft .window-body{position:relative}
+.forge73-reveal .secondary{justify-self:center;min-width:10rem}
 @keyframes forge73-pop{0%{transform:scale(.86);opacity:0}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
 @keyframes forge73-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
 @media(prefers-reduced-motion:reduce){
