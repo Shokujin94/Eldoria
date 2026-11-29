@@ -1,13 +1,19 @@
 // Presença cosméticas da cidade (Vespera). In-memory; não persiste entre reinícios.
 const vocations=new Set(['war','ranger','mage','cleric','necro']);
 export const STALE_MS=8000;
+export const SPEECH_MS=5200;
 export const MAX_PLAYERS=80;
 const peers=new Map();
 
 const finite=(v,lo,hi)=>Number.isFinite(v)&&v>=lo&&v<=hi;
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 
-function publicView(entry){
+function liveSpeech(entry,now=Date.now()){
+ if(!entry?.speech||now-entry.speech.at>SPEECH_MS)return null;
+ return {text:entry.speech.text,id:entry.speech.id,at:entry.speech.at};
+}
+
+function publicView(entry,now=Date.now()){
  const out={
   id:entry.id,
   name:entry.name,
@@ -21,6 +27,8 @@ function publicView(entry){
  if(entry.titleName){
   out.title={name:entry.titleName,rarity:entry.titleRarity};
  }
+ const speech=liveSpeech(entry,now);
+ if(speech)out.speech=speech;
  return out;
 }
 
@@ -35,6 +43,8 @@ export function upsert(accountId,meta,pos){
  const x=Number(pos?.x),y=Number(pos?.y);
  if(!finite(x,0,1)||!finite(y,0,1))return null;
  const level=Number.isInteger(meta.level)?clamp(meta.level,1,100):1;
+ const now=Date.now();
+ const prev=peers.get(accountId);
  const entry={
   id:accountId,
   name,
@@ -45,7 +55,7 @@ export function upsert(accountId,meta,pos){
   facingLeft:pos?.facingLeft===true,
   titleName:null,
   titleRarity:0,
-  at:Date.now()
+  at:now
  };
  if(meta.title&&typeof meta.title==='object'){
   const titleName=typeof meta.title.name==='string'?meta.title.name.trim().slice(0,48):'';
@@ -55,6 +65,8 @@ export function upsert(accountId,meta,pos){
    entry.titleRarity=rarity;
   }
  }
+ const keep=liveSpeech(prev,now);
+ if(keep)entry.speech={text:keep.text,id:keep.id,at:keep.at};
  peers.set(accountId,entry);
  if(peers.size>MAX_PLAYERS){
   const oldest=[...peers.values()].sort((a,b)=>a.at-b.at);
@@ -63,7 +75,18 @@ export function upsert(accountId,meta,pos){
    if(stale.id!==accountId)peers.delete(stale.id);
   }
  }
- return publicView(entry);
+ return publicView(entry,now);
+}
+
+// Anexa fala recente ao peer da cidade (cosmético; texto já sanitizado pelo chat).
+export function say(accountId,text,msgId){
+ if(typeof accountId!=='string'||!accountId)return false;
+ const entry=peers.get(accountId);
+ if(!entry)return false;
+ if(typeof text!=='string'||!text)return false;
+ const id=Number.isInteger(msgId)?msgId:Date.now();
+ entry.speech={text:Array.from(text).slice(0,160).join(''),id,at:Date.now()};
+ return true;
 }
 
 export function leave(accountId){
@@ -77,7 +100,7 @@ export function list(exceptId=null,now=Date.now()){
  for(const p of peers.values()){
   if(exceptId&&p.id===exceptId)continue;
   if(now-p.at>STALE_MS)continue;
-  out.push(publicView(p));
+  out.push(publicView(p,now));
  }
  out.sort((a,b)=>a.name.localeCompare(b.name,'pt')||a.id.localeCompare(b.id));
  return out;

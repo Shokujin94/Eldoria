@@ -35,6 +35,23 @@ test('presence rejects invalid vocation and clamps coordinates',()=>{
  assert.equal(p.facingLeft,false);
 });
 
+test('presence say broadcasts speech to city peers and survives upsert',()=>{
+ presence.reset();
+ presence.upsert('a',{name:'Alda',cls:'war',level:12},{x:.4,y:.5});
+ presence.upsert('b',{name:'Beta',cls:'mage',level:8},{x:.55,y:.62});
+ assert.equal(presence.say('a','Olá Vespera',42),true);
+ assert.equal(presence.say('ghost','Nope',1),false);
+ const seen=presence.list('b').find(p=>p.name==='Alda');
+ assert.deepEqual(seen.speech,{text:'Olá Vespera',id:42,at:seen.speech.at});
+ presence.upsert('a',{name:'Alda',cls:'war',level:12},{x:.41,y:.51});
+ const kept=presence.list('b').find(p=>p.name==='Alda');
+ assert.equal(kept.speech.id,42);
+ assert.equal(kept.speech.text,'Olá Vespera');
+ const expired=presence.list('b',Date.now()+presence.SPEECH_MS+1).find(p=>p.name==='Alda');
+ assert.ok(expired);
+ assert.equal(expired.speech,undefined);
+});
+
 test('HTTP presence is city-only and excludes self',{timeout:20000},async()=>{
  const dir=await mkdtemp(join(tmpdir(),'eldoria-presence-'));
  let child;

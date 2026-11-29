@@ -620,7 +620,7 @@ function pruneCitySpeech(now=performance.now()){
   if(!bubble||now-bubble.at>=SPEECH_LIFE_MS)citySpeech.delete(name);
  }
 }
-function showCitySpeech(name,text){
+function showCitySpeech(name,text,speechId){
  if(!state||state.activity)return false;
  const who=String(name||'').trim();
  let msg=String(text||'').replace(/\s+/g,' ').trim();
@@ -629,12 +629,16 @@ function showCitySpeech(name,text){
  const isSelf=state.name===who;
  const isPeer=cityPeers.some(p=>p.name===who);
  if(!isSelf&&!isPeer)return false;
- citySpeech.set(who,{text:msg,at:performance.now(),hasTitle:!!(isSelf?state.activeTitle:cityPeers.find(p=>p.name===who)?.title)});
+ const id=Number.isFinite(speechId)?Number(speechId):null;
+ const cur=citySpeech.get(who);
+ if(id!=null&&cur&&cur.id===id)return false;
+ citySpeech.set(who,{text:msg,at:performance.now(),id,hasTitle:!!(isSelf?state.activeTitle:cityPeers.find(p=>p.name===who)?.title)});
  return true;
 }
 function setCityPeers(list){
  const next=Array.isArray(list)?list:[];
  const keep=new Set();
+ const speeches=[];
  cityPeers=next.filter(p=>{
   if(!p||typeof p.id!=='string'||typeof p.name!=='string'||!art.hero[p.cls])return false;
   if(!Number.isFinite(p.x)||!Number.isFinite(p.y))return false;
@@ -644,6 +648,9 @@ function setCityPeers(list){
   else{
    vis.targetX=p.x;vis.targetY=p.y;vis.facingLeft=!!p.facingLeft;
   }
+  if(p.speech&&typeof p.speech.text==='string'&&Number.isFinite(p.speech.id)){
+   speeches.push({name:p.name,text:p.speech.text,id:p.speech.id});
+  }
   return true;
  }).map(p=>({
   id:p.id,name:p.name,cls:p.cls,level:p.level||1,
@@ -651,6 +658,7 @@ function setCityPeers(list){
   title:p.title&&typeof p.title.name==='string'?{name:p.title.name,rarity:Number(p.title.rarity)||0}:null
  }));
  for(const id of [...cityPeerVisual.keys()])if(!keep.has(id))cityPeerVisual.delete(id);
+ for(const s of speeches)showCitySpeech(s.name,s.text,s.id);
 }
 function citySnapshot(){
  return state&&!state.activity?{x:cityPos.x,y:cityPos.y,facingLeft:cityFacingLeft}:null;

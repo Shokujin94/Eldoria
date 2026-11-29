@@ -4,6 +4,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const vocAccent={war:'#dc9b82',ranger:'#a4cf91',mage:'#b9a9ef',cleric:'#efd296',necro:'#a3d5bc'};
 const POS_KEY='eldoria-chat71-pos';
 let since=0,channel='world',timer=null,seen=new Set(),collapsed=false,sessionLive=false,bootstrapping=false,drag=null,keysBound=false;
+const CHAT_POLL_CITY_MS=400,CHAT_POLL_IDLE_MS=2500;
 
 function api(){return String(window.ELDORIA_CONFIG?.onlineApi||'').replace(/\/$/,'');}
 function token(){return window.eldoriaOnline?.token||'';}
@@ -135,6 +136,14 @@ function ensureDom(){
    const j=await r.json().catch(()=>({}));
    if(!r.ok)throw Error(j.error||'Falha ao enviar');
    input.value='';
+   if(j.message){
+    if(!window.__chat71Bag)window.__chat71Bag=new Map();
+    window.__chat71Bag.set(j.message.id,j.message);
+    seen.add(j.message.id);
+    since=Math.max(since,j.message.id||0);
+    emitCitySpeech(j.message);
+    paint();
+   }
    await poll();
   }catch(err){window.eldoriaOnline?.status?.(err.message||'Chat indisponível');}
  };
@@ -188,7 +197,21 @@ function paint(){
 function emitCitySpeech(m){
  if(!m||m.channel!=='world'||!m.text)return;
  if(!window.eldoria52Scene?.citySnapshot?.())return;
- window.eldoria52Scene.showCitySpeech?.(m.name,m.text);
+ window.eldoria52Scene.showCitySpeech?.(m.name,m.text,m.id);
+}
+
+function chatPollMs(){
+ return window.eldoria52Scene?.citySnapshot?.()?CHAT_POLL_CITY_MS:CHAT_POLL_IDLE_MS;
+}
+
+function schedulePoll(){
+ if(timer){clearTimeout(timer);timer=null;}
+ if(!sessionLive)return;
+ timer=setTimeout(async()=>{
+  timer=null;
+  await poll();
+  if(sessionLive)schedulePoll();
+ },chatPollMs());
 }
 
 async function poll(){
@@ -228,7 +251,7 @@ async function beginSession(){
 }
 
 function endSession(){
- if(timer){clearInterval(timer);timer=null;}
+ if(timer){clearTimeout(timer);timer=null;}
  clearLocal();
  sessionLive=false;
  paint();
@@ -250,7 +273,7 @@ function syncVisibility(){
  if(show)restorePos(el);
  if(show&&!sessionLive){
   sessionLive=true;
-  beginSession().then(()=>{if(sessionLive&&!timer){timer=setInterval(poll,2500);poll();}});
+  beginSession().then(()=>{if(sessionLive){poll().finally(()=>{if(sessionLive)schedulePoll();});}});
  }
  if(!show&&sessionLive)endSession();
 }

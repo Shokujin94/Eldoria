@@ -75,7 +75,7 @@ const server=createServer(async(req,res)=>{const origin=req.headers.origin;res.s
   return reply(200,{players:presence.list(a.id)});
  }
  if(path==='/chat'&&method==='GET'){const since=url.searchParams.get('since')??'0';if(!/^\d{1,15}$/.test(since))fail(400,'Parâmetro since inválido.');return reply(200,chat.list(Number(since)));}
- if(path==='/chat'&&method==='POST'){const p=await body(req),who=db.prepare('SELECT name,cls,level,power FROM characters WHERE account=?').get(a.id);if(!who?.name)fail(409,'Crie seu personagem.');if(typeof p.text!=='string'||p.text.length>2000)fail(400,'Mensagem inválida.');if(!chat.sanitize(p.text))fail(400,'Mensagem vazia.');rate('chat:'+a.id,1,2000);const m=chat.pushWorld(who.name,p.text,{cls:who.cls,level:who.level,power:who.power});if(!m)fail(400,'Mensagem vazia.');return reply(201,{message:m});}
+ if(path==='/chat'&&method==='POST'){const p=await body(req),who=db.prepare('SELECT name,cls,level,power FROM characters WHERE account=?').get(a.id);if(!who?.name)fail(409,'Crie seu personagem.');if(typeof p.text!=='string'||p.text.length>2000)fail(400,'Mensagem inválida.');if(!chat.sanitize(p.text))fail(400,'Mensagem vazia.');rate('chat:'+a.id,1,2000);const m=chat.pushWorld(who.name,p.text,{cls:who.cls,level:who.level,power:who.power});if(!m)fail(400,'Mensagem vazia.');presence.say(a.id,m.text,m.id);return reply(201,{message:m});}
  if(path==='/market'&&method==='GET')return reply(200,g.market(a.id));
  if(path==='/market'&&method==='POST'){rate('trade:'+a.id,30,60000);return reply(200,g.trade(a.id,await body(req)));}
  if(path==='/ranking'&&method==='GET')return reply(200,g.ranking(url.searchParams.get('category')||'level',Number(url.searchParams.get('page')||0)));
