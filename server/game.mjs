@@ -5,6 +5,8 @@ import * as content from './content.mjs';
 import * as combat from './combat.mjs';
 import * as equipment from './equipment.mjs';
 import * as chat from './chat.mjs';
+import {subclassBonuses,subclassCards,subclassBonusLines} from './subclasses.mjs';
+export {subclassCards,subclassBonusLines,subclassBonuses};
 export const titles=Object.freeze([["survive","O Sobrevivente","Derrote 100 inimigos","kills",100,0,"vit",1],["hunter","Caçador da Penumbra","Derrote 1000 inimigos","kills",1000,1,"dex",1],["crypt","Algoz dos Profanados","Conclua 30 dungeons","dungeons",30,2,"str",2],["abyss","Arauto do Abismo","Derrote 100 chefes regionais","bosses",100,3,"int",2],["faith","Aquele que Desafiou os Deuses","Conclua 300 dungeons","dungeons",300,4,"wis",3],["artisan","Mestre dos Ofícios","Colete 1500 recursos","gather",1500,2,"vit",2],
 ["phoenix","Fênix de Vespera","Seja derrotado 25 vezes e retorne à cidade","deaths",25,0,"vit",1,{potions:{hp1:10,mp1:10}}],
 ["veteran","Veterano da Vigília","Alcance o nível 30","level",30,1,"vit",1,{gold:400,potions:{hp2:3}}],
@@ -86,24 +88,6 @@ function equipmentName(slot,tier,source,rarity,vocation,creatureIndex){
 }
 const sourceTax={hunt:0,craft:50,dungeon:100,boss:200},rarityMult=[1,1.25,1.65,2.15,2.85];
 const mains={war:'str',ranger:'dex',mage:'int',cleric:'wis',necro:'int'};
-const subclassBonuses={
- war:[{damage:1.25},{hp:1.25,reduction:.18},{crit:.10,critMult:.35}],
- ranger:[{crit:.12,critMult:.30},{dodge:.15,damage:1.12},{arenaDamage:1.35,crit:.04}],
- mage:[{special:1.30,damage:1.12},{reduction:.20,hp:1.10},{special:1.10,critMult:.15}],
- cleric:[{damage:1.22,special:1.20},{hp:1.20,reduction:.15},{healMultiplier:1.80}],
- necro:[{hp:1.06,reduction:.02},{special:1.035,damage:1.04},{heal:.04,critMult:.12}]
-};
-const subclassLore={
- war:[['Dano bruto e sangramento','Guerreiros que trocam o escudo pela fúria; cada ferida aberta alimenta o próximo golpe.','Sinergia: sangramento + execução; pune alvos feridos.'],['Tanque e contra-ataque','Sentinelas da Vigília que seguram a linha enquanto o inimigo se desgasta.','Sinergia: guarda + redução de dano; sobrevive a chefes longos.'],['Duelo e precisão','Espadachins que vencem com técnica: críticos frequentes e cortes que expõem.','Sinergia: crítico + exposição; ritmo marcial acelera a cadência.']],
- ranger:[['Crítico à distância','Atiradores de elite que fazem cada flecha contar.','Sinergia: marca fatal + crítico; forte em alcance longo.'],['Veneno e evasão','Patrulheiros que desgastam o inimigo e evitam golpes.','Sinergia: veneno + lentidão; esquiva elevada.'],['Chefes e arenas','Caçadores de titãs: dano concentrado e crítico leve em dungeons, chefes e provações.','Sinergia: marca do algoz + lentidão; bônus de dano só em arenas.']],
- mage:[['Fogo e explosão','Piromantes que acumulam queimadura e detonam em habilidades.','Sinergia: queimadura + habilidades especiais.'],['Gelo e controle','Criomantes que congelam o campo e resistem a golpes.','Sinergia: lentidão/congelamento + PV e redução de dano.'],['Mana e éter','Arcanistas que transformam reserva de mana em poder arcano e críticos de habilidade.','Sinergia: PM alto + habilidades fortalecidas.']],
- cleric:[['Dano sagrado','Inquisidores que punem com fé e luz.','Sinergia: exposição + habilidades sagradas.'],['Escudo e defesa','Templários que sustentam a linha com guarda e vida.','Sinergia: guarda + PV elevado.'],['Cura e suporte','Curandeiros cujo poder de cura é muito superior.','Sinergia: cura potente + sobrevivência prolongada.']],
- necro:[['Servos e legião','Senhores dos Ossos comandam dois servos de longa duração e ganham vida extra.','Sinergia: servos + lentidão; ganha PV e leve redução de dano.'],['Maldições e veneno','Tecelões que espalham veneno e expõem o alvo; servos mais fortes contra afligidos.','Sinergia: veneno/exposição + servos; ganha dano e potência especial.'],['Sangue e sacrifício','Ceifadores que sacrificam servos para curar e atingir críticos devastadores.','Sinergia: sangramento + sacrifício; cura e dano crítico.']]
-};
-const bonusLabels={damage:['dano',1],hp:['PV',1],special:['dano de habilidades',1],arenaDamage:['dano em dungeon/chefe/provação',1],crit:['chance crítica',0],critMult:['dano crítico',0],dodge:['esquiva',0],reduction:['redução de dano',0],healMultiplier:['potência de cura',1],heal:['cura',0]};
-const pct=n=>Math.round(n*100);
-export const subclassBonusLines=b=>Object.entries(b||{}).map(([k,v])=>{const l=bonusLabels[k];return l?'+'+pct(l[1]?v-1:v)+(l[1]?'% ':' p.p. ')+l[0]:null;}).filter(Boolean);
-export const subclassCards=(cl,chosen=null)=>combat.subclassInfo(cl).map((info,i)=>{const lore=subclassLore[cl]?.[i]||['','',''];return {index:i,name:info.name,element:info.element,role:lore[0],lore:lore[1],synergy:lore[2],bonuses:subclassBonuses[cl][i]??{},bonusLines:subclassBonusLines(subclassBonuses[cl][i]),passives:info.passives,active:info.active,path:info.path,chosen:chosen===i};});
 export const professionState=s=>Object.fromEntries(Object.entries(s.prof||{}).map(([kind,p])=>{const used=Object.values(p.talents||{}).reduce((a,b)=>a+b,0),points=Math.max(0,p.level-1);return [kind,{level:p.level,points,used,free:Math.max(0,points-used),talents:Object.fromEntries(Object.entries(content.professionTalents).map(([key,t])=>[key,{rank:p.talents?.[key]||0,max:t.max,unlockLevel:t.level,unlocked:p.level>=t.level}])),tool:{rank:p.tool||0,max:3,nextCost:(p.tool||0)<3?{gold:100,materials:{'mining:0:0':5}}:null},spec:p.spec??null,specChangeCost:p.spec?120+p.level*8:0,specUnlockLevel:15}];}));
 const vocationModifiers={
  war:{hp:1.06*1.14,damage:1.06*1.12,def:2,reduction:.04+.035},

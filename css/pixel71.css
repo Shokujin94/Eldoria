@@ -74,7 +74,27 @@ svg.attribute-glyph{width:16px;height:16px;max-width:16px;max-height:16px;flex:n
 .sub71-card.is-locked{opacity:.82}
 .sub71-card h4{margin:0;color:var(--px-brass);font:400 18px "DM Serif Text",Georgia,serif}
 .sub71-syn{margin:0;color:#c8b898;font-size:12px}
-.sub71-bonus{margin:0;padding-left:1.1em;color:#c4c8ce;font-size:12px}
+.sub71-bonus,.sub71-trade{margin:0;padding-left:1.1em;color:#c4c8ce;font-size:12px}
+.sub71-trade{border-left:2px solid #8a5555;padding:4px 0 4px 8px;list-style:none;margin:4px 0;color:#d4b0b0}
+.sub71-trade b{color:#e8c0c0}
+.sub71-focus{border-color:#6a8fb8!important;color:#b8d0e8!important}
+.sub71-compare{margin:0 0 10px;padding:10px;border:1px solid #5a4a38;border-radius:6px;background:#141218}
+.sub71-compare h4{margin:0 0 8px;color:#ead4a0;font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase}
+.sub71-compare-table{display:grid;gap:2px;font:650 11px/1.25 system-ui}
+.sub71-compare-row{display:grid;grid-template-columns:minmax(72px,.9fr) repeat(3,minmax(0,1fr));gap:4px;align-items:center}
+.sub71-compare-row span{padding:5px 6px;background:#1a161c;border:1px solid #2e2a30;border-radius:3px;text-align:center;color:#d8d4cc}
+.sub71-compare-row span:first-child{text-align:left;color:#a8acb2}
+.sub71-compare-row.head span{background:#241c18;border-color:#6a5840;color:#ead4a0;font-weight:700}
+.sub71-ranks{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sub71-ranks li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px;align-items:center;padding:7px;border:1px solid #3a3530;border-radius:5px;background:#121014}
+.sub71-ranks li span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid #6a5840;font-weight:700;color:#ead4a0}
+.sub71-ranks li.done{border-color:#73b88d88}
+.sub71-ranks li.done span{background:#1e3a28;border-color:#73b88d;color:#9ed9a4}
+.sub71-ranks li.open{border-color:#d7b77588}
+.sub71-ranks li.locked{opacity:.55}
+.sub71-ranks b{display:block;font:650 12px system-ui;color:#e8e4da}
+.sub71-ranks small{color:#9aa0a8}
+.sub71-oaths{margin-top:8px}
 .achieve71{display:grid;gap:8px}
 .achieve71-active{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--ach,#d7b775) 55%,#444);border-radius:6px;background:linear-gradient(135deg,color-mix(in srgb,var(--ach,#d7b775) 22%,#1a1612),#121014)}
 .achieve71-active.is-empty{border-style:dashed;opacity:.75}
