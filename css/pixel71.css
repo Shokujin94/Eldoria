@@ -163,7 +163,7 @@ body:not(.playing61) #chat71{display:none!important}
  background:linear-gradient(160deg,color-mix(in srgb,var(--rar61,#b9bec6) 12%,#1a161c),#100e14)!important;
  font-weight:650
 }
-.forge72-grades label[data-forge-mat]{display:grid;gap:4px}
+.forge72-grades label[data-forge-mat]{display:grid;gap:4px;color:var(--rar61,#c8bfae)}
 .forge72-mat.rarity61-0,.forge72-mat.rarity61-1,.forge72-mat.rarity61-2,.forge72-mat.rarity61-3,.forge72-mat.rarity61-4{border-color:color-mix(in srgb,var(--rar61) 45%,#3a3030)}
 .forge72-mat.rarity61-0 small,.forge72-mat.rarity61-1 small,.forge72-mat.rarity61-2 small,.forge72-mat.rarity61-3 small,.forge72-mat.rarity61-4 small{color:var(--rar61)}
 .forge72-focus{margin:0;padding:6px 8px;border:1px solid #6a5438;background:#241810;color:#e2c48a;font-size:12px}

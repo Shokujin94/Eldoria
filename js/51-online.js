@@ -984,9 +984,12 @@ const forgeKindLabels={mob:'Monstro',mining:'Mineração',wood:'Lenhador',herb:'
 function paintForgeGrade(field){
  if(!field)return;
  const grade=Number(field.value)||0;
+ const tint=['#b9bec6','#88c88f','#7aaff0','#c29ae5','#efc36e'][grade];
  field.classList.remove('rarity61-0','rarity61-1','rarity61-2','rarity61-3','rarity61-4');
  field.classList.add('rarity61-'+grade);
- field.style.setProperty('--rar61',['#b9bec6','#88c88f','#7aaff0','#c29ae5','#efc36e'][grade]);
+ field.style.setProperty('--rar61',tint);
+ const row=field.closest('[data-forge-mat]');
+ if(row)row.style.setProperty('--rar61',tint);
 }
 function refreshCraftQuote(form){
  const output=form.querySelector('[data-craft-quote]');
@@ -1020,10 +1023,13 @@ function refreshCraftQuote(form){
   }
   const band=form.querySelector('[data-forge-band]');
   if(band)band.textContent='Peça Nv. '+nf(q.level)+' · faixa '+nf(q.levelMin)+'–'+nf(q.levelMax)+' nesta região';
+  const rarColors=['#b9bec6','#88c88f','#7aaff0','#c29ae5','#efc36e'];
   const matRows=Object.entries(q.req).map(([key,count])=>{
    const available=q.stock[key]||0,info=materialInfo(key,data.character),ok=available>=count;
-   const tone=Number.isFinite(info.grade)?' rarity61-'+info.grade:'';
-   return '<div class="forge72-mat'+tone+(ok?' ok':' miss')+'"'+materialTarget(key)+'>'+(info.src?'<img src="'+esc(info.src)+'" alt="" width="32" height="32">':'<span class="forge72-fallback">◆</span>')+
+   const grade=Number.isFinite(info.grade)?info.grade:null;
+   const tone=grade!=null?' rarity61-'+grade:'';
+   const tint=grade!=null?' style="--rar61:'+rarColors[grade]+'"':'';
+   return '<div class="forge72-mat'+tone+(ok?' ok':' miss')+'"'+tint+materialTarget(key)+'>'+(info.src?'<img src="'+esc(info.src)+'" alt="" width="32" height="32">':'<span class="forge72-fallback">◆</span>')+
     '<div><b>'+esc(info.name)+'</b><small>'+esc(rar[info.grade]||'Troféu')+'</small></div><strong class="px-mono">'+nf(available)+' / '+nf(count)+'</strong></div>';
   }).join('');
   const blocked=q.checks.filter(c=>!c.ok);

@@ -38,6 +38,18 @@ export const regions=['Bosque do Alvorecer','Ruínas de Valdren','Montes de Cinz
 export const profs={mining:'Mineração',wood:'Lenhador',herb:'Herbalismo'};
 export const slots={weapon:'Arma',head:'Cabeça',armor:'Peitoral',offhand:'Mão secundária',hands:'Luvas',legs:'Calças',feet:'Botas',ring:'Anel',accessory:'Amuleto'};
 export const gates=[1,8,18,28,38,48,58,68,78,88];
+/** Item level band for a region: zone 0 → 1–5, zone 1 → 11–15, … */
+export function craftLevelBand(zone){
+ const lo=1+10*zone;
+ return Object.freeze({lo,hi:lo+4});
+}
+/** Highest eligible craft level in the region band (character + mastery caps). */
+export function resolveCraftLevel(s,zone){
+ const {lo,hi}=craftLevelBand(zone);
+ const able=Math.min(s.level|0,s.craft?.level|0);
+ if(able<lo)return null;
+ return Math.min(able,hi);
+}
 const weaponNames={war:'Espada',ranger:'Arco',mage:'Cajado',cleric:'Maça',necro:'Foice'};
 const gearNames={head:'Elmo',armor:'Couraça',offhand:'Relicário',hands:'Manoplas',legs:'Grevas',feet:'Botas',ring:'Sinete',accessory:'Amuleto'};
 const rarityEpithets=['',' · Vigília',' · Juramento',' · Ruína',' · Eclipse'];
@@ -171,7 +183,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
  const damageWithBonuses=damageBase*coef*(voc.damage??1)*balance.mastery(Math.max(0,(s.skill||1)-1+gear.skill))*
   (1+(buff.dmg||0))*(1+sets.damage)*(sub.damage??1)*(['boss','dungeon','trial'].includes(s.activity?.mode)?sub.arenaDamage??1:1)*
   (1+advanced.damage)*(1+Math.min(.12,.006*(s.legacy?.power||0)));
- const temperedDamage=damageWithBonuses<=40?damageWithBonuses:40+(damageWithBonuses-40)*.82;
+ const temperedDamage=damageWithBonuses<=48?damageWithBonuses:48+(damageWithBonuses-48)*.88;
  const mode=s.activity?.mode,boss=mode==='boss'||mode==='trial'||mode==='dungeon'&&s.activity.wave===4;
  const damage=Math.max(1,balance.soft(temperedDamage,damageBase*1.45,.45)*scale*activityDamage(r.cls,s.level,s.activity,boss));
  const levelPower=Math.min(20,s.level)+Math.log2(1+Math.max(0,s.level-20))*2;
@@ -188,7 +200,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
  const special=Math.min(2.55,1.25+balance.soft(talentSpecial-1.25,.70,.38));
  return {a,powers,sets,advanced,runeProcs:equipment.runeProcs(equipped),move:Math.min(.18,gear.r30move/100),damage,hp:Math.max(1,Math.round(Math.round(Math.round(balance.soft(hp,hpBase*1.30,.45))*vocationLife)*scale)),def,crit:Math.min(.42,.04+a.dex*.0065+gear.crit/100+(voc.crit||0)+(sub.crit||0)+(v.crit||0)+(buff.crit||0)),critMult:Math.min(2.5,1.6+a.str*.003+gear.r30critmult/100+(voc.critMult||0)+(sub.critMult||0)+(v.critDamage||0)),tenacity:Math.min(.40,a.vit*.003+gear.tenacity/100),haste:Math.min(.25,a.dex*.002+gear.haste/100+(v.haste||0)),dodge:Math.min(r.cls==='ranger'?.24:.18,a.dex*.0035+gear.r30dodge/100+(sub.dodge||0)+(r.cls==='ranger'?.04:0)+(v.dodge||0)),special,mana,manaRegen,heal:Math.min(.55,(r.cls==='cleric'?.08+.002*s.skill:0)*(voc.heal??1)*(sub.healMultiplier??1)+(sub.heal||0)+a.wis*.002+(v.heal||0)+gear.r30heal/100),recovery:Math.min(.06,gear.r30recovery/100),reduction:Math.min(.52,Math.min(.42,(voc.reduction||0)+(sub.reduction||0)+(buff.reduction||0)+gear.r30reduction/100+advanced.reduction+sets.reduction)+(boss&&r.cls==='ranger'?(s.level>=13?.15:.075):0))};
  }
- const freeAttrs=s=>Math.max(0,3*Math.min(30,s.level-1)+Math.max(0,s.level-31)-Object.values(s.attrs||{}).reduce((a,b)=>a+b,0));
+ const freeAttrs=s=>Math.max(0,2*Math.min(50,s.level-1)+Math.max(0,s.level-51)-Object.values(s.attrs||{}).reduce((a,b)=>a+b,0));
  function mat(s,k,n){s.materials[k]=Math.min(MAX,(s.materials[k]||0)+n);}
 
  function applyBestiaryProgress(id,s,key,z){
@@ -436,7 +448,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
    finishAnalysis(s,'Nova medição');
    beginAnalysis(s);
   }
-  else if(a==='start'){const z=p.zone;if(!integer(z,0,9))fail('Região inválida.');if(s.activity)fail('Encerre a atividade atual antes de iniciar outra.');if(p.mode==='train'&&z===0&&s.skill<100){s.activity={mode:'train',z:0};s.lastEvent='Treinamento iniciado.';}else if(['hunt','dungeon','boss'].includes(p.mode)&&s.level>=1+z*10+({hunt:0,dungeon:2,boss:4}[p.mode])){const difficulty=p.difficulty??0,tower=p.tower??false;if(!integer(difficulty,0,4)||typeof tower!=='boolean'||p.mode!=='dungeon'&&(difficulty!==0||tower))fail('Dificuldade inválida.');s.activity={mode:p.mode,z,wave:1,floorKills:0,...(p.mode==='dungeon'?{difficulty,tower,floor:1}:{})};newEncounter(s);}else if(p.mode==='gather'&&Object.hasOwn(profs,p.prof)&&s.prof[p.prof].level>=gates[z])s.activity={mode:'gather',z,prof:p.prof};else fail('Requisito de região não atendido.');beginAnalysis(s);s.last=Math.max(s.last,clock());}
+  else if(a==='start'){const z=p.zone;if(!integer(z,0,9))fail('Região inválida.');if(s.activity)fail('Encerre a atividade atual antes de iniciar outra.');if(p.mode==='train'&&z===0&&s.skill<100){s.activity={mode:'train',z:0};s.lastEvent='Treinamento iniciado.';}else if(['hunt','dungeon','boss'].includes(p.mode)&&s.level>=1+z*10+({hunt:0,dungeon:4,boss:7}[p.mode])){const difficulty=p.difficulty??0,tower=p.tower??false;if(!integer(difficulty,0,4)||typeof tower!=='boolean'||p.mode!=='dungeon'&&(difficulty!==0||tower))fail('Dificuldade inválida.');s.activity={mode:p.mode,z,wave:1,floorKills:0,...(p.mode==='dungeon'?{difficulty,tower,floor:1}:{})};newEncounter(s);}else if(p.mode==='gather'&&Object.hasOwn(profs,p.prof)&&s.prof[p.prof].level>=gates[z])s.activity={mode:'gather',z,prof:p.prof};else fail('Requisito de região não atendido.');beginAnalysis(s);s.last=Math.max(s.last,clock());}
   else if(a==='servantRole'){if(s.activity||r.cls!=='necro'||!integer(p.index,0,s.subclass===0?1:0)||!Object.hasOwn(combat.servantRoles,p.key))fail('Invocação indisponível.');s.servantChoices[p.index]=p.key;}
   else if(a==='defensive'){if(typeof p.enabled!=='boolean')fail('Configuração inválida.');s.defensive=p.enabled;}
   else if(a==='brew'){
@@ -451,7 +463,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
   else if(a==='basicJewel'){if(s.activity||count(id)>=120||(s.materials['herb:0:0']||0)<3||(s.materials['mining:0:0']||0)<3)fail('Requisitos de joalheria não atendidos.');debit(id,30);s.materials['herb:0:0']-=3;s.materials['mining:0:0']-=3;const uid=issue(id,'ring',0,0,1,'craft',false,false,1);recordDrop(id,s,uid,1);awardTradeXP(s,'jewel');s.lastEvent='Joia fabricada.';}
   else if(a==='lootRules'){if(s.activity||!integer(p.protect,0,5)||!integer(p.sell,-1,4)||!integer(p.notify,0,5)||p.sell>=p.protect)fail('Regras de loot inválidas. A venda deve ficar abaixo da proteção.');s.loot={protect:p.protect,sell:p.sell,notify:p.notify};}
   else if(['presetSave','presetLoad','presetDelete'].includes(a)){if(s.activity||!integer(p.index,1,3))fail('Perfil indisponível.');if(a==='presetSave'){s.presets[p.index]={level:s.level,subclass:s.subclass,attrs:{...s.attrs},talents:{...s.talents},equipment:Object.fromEntries(equippedItems(id).map(i=>[i.slot,i.id])),rotation:s.rotation,conditions:s.rotationConditions,autoPotion:{...s.autoPotion}};}else if(a==='presetDelete'){delete s.presets[p.index];}else{const q=s.presets[p.index];if(!q||q.subclass!==s.subclass)fail('Perfil incompatível com a subclasse.');const all=items(id),eq=Object.entries(q.equipment).map(([slot,uid])=>all.find(i=>i.id===uid&&i.slot===slot&&!i.escrow&&i.level<=s.level&&(!i.data.vocation||i.data.vocation===r.cls)));if(eq.some(i=>!i))fail('Retire os equipamentos do depósito antes de restaurar.');if(Object.values(q.attrs).some(n=>!Number.isInteger(n)||n<0)||Object.values(q.attrs).reduce((a,b)=>a+b,0)>freeAttrs({...s,attrs:{}})||Object.values(q.talents).reduce((a,b)=>a+b,0)>s.level-1)fail('Pontos incompatíveis.');const nodes=combat.tree(r.cls,s).flatMap(x=>x.nodes);if(Object.entries(q.talents).some(([id,n])=>{const t=nodes.find(x=>x.id===id);return !t||!integer(n,1,t.max)||s.level<t.level||t.req.some(k=>(q.talents[k]||0)<Math.min(2,nodes.find(x=>x.id===k)?.max||2));}))fail('Talentos incompatíveis.');const ac=Object.keys(s.attrs).some(k=>s.attrs[k]!==q.attrs[k]),tc=JSON.stringify(s.talents)!==JSON.stringify(q.talents);if(ac||tc)debit(id,(ac?100+25*(s.level-1):0)+(tc?100+50*s.level+25*Object.values(s.talents).reduce((a,b)=>a+b,0):0));s.attrs={...q.attrs};s.talents={...q.talents};s.rotation=q.rotation;s.rotationConditions=q.conditions;s.autoPotion={...q.autoPotion};s.cursor=0;combat.clear(s);db.prepare('UPDATE items SET equipped=0 WHERE owner=? AND equipped=1').run(id);for(const i of eq)db.prepare('UPDATE items SET equipped=1 WHERE id=? AND owner=? AND escrow=0 AND spent=0').run(i.id,id);const st=stats(id,r,s);s.hp=Math.min(s.hp,st.hp);s.mana=Math.min(s.mana,st.mana);s.lastEvent='Perfil restaurado.';}}
-  else if(a==='rareCraft'){if(s.activity||!integer(p.zone,0,9)||!s.recipes[p.zone])fail('Receita bloqueada.');const z=p.zone,l=content.resolveCraftLevel(s,z),quality=2;if(l==null)fail('Nível ou maestria insuficientes para esta região.');const refs=presetRefs(s),base=z?items(id).find(i=>i.id===p.baseId&&i.slot==='accessory'&&i.tier===z-1&&craftBaseAvailable(i,r.cls,refs)):null;if(z&&!base)fail('Selecione um amuleto livre do tier anterior.');if(count(id)>=120&&!base)fail('Inventário cheio.');const req={['boss:'+z]:1,['mining:'+z+':2']:4},cost=150*(z+1);if(Object.entries(req).some(([k,n])=>(s.materials[k]||0)<n))fail('Materiais insuficientes.');debit(id,cost);for(const [k,n] of Object.entries(req))s.materials[k]-=n;const ok=random()<craft.success(s.craft.level,l,quality,craftOpts(s));let refund=0;if(ok){if(base)db.prepare('UPDATE items SET spent=1 WHERE id=? AND owner=?').run(base.id,id);const uid=issue(id,'accessory',z,0,3,'craft',false,false,l,quality);recordDrop(id,s,uid,3);awardTradeXP(s,'jewel',35);}else{refund=craft.failRefund(cost,quality);if(refund)credit(id,refund);}recordCraftResult(s,l,ok,'Joia épica fabricada · Nv. '+l+'.',refund?' · Recuperou '+refund+' ◈':'');}
+  else if(a==='rareCraft'){if(s.activity||!integer(p.zone,0,9)||!s.recipes[p.zone])fail('Receita bloqueada.');const z=p.zone,l=resolveCraftLevel(s,z),quality=2;if(l==null)fail('Nível ou maestria insuficientes para esta região.');const refs=presetRefs(s),base=z?items(id).find(i=>i.id===p.baseId&&i.slot==='accessory'&&i.tier===z-1&&craftBaseAvailable(i,r.cls,refs)):null;if(z&&!base)fail('Selecione um amuleto livre do tier anterior.');if(count(id)>=120&&!base)fail('Inventário cheio.');const req={['boss:'+z]:1,['mining:'+z+':2']:4},cost=150*(z+1);if(Object.entries(req).some(([k,n])=>(s.materials[k]||0)<n))fail('Materiais insuficientes.');debit(id,cost);for(const [k,n] of Object.entries(req))s.materials[k]-=n;const ok=random()<craft.success(s.craft.level,l,quality,craftOpts(s));let refund=0;if(ok){if(base)db.prepare('UPDATE items SET spent=1 WHERE id=? AND owner=?').run(base.id,id);const uid=issue(id,'accessory',z,0,3,'craft',false,false,l,quality);recordDrop(id,s,uid,3);awardTradeXP(s,'jewel',35);}else{refund=craft.failRefund(cost,quality);if(refund)credit(id,refund);}recordCraftResult(s,l,ok,'Joia épica fabricada · Nv. '+l+'.',refund?' · Recuperou '+refund+' ◈':'');}
   else if(a==='oath'){if(s.activity||!integer(p.index,0,2)||!integer(p.choice,0,1)||!combat.oathGate(s,p.index))fail('Juramento bloqueado.');const old=s.oaths[p.index];if(old===p.choice)fail('Juramento já selecionado.');if(old!==undefined)debit(id,150+[30,60,90][p.index]*10);s.oaths[p.index]=p.choice;}
   else if(a==='energyProfile'){if(!['auto','boss','hurt'].includes(p.key))fail('Perfil inválido.');s.energyProfile=p.key;}
   else if(['professionTalent','professionTool','professionSpec'].includes(a)){if(s.activity||!Object.hasOwn(profs,p.prof))fail('Serviço indisponível.');const t=s.prof[p.prof];if(a==='professionTalent'){const n=Object.hasOwn(content.professionTalents,p.key)?content.professionTalents[p.key]:null,used=Object.values(t.talents).reduce((a,b)=>a+b,0);if(!n||t.level<n.level||used>=t.level-1||(t.talents[p.key]||0)>=n.max)fail('Talento bloqueado.');t.talents[p.key]=(t.talents[p.key]||0)+1;}else if(a==='professionTool'){if(t.tool>=3||(s.materials['mining:0:0']||0)<5)fail('Ferramenta bloqueada ou materiais insuficientes.');debit(id,100);s.materials['mining:0:0']-=5;t.tool++;}else{if(t.level<15||!['yield','quality'].includes(p.key)||t.spec===p.key)fail('Especialização bloqueada.');if(t.spec)debit(id,120+t.level*8);t.spec=p.key;}}
@@ -541,7 +553,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
   else if(a==='equip'){if(s.activity&&!['hunt','dungeon','boss'].includes(s.activity.mode))fail('Equipamento indisponível nesta atividade.');const i=items(id).find(i=>i.id===p.itemId&&!i.escrow);if(!i||i.level>s.level||i.data.vocation&&i.data.vocation!==r.cls)fail('Item indisponível, vocação ou nível incompatível.');db.prepare('UPDATE items SET equipped=0 WHERE owner=? AND slot=? AND equipped=1').run(id,i.slot);db.prepare('UPDATE items SET equipped=1 WHERE id=?').run(i.id);const after=stats(id,r,s);s.hp=Math.min(s.hp,after.hp);s.mana=Math.min(s.mana,after.mana);}
   else if(a==='unequip'){if(s.activity)fail('Pare a atividade.');db.prepare('UPDATE items SET equipped=0 WHERE id=? AND owner=? AND equipped=1').run(p.itemId,id);}
   else if(a==='craft'){if(s.activity)fail('Volte à cidade.');const z=p.zone,slot=p.slot;if(!integer(z,0,9)||!Object.hasOwn(slots,slot))fail('Requisitos de fabricação não atendidos.');
-   const l=content.resolveCraftLevel(s,z);if(l==null)fail('Nível ou maestria insuficientes para esta região.');
+   const l=resolveCraftLevel(s,z);if(l==null)fail('Nível ou maestria insuficientes para esta região.');
    let q;try{q=content.recipe(slot,z,p.grades||{});}catch{fail('Qualidade inválida.');}
    const refs=presetRefs(s),base=z?items(id).find(i=>i.id===p.baseId&&i.tier===z-1&&i.slot===slot&&craftBaseAvailable(i,r.cls,refs)):null;
    if(z&&!base)fail('Selecione peça anterior livre.');if(count(id)>=120&&!base)fail('Inventário cheio.');if(Object.entries(q.req).some(([k,v])=>(s.materials[k]||0)<v))fail('Materiais insuficientes.');
@@ -571,8 +583,11 @@ export function game(db,{clock=Date.now,random=rng}={}){
  let cursor='';function tickBatch(limit=10,budgetMs=Infinity){const rows=db.prepare("SELECT account FROM characters WHERE account>? AND json_extract(data,'$.activity') IS NOT NULL AND json_extract(data,'$.activity.paused') IS NULL ORDER BY account LIMIT ?").all(cursor,limit),start=performance.now();let processed=0;for(const r of rows){if(processed&&performance.now()-start>=budgetMs)break;tx(db,()=>settle(r.account));cursor=r.account;processed++;}if(processed===rows.length&&rows.length<limit)cursor='';return processed;}
  function craftQuote(id,p){
   if(!row(id))fail('Personagem não encontrado.',404);
-  const {r,s}=get(id),{zone,slot,level}=p;
-  if(!integer(zone,0,9)||!Object.hasOwn(slots,slot)||!integer(level,1+10*zone,5+10*zone))fail('Receita inválida.');
+  const {r,s}=get(id),{zone,slot}=p;
+  if(!integer(zone,0,9)||!Object.hasOwn(slots,slot))fail('Receita inválida.');
+  const {lo:levelMin,hi:levelMax}=craftLevelBand(zone);
+  const resolved=resolveCraftLevel(s,zone);
+  const level=resolved??levelMin;
   const rare=p.kind==='rare';
   if(rare&&(slot!=='accessory'||!s.recipes[zone]))fail('Receita bloqueada.');
   let quote;
@@ -586,8 +601,9 @@ export function game(db,{clock=Date.now,random=rng}={}){
   const refund=craft.failRefund(quote.cost,quote.quality);
   const checks=[
    {label:'Vespera',ok:!s.activity},
-   {label:'Nível do personagem',ok:s.level>=level,value:s.level+' / '+level},
-   {label:'Maestria de fabricação',ok:s.craft.level>=level,value:s.craft.level+' / '+level},
+   {label:'Faixa da região',ok:resolved!=null,value:'Nv. '+levelMin+'–'+levelMax},
+   {label:'Nível do personagem',ok:s.level>=levelMin,value:s.level+' / '+levelMin},
+   {label:'Maestria de fabricação',ok:s.craft.level>=levelMin,value:s.craft.level+' / '+levelMin},
    {label:'Materiais',ok:Object.entries(quote.req).every(([k,n])=>(s.materials[k]||0)>=n)},
    {label:'Ouro',ok:r.gold>=quote.cost,value:r.gold+' / '+quote.cost},
    {label:'Espaço no inventário',ok:inventory.length<120||base,value:inventory.length+' / 120'},
@@ -603,10 +619,10 @@ export function game(db,{clock=Date.now,random=rng}={}){
   const hint=[];
   if(opts.failStreak)hint.push('Foco de forja +'+Math.min(5,opts.failStreak)*3+' p.p. após '+opts.failStreak+' falha(s)');
   if(opts.smithLevel>1)hint.push('Ferraria Nv. '+opts.smithLevel+' reforça a chance');
-  if(s.craft.level>level+4)hint.push('Receita abaixo da maestria · XP reduzido');
-  else if(level>s.craft.level)hint.push('Receita acima da maestria · mais XP, mais risco');
+  if(resolved!=null&&s.craft.level>level+4)hint.push('Receita abaixo da maestria · XP reduzido');
+  else if(resolved==null)hint.push('Suba personagem/maestria até Nv. '+levelMin+' nesta região');
   return {
-   ...quote,stock,checks,costLines,success:chance,
+   ...quote,stock,checks,costLines,success:chance,level,levelMin,levelMax,
    xpGain:craft.xp(s.craft.level,level,true),xpFail:craft.xp(s.craft.level,level,false),
    failRefund:refund,failStreak:opts.failStreak||0,smithLevel:opts.smithLevel,
    craftLevel:s.craft.level,hints:hint
