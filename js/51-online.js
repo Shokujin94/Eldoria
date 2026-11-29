@@ -2160,8 +2160,53 @@ const achieveTabs82=[
  {id:'craft',label:'Craft',ico:'⚒'},
  {id:'power',label:'Combate',ico:'⚔'}
 ];
+const achieveCatIcon82={level:'⬆',profession:'⛏',gather:'🧺',dungeon:'🕳',boss:'☠',craft:'⚒',power:'⚔'};
+const achieveAttrIcon82={str:'⚔',dex:'🏹',int:'✦',vit:'❤',wis:'☽'};
+const achieveRarColors82=['#a8afb6','#73b88d','#75a9dc','#c28de5','#e2bd75'];
+const achieveRarFx82=['','','','achieve-fx-epic','achieve-fx-legend'];
+function achieveRewardChips82(t){
+ const attrTone=attributePalette[t.attribute]||'#e2c57a';
+ const chips=['<span class="achieve82-chip attr" style="--chip:'+attrTone+'" title="Bônus enquanto equipado"><span class="achieve82-chip-ico" aria-hidden="true">'+achieveAttrIcon82[t.attribute]+'</span>'+esc(t.bonusText||('+'+t.bonus+' '+(attrNames67[t.attribute]||t.attribute)))+'</span>'];
+ if(t.reward?.gold)chips.push('<span class="achieve82-chip gold'+(t.claimed?' is-claimed':'')+'" title="'+(t.claimed?'Já resgatado':'Ouro na 1ª equipada')+'"><span class="achieve82-chip-ico" aria-hidden="true">◈</span>'+nf(t.reward.gold)+' ouro</span>');
+ const extras=(t.rewardText||'').split(' · ').map(s=>s.trim()).filter(s=>s&&!/^\d+\s*ouro$/i.test(s));
+ for(const part of extras){
+  const potion=/×/.test(part);
+  chips.push('<span class="achieve82-chip '+(potion?'loot':'mat')+(t.claimed?' is-claimed':'')+'" title="'+(t.claimed?'Já resgatado':'Itens na 1ª equipada')+'"><span class="achieve82-chip-ico" aria-hidden="true">'+(potion?'⚗':'◆')+'</span>'+esc(part)+'</span>');
+ }
+ return chips.join('');
+}
+function achieveCard82(t,c,opts={}){
+ const colors=achieveRarColors82,cat=t.cat||'power',catLabel=t.catLabel||'Geral';
+ const done=!!t.earned,equipped=c.title===t.id,preview=!!opts.preview;
+ const ico=achieveCatIcon82[cat]||'✦',shine=t.rarity>=3?' achieve82-title-shine':'';
+ const fx=achieveRarFx82[t.rarity]||'',pct=Math.min(100,t.goal?Math.floor((t.progress||0)/t.goal*100):0);
+ const btn=equipped?'Remover':done?'Equipar':'Bloqueado';
+ const cta=done&&!c.activity&&!preview?(equipped?'secondary':'forge72-cta'):'secondary';
+ const status=preview?'Exemplo · lendário'
+  :done?(equipped?'Em uso':t.claimed?'Conquistado':'Pronto · resgata ao equipar')
+  :'Em progresso';
+ return '<article class="achieve82-card achievement11 rar-'+t.rarity+(fx?' '+fx:'')+(done?' is-earned':'')+(equipped?' is-equipped':'')+(preview?' is-preview':'')+'" style="--ach:'+colors[t.rarity]+';--attr:'+(attributePalette[t.attribute]||colors[t.rarity])+'" data-achievement-color="'+colors[t.rarity]+'" data-ach-cat="'+esc(cat)+'">'+
+  '<div class="achieve82-aura" aria-hidden="true"></div>'+
+  '<div class="achieve82-top">'+
+   '<span class="achieve82-emblem" aria-hidden="true">'+ico+'</span>'+
+   '<div class="achieve82-card-head">'+
+    '<div class="achieve82-badges"><span class="achieve82-rar">'+esc(rar[t.rarity]||'Título')+'</span><span class="achieve82-cat">'+ico+' '+esc(catLabel)+'</span></div>'+
+    '<b class="achieve82-title'+shine+'">'+esc(t.name)+'</b>'+
+    '<small class="achieve82-desc">'+esc(t.desc)+'</small>'+
+   '</div>'+
+  '</div>'+
+  '<div class="achieve82-rewards">'+achieveRewardChips82(t)+'</div>'+
+  '<div class="achieve82-meter"><progress max="'+(t.goal||1)+'" value="'+Math.min(t.progress||0,t.goal||1)+'"></progress>'+
+  '<div class="achieve82-meter-meta"><small class="px-mono">'+nf(t.progress||0)+' / '+nf(t.goal||0)+'</small><small>'+pct+'%</small></div></div>'+
+  '<footer class="achieve82-card-foot">'+
+   '<span class="achieve82-status'+(equipped?' is-on':'')+(preview?' is-preview':'')+'">'+status+'</span>'+
+   (preview
+    ?'<button type="button" class="secondary" disabled title="Prévia visual">Prévia</button>'
+    :'<button type="button" class="'+cta+'" data-act="title" data-id="'+(equipped?'none':t.id)+'" '+(!done||c.activity?'disabled':'')+'>'+btn+'</button>')+
+  '</footer></article>';
+}
 function achieve67(){
- const c=data.character,colors=['#a8afb6','#73b88d','#75a9dc','#c28de5','#e2bd75'];
+ const c=data.character,colors=achieveRarColors82;
  const titles=c.titles||[];
  const earned=titles.filter(t=>t.earned).length;
  const claimed=titles.filter(t=>t.claimed).length;
@@ -2170,37 +2215,21 @@ function achieve67(){
  const tab=achieveTabs82.some(t=>t.id===achieveTab82)?achieveTab82:'all';
  achieveTab82=tab;
  const list=tab==='all'?titles:titles.filter(t=>(t.cat||'power')===tab);
+ const showcase=titles.find(t=>t.id==='capstone')||titles.find(t=>t.rarity>=4)||null;
  const activeHtml=active
-  ?'<div class="achieve82-active rarity-shine" style="--ach:'+colors[active.rarity]+'"><span class="px-chip">Equipado</span><div><b class="title-shine">'+esc(active.name)+'</b><small>'+esc(active.bonusText||'')+(active.rewardText?' · '+esc(active.rewardText):'')+'</small></div></div>'
+  ?'<div class="achieve82-active rar-'+active.rarity+' '+(achieveRarFx82[active.rarity]||'')+'" style="--ach:'+colors[active.rarity]+'"><span class="achieve82-emblem sm" aria-hidden="true">'+(achieveCatIcon82[active.cat]||'✦')+'</span><div><span class="px-chip">Equipado</span><b class="achieve82-title'+(active.rarity>=3?' achieve82-title-shine':'')+'">'+esc(active.name)+'</b><small>'+esc(active.bonusText||'')+(active.rewardText?' · '+esc(active.rewardText):'')+'</small></div></div>'
   :'<div class="achieve82-active is-empty"><small>Sem título equipado — conquiste uma meta e equipe para ativar o bônus de atributo.</small></div>';
- const cards=list.length?list.map(t=>{
-  const cat=t.catLabel||'Geral',done=t.earned,equipped=c.title===t.id,shine=t.rarity>=3?' title-shine':'';
-  const pct=Math.min(100,t.goal?Math.floor(t.progress/t.goal*100):0);
-  const btn=equipped?'Remover':done?'Equipar':'Bloqueado';
-  const cta=done&&!c.activity?(equipped?'secondary':'forge72-cta'):'secondary';
-  return '<article class="achieve82-card achievement11'+(done?' is-earned':'')+(equipped?' is-equipped':'')+'" style="--ach:'+colors[t.rarity]+'" data-achievement-color="'+colors[t.rarity]+'" data-ach-cat="'+esc(t.cat||'power')+'">'+
-   '<header class="achieve82-card-head"><span class="achieve82-rar">'+esc(rar[t.rarity]||'Título')+' · '+esc(cat)+'</span>'+
-   '<b class="'+shine.trim()+'">'+esc(t.name)+'</b><small>'+esc(t.desc)+'</small></header>'+
-   '<div class="achieve82-rewards">'+
-    '<span class="achieve82-chip attr" title="Bônus enquanto equipado">'+esc(t.bonusText||('+'+t.bonus+' '+attrNames67[t.attribute]))+'</span>'+
-    (t.rewardText?'<span class="achieve82-chip gold'+(t.claimed?' is-claimed':'')+'" title="'+(t.claimed?'Recompensa já resgatada':'Ouro e itens na primeira vez que equipar')+'">◈ '+esc(t.rewardText)+'</span>':'')+
-   '</div>'+
-   '<div class="achieve82-meter"><progress max="'+t.goal+'" value="'+Math.min(t.progress,t.goal)+'" style="accent-color:var(--ach)"></progress>'+
-   '<div class="achieve82-meter-meta"><small class="px-mono">'+nf(t.progress)+' / '+nf(t.goal)+'</small><small>'+pct+'%</small></div></div>'+
-   '<footer class="achieve82-card-foot">'+
-    (done?'<span class="achieve82-status'+(equipped?' is-on':'')+'">'+(equipped?'Em uso':t.claimed?'Conquistado':'Pronto · resgata ao equipar')+'</span>':'<span class="achieve82-status">Em progresso</span>')+
-    '<button type="button" class="'+cta+'" data-act="title" data-id="'+(equipped?'none':t.id)+'" '+(!done||c.activity?'disabled':'')+'>'+btn+'</button>'+
-   '</footer></article>';
- }).join(''):'<p class="achieve82-empty">Nenhuma conquista nesta categoria ainda.</p>';
+ const cards=list.length?list.map(t=>achieveCard82(t,c)).join(''):'<p class="achieve82-empty">Nenhuma conquista nesta categoria ainda.</p>';
  const body='<div class="achieve82">'+
   '<section class="forge75-block achieve82-hero">'+
-   '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">🏆</span><div><b>Crônicas da jornada</b><small>Títulos, ouro único e atributos ao equipar</small></div></header>'+
-   '<p class="achieve82-lead">Cada conquista concede ouro (e às vezes itens) na primeira vez que você equipar o título. Só um título permanece ativo — o bônus de atributo troca ao remanejar.</p>'+
+   '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">🏆</span><div><b>Crônicas da jornada</b><small>Cores por raridade · ouro e atributos destacados</small></div></header>'+
+   '<p class="achieve82-lead">Títulos comuns ficam sóbrios; raros, épicos e lendários ganham brilho e aura. Ouro, poções e bônus de atributo usam cores próprias. Só um título permanece ativo.</p>'+
    '<div class="achieve82-summary">'+
     '<div class="achieve82-stat"><b class="px-mono">'+nf(earned)+'/'+nf(titles.length)+'</b><small>Conquistadas</small></div>'+
     '<div class="achieve82-stat"><b class="px-mono">'+nf(claimed)+'</b><small>Recompensas</small></div>'+
     '<div class="achieve82-stat tone-gold"><b class="px-mono">◈ '+nf(goldPool)+'</b><small>Ouro no catálogo</small></div>'+
    '</div>'+activeHtml+
+   (showcase?'<div class="achieve82-example"><header class="achieve82-example-head"><span aria-hidden="true">✧</span><div><b>Exemplo · título lendário</b><small>Assim aparece um marco difícil (Última Vigília)</small></div></header>'+achieveCard82({...showcase,progress:showcase.goal,earned:true,claimed:false},c,{preview:true})+'</div>':'')+
   '</section>'+
   '<section class="forge75-block achieve82-list">'+
    '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">'+(achieveTabs82.find(t=>t.id===tab)?.ico||'✦')+'</span><div><b>'+(tab==='all'?'Todas as conquistas':(achieveTabs82.find(t=>t.id===tab)?.label||'Conquistas'))+'</b><small>'+nf(list.length)+' nesta aba · progresso no servidor</small></div></header>'+

@@ -594,7 +594,7 @@ body.forge-stage-open .floating65:not(.floating65-stage){
  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px
 }
 
-/* Conquistas 0.47.83 — padrão Forja */
+/* Conquistas 0.47.85 — cores, ícones e FX por raridade */
 .achieve82{display:grid;gap:16px;width:100%}
 .achieve82-lead{margin:0;color:var(--px-ash,#a89f93);line-height:1.5;max-width:72ch}
 .achieve82-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 12px}
@@ -607,58 +607,169 @@ body.forge-stage-open .floating65:not(.floating65-stage){
 .achieve82-stat.tone-gold{border-color:#6a5840}
 .achieve82-stat.tone-gold b{color:#e8d4a8}
 .achieve82-active{
- display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0;
+ position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0;
  padding:12px 14px;border:1px solid color-mix(in srgb,var(--ach,#d7b775) 55%,#444);
- border-radius:6px;background:linear-gradient(135deg,color-mix(in srgb,var(--ach,#d7b775) 22%,#1a1612),#121014)
+ border-radius:6px;overflow:hidden;
+ background:linear-gradient(135deg,color-mix(in srgb,var(--ach,#d7b775) 24%,#1a1612),#121014)
 }
 .achieve82-active.is-empty{border-style:dashed;opacity:.8}
-.achieve82-active b{display:block;font:400 17px/1.2 "DM Serif Display",Georgia,serif;color:#f3e2b0}
+.achieve82-active .achieve82-title{display:block;margin-top:4px;font:400 18px/1.2 "DM Serif Display",Georgia,serif;color:var(--ach,#f3e2b0)}
 .achieve82-active small{display:block;color:var(--px-ash);margin-top:2px}
-.achieve82-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.achieve82-example{display:grid;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #3a322c}
+.achieve82-example-head{display:flex;align-items:center;gap:10px}
+.achieve82-example-head>span{display:grid;place-items:center;width:28px;height:28px;border-radius:6px;border:1px solid #6a5840;color:#e8d4a8;background:#1a1612}
+.achieve82-example-head b{display:block;color:var(--px-brass,#d7b775);font:400 14px "DM Serif Display",Georgia,serif}
+.achieve82-example-head small{color:var(--px-ash);font-size:11px}
+.achieve82-example .achieve82-card{max-width:360px}
+.achieve82-grid{
+ display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-items:stretch
+}
 .achieve82-card{
- display:grid;gap:10px;padding:14px 16px;align-content:start;
- border:1px solid color-mix(in srgb,var(--ach,#d7b775) 40%,#3a322c);
+ position:relative;display:flex;flex-direction:column;gap:12px;min-height:100%;
+ padding:16px;overflow:hidden;isolation:isolate;
+ border:1px solid color-mix(in srgb,var(--ach,#d7b775) 42%,#3a322c);
  border-left:3px solid var(--ach,#d7b775);
  background:
-  linear-gradient(135deg,color-mix(in srgb,var(--ach,#d7b775) 14%,transparent),transparent 46%),
+  linear-gradient(145deg,color-mix(in srgb,var(--ach,#d7b775) 16%,transparent),transparent 48%),
   linear-gradient(165deg,#1c1916,#100e12);
  box-shadow:inset 0 1px color-mix(in srgb,var(--ach,#d7b775) 22%,transparent),0 3px 0 #0005
 }
-.achieve82-card.is-earned{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ach,#d7b775) 28%,transparent),0 3px 0 #0005}
+.achieve82-card>*{position:relative;z-index:1}
+.achieve82-aura{display:none;position:absolute;inset:-20%;z-index:0;pointer-events:none}
+.achieve82-card.is-earned{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ach,#d7b775) 30%,transparent),0 3px 0 #0005}
 .achieve82-card.is-equipped{
  background:
-  linear-gradient(120deg,color-mix(in srgb,var(--ach,#d7b775) 22%,transparent),transparent 55%),
+  linear-gradient(120deg,color-mix(in srgb,var(--ach,#d7b775) 26%,transparent),transparent 58%),
   linear-gradient(165deg,#242018,#121014)
 }
-.achieve82-card-head{display:grid;gap:4px}
-.achieve82-rar{
- justify-self:start;font:650 10px/1.2 system-ui;letter-spacing:.04em;text-transform:uppercase;
- color:color-mix(in srgb,var(--ach,#d7b775) 85%,#fff);opacity:.9
+.achieve82-card.is-preview{outline:1px dashed color-mix(in srgb,var(--ach,#d7b775) 55%,transparent);outline-offset:2px}
+.achieve82-top{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:start;min-height:92px}
+.achieve82-emblem{
+ display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;
+ border-radius:10px;font-size:22px;line-height:1;
+ color:var(--ach,#d7b775);
+ border:1px solid color-mix(in srgb,var(--ach,#d7b775) 55%,#3a322c);
+ background:
+  radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--ach,#d7b775) 35%,transparent),transparent 60%),
+  linear-gradient(160deg,#221c18,#120f14);
+ box-shadow:inset 0 1px #fff1,0 0 12px color-mix(in srgb,var(--ach,#d7b775) 18%,transparent)
 }
-.achieve82-card-head b{font:400 16px/1.2 "DM Serif Display",Georgia,serif;color:#f0e6d0}
-.achieve82-card-head small{color:var(--px-ash);line-height:1.4}
-.achieve82-rewards{display:flex;flex-wrap:wrap;gap:6px}
+.achieve82-emblem.sm{width:40px;height:40px;font-size:18px;border-radius:8px}
+.achieve82-card-head{display:grid;gap:5px;align-content:start;min-width:0}
+.achieve82-badges{display:flex;flex-wrap:wrap;gap:6px}
+.achieve82-rar,.achieve82-cat{
+ display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;
+ font:700 10px/1.2 system-ui;letter-spacing:.04em;text-transform:uppercase
+}
+.achieve82-rar{
+ color:#120f14;background:var(--ach,#d7b775);
+ box-shadow:0 0 10px color-mix(in srgb,var(--ach,#d7b775) 35%,transparent)
+}
+.achieve82-cat{
+ color:color-mix(in srgb,var(--ach,#d7b775) 90%,#fff);
+ border:1px solid color-mix(in srgb,var(--ach,#d7b775) 40%,#4a4034);
+ background:color-mix(in srgb,var(--ach,#d7b775) 12%,#16131a)
+}
+.achieve82-title{
+ margin:0;font:400 17px/1.2 "DM Serif Display",Georgia,serif;
+ color:color-mix(in srgb,var(--ach,#f0e6d0) 78%,#fff);
+ text-shadow:0 0 12px color-mix(in srgb,var(--ach,#d7b775) 25%,transparent)
+}
+.achieve82-title-shine{
+ background:linear-gradient(110deg,var(--ach,#c9a85a) 0%,#fff6d6 32%,var(--ach,#d7b775) 55%,#fff1c2 78%,var(--ach,#c9a85a) 100%);
+ background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;
+ animation:titleShine71 2.8s linear infinite
+}
+.achieve82-desc{color:var(--px-ash);line-height:1.4;min-height:2.8em}
+.achieve82-rewards{display:flex;flex-wrap:wrap;gap:6px;min-height:54px;align-content:start}
 .achieve82-chip{
- display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:4px;
+ display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:5px;
  border:1px solid #4a4034;background:#16131a;font:650 11px/1.2 system-ui;color:#ddd4c4
 }
-.achieve82-chip.attr{border-color:color-mix(in srgb,var(--ach,#d7b775) 45%,#4a4034);color:#e8d4a8}
-.achieve82-chip.gold{border-color:#6a5840;color:#e8d4a8}
-.achieve82-chip.gold.is-claimed{opacity:.65;text-decoration:line-through}
-.achieve82-meter{display:grid;gap:4px}
-.achieve82-meter progress{width:100%;height:7px;accent-color:var(--ach,#d7b775)}
+.achieve82-chip-ico{opacity:.9}
+.achieve82-chip.attr{
+ border-color:color-mix(in srgb,var(--chip,var(--attr,#d7b775)) 55%,#4a4034);
+ color:color-mix(in srgb,var(--chip,var(--attr,#e8d4a8)) 85%,#fff);
+ background:linear-gradient(135deg,color-mix(in srgb,var(--chip,var(--attr,#d7b775)) 18%,#16131a),#16131a)
+}
+.achieve82-chip.gold{
+ border-color:#8a6d3a;color:#f0d89a;
+ background:linear-gradient(135deg,#3a2e18,#16131a);
+ box-shadow:0 0 10px #d7b77522
+}
+.achieve82-chip.loot{
+ border-color:#486a8a;color:#b8d4ef;
+ background:linear-gradient(135deg,#1a2430,#16131a)
+}
+.achieve82-chip.mat{
+ border-color:#4a6a48;color:#b8d9b0;
+ background:linear-gradient(135deg,#1a2418,#16131a)
+}
+.achieve82-chip.is-claimed{opacity:.55;text-decoration:line-through}
+.achieve82-meter{display:grid;gap:4px;margin-top:auto}
+.achieve82-meter progress{width:100%;height:8px;accent-color:var(--ach,#d7b775)}
 .achieve82-meter-meta{display:flex;justify-content:space-between;gap:8px;color:var(--px-ash);font-size:11px}
-.achieve82-card-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.achieve82-card-foot{
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+ padding-top:4px;border-top:1px solid color-mix(in srgb,var(--ach,#d7b775) 18%,#2a2420)
+}
 .achieve82-status{font:650 11px/1.2 system-ui;color:var(--px-ash)}
 .achieve82-status.is-on{color:#9ed9a4}
-.achieve82-card-foot .forge72-cta{min-height:34px;padding:6px 14px;font-size:12px}
+.achieve82-status.is-preview{color:var(--ach,#e8d4a8)}
+.achieve82-card-foot .forge72-cta,.achieve82-card-foot .secondary{min-height:34px;padding:6px 14px;font-size:12px}
 .achieve82-empty{margin:8px 0;color:var(--px-ash)}
-#win-achieve.floating65-stage .achieve82-grid{gap:14px}
+
+/* Épico: pulso violeta */
+.achieve82-card.achieve-fx-epic .achieve82-aura{
+ display:block;
+ background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--ach,#c28de5) 28%,transparent),transparent 55%);
+ animation:achieveEpicPulse 2.6s ease-in-out infinite
+}
+.achieve82-card.achieve-fx-epic{
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ach,#c28de5) 35%,transparent),0 0 18px color-mix(in srgb,var(--ach,#c28de5) 18%,transparent),0 3px 0 #0005
+}
+.achieve82-card.achieve-fx-epic .achieve82-emblem{animation:achieveEmblemBob 2.4s ease-in-out infinite}
+
+/* Lendário: brilho dourado + borda viva */
+.achieve82-card.achieve-fx-legend{
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ach,#e2bd75) 45%,transparent),0 0 22px color-mix(in srgb,var(--ach,#e2bd75) 28%,transparent),0 3px 0 #0005
+}
+.achieve82-card.achieve-fx-legend .achieve82-aura{
+ display:block;
+ background:
+  radial-gradient(circle at 20% 20%,#fff3 0 1px,transparent 2px),
+  radial-gradient(circle at 70% 35%,#fff2 0 1px,transparent 2px),
+  radial-gradient(circle at 40% 70%,#fff2 0 1.5px,transparent 3px),
+  radial-gradient(circle at 80% 80%,#fff1 0 1px,transparent 2px),
+  radial-gradient(circle at 50% -10%,color-mix(in srgb,var(--ach,#e2bd75) 38%,transparent),transparent 52%);
+ background-size:100% 100%,100% 100%,100% 100%,100% 100%,100% 100%;
+ animation:achieveLegendSpark 3.4s ease-in-out infinite
+}
+.achieve82-card.achieve-fx-legend .achieve82-emblem{
+ animation:achieveEmblemGlow 2.2s ease-in-out infinite;
+ box-shadow:inset 0 1px #fff2,0 0 16px color-mix(in srgb,var(--ach,#e2bd75) 45%,transparent)
+}
+.achieve82-card.achieve-fx-legend .achieve82-rar{animation:achieveBadgeGlow 2s ease-in-out infinite}
+.achieve82-active.achieve-fx-legend,.achieve82-active.achieve-fx-epic{
+ box-shadow:0 0 18px color-mix(in srgb,var(--ach,#d7b775) 22%,transparent)
+}
+@keyframes achieveEpicPulse{0%,100%{opacity:.45;transform:scale(1)}50%{opacity:.9;transform:scale(1.04)}}
+@keyframes achieveLegendSpark{0%,100%{opacity:.55;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+@keyframes achieveEmblemBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes achieveEmblemGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+@keyframes achieveBadgeGlow{0%,100%{box-shadow:0 0 8px color-mix(in srgb,var(--ach,#e2bd75) 30%,transparent)}50%{box-shadow:0 0 16px color-mix(in srgb,var(--ach,#e2bd75) 55%,transparent)}}
+@media (prefers-reduced-motion:reduce){
+ .achieve82-title-shine,.achieve82-card.achieve-fx-epic .achieve82-aura,.achieve82-card.achieve-fx-legend .achieve82-aura,
+ .achieve82-card.achieve-fx-epic .achieve82-emblem,.achieve82-card.achieve-fx-legend .achieve82-emblem,.achieve82-card.achieve-fx-legend .achieve82-rar{animation:none!important}
+ .achieve82-title-shine{color:#f3e2b0;background:none}
+}
+#win-achieve.floating65-stage .achieve82-grid{gap:16px}
 #win-achieve.floating65-stage .achieve82-card{padding:16px 18px}
 #win-achieve.floating65-stage .forge75-tabs{flex-wrap:wrap;justify-content:center}
 @media(max-width:720px){
  .achieve82-summary{grid-template-columns:1fr}
  .achieve82-grid{grid-template-columns:1fr}
+ .achieve82-example .achieve82-card{max-width:none}
 }
 
 /* Consumíveis 0.47.80 — padrão Forja/Rotação */
