@@ -670,6 +670,53 @@ body.play14 .floating65 .window-head h2,body.playing61 .floating65 .window-head 
 @media(prefers-reduced-motion:reduce){
  .forge73-finale.ok,.forge73-finale.fail{animation:none}
 }
+.forge73-queue-note{margin:0;text-align:center;color:var(--px-ash);font-size:11px}
+.forge73-note{margin:8px 0 0;font-size:11px;opacity:.85}
+.forge73-item{
+ display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px 10px;align-items:center;
+ margin-top:8px;padding:8px;border:1px solid color-mix(in srgb,var(--rar61,#d7b775) 45%,#3a3530);
+ border-radius:6px;background:linear-gradient(160deg,color-mix(in srgb,var(--rar61,#d7b775) 16%,#1a161c),#100e14);
+ text-align:left
+}
+.forge73-item img,.forge73-item .px-icon,.forge73-item svg{width:36px;height:36px;object-fit:contain}
+.forge73-item-meta{min-width:0}
+.forge73-item-meta small{display:block;color:var(--rar61,#d7b775);font:700 10px/1.2 system-ui;letter-spacing:.04em;text-transform:uppercase}
+.forge73-item-meta b{display:block;color:#f0e2c0;font:650 13px/1.3 system-ui;word-break:break-word}
+.forge73-attrs{grid-column:1/-1;list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.forge73-attrs li{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--px-ash)}
+.forge73-attrs b{color:#e8dcc0;font-variant-numeric:tabular-nums}
+.forge74-actions{display:grid;grid-template-columns:minmax(72px,96px) minmax(0,1fr) auto;gap:8px;align-items:end}
+.forge74-qty input{width:100%;min-height:38px}
+.forge74-enqueue{min-height:38px;white-space:nowrap}
+.forge74-queue{display:grid;gap:8px;padding:10px 12px;border:1px solid #4a4038;border-radius:8px;background:linear-gradient(165deg,#1c181e,#110f14)}
+.forge74-queue-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.forge74-queue-head b{color:var(--px-brass);font:400 14px "DM Serif Display",Georgia,serif}
+.forge74-queue-head .px-mono{margin-right:auto;color:var(--px-ash);font-size:12px}
+.forge74-queue-live{margin:0;color:#c8efbe;font-size:12px}
+.forge74-queue-list{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:140px;overflow:auto}
+.forge74-queue-list li{display:flex;justify-content:space-between;gap:8px;padding:4px 6px;border-radius:4px;background:#161218;font-size:12px}
+.forge74-queue-list b{color:#e8dcc0}
+.forge74-queue-list small{color:var(--px-ash)}
+.forge74-float{
+ position:fixed;z-index:130;right:max(12px,env(safe-area-inset-right));
+ bottom:max(88px,env(safe-area-inset-bottom));width:min(320px,calc(100vw - 24px));
+ padding:10px;border:1px solid color-mix(in srgb,var(--rar61,#d7b775) 50%,#3a3530);
+ border-radius:8px;background:linear-gradient(160deg,#241c22,#100e14);box-shadow:0 12px 28px #000c;
+ display:grid;gap:8px;opacity:0;transform:translateY(12px) scale(.96);pointer-events:auto;
+ transition:opacity .28s ease,transform .28s cubic-bezier(.2,1.2,.4,1)
+}
+.forge74-float.is-in{opacity:1;transform:none}
+.forge74-float.is-out{opacity:0;transform:translateY(8px)}
+.forge74-float>button{justify-self:end;min-width:2rem;padding:2px 8px}
+.forge74-float .forge73-item{margin:0}
+@media(max-width:620px){
+ .forge74-actions{grid-template-columns:1fr 1fr}
+ .forge74-qty{grid-column:1/-1}
+ .forge74-float{left:12px;right:12px;width:auto}
+}
+@media(prefers-reduced-motion:reduce){
+ .forge74-float{transition:none}
+}
 
 /* Oficina · melhorias e runas */
 .gear74{display:grid;gap:12px}

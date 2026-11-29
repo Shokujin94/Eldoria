@@ -218,6 +218,10 @@ test('common forging retains the weighted grade of consumed materials',()=>{
  assert.equal(item.data.materialGrade,1);
  assert.equal(item.data.quality,0);
  assert.equal(d.character.gold,1000-Math.ceil(40*32/11));
+ assert.equal(d.character.lastCrafted?.id,item.id);
+ assert.equal(d.character.lastCrafted?.name,item.name);
+ assert.equal(d.character.lastCrafted?.rarity,item.rarity);
+ assert.ok(d.character.lastCrafted?.mods);
  db.close();
 });
 
@@ -239,6 +243,7 @@ test('forge failure refunds gold, raises fail streak and craft quote exposes pit
  assert.equal(d.character.craft.fail,1);
  assert.equal(d.character.craft.failStreak,1);
  assert.equal(d.character.gold,before-40+4);
+ assert.equal(d.character.lastCrafted,null);
  assert.match(d.character.lastEvent,/Recuperou 4/);
  const after=g.craftQuote('a',{zone:0,slot:'weapon',level:1,grades:{mob:0,mining:0,wood:0}});
  assert.equal(after.failStreak,1);
