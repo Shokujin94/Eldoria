@@ -518,10 +518,12 @@ function combatGlyph(c,shape,r,t){
  }
 }
 const titleColors=['#b9bec6','#88c88f','#7aaff0','#c29ae5','#efc36e'];
-// The atlas mixes original left-facing, right-facing and frontal artwork.
-const rightFacingMonsters=[[],[],[1,2],[0],[],[1],[0,1,2],[1,4],[1],[1]];
+// Arte 0.48.5+: monstros miram para a direita no PNG; bosses seguem nativo à esquerda.
+// faceRight recebe enemyOnLeft do combate (herói à esq. → monstro deve olhar p/ esq. → flip).
+const leftFacingMonsters=[[],[],[],[],[],[],[],[],[],[]];
 function monsterFlip(zone,index,boss,faceRight){
- const nativeRight=!boss&&rightFacingMonsters[zone]?.includes(index);
+ if(boss)return !!faceRight;
+ const nativeRight=!leftFacingMonsters[zone|0]?.includes(index|0);
  return faceRight!==nativeRight;
 }
 function drawCombatLabel(c,x,y,text,color,font){
@@ -1109,7 +1111,7 @@ if(a.mode!=='gather'){
  drawActorNameplate(c,enemyX,enemyFeet,eh,appearance?.name||a.enemy.name,null,{
   nameColor:color,subtitle:rank,subtitleColor:'#edb477',subtitleFont:'600 10px system-ui'
  });
-}minionVisual.length=Math.min(minionVisual.length,(s.minions||[]).length);if(s.cls==='necro')for(const [i,m] of (s.minions||[]).entries()){const slot=minionVisual[i]??={x:m.x,y:m.y??0},step=motion.matches?1:1-Math.exp(-dt/172);slot.x+=(m.x-slot.x)*step;slot.y+=((m.y??0)-slot.y)*step;const mx=w*slot.x,my=enemyY+h*slot.y,mh=hh*.55;shadow(mx,my,mh);c.save();if(m.role!=='bone')c.filter=({sentinel:'saturate(.45) brightness(1.12)',archer:'sepia(.35) hue-rotate(65deg)',herald:'sepia(.6) hue-rotate(220deg)'})[m.role]||'none';draw(c,art.monsters[1][0],mx,my,mh,mx>w*visual.enemy);c.restore();drawActorNameplate(c,mx,my,mh,({bone:'Servo',sentinel:'Sentinela',archer:'Arqueiro',herald:'Arauto'})[m.role]||'Servo',null,{nameColor:'#d4e1d2',nameFont:'600 10px system-ui',gap:4});} }}
+}minionVisual.length=Math.min(minionVisual.length,(s.minions||[]).length);if(s.cls==='necro')for(const [i,m] of (s.minions||[]).entries()){const slot=minionVisual[i]??={x:m.x,y:m.y??0},step=motion.matches?1:1-Math.exp(-dt/172);slot.x+=(m.x-slot.x)*step;slot.y+=((m.y??0)-slot.y)*step;const mx=w*slot.x,my=enemyY+h*slot.y,mh=hh*.55;shadow(mx,my,mh);c.save();if(m.role!=='bone')c.filter=({sentinel:'saturate(.45) brightness(1.12)',archer:'sepia(.35) hue-rotate(65deg)',herald:'sepia(.6) hue-rotate(220deg)'})[m.role]||'none';draw(c,art.monsters[1][0],mx,my,mh,monsterFlip(1,0,false,mx>w*visual.enemy));c.restore();drawActorNameplate(c,mx,my,mh,({bone:'Servo',sentinel:'Sentinela',archer:'Arqueiro',herald:'Arauto'})[m.role]||'Servo',null,{nameColor:'#d4e1d2',nameFont:'600 10px system-ui',gap:4});} }}
 if(a.mode==='gather'){
  const field=gatherFields[z],active=s.prof[a.prof].total%18,targetNode=field.find(node=>node.index===active);
  const scale=hh/125,burst=fx.find(f=>f.parts);
