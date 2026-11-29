@@ -1344,12 +1344,12 @@ function playForgeReveal({ok,message,chance=.6,item=null,queued=false}){
    close.textContent=remaining?'Próximo ('+remaining+')':'Continuar';
    close.focus();
    if(queued||remaining){
-    const wait=reduceForgeMotion()?700:1600;
+    const wait=reduceForgeMotion()?1800:3800;
     setTimeout(()=>{if(overlay.isConnected)finish();},wait);
    }
   };
   const calm=reduceForgeMotion();
-  const duration=calm?900:(queued||remaining?2200:5000);
+  const duration=calm?1800:(queued||remaining?4500:5000);
   const loserCap=calm?Math.round(38+chance*22):42+Math.random()*28;
   const start=performance.now();
   const ease=t=>1-Math.pow(1-t,3);
