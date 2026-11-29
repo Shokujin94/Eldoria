@@ -819,10 +819,37 @@ body.play14 .floating65 .window-head h2,body.playing61 .floating65 .window-head 
 @media(max-width:620px){
  .gear74-actions,.gear74-meters{grid-template-columns:1fr}
  .gear74-adv{grid-template-columns:1fr}
- .gear74-adv>button{width:100%}
+ .gear74-adv>button{width:100%;min-width:0}
  .gear74-rune{grid-template-columns:1fr}
  .gear74-rune>button{width:100%}
 }
+
+/* Especializações de fabricação */
+.trade72{display:grid;gap:12px;padding:12px;border:1px solid #3a3530;border-radius:8px;background:linear-gradient(165deg,#1a161c,#100e14);box-shadow:inset 0 1px #ffffff08}
+.floating65 .window-body section.trade72{padding:12px;margin:0}
+.trade72-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.trade72-card{
+ display:grid;gap:4px;padding:12px;border:1px solid #4a4038;border-radius:8px;
+ background:linear-gradient(160deg,#221c18,#141218);box-shadow:inset 0 1px #ffffff08,0 2px 0 #0004
+}
+.trade72-card b{color:var(--px-brass);font:400 15px "DM Serif Text",Georgia,serif}
+.trade72-card p{margin:0;color:var(--px-ash);font-size:12px}
+.trade72-skin{
+ display:grid;gap:8px;padding:12px;border:1px solid #4a4038;border-radius:8px;
+ background:linear-gradient(160deg,#1e1a18,#121014);box-shadow:inset 0 1px #ffffff08
+}
+.trade72-skin h4{margin:0;color:var(--px-brass);font:400 15px "DM Serif Text",Georgia,serif}
+.trade72-skin p{margin:0;color:var(--px-ash);font-size:12px;line-height:1.4}
+.trade72-brew{
+ display:grid;gap:12px;padding:12px;border:1px solid #4a4038;border-radius:8px;
+ background:linear-gradient(165deg,#1c181e,#110f14);box-shadow:inset 0 1px #ffffff08
+}
+.trade72-brew>header{display:flex;justify-content:space-between;align-items:end;gap:8px}
+.trade72-brew h4{margin:0;color:var(--px-brass);font:400 15px "DM Serif Text",Georgia,serif}
+.trade72-brew-fields{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(88px,.6fr);gap:10px}
+.trade72-brew .forge72-cta,.trade72-jewel{width:100%}
+.trade72-quote{margin:0;padding:8px 10px;border-left:3px solid #6a5438;background:#18141a;color:var(--px-ash);font-size:12px}
+@media(max-width:620px){.trade72-brew-fields{grid-template-columns:1fr}}
 
 /* Menu · ícones com profundidade e submenus distintos */
 body.playing61 #tabs.quicknav .navicon svg.px-icon,
