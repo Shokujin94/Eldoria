@@ -102,9 +102,16 @@ $('tabs').innerHTML=['bag','character','talent','play','bestiary','dungeon','ana
 function menus65(){for(const g of $('tabs').querySelectorAll('.navgroup12')){g.querySelector('.navDrawer13').hidden=true;g.querySelector('.navToggle13').setAttribute('aria-expanded','false');}}
 function pressed65(){for(const b of $('tabs').querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',String(windows65.has(b.dataset.tab)&&!windows65.get(b.dataset.tab).hidden));}
 function focus65(id){const w=windows65.get(id);if(w&&!w.hidden){page=id;w.style.zIndex=String(++z65);}}
-function remember65(id){const w=windows65.get(id);if(!w||w.hidden||innerWidth<=620)return;const r=w.getBoundingClientRect();prefs65.set(id,{x:r.left,y:r.top});try{localStorage.setItem('eldoria-online-layout-65',JSON.stringify(Object.fromEntries(prefs65)));}catch{}}
+function remember65(id){const w=windows65.get(id);if(!w||w.hidden||innerWidth<=620||id==='craft')return;const r=w.getBoundingClientRect();prefs65.set(id,{x:r.left,y:r.top});try{localStorage.setItem('eldoria-online-layout-65',JSON.stringify(Object.fromEntries(prefs65)));}catch{}}
 function fit65(id){
  const w=windows65.get(id),defaults=compactSize65(defs65[id]),saved=prefs65.get(id),mobile=innerWidth<=620;
+ if(id==='craft'){
+  w.classList.add('floating65-stage');
+  document.body.classList.add('forge-stage-open');
+  Object.assign(w.style,{width:innerWidth+'px',height:innerHeight+'px',left:'0px',top:'0px'});
+  return;
+ }
+ w.classList.remove('floating65-stage');
  // Reserva topo (nav) e base (orbs/skills) para a janela não cobrir a HUD.
  const topPad=mobile?104:56,botPad=mobile?16:130;
  const width=Math.min(mobile?innerWidth-12:defaults.w,innerWidth-12);
@@ -115,10 +122,10 @@ function fit65(id){
  const y=mobile?topPad:Math.max(topPad,Math.min(saved?.y??Math.min(topPad+offset*24,maxY),maxY));
  Object.assign(w.style,{width:width+'px',height:height+'px',left:x+'px',top:y+'px'});
 }
-function close65(id){const w=windows65.get(id);if(!w||w.hidden)return;hide64();remember65(id);w.hidden=true;pressed65();if(id==='merchant'&&merchantId){const id=merchantId;merchantId=null;merchantTab='sell';merchantSearch='';request('/action','POST',{action:'closeMerchant',merchantId:id}).catch(e=>status(e.message));}if(id==='play')$('journey61').hidden=true;if(page===id)page=[...windows65.entries()].filter(([,v])=>!v.hidden).sort((a,b)=>Number(b[1].style.zIndex)-Number(a[1].style.zIndex))[0]?.[0]||'play';}
+function close65(id){const w=windows65.get(id);if(!w||w.hidden)return;hide64();remember65(id);w.hidden=true;w.classList.remove('floating65-stage');if(id==='craft')document.body.classList.remove('forge-stage-open');pressed65();if(id==='merchant'&&merchantId){const id=merchantId;merchantId=null;merchantTab='sell';merchantSearch='';request('/action','POST',{action:'closeMerchant',merchantId:id}).catch(e=>status(e.message));}if(id==='play')$('journey61').hidden=true;if(page===id)page=[...windows65.entries()].filter(([,v])=>!v.hidden).sort((a,b)=>Number(b[1].style.zIndex)-Number(a[1].style.zIndex))[0]?.[0]||'play';}
 function closeAll65(){for(const id of windows65.keys())close65(id);menus65();}
-function win65(id){if(windows65.has(id))return windows65.get(id);const d=defs65[id],w=document.createElement('section');w.id='win-'+id;w.className='floating floating65';w.dataset.page=id;w.hidden=true;w.setAttribute('role','dialog');w.setAttribute('aria-label',d[1]);w.innerHTML='<header class="window-head"><h2>'+emblem63(d[0])+' '+d[1]+'</h2><button type="button" data-refresh65 aria-label="Atualizar '+d[1]+'">↻</button><button type="button" data-close65 aria-label="Fechar '+d[1]+'">×</button></header><div class="status65" role="status"></div><div class="window-body"><div class="panel65"></div></div>';$('windowLayer65').append(w);windows65.set(id,w);if(id==='play')w.querySelector('.window-body').prepend($('journey61'));if(id==='talent')panelObserver64.observe(w.querySelector('.panel65'));
-const head=w.querySelector('.window-head');let drag=null;w.addEventListener('pointerdown',()=>{if(!busy)focus65(id);});head.addEventListener('pointerdown',e=>{if(e.target.closest('button')||e.button!==0||innerWidth<=620)return;const r=w.getBoundingClientRect();drag={x:e.clientX-r.left,y:e.clientY-r.top};head.setPointerCapture(e.pointerId);});head.addEventListener('pointermove',e=>{if(drag){w.style.left=Math.max(0,Math.min(innerWidth-w.offsetWidth,e.clientX-drag.x))+'px';w.style.top=Math.max(0,Math.min(innerHeight-w.offsetHeight,e.clientY-drag.y))+'px';}});for(const event of ['pointerup','pointercancel','lostpointercapture'])head.addEventListener(event,()=>{drag=null;remember65(id);});w.addEventListener('pointerup',()=>remember65(id));w.querySelector('[data-close65]').onclick=()=>close65(id);w.querySelector('[data-refresh65]').onclick=()=>run(async()=>{data=await request('/state');display();await renderPanel(id);status('Dados atualizados.');});return w;}
+function win65(id){if(windows65.has(id))return windows65.get(id);const d=defs65[id],w=document.createElement('section');w.id='win-'+id;w.className='floating floating65'+(id==='craft'?' floating65-stage':'');w.dataset.page=id;w.hidden=true;w.setAttribute('role','dialog');w.setAttribute('aria-label',d[1]);w.setAttribute('aria-modal',id==='craft'?'true':'false');w.innerHTML='<header class="window-head"><h2>'+emblem63(d[0])+' '+d[1]+'</h2><button type="button" data-refresh65 aria-label="Atualizar '+d[1]+'">↻</button><button type="button" data-close65 aria-label="Fechar '+d[1]+'">×</button></header><div class="status65" role="status"></div><div class="window-body"><div class="panel65"></div></div>';$('windowLayer65').append(w);windows65.set(id,w);if(id==='play')w.querySelector('.window-body').prepend($('journey61'));if(id==='talent')panelObserver64.observe(w.querySelector('.panel65'));
+const head=w.querySelector('.window-head');let drag=null;w.addEventListener('pointerdown',()=>{if(!busy)focus65(id);});head.addEventListener('pointerdown',e=>{if(w.classList.contains('floating65-stage')||e.target.closest('button')||e.button!==0||innerWidth<=620)return;const r=w.getBoundingClientRect();drag={x:e.clientX-r.left,y:e.clientY-r.top};head.setPointerCapture(e.pointerId);});head.addEventListener('pointermove',e=>{if(drag){w.style.left=Math.max(0,Math.min(innerWidth-w.offsetWidth,e.clientX-drag.x))+'px';w.style.top=Math.max(0,Math.min(innerHeight-w.offsetHeight,e.clientY-drag.y))+'px';}});for(const event of ['pointerup','pointercancel','lostpointercapture'])head.addEventListener(event,()=>{drag=null;remember65(id);});w.addEventListener('pointerup',()=>remember65(id));w.querySelector('[data-close65]').onclick=()=>close65(id);w.querySelector('[data-refresh65]').onclick=()=>run(async()=>{data=await request('/state');display();await renderPanel(id);status('Dados atualizados.');});return w;}
 window.addEventListener('resize',()=>{for(const [id,w] of windows65)if(!w.hidden)fit65(id);});
 function status(t){$('status').textContent=data?.character&&t!==pollingNotice?'':t;const w=windows65.get(page);if(w&&!w.hidden)w.querySelector('.status65').textContent=t;if($('security54-dialog').open)$('security54-status').textContent=t;}
 function configured(){try{const u=new URL(api);return u.protocol==='https:'||u.protocol==='http:'&&['localhost','127.0.0.1'].includes(u.hostname);}catch{return false;}}
@@ -1514,6 +1521,10 @@ function renderCraftPanel(panel){
  panel.innerHTML=forgeShell(feedback);
  bindCraftForms(panel,selected);
  paintCraftQueue();
+ const zone=panel.querySelector('#forge select[name="zone"]');
+ if(zone&&document.activeElement?.tagName!=='SELECT'&&document.activeElement?.tagName!=='INPUT'){
+  requestAnimationFrame(()=>zone.focus({preventScroll:true}));
+ }
 }
 function renderProfPanel(panel){
  const selected=new Map();
@@ -1540,17 +1551,18 @@ function forgeMaterialsBag(c){
 }
 function forgeCraftForm(c){
  const streak=c.craft.failStreak||0;
- return '<form id="forge" class="forge72-form">'+
-  '<section class="forge72-card">'+
-  '<header class="forge72-card-head"><span class="forge72-card-ico" aria-hidden="true">🗺</span><div><b>Receita</b><small>Região e peça</small></div></header>'+
+ return '<form id="forge" class="forge72-form forge75-form">'+
+  '<aside class="forge75-rail forge75-rail-left">'+
+  '<section class="forge75-block">'+
+  '<header class="forge75-block-head"><span aria-hidden="true">🗺</span><div><b>Receita</b><small>Região e peça</small></div></header>'+
   '<div class="forge72-selects forge72-selects-2">'+
   '<label class="forge72-field forge72-field-media"><span>Região</span><div class="forge72-media"><img data-forge-zone-art src="assets/maps/zone0-mini.webp" alt="" width="36" height="36" loading="lazy"><select name="zone">'+options(regions)+'</select></div></label>'+
   '<label class="forge72-field forge72-field-media"><span>Slot</span><div class="forge72-media"><span data-forge-slot-ico class="forge72-slot-ico">'+emblem63('equip')+'</span><select name="slot">'+options(slots)+'</select></div></label>'+
   '</div>'+
   '<div class="forge72-band" data-forge-band><span class="forge72-band-ico" aria-hidden="true">⚒</span><div><b>Nível automático</b><small>pela faixa da região</small></div></div>'+
   '</section>'+
-  '<section class="forge72-card">'+
-  '<header class="forge72-card-head"><span class="forge72-card-ico" aria-hidden="true">📦</span><div><b>Materiais</b><small>Qualidade por raridade</small></div></header>'+
+  '<section class="forge75-block">'+
+  '<header class="forge75-block-head"><span aria-hidden="true">📦</span><div><b>Materiais</b><small>Qualidade por raridade</small></div></header>'+
   '<div class="forge72-grades">'+['mob','mining','wood','herb'].map(k=>
    '<label class="forge72-field forge72-field-media" data-forge-mat="'+k+'"><span>'+esc(forgeKindLabels[k])+'</span>'+
    '<div class="forge72-media"><span data-forge-mat-ico="'+k+'" class="forge72-mat-ico">'+forgeMatThumb(k,0)+'</span>'+
@@ -1559,32 +1571,42 @@ function forgeCraftForm(c){
   '<label class="forge72-field forge72-base"><span>Peça base</span><select name="baseId">'+craftBaseOptions(0,'weapon')+'</select></label>'+
   (streak?'<p class="forge72-focus"><span aria-hidden="true">🔥</span> Foco +'+Math.min(5,streak)*3+' p.p. · '+streak+'/5 falhas seguidas</p>':'')+
   '</section>'+
-  '<section class="forge72-card forge72-card-quote"><div class="forge71-quote forge72-quote" data-craft-quote></div>'+
-  '<div class="forge74-actions">'+
+  '</aside>'+
+  '<section class="forge75-anvil" aria-label="Bigorna">'+
+  '<div class="forge75-hearth" aria-hidden="true"><span class="forge75-ember"></span><span class="forge75-ember"></span><span class="forge75-ember"></span><div class="forge75-anvil-mark">⚒</div></div>'+
+  '<div class="forge75-workbench">'+
+  '<div class="forge71-quote forge72-quote" data-craft-quote></div>'+
+  '<div class="forge74-actions forge75-actions">'+
   '<label class="forge72-field forge74-qty"><span>Quantidade</span><input name="qty" type="number" min="1" max="20" value="1" inputmode="numeric"></label>'+
   '<button type="submit" class="forge72-cta" data-forge-cta '+(c.activity?'disabled':'')+'><span class="forge72-cta-ico" aria-hidden="true">⚒</span><span>Fabricar</span></button>'+
   '<button type="button" class="secondary forge74-enqueue" data-forge-enqueue '+(c.activity?'disabled':'')+'>Enfileirar</button>'+
-  '</div></section>'+
-  '</form>'+
-  '<details class="forge72-guide"><summary>Detalhes da receita</summary>'+
+  '</div></div></section>'+
+  '</form>';
+}
+function forgeShell(feedback){
+ const c=data.character;
+ return '<div class="forge72 forge75-hall">'+
+  '<header class="forge75-top">'+
+  '<div class="forge75-top-brand"><span class="forge75-top-ico" aria-hidden="true">'+emblem63('forge')+'</span>'+
+  '<div><p class="forge75-kicker">Oficina de Vespera</p><h3>Forja</h3><p>Escolha região e materiais · o nível sai na faixa da região.</p></div></div>'+
+  '<div class="forge75-top-meta"><span class="px-chip forge72-mastery-chip">Maestria Nv. '+c.craft.level+'</span>'+
+  '<span class="forge75-gold px-mono" title="Ouro">◈ '+nf(c.gold)+'</span></div></header>'+
+  '<p data-forge-feedback class="forge72-feedback" role="status" '+(feedback?'':'hidden')+'>'+esc(feedback||'')+'</p>'+
+  '<section class="forge74-queue" data-forge-queue hidden></section>'+
+  '<div class="forge75-grid" data-forge-body="craft">'+
+  forgeCraftForm(c)+
+  '<aside class="forge75-rail forge75-rail-right">'+
+  '<section class="forge75-block forge72-mastery"><div class="forge72-mastery-head"><b>Maestria</b><span class="px-mono">'+(c.craft.level===100?'Máximo':nf(c.craft.xp)+' / '+nf(c.craftXpNeed)+' XP')+'</span></div>'+
+  '<progress aria-label="Maestria de fabricação" max="'+c.craftXpNeed+'" value="'+(c.craft.level===100?c.craftXpNeed:c.craft.xp)+'"></progress>'+
+  '<small class="px-mono">'+c.craft.success+' sucessos · '+c.craft.fail+' falhas'+(c.craft.failStreak?' · foco '+c.craft.failStreak+'/5':'')+'</small></section>'+
+  '<section class="forge75-block"><header class="forge75-block-head"><span aria-hidden="true">🗃</span><div><b>Estoque</b><small>Materiais na mochila</small></div></header>'+forgeMaterialsBag(c)+'</section>'+
+  '<details class="forge72-guide forge75-guide"><summary>Detalhes da receita</summary>'+
   '<ul><li>Nível da peça: automático na faixa da região (ex.: Bosque 1–5).</li>'+
   '<li>5 monstro · 4 ofício principal · 2 secundário.</li>'+
   '<li>Metal: arma, peitoral, cabeça, calças, offhand.</li>'+
   '<li>Madeira: luvas e botas · Ervas: anel e amuleto.</li>'+
   '<li>Qualidade alta pede chefe · tier 2+ gasta a base só no sucesso.</li></ul></details>'+
-  '<section class="forge72-card"><header class="forge72-card-head"><span class="forge72-card-ico" aria-hidden="true">🗃</span><div><b>Estoque</b><small>Materiais na mochila</small></div></header>'+forgeMaterialsBag(c)+'</section>';
-}
-function forgeShell(feedback){
- const c=data.character;
- return '<div class="forge72">'+
-  '<div class="px-banner forge72-hero"><div class="forge72-hero-ico" aria-hidden="true">'+emblem63('forge')+'</div><div><h3>Forja</h3><p>Escolha região e materiais · o nível sai na faixa da região.</p></div>'+
-  '<span class="px-chip forge72-mastery-chip">Nv. '+c.craft.level+'</span></div>'+
-  '<p data-forge-feedback class="forge72-feedback" role="status" '+(feedback?'':'hidden')+'>'+esc(feedback||'')+'</p>'+
-  '<section class="forge74-queue" data-forge-queue hidden></section>'+
-  '<section class="forge72-mastery"><div class="forge72-mastery-head"><b>Maestria de fabricação</b><span class="px-mono">'+(c.craft.level===100?'Máximo':nf(c.craft.xp)+' / '+nf(c.craftXpNeed)+' XP')+'</span></div>'+
-  '<progress aria-label="Maestria de fabricação" max="'+c.craftXpNeed+'" value="'+(c.craft.level===100?c.craftXpNeed:c.craft.xp)+'"></progress>'+
-  '<small class="px-mono">'+c.craft.success+' sucessos · '+c.craft.fail+' falhas'+(c.craft.failStreak?' · foco '+c.craft.failStreak+'/5':'')+'</small></section>'+
-  '<div class="forge72-body" data-forge-body="craft">'+forgeCraftForm(c)+'</div></div>';
+  '</aside></div></div>';
 }
 function forge(){return forgeShell('');}
 let marketSlot='all';
