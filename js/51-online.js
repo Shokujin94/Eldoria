@@ -120,6 +120,7 @@ $('tabs').innerHTML=['bag','character','talent','play','bestiary','dungeon','ana
 function menus65(){for(const g of $('tabs').querySelectorAll('.navgroup12')){g.querySelector('.navDrawer13').hidden=true;g.querySelector('.navToggle13').setAttribute('aria-expanded','false');}}
 function pressed65(){for(const b of $('tabs').querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',String(windows65.has(b.dataset.tab)&&!windows65.get(b.dataset.tab).hidden));}
 function focus65(id){const w=windows65.get(id);if(w&&!w.hidden){page=id;w.style.zIndex=String(++z65);}}
+function isStage65(id){return id!=='analyzer';}
 function anyStageOpen65(){for(const w of windows65.values())if(!w.hidden&&w.classList.contains('floating65-stage'))return true;return false;}
 function syncStageBody65(){
  const open=anyStageOpen65();
@@ -133,6 +134,21 @@ function remember65(id){const w=windows65.get(id);if(!w||w.hidden||innerWidth<=6
 function fit65(id){
  const w=windows65.get(id);
  if(!w)return;
+ if(!isStage65(id)){
+  closeOtherStages65();
+  w.classList.remove('floating65-stage');
+  w.setAttribute('aria-modal','false');
+  syncStageBody65();
+  const defaults=compactSize65(defs65[id]),saved=prefs65.get(id),mobile=innerWidth<=620;
+  const topPad=mobile?104:56,botPad=mobile?16:130;
+  const width=Math.min(mobile?innerWidth-12:defaults.w,innerWidth-12);
+  const height=Math.min(defaults.h,Math.max(240,innerHeight-topPad-botPad));
+  const maxX=Math.max(0,innerWidth-width),maxY=Math.max(topPad,innerHeight-height-botPad);
+  const x=mobile?6:Math.max(0,Math.min(saved?.x??innerWidth-width-18,maxX));
+  const y=mobile?topPad:Math.max(topPad,Math.min(saved?.y??topPad,maxY));
+  Object.assign(w.style,{width:width+'px',height:height+'px',left:x+'px',top:y+'px'});
+  return;
+ }
  closeOtherStages65(id);
  w.classList.add('floating65-stage');
  w.setAttribute('aria-modal','true');
@@ -148,12 +164,16 @@ async function toggleTab65(id){
  if(windows65.has(id)&&!windows65.get(id).hidden){close65(id);return;}
  data=await request('/state');display();await renderPanel(id);
 }
-function win65(id){if(windows65.has(id))return windows65.get(id);const d=defs65[id],key=keys65[id],w=document.createElement('section');w.id='win-'+id;w.className='floating floating65 floating65-stage';w.dataset.page=id;w.hidden=true;w.setAttribute('role','dialog');w.setAttribute('aria-label',d[1]);w.setAttribute('aria-modal','true');
+function win65(id){if(windows65.has(id))return windows65.get(id);const d=defs65[id],key=keys65[id],stage=isStage65(id),w=document.createElement('section');w.id='win-'+id;w.className='floating floating65'+(stage?' floating65-stage':'');w.dataset.page=id;w.hidden=true;w.setAttribute('role','dialog');w.setAttribute('aria-label',d[1]);w.setAttribute('aria-modal',stage?'true':'false');
  const keyHint=key?'<kbd class="hall76-key" title="Atalho">'+esc(keyLabel65(key))+'</kbd>':'';
  w.innerHTML='<header class="window-head hall76-head"><div class="hall76-brand"><span class="hall76-ico" aria-hidden="true">'+emblem63(d[0])+'</span><div><p class="hall76-kicker">Oficina de Vespera</p><h2>'+esc(d[1])+'</h2></div></div><div class="hall76-actions">'+keyHint+'<button type="button" data-refresh65 aria-label="Atualizar '+esc(d[1])+'">↻</button><button type="button" class="hall76-close" data-close65 aria-label="Fechar '+esc(d[1])+'">×</button></div></header><div class="status65" role="status"></div><div class="window-body hall76-body"><div class="panel65 hall76-panel"></div></div>';
  $('windowLayer65').append(w);windows65.set(id,w);if(id==='play')w.querySelector('.window-body').prepend($('journey61'));if(id==='talent')panelObserver64.observe(w.querySelector('.panel65'));
- const head=w.querySelector('.window-head');
+ const head=w.querySelector('.window-head');let drag=null;
  w.addEventListener('pointerdown',()=>{if(!busy)focus65(id);});
+ head.addEventListener('pointerdown',e=>{if(w.classList.contains('floating65-stage')||e.target.closest('button')||e.button!==0||innerWidth<=620)return;const r=w.getBoundingClientRect();drag={x:e.clientX-r.left,y:e.clientY-r.top};head.setPointerCapture(e.pointerId);});
+ head.addEventListener('pointermove',e=>{if(drag){w.style.left=Math.max(0,Math.min(innerWidth-w.offsetWidth,e.clientX-drag.x))+'px';w.style.top=Math.max(0,Math.min(innerHeight-w.offsetHeight,e.clientY-drag.y))+'px';}});
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])head.addEventListener(event,()=>{drag=null;remember65(id);});
+ w.addEventListener('pointerup',()=>remember65(id));
  w.querySelector('[data-close65]').onclick=()=>close65(id);
  w.querySelector('[data-refresh65]').onclick=()=>run(async()=>{data=await request('/state');display();await renderPanel(id);status('Dados atualizados.');});
  return w;}
