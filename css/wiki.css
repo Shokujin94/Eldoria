@@ -41,13 +41,28 @@ a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var
  color:var(--wiki-brass);letter-spacing:.04em
 }
 .wiki-back{
- display:inline-flex;align-items:center;gap:6px;padding:8px 14px;text-decoration:none;
- border:1px solid var(--wiki-line);border-radius:0;color:var(--wiki-bone);
- background:linear-gradient(180deg,#241e23,#141018);
- box-shadow:inset 0 0 0 1px #050406,2px 2px 0 #0006;
- font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase
+ position:relative;isolation:isolate;overflow:hidden;
+ display:inline-flex;align-items:center;gap:6px;padding:9px 15px;text-decoration:none;
+ border:1px solid #b08a5266;border-radius:2px;color:var(--wiki-bone);
+ background:linear-gradient(180deg,#2c2228,#141018);
+ box-shadow:inset 0 0 0 1px #050406,inset 0 1px #f0d59c14,0 6px 14px #0008;
+ font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase
 }
-.wiki-back:hover{border-color:var(--wiki-brass);color:#f0d59c;box-shadow:0 0 14px #b08a5233,2px 2px 0 #0006}
+.wiki-back::before{
+ content:"";position:absolute;inset:-40% -20%;pointer-events:none;
+ background:linear-gradient(115deg,transparent 30%,#fff5 48%,transparent 62%);
+ opacity:.35;transform:translateX(-60%)
+}
+.wiki-back:hover{
+ border-color:#f0d59c;color:#fff1c8;
+ box-shadow:0 0 18px #b08a5244,inset 0 0 0 1px #050406,0 8px 16px #0008
+}
+@media(prefers-reduced-motion:no-preference){
+ .wiki-back{transition:border-color .16s ease,box-shadow .16s ease,color .16s ease,transform .16s ease}
+ .wiki-back::before{transition:transform .55s ease,opacity .55s ease}
+ .wiki-back:hover{transform:translateY(-1px)}
+ .wiki-back:hover::before{transform:translateX(40%);opacity:.7}
+}
 
 .wiki-main{
  width:min(74rem,100%);max-width:100%;margin:0 auto;
@@ -206,6 +221,45 @@ a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var
 .wiki-thumb-row img{
  width:5.5rem;height:3.5rem;object-fit:cover;flex:none;
  border:1px solid var(--wiki-line);opacity:.9
+}
+.wiki-region-grid,.wiki-dungeon-grid{
+ display:grid;grid-template-columns:repeat(auto-fill,minmax(11.5rem,1fr));gap:.55rem;margin:0 0 1rem
+}
+.wiki-region-card,.wiki-dungeon-grid article{
+ display:grid;gap:.35rem;padding:.45rem;border:1px solid var(--wiki-line);
+ background:linear-gradient(165deg,#1a1418,#0e0c10 72%);
+ box-shadow:inset 0 0 0 1px #050406,0 6px 14px #0005
+}
+.wiki-region-card img,.wiki-dungeon-grid article img{
+ width:100%;height:4.2rem;object-fit:cover;display:block;
+ border:1px solid #3c383c;box-shadow:inset 0 0 0 1px #050406
+}
+.wiki-region-card b,.wiki-dungeon-grid article b{
+ font:400 12px/1.25 "DM Serif Text",Georgia,serif;color:#f0d59c
+}
+.wiki-region-card small,.wiki-dungeon-grid article small{
+ font-size:10px;color:var(--wiki-ash);letter-spacing:.03em
+}
+.wiki-sub-grid{
+ display:grid;grid-template-columns:repeat(auto-fill,minmax(11.5rem,1fr));gap:.55rem;margin:0 0 1rem
+}
+.wiki-sub-grid article{
+ padding:.75rem .8rem;border:1px solid color-mix(in srgb,var(--voc,#b08a52) 55%,#3c383c);
+ background:
+  radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--voc,#b08a52) 22%,transparent),transparent 55%),
+  linear-gradient(160deg,#1a1418,#0e0c10 72%);
+ box-shadow:inset 0 0 0 1px #050406
+}
+.wiki-sub-grid b{
+ display:block;margin:0 0 .45rem;
+ font:400 14px/1.2 "DM Serif Text",Georgia,serif;color:var(--voc,#f0d59c)
+}
+.wiki-sub-grid ul{margin:0;padding:0;list-style:none;display:grid;gap:.25rem}
+.wiki-sub-grid li{
+ font-size:12px;color:#cfc6b8;padding-left:.7rem;position:relative
+}
+.wiki-sub-grid li::before{
+ content:"";position:absolute;left:0;top:.45em;width:.35em;height:.35em;background:var(--voc,#b08a52)
 }
 
 .wiki-vocation-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(12.5rem,1fr));gap:.65rem;margin:0 0 1rem}

@@ -5,7 +5,7 @@
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <title>Wiki · Nethar · Última Vigília</title>
  <link rel="icon" href="assets/nethar-emblem.svg" type="image/svg+xml">
- <link rel="stylesheet" href="css/wiki.css?v=04749-wiki">
+ <link rel="stylesheet" href="css/wiki.css?v=04790-wiki">
 </head>
 <body>
  <header class="wiki-shell">
@@ -57,15 +57,15 @@
   </nav>
   <div class="wiki-article">
    <header class="wiki-intro">
-    <small>GUIA DO JOGADOR</small>
+    <small>GUIA DO JOGADOR · 0.47.90</small>
     <h2 class="wiki-intro-title">Nethar · Última Vigília</h2>
-    <p>Idle MMORPG online com progressão autoritativa no servidor. Cadastro aberto — o progresso vive na conta, não no navegador.</p>
+    <p>Idle MMORPG online com progressão autoritativa no servidor. Cadastro aberto — o progresso vive na conta (até 4 personagens), não no navegador.</p>
     <div class="wiki-quick">
      <a class="wiki-quick-card" href="#cidade"><b>Vespera</b><span>Cidade segura e NPCs</span></a>
      <a class="wiki-quick-card" href="#combate"><b>Caçadas</b><span>Combate e progresso offline</span></a>
+     <a class="wiki-quick-card" href="#expedicoes"><b>Expedições</b><span>Dungeon, Torre e bosses</span></a>
      <a class="wiki-quick-card" href="#subclasses"><b>Provação</b><span>Subclasse a partir do Nv. 18</span></a>
-     <a class="wiki-quick-card" href="#forja"><b>Forja</b><span>Peças por região</span></a>
-     <a class="wiki-quick-card" href="#conquistas"><b>Títulos</b><span>Conquistas e bônus</span></a>
+     <a class="wiki-quick-card" href="#equipamentos"><b>Equipamento</b><span>Paper doll e serviços</span></a>
      <a class="wiki-quick-card" href="#mercado"><b>Economia</b><span>Mercadora e mercado</span></a>
     </div>
    </header>
@@ -75,13 +75,13 @@
      <div class="wiki-kicker"><span>Começar</span><small>Fluxo recomendado</small></div>
      <h2>Visão geral</h2>
      <ol class="wiki-steps">
-      <li><span><b>Crie a conta</b> e escolha nome + vocação.</span></li>
+      <li><span><b>Crie a conta</b> e escolha nome, aparência e vocação.</span></li>
       <li><span><b>Explore Vespera</b> e fale com os habitantes (E).</span></li>
-      <li><span><b>Inicie uma caçada</b> na Jornada e configure a rotação.</span></li>
+      <li><span><b>Inicie uma caçada</b> na Jornada e configure a rotação de habilidades.</span></li>
       <li><span><b>Invista talentos e atributos</b> conforme o estilo da vocação.</span></li>
-      <li><span><b>Venda o saque</b>, fabrique consumíveis e avance de região.</span></li>
+      <li><span><b>Venda o saque</b>, fabrique na Forja e avance região, dungeon e Torre.</span></li>
      </ol>
-     <aside class="wiki-callout">O servidor é a autoridade: combate, ouro, inventário e mercado são validados lá. Reconexão e progresso offline preservam a sessão.</aside>
+     <aside class="wiki-callout">O servidor é a autoridade: combate, ouro, inventário e mercado são validados lá. Reconexão e progresso offline preservam a sessão. O som inicia ligado (efeitos 100% · trilha 65%); você pode ajustar em Configurações.</aside>
     </section>
 
     <section class="wiki-section" id="controles">
@@ -91,9 +91,11 @@
       <div class="wiki-key"><kbd>W A S D</kbd><span>Andar na cidade</span></div>
       <div class="wiki-key"><kbd>↑ ↓ ← →</kbd><span>Andar (setas)</span></div>
       <div class="wiki-key"><kbd>E</kbd><span>Interagir com NPC</span></div>
+      <div class="wiki-key"><kbd>P</kbd><span>Pausar / retomar atividade</span></div>
       <div class="wiki-key"><kbd>Clique</kbd><span>Caminhar até o ponto</span></div>
       <div class="wiki-key"><kbd>+ / −</kbd><span>Zoom do cenário</span></div>
       <div class="wiki-key"><kbd>Som</kbd><span>Trilha e efeitos</span></div>
+      <div class="wiki-key"><kbd>⚑ Vespera</kbd><span>Retornar à cidade</span></div>
      </div>
      <p>Na cidade, o botão <b>E · Interagir</b> aparece perto de um habitante. Em atividade, use a barra de habilidades, poções e pausar/retomar conforme o HUD.</p>
     </section>
@@ -120,12 +122,12 @@
      <p>Use WASD, as setas ou clique no chão para caminhar. Voltar à cidade recupera a vida. Perto de um habitante, pressione E ou use Interagir.</p>
      <h3>Habitantes</h3>
      <div class="wiki-npc-grid">
-      <article class="wiki-npc"><img src="assets/images/067e7db8a6c6682544a1.png" alt="" loading="lazy"><div><b>Bram</b><small>Ferreiro</small><p>Ofícios, desmanche e produção.</p></div></article>
-      <article class="wiki-npc"><img src="assets/images/19f807441c9b4684d90a.png" alt="" loading="lazy"><div><b>Mira</b><small>Mercadora</small><p>Compra e venda de itens.</p></div></article>
+      <article class="wiki-npc"><img src="assets/images/067e7db8a6c6682544a1.png" alt="" loading="lazy"><div><b>Bram</b><small>Ferreiro</small><p>Abre a Forja — equipamento por região.</p></div></article>
+      <article class="wiki-npc"><img src="assets/images/19f807441c9b4684d90a.png" alt="" loading="lazy"><div><b>Mira</b><small>Mercadora</small><p>Compra, venda, materiais e runas.</p></div></article>
       <article class="wiki-npc"><img src="assets/images/6b73ce1b7db22ada6f17.png" alt="" loading="lazy"><div><b>Cartógrafo</b><small>Viagens e regiões</small><p>Abre a Jornada e o atlas.</p></div></article>
-      <article class="wiki-npc"><img src="assets/images/8e81a61c789f35802ef3.png" alt="" loading="lazy"><div><b>Mestre de Provas</b><small>Ascensão</small><p>Subclasses e provas.</p></div></article>
-      <article class="wiki-npc"><img src="assets/images/632db470308b81822c33.png" alt="" loading="lazy"><div><b>Mestre de Ofícios</b><small>Profissões</small><p>Coleta e fabricação.</p></div></article>
-      <article class="wiki-npc"><img src="assets/images/f49d6fd72c0b98c90790.png" alt="" loading="lazy"><div><b>Orven</b><small>Depósito</small><p>Cofre seguro fora da mochila.</p></div></article>
+      <article class="wiki-npc"><img src="assets/images/8e81a61c789f35802ef3.png" alt="" loading="lazy"><div><b>Mestre de Provas</b><small>Ascensão</small><p>Subclasses, provas e juramentos.</p></div></article>
+      <article class="wiki-npc"><img src="assets/images/632db470308b81822c33.png" alt="" loading="lazy"><div><b>Mestre de Ofícios</b><small>Profissões</small><p>Coleta, talentos de ofício e joias.</p></div></article>
+      <article class="wiki-npc"><img src="assets/images/f49d6fd72c0b98c90790.png" alt="" loading="lazy"><div><b>Orven</b><small>Depósito</small><p>Cofre seguro fora da mochila (até 500).</p></div></article>
      </div>
     </section>
 
@@ -139,36 +141,31 @@
      <p>Abra a Jornada e escolha uma região para iniciar uma caçada. O servidor calcula o combate e o progresso enquanto a atividade estiver ativa, inclusive com o jogo fechado.</p>
      <div class="wiki-fact-grid">
       <article><b>Rotação</b><p>Até seis habilidades em ordem, com condições (PV, mana, execução, chefe…).</p></article>
-      <article><b>Hunt Analyzer</b><p>Abates, XP, saque, custo de consumíveis e lucro estimado.</p></article>
+      <article><b>Analisador</b><p>Abates, XP, saque, custo de consumíveis e lucro estimado.</p></article>
       <article><b>Drops</b><p>Cartões no topo da tela; o filtro de raridade define o destaque.</p></article>
       <article><b>Offline</b><p>Ao voltar, um resumo próprio mostra o progresso acumulado.</p></article>
+      <article><b>Gates</b><p>Caça Nv. 1+10×região · dungeon 5+10×região · boss 8+10×região.</p></article>
+      <article><b>Bestiário</b><p>Registra criaturas enfrentadas e ajuda a completar metas de conquista.</p></article>
      </div>
      <aside class="wiki-callout wiki-callout-warn">Ao morrer em caça, dungeon ou boss, você retorna a Vespera.</aside>
-     <p>Passe o cursor sobre uma habilidade para ver custo, recarga e efeitos. Use o botão de som no cenário para a trilha e os efeitos de combate. Runas novas no Analyzer aparecem pelo valor de reposição em linha própria.</p>
+     <p>Passe o cursor sobre uma habilidade para ver custo, recarga e efeitos. Use <kbd class="wiki-inline-kbd">P</kbd> ou o HUD para pausar. Runas novas no Analisador aparecem pelo valor de reposição em linha própria.</p>
     </section>
 
     <section class="wiki-section" id="regioes">
      <div class="wiki-kicker"><span>Aventura</span><small>Atlas</small></div>
      <h2>Regiões</h2>
      <p>Dez regiões progressivas. Caçadas, dungeons e bosses usam a mesma ordem geográfica.</p>
-     <ol class="wiki-regions">
-      <li>Bosque do Alvorecer</li>
-      <li>Ruínas de Valdren</li>
-      <li>Montes de Cinza</li>
-      <li>Pântano do Lamento</li>
-      <li>Geleiras de Nhal</li>
-      <li>Ossário dos Mártires</li>
-      <li>Fortaleza da Vigília</li>
-      <li>Fenda Rubra</li>
-      <li>Domínio do Eclipse</li>
-      <li>Abismo de Eldoria</li>
-     </ol>
-     <div class="wiki-thumb-row" aria-hidden="true">
-      <img src="assets/maps/zone0-mini.webp" alt="">
-      <img src="assets/maps/zone1-mini.webp" alt="">
-      <img src="assets/maps/zone2-mini.webp" alt="">
-      <img src="assets/maps/crypt0-mini.webp" alt="">
-      <img src="assets/maps/crypt1-mini.webp" alt="">
+     <div class="wiki-region-grid">
+      <article class="wiki-region-card"><img src="assets/maps/zone0-mini.webp" alt=""><b>01 · Bosque do Alvorecer</b><small>Caça Nv. 1+</small></article>
+      <article class="wiki-region-card"><img src="assets/maps/zone1-mini.webp" alt=""><b>02 · Ruínas de Valdren</b><small>Caça Nv. 11+</small></article>
+      <article class="wiki-region-card"><img src="assets/maps/zone2-mini.webp" alt=""><b>03 · Montes de Cinza</b><small>Caça Nv. 21+</small></article>
+      <article class="wiki-region-card"><img src="assets/maps/zone3-mini.webp" alt=""><b>04 · Pântano do Lamento</b><small>Caça Nv. 31+</small></article>
+      <article class="wiki-region-card"><img src="assets/maps/zone4-mini.webp" alt=""><b>05 · Geleiras de Nhal</b><small>Caça Nv. 41+</small></article>
+      <article class="wiki-region-card"><img src="assets/maps/zone5-mini.webp" alt=""><b>06 · Ossário dos Mártires</b><small>Caça Nv. 51+</small></article>
+      <article class="wiki-region-card"><img src="assets/maps/zone6-mini.webp" alt=""><b>07 · Fortaleza da Vigília</b><small>Caça Nv. 61+</small></article>
+      <article class="wiki-region-card"><img src="assets/maps/zone7-mini.webp" alt=""><b>08 · Fenda Rubra</b><small>Caça Nv. 71+</small></article>
+      <article class="wiki-region-card"><img src="assets/maps/zone8-mini.webp" alt=""><b>09 · Domínio do Eclipse</b><small>Caça Nv. 81+</small></article>
+      <article class="wiki-region-card"><img src="assets/maps/zone9-mini.webp" alt=""><b>10 · Abismo de Eldoria</b><small>Caça Nv. 91+</small></article>
      </div>
     </section>
 
@@ -176,21 +173,43 @@
      <div class="wiki-kicker"><span>Aventura</span><small>Dungeons e bosses</small></div>
      <h2>Expedições</h2>
      <figure class="wiki-figure">
-      <img src="assets/maps/crypt0.webp" alt="Cenário de uma cripta" loading="lazy">
-      <figcaption>Expedições — câmaras, elites e chefe.</figcaption>
+      <img src="assets/maps/crypt0.webp" alt="Cenário das Catacumbas da Raiz Morta" loading="lazy">
+      <figcaption>Catacumbas da Raiz Morta — primeira dungeon.</figcaption>
      </figure>
-     <p>Na janela de expedições, escolha a região, a dificuldade (Normal → Profana) e se quer uma dungeon clássica ou a Torre Infinita. A entrada base é Nv. 5 (+10 por região); cada degrau de dificuldade pede +2 níveis e reforça inimigos, XP, ouro e loot.</p>
+     <p>Na janela de expedições, escolha a região, a dificuldade e se quer uma dungeon clássica ou a Torre Infinita. A entrada base é Nv. 5 (+10 por região); cada degrau de dificuldade pede +2 níveis e reforça inimigos, XP, ouro e loot.</p>
+     <h3>Dificuldades</h3>
+     <div class="wiki-chip-row">
+      <span>Normal</span>
+      <span>Heroica</span>
+      <span>Pesadelo</span>
+      <span>Abissal</span>
+      <span>Profana</span>
+     </div>
      <div class="wiki-fact-grid">
-      <article><b>Dungeon</b><p>Quatro câmaras, nove elites e um chefe. A dificuldade altera PV/ataque, afixos e a tabela de raridade.</p></article>
+      <article><b>Dungeon</b><p>Três câmaras com três elites cada e a câmara do chefe. A dificuldade altera PV/ataque, afixos e a tabela de raridade.</p></article>
       <article><b>Torre Infinita</b><p>A mesma região em andares contínuos (+9% PV e +5,5% ataque por andar). Marcos a cada 5 andares dão ouro e materiais; o recorde é pessoal.</p></article>
-      <article><b>Bosses</b><p>Modo próprio na Jornada, com requisitos mais altos que a caçada da mesma região.</p></article>
+      <article><b>Bosses</b><p>Modo próprio na Jornada, com requisitos mais altos que a caçada da mesma região (Nv. 8+10×região).</p></article>
+      <article><b>Runas</b><p>Chance especial no chefe de dungeon — confira o Analisador após a vitória.</p></article>
+     </div>
+     <h3>Dungeons por região</h3>
+     <div class="wiki-dungeon-grid">
+      <article><img src="assets/maps/crypt0-mini.webp" alt=""><b>Catacumbas da Raiz Morta</b><small>Bosque · Nv. 5+</small></article>
+      <article><img src="assets/maps/crypt1-mini.webp" alt=""><b>Cripta do Juramento Partido</b><small>Valdren · Nv. 15+</small></article>
+      <article><img src="assets/maps/crypt2-mini.webp" alt=""><b>Santuário da Cinza Eterna</b><small>Montes · Nv. 25+</small></article>
+      <article><img src="assets/maps/crypt3-mini.webp" alt=""><b>Claustro Afogado</b><small>Pântano · Nv. 35+</small></article>
+      <article><img src="assets/maps/crypt4-mini.webp" alt=""><b>Sepulcro Glacial</b><small>Nhal · Nv. 45+</small></article>
+      <article><img src="assets/maps/crypt5-mini.webp" alt=""><b>Basílica dos Ossos</b><small>Ossário · Nv. 55+</small></article>
+      <article><img src="assets/maps/crypt6-mini.webp" alt=""><b>Bastião da Última Vigília</b><small>Fortaleza · Nv. 65+</small></article>
+      <article><img src="assets/maps/crypt7-mini.webp" alt=""><b>Fornalha Rubra</b><small>Fenda · Nv. 75+</small></article>
+      <article><img src="assets/maps/crypt8-mini.webp" alt=""><b>Catedral do Eclipse</b><small>Eclipse · Nv. 85+</small></article>
+      <article><img src="assets/maps/crypt9-mini.webp" alt=""><b>Trono do Abismo</b><small>Abismo · Nv. 95+</small></article>
      </div>
     </section>
 
     <section class="wiki-section" id="vocações">
      <div class="wiki-kicker"><span>Progressão</span><small>Identidade de combate</small></div>
      <h2>Vocações e talentos</h2>
-     <p>A vocação define estilo, recurso e habilidades. Cada uma tem três caminhos de talentos. Confira efeitos e requisitos antes de investir.</p>
+     <p>A vocação define estilo, recurso e habilidades. Cada uma tem três caminhos de talentos (escolas). Subclasses são um sistema separado — veja Provação.</p>
      <div class="wiki-vocation-grid">
       <article class="wiki-voc" style="--voc:#dc9b82">
        <img src="assets/images/fc285902303c2825aa7c.png" alt="Guerreiro" loading="lazy">
@@ -228,13 +247,13 @@
        <ul><li>Ossuário de comando</li><li>Pacto vital</li><li>Livro da decadência</li></ul>
       </article>
      </div>
-     <aside class="wiki-callout">Redistribuir talentos custa ouro (escala com nível e pontos investidos). Em caça, dungeon ou boss ainda é possível ajustar; coleta e treino pedem retorno à cidade.</aside>
+     <aside class="wiki-callout">Redistribuir talentos custa ouro (escala com nível e pontos investidos). Em caça, dungeon ou boss ainda é possível ajustar; coleta e treino pedem retorno à cidade. O treino em Vespera sobe a maestria até 100.</aside>
     </section>
 
     <section class="wiki-section" id="subclasses">
      <div class="wiki-kicker"><span>Progressão</span><small>Ascensão</small></div>
      <h2>Subclasses e provação</h2>
-     <p>Cada vocação oferece três caminhos. A escolha é definitiva após vencer a <b>provação</b> — um confronto especial que reescreve passivas, habilidade ativa e o recurso exclusivo da classe.</p>
+     <p>Cada vocação oferece três caminhos de ascensão. A escolha é definitiva após vencer a <b>provação</b> — um confronto especial que reescreve passivas, habilidade ativa e o recurso exclusivo da classe.</p>
      <div class="wiki-gate">
       <div class="wiki-gate-head">
        <span class="wiki-gate-badge">Portão</span>
@@ -247,13 +266,20 @@
        <li><b>Boss de Valdren</b><span>ao menos uma vitória</span></li>
       </ul>
      </div>
+     <h3>Caminhos por vocação</h3>
+     <div class="wiki-sub-grid">
+      <article style="--voc:#dc9b82"><b>Guerreiro</b><ul><li>Berserker</li><li>Guardião</li><li>Mestre de Armas</li></ul></article>
+      <article style="--voc:#a4cf91"><b>Arqueiro</b><ul><li>Atirador</li><li>Patrulheiro</li><li>Caçador</li></ul></article>
+      <article style="--voc:#b9a9ef"><b>Mago</b><ul><li>Piromante</li><li>Criomante</li><li>Arcanista</li></ul></article>
+      <article style="--voc:#efd296"><b>Clérigo</b><ul><li>Inquisidor</li><li>Templário</li><li>Curandeiro</li></ul></article>
+      <article style="--voc:#a3d5bc"><b>Necromante</b><ul><li>Senhor dos Ossos</li><li>Tecelão de Maldições</li><li>Ceifador Carmesim</li></ul></article>
+     </div>
      <div class="wiki-fact-grid">
       <article><b>Onde iniciar</b><p>Fale com o Mestre de Provas ou abra Subclasses no menu. Só um caminho por personagem.</p></article>
-      <article><b>Juramentos</b><p>Após a ascensão, etapas em Nv. 30 / 60 / 90 reforçam o caminho (troca com custo em ouro).</p></article>
+      <article><b>Juramentos</b><p>Após a ascensão: Disciplina (Nv. 30 · Montes), Doutrina (Nv. 60 · Ossário) e Domínio (Nv. 90 · Eclipse) — cada etapa pede dungeon + chefe da região.</p></article>
       <article><b>Recurso exclusivo</b><p>Ao encher a barra (Ímpeto, Foco, Éter…), o golpe fortalecido segue o perfil escolhido: sempre, chefes ou PV baixo.</p></article>
       <article><b>Necromante</b><p>A subclasse define quantos lacaios e papéis do grimório ficam disponíveis.</p></article>
      </div>
-     <aside class="wiki-callout wiki-callout-warn">O servidor exige Nv. 18 — ignore textos antigos que falavam em Nv. 16.</aside>
     </section>
 
     <section class="wiki-section" id="atributos">
@@ -272,7 +298,11 @@
     <section class="wiki-section" id="equipamentos">
      <div class="wiki-kicker"><span>Progressão</span><small>Gear</small></div>
      <h2>Equipamentos e runas</h2>
-     <p>Slots: arma, cabeça, peitoral, mão secundária, luvas, calças, botas, anel e amuleto. O contorno indica a raridade; o nome aponta a procedência (criatura, cripta ou oficina).</p>
+     <p>A ficha usa paper doll no estilo da Forja: portrait no centro e nove slots ao redor. Contorno indica raridade; o nome aponta a procedência (criatura, cripta ou oficina).</p>
+     <h3>Slots</h3>
+     <div class="wiki-chip-row">
+      <span>Arma</span><span>Cabeça</span><span>Peitoral</span><span>Mão sec.</span><span>Luvas</span><span>Calças</span><span>Botas</span><span>Anel</span><span>Amuleto</span>
+     </div>
      <h3>Raridade</h3>
      <div class="wiki-rarity">
       <span class="r0">Comum</span>
@@ -282,6 +312,8 @@
       <span class="r4">Lendário</span>
      </div>
      <div class="wiki-fact-grid">
+      <article><b>Inspeção</b><p>Cards de atributos, comparação base · itens · total e aba de bônus/conjuntos regionais.</p></article>
+      <article><b>Serviços</b><p>Refino, upgrade, encantar, despertar, corromper, socket e reroll — no painel da peça.</p></article>
       <article><b>Runas</b><p>Encaixes no rodapé do item. Remover destrói a runa.</p></article>
       <article><b>Desmanche</b><p>Consome o equipamento e gera materiais + XP de ferraria.</p></article>
       <article><b>Conjuntos</b><p>Peças da mesma região/tier somam bônus de conjunto.</p></article>
@@ -303,11 +335,11 @@
     <section class="wiki-section" id="conquistas">
      <div class="wiki-kicker"><span>Progressão</span><small>Prestígio</small></div>
      <h2>Conquistas e títulos</h2>
-     <p>No menu Personagem → Conquistas, cada título tem meta, raridade e bônus permanente de atributo. Equipar pela primeira vez concede a recompensa única (ouro, poções ou materiais).</p>
+     <p>No menu Personagem → Conquistas, cada título tem meta, raridade e bônus permanente de atributo. Equipar pela primeira vez concede a recompensa única (ouro, poções ou materiais). Cards usam cor por raridade; épicos e lendários têm aura própria.</p>
      <div class="wiki-fact-grid">
-      <article><b>Progresso</b><p>Barras acompanham abates, dungeons, chefes, coleta, forja, nível e bestiário.</p></article>
+      <article><b>Progresso</b><p>Barras acompanham abates, dungeons, chefes, coleta, forja, nível, mortes e bestiário.</p></article>
       <article><b>Equipar</b><p>Só na cidade. Um título ativo por vez; o nome aparece na ficha.</p></article>
-      <article><b>Exemplos</b><p>O Sobrevivente (100 abates), Veterano da Vigília (Nv. 30), Mão da Forja (25 fabricados).</p></article>
+      <article><b>Exemplos</b><p>O Sobrevivente (100 abates), Veterano da Vigília (Nv. 30), Mão da Forja (25 fabricados), Fênix de Vespera (mortes).</p></article>
       <article><b>Raridade</b><p>Do comum ao lendário — a cor do cartão indica o prestígio do feito.</p></article>
      </div>
      <aside class="wiki-callout wiki-callout-ok">A recompensa de primeira equipagem é validada no servidor e não se repete.</aside>
@@ -325,17 +357,17 @@
         <span>Lenhador</span>
         <span>Herbalismo</span>
        </div>
-       <p>Cada região tem nível mínimo de ofício. Talentinhos aceleram o ciclo, aumentam rendimento ou qualidade; a ferramenta sobe até +3.</p>
+       <p>Cada região tem nível mínimo de ofício. Talentinhos de Eficiência, Rendimento e Perícia aceleram o ciclo; a ferramenta sobe até +3. No Nv. 15 de ofício, escolha uma especialização.</p>
       </div>
       <div>
        <h3>Fabricação</h3>
        <div class="wiki-chip-row">
         <span>Ferraria</span>
         <span>Alquimia</span>
-        <span>Encantamento</span>
         <span>Joalheria</span>
+        <span>Oficina</span>
        </div>
-       <p>XP de ofício sobe ao fabricar. Alquimia prepara poções em lote; joias e oficina ficam nos Ofícios — a Forja cuida do equipamento de combate.</p>
+       <p>XP de ofício sobe ao fabricar. Alquimia prepara poções em lote; joias e oficina ficam nos Ofícios — a Forja cuida do equipamento de combate. Encantamento é serviço no item, não um ciclo de coleta.</p>
       </div>
      </div>
      <p>Confira tipo, nível e raridade do material pelo tooltip. Desmantelar equipamento alimenta a ferraria e devolve materiais à produção.</p>
@@ -348,7 +380,7 @@
      <div class="wiki-fact-grid">
       <article><b>Prévia</b><p>Custo em ouro, chance de sucesso/falha, XP e materiais necessários antes de confirmar.</p></article>
       <article><b>Raridade</b><p>No sucesso, a faixa de raridade segue as odds mostradas; os selects de material pintam pela raridade.</p></article>
-      <article><b>Revelação</b><p>~5 s de animação com barras de sucesso e falha antes do resultado final.</p></article>
+      <article><b>Revelação</b><p>~5 s de animação com barras de sucesso e falha antes do resultado final — com som metálico de sucesso ou falha.</p></article>
       <article><b>Escopo</b><p>Só Fabricar equipamento. Joias e oficina ficam em Ofícios.</p></article>
      </div>
      <aside class="wiki-callout">Fale com Bram ou abra Forja no menu Ofícios. Fabricar exige estar fora de atividade.</aside>
@@ -357,12 +389,12 @@
     <section class="wiki-section" id="mercado">
      <div class="wiki-kicker"><span>Economia</span><small>Comércio</small></div>
      <h2>Mercadora e mercado</h2>
-     <p>Na mercadora (Mira), busque por nome, tipo ou raridade. Em venda em lote, confira o total. Desequipe a peça antes de vendê-la. Itens valiosos pedem confirmação; a recompra individual fica disponível até fechar a mercadora.</p>
-     <p>No mercado entre jogadores, consulte anúncios, preços e seus itens. O equipamento anunciado fica reservado até a compra ou o cancelamento — o servidor impede saldo negativo e compra concorrente do mesmo anúncio.</p>
+     <p>Na mercadora (Mira), use as abas de venda, recompra, materiais e runas. Busque por nome, tipo ou raridade. Em venda em lote, confira o total. Desequipe a peça antes de vendê-la. Itens valiosos pedem confirmação; a recompra individual fica disponível até fechar a mercadora.</p>
+     <p>No mercado entre jogadores, consulte anúncios, preços e seus itens (até 30 anúncios). A taxa de anúncio escala com o nível do item; o equipamento anunciado fica reservado até a compra ou o cancelamento — o servidor impede saldo negativo e compra concorrente do mesmo anúncio.</p>
      <aside class="wiki-callout wiki-callout-ok">Transações são atômicas no servidor: débito, crédito e transferência acontecem juntos.</aside>
     </section>
    </article>
-   <p class="wiki-foot">Nethar · Última Vigília · Wiki do jogador</p>
+   <p class="wiki-foot">Nethar · Última Vigília · Wiki do jogador · atualizada para 0.47.90</p>
   </div>
  </main>
 </body>
