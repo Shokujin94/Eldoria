@@ -524,6 +524,14 @@ try{
  const uncommon=trader.locator('[data-batch-rarity="1"]');
  await common.check();
  await uncommon.check();
+ const merchantSearch=trader.getByRole('searchbox',{name:'Buscar'});
+ await merchantSearch.fill('ANEL COMUM');
+ assert.equal(await trader.locator('[data-merchant-item=common-merchant]').isVisible(),true);
+ assert.equal(await trader.locator('[data-merchant-item=receipt-gear]').isVisible(),false);
+ assert.match(await trader.locator('[data-merchant-selection]').innerText(),/fora da busca/);
+ assert.equal(await trader.locator('[data-merchant-batch=sell]').isDisabled(),true);
+ await merchantSearch.fill('');
+ assert.equal(await trader.locator('[data-merchant-item=receipt-gear]').isVisible(),true);
  assert.ok(await trader.locator('[data-batch-item][data-rarity="0"]:checked').count()>0);
  assert.ok(await trader.locator('[data-batch-item][data-rarity="1"]:checked').count()>0);
  assert.equal(await trader.locator('[data-batch-item]:checked:not([data-rarity="0"],[data-rarity="1"])').count(),0);

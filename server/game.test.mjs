@@ -134,6 +134,39 @@ test('talents can be invested and reset during hunts, dungeons and boss encounte
  db.close();
 });
 
+
+test('inventory protection works during active hunts',()=>{
+ const db=new DatabaseSync(':memory:');schema(db);
+ const g=game(db,{clock:()=>100000,random:()=>.5});
+ db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('a','a','test',0);
+ g.create('a','Protetor','war');
+ db.prepare('INSERT INTO items(id,owner,name,slot,tier,level,rarity,source,power,data) VALUES(?,?,?,?,?,?,?,?,?,?)').run('loot','a','Anel','ring',0,1,0,'hunt',1,JSON.stringify({mods:{mana:1}}));
+ g.action('a',{action:'start',mode:'hunt',zone:0});
+ const locked=g.action('a',{action:'lockItem',itemId:'loot',locked:true});
+ assert.equal(locked.items.find(i=>i.id==='loot').data.locked,true);
+ const unlocked=g.action('a',{action:'lockItem',itemId:'loot',locked:false});
+ assert.equal(unlocked.items.find(i=>i.id==='loot').data.locked,false);
+ db.close();
+});
+test('items protected during combat survive auto-sale on return and reject foreign access',()=>{
+ const db=new DatabaseSync(':memory:');schema(db);
+ const g=game(db,{clock:()=>100000,random:()=>.5});
+ for(const n of ['a','b']){db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run(n,n,'test',0);g.create(n,n==='a'?'Protetor':'Intruso','war');}
+ const add=(id,owner)=>db.prepare('INSERT INTO items(id,owner,name,slot,tier,level,rarity,source,power,data) VALUES(?,?,?,?,?,?,?,?,?,?)').run(id,owner,'Anel','ring',0,1,0,'hunt',1,JSON.stringify({mods:{mana:1}}));
+ add('keep','a');add('sell','a');add('foreign','b');
+ g.action('a',{action:'lootRules',protect:5,sell:0,notify:0});
+ g.action('a',{action:'start',mode:'hunt',zone:0});
+ g.action('a',{action:'lockItem',itemId:'keep',locked:true});
+ assert.throws(()=>g.action('a',{action:'lockItem',itemId:'foreign',locked:true}),/Item indisponível/);
+ assert.throws(()=>g.action('a',{action:'lockItem',itemId:'keep',locked:'true'}),/Item indisponível/);
+ assert.equal(db.prepare('SELECT data FROM items WHERE id=?').get('foreign').data.includes('locked'),false);
+ const d=g.action('a',{action:'stop'});
+ assert(d.items.some(i=>i.id==='keep'&&i.data.locked===true));
+ assert(!d.items.some(i=>i.id==='sell'));
+ assert.equal(db.prepare('SELECT spent FROM items WHERE id=?').get('keep').spent,0);
+ assert.equal(db.prepare('SELECT spent FROM items WHERE id=?').get('foreign').spent,0);
+ db.close();
+});
 test('equipment swaps are allowed in hunts, dungeons and boss encounters',()=>{
  const db=new DatabaseSync(':memory:');schema(db);
  const g=game(db,{clock:()=>100000,random:()=>.5});
