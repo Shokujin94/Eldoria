@@ -197,8 +197,8 @@ test('boss special applies resistance at preparation and impact and keeps the pr
  const st={hp:100,advanced:{resist:{poison:.20}}};
  const a={mode:'boss',z:0,enemy:{hp:1000,atk:100},enemyHp:1000,warning:'Raízes'};
  c.bossMechanic(s,st,a,()=>.5);
- assert.equal(s.hp,58);
- assert.equal(a.heroEffects.slow.power,52);
+ assert.equal(s.hp,66);
+ assert.equal(a.heroEffects.slow.power,42);
 });
 
 test('tenacity shortens harmful boss effects using the legacy rounding',()=>{

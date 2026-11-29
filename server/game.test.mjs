@@ -393,8 +393,8 @@ test('each legacy rare event is identified and settles its original reward once'
 test('dungeons advance after three elites per floor and tower bosses advance the tower record',async()=>{
  const content=await import('./content.mjs');
  const regional=content.enemy(0,4,'boss'),final=content.enemy(0,4,'dungeon',4);
- assert.equal(regional.hp,295);assert.equal(final.hp,324);
- assert.equal(regional.atk,11);assert.equal(final.atk,11);
+ assert.equal(regional.hp,253);assert.equal(final.hp,279);
+ assert.equal(regional.atk,9);assert.equal(final.atk,9);
  assert.equal(final.xp,41);
  const db=new DatabaseSync(':memory:');schema(db);
  let now=100000;

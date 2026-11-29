@@ -101,13 +101,13 @@ export function game(db,{clock=Date.now,random=rng}={}){
  function create(id,name,cls){return tx(db,()=>{if(row(id))fail('A conta já tem personagem.',409);name=typeof name==='string'?name.trim().normalize('NFC'):'';if(!/^[\p{L}\p{N} _-]{3,24}$/u.test(name)||!Object.hasOwn(vocations,cls))fail('Nome ou vocação inválidos.');const key=name.toLocaleLowerCase('pt-BR');if(db.prepare('SELECT account FROM characters WHERE namekey=?').get(key))fail('Nome indisponível.',409);const s={level:1,xp:0,hp:100,earlyBalanceApplied:true,earlyVocationLifeApplied:true,kills:0,deaths:0,dungeons:0,bosses:0,skill:1,skillXp:0,attrs:{str:0,dex:0,int:0,vit:0,wis:0},activity:null,last:clock(),materials:{},prof:Object.fromEntries(Object.keys(profs).map(k=>[k,{level:1,xp:0,total:0}])),craft:{level:1,xp:0,success:0,fail:0},lastEvent:'Bem-vindo a Vespera.'};db.prepare('INSERT INTO characters(account,name,namekey,cls,data,updated) VALUES(?,?,?,?,?,?)').run(id,name,key,cls,JSON.stringify(s),clock());issue(id,'weapon',0,0,0,'hunt',true,true);combat.normalize(s);s.hp=stats(id,row(id),s).hp;s.mana=stats(id,row(id),s).mana;persist(id,s);return view(id);});}
  function activityDamage(cls,level,activity,boss){
   if(boss){
-   return ({war:1.10,ranger:level>=13?1.20*1.08:1.20,mage:1.03,cleric:level>=45&&level<80?1.13:.94,necro:1.06})[cls];
+   return ({war:1.10,ranger:level>=13?1.20*1.08:1.20,mage:1.12,cleric:level>=45&&level<80?1.13:1.05,necro:1.14})[cls];
   }
   const dungeon=activity?.mode==='dungeon',hunt=activity?.mode==='hunt';
   let factor=1;
-  if(dungeon)factor=({war:level>=13?1.45*1.20:1.45,ranger:1.15,mage:.96,cleric:.92,necro:.98})[cls];
-  if(hunt&&level>=45)factor=({war:1.06,ranger:1.10,mage:.95,cleric:1.06,necro:.97})[cls];
-  return factor*(cls==='mage'&&level>=13&&(hunt||dungeon)?.94:1);
+  if(dungeon)factor=({war:level>=13?1.45*1.20:1.45,ranger:1.15,mage:1.02,cleric:.98,necro:1.04})[cls];
+  if(hunt&&level>=45)factor=({war:1.06,ranger:1.10,mage:1.00,cleric:1.06,necro:1.02})[cls];
+  return factor*(cls==='mage'&&level>=13&&(hunt||dungeon)?.97:1);
  }
  function stats(id,r,s,equipmentOverride=null,scale=content.earlyCombatScale(s.level),earlyVocationLife=true){const sub=subclassBonuses[r.cls][s.subclass]??{},voc=vocationModifiers[r.cls],a={...bases[r.cls]},v=combat.values(r.cls,s),gear={damage:0,hp:0,def:0,skill:0,crit:0,haste:0,tenacity:0,mana:0,regen:0,r30reduction:0,r30regen:0,r30recovery:0,r30dodge:0,r30critmult:0,r30special:0,r30heal:0,r30move:0},powers={},equipped=equipmentOverride??equippedItems(id),sets=equipment.setBonuses(equipped),advanced=equipment.advancedBonuses(equipped,s.legacy?.survive);for(const k of Object.keys(a))a[k]+=(s.attrs?.[k]||0)+(v[k]||0);const title=earnedTitle(s);if(title)a[title.attribute]+=title.bonus;for(const [key,left] of Object.entries(s.elixirs||{})){const e=Object.hasOwn(combat.elixirs,key)?combat.elixirs[key]:null;if(left>0&&e?.kind==='attr')a[e.attribute]+=3;}
  for(const i of equipped){for(const [k,n] of Object.entries(i.data.mods)){if(k in a)a[k]+=n;if(k in gear)gear[k]+=n;}const p=i.data.power;if(p&&['execute','ward','resonance','harvest','pact'].includes(p.key))powers[p.key]=(powers[p.key]||0)+p.value/100;}
@@ -120,7 +120,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
   (1+advanced.hp)*(1+Math.min(.12,.006*(s.legacy?.survive||0)));
  const earlyDefense=r.cls==='necro'?2.5*earlyNecro:r.cls==='mage'||r.cls==='ranger'?2*early:0;
  const def=balance.defenseBase(s.level,a.vit,gear.def)+(voc.def||0)+earlyDefense+(v.def||0)+sets.def;
- const coef={war:.88,ranger:.94,mage:.80,cleric:.99,necro:.80}[r.cls],buff={};
+ const coef={war:.88,ranger:.94,mage:.88,cleric:.99,necro:.88}[r.cls],buff={};
  for(const b of Object.values(s.buffs||{}))if(b.left>0)buff[b.stat]=(buff[b.stat]||0)+b.value;
  const damageBase=Object.values(balance.damageParts(s.level,a,mains[r.cls],gear.damage)).reduce((x,y)=>x+y,0);
  const damageWithBonuses=damageBase*coef*(voc.damage??1)*balance.mastery(Math.max(0,(s.skill||1)-1+gear.skill))*

@@ -27,7 +27,7 @@ export function enemy(z,i,mode='hunt',wave=1,level=1,{difficulty=0,floor=1,affix
  if(boss){
   const last=baseEnemy(z,4);
   a.hp=Math.round(Math.round(last.hp*(z===0?4.1:3.2))*balance.regionHP[z]);
-  a.atk=Math.round(Math.round(last.atk*1.4)*balance.regionATK[z]);
+  a.atk=Math.round(Math.round(last.atk*1.18)*balance.regionATK[z]);
   if(mode==='dungeon'){a.hp=Math.round(a.hp*1.1);a.atk=Math.round(a.atk*1.03);a.xp=Math.round(a.xp*2*1.3);a.gold*=2;}
   else{a.xp*=4;a.gold*=4;}
  }else{
@@ -46,7 +46,7 @@ export function enemy(z,i,mode='hunt',wave=1,level=1,{difficulty=0,floor=1,affix
  const over=Math.max(0,level-(10+10*z));
  a.xp=Math.max(1,Math.round(a.xp*Math.max(.12,1/(1+over*.085))));
  a.gold=Math.max(1,Math.round(a.gold*Math.max(.35,1/(1+over*.035))));
- if(boss){a.hp=Math.round(a.hp*1.28);a.xp=Math.round(a.xp*1.13);a.gold=Math.round(a.gold*1.10);}
+ if(boss){a.hp=Math.round(a.hp*1.10);a.xp=Math.round(a.xp*1.13);a.gold=Math.round(a.gold*1.10);}
  const goldScale=(z===0?.85:.64-z*.019)/(1+.012*over);
  a.gold=Math.max(1,Math.round(a.gold*goldScale*(1+.035*d)));
  const scale=encounterScale(z,i,boss);

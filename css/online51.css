@@ -1293,3 +1293,44 @@ body:not(.playing61) dialog button{
 #win-ranking .ranking-table td{background:#151218!important}
 #win-ranking .ranking-table .ranking-top-ten td{background:#26202a!important;color:#e6dcc8}
 #drop-notice .drop-card{border-radius:3px!important}
+
+/* 0.47.28 — polish alvo / buffs / drops / gate */
+body.playing61 #target60,
+body.play14 #target60{
+ background:linear-gradient(160deg,#1c161cdd,#0c0a10ee)!important;
+ border:1px solid color-mix(in srgb,var(--nethar-brass,#b08a52) 55%,#402828)!important;
+ border-radius:3px!important;
+ box-shadow:0 6px 18px #000a,inset 0 0 0 1px #050406,inset 0 1px #f0d59c18;
+ backdrop-filter:blur(3px);
+}
+body.playing61 #target60 b,
+body.play14 #target60 b{color:#f0d59c;letter-spacing:.04em}
+body.playing61 #target60-effects,
+body.play14 #target60-effects{color:#c9a4e5;font-size:10px;letter-spacing:.02em}
+body.playing61 #tracker56,
+body.play14 #tracker56{
+ background:linear-gradient(160deg,#1a1418d8,#0c0a10ee)!important;
+ border-color:color-mix(in srgb,var(--nethar-brass,#b08a52) 50%,#3a2828)!important;
+ border-radius:3px!important;
+ box-shadow:0 6px 16px #0009,inset 0 1px #f0d59c14;
+}
+#drop-notice .drop-card{
+ animation:drop47-in .42s ease-out;
+ box-shadow:0 10px 28px #000c,inset 0 0 14px color-mix(in srgb,var(--rar61) 28%,transparent),inset 0 1px #fff1!important;
+}
+@keyframes drop47-in{
+ from{opacity:0;transform:translateY(-10px) scale(.96)}
+ to{opacity:1;transform:translateY(0) scale(1)}
+}
+body:not(.playing61) :is(#login,#create){
+ position:relative;overflow:hidden;
+}
+body:not(.playing61) :is(#login,#create)::before{
+ content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+ background:radial-gradient(ellipse at 20% 0%,#b08a5222,transparent 55%),
+  radial-gradient(ellipse at 90% 100%,#7a304018,transparent 50%);
+}
+body:not(.playing61) :is(#login,#create)>*{position:relative}
+@media(prefers-reduced-motion:reduce){
+ #drop-notice .drop-card{animation:none}
+}
