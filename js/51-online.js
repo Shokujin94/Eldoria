@@ -625,9 +625,9 @@ function analysisPanel(){const c=data.character,card=a=>'<article><b>'+esc(regio
 function lootPanel(){const c=data.character,opts=Object.fromEntries(rar.map((n,i)=>[i,n]));return '<section><h3>Filtros de loot</h3><p>Proteção ao receber item e venda automática somente no retorno à cidade. Relíquias e itens de perfis são preservados.</p><form id="loot58"><label>Proteger a partir de<select name="protect">'+options({...opts,5:'Nunca (exceto relíquias)'},c.loot.protect)+'</select></label><label>Vender até<select name="sell">'+options({'-1':'Desativado',...opts},c.loot.sell)+'</select></label><label>Destacar avisos a partir de<select name="notify">'+options({...opts,5:'Só relíquias'},c.loot.notify)+'</select></label><button '+(c.activity?'disabled':'')+'>Salvar filtros</button></form>'+(c.lastAutoSale?'<p>Última venda: '+nf(c.lastAutoSale.items)+' itens · '+nf(c.lastAutoSale.gold)+' ouro</p>':'')+'<h3>Perfis de personagem</h3><p>Três perfis de atributos, talentos, equipamentos, rotação e poções. Redistribuição tem custo normal de reset.</p>'+[1,2,3].map(i=>'<article><b>Perfil '+i+' · '+(c.presets[i]?'Nv. '+c.presets[i].level:'Vazio')+'</b><div class="row">'+[['presetSave','Salvar'],['presetLoad','Restaurar'],['presetDelete','Excluir']].map(([a,n])=>'<button data-act="'+a+'" data-id="'+i+'" '+(c.activity||a!=='presetSave'&&!c.presets[i]?'disabled':'')+'>'+n+'</button>').join('')+'</div></article>').join('')+'</section>';}
 function rareRecipes(){
  const c=data.character,learned=Object.keys(c.recipes).filter(k=>c.recipes[k]).map(Number).sort((a,b)=>a-b);
- const first=learned[0],lo=first==null?1:1+10*first;
- return '<section class="forge72-block"><div class="px-banner"><div><h3>Joias de chefe</h3><p>8% de aprendizado por vitória de chefe · falha devolve parte do ouro e preserva a peça base.</p></div><span class="px-chip">'+learned.length+'/10</span></div>'+
-  (learned.length?'<form id="rare58" class="forge72-form"><div class="forge72-selects"><label>Região<select name="zone">'+options(Object.fromEntries(learned.map(z=>[z,regions[z]])))+'</select></label><label>Nível<input type="number" name="level" value="'+lo+'" min="'+lo+'" max="'+(lo+4)+'" required></label><label>Peça base<select name="baseId" '+(first>0?'required':'')+'>'+craftBaseOptions(first,'accessory')+'</select></label></div><div class="forge72-quote" data-craft-quote></div><button type="submit" '+(c.activity?'disabled':'')+'>Forjar joia épica</button></form>':'<p class="muted">Derrote chefes para descobrir receitas. Nenhuma aprendida ainda.</p>')+
+ const first=learned[0];
+ return '<section class="forge72-block"><div class="px-banner"><div><h3>Joias de chefe</h3><p>Nível automático pela região · falha devolve ouro e preserva a base.</p></div><span class="px-chip">'+learned.length+'/10</span></div>'+
+  (learned.length?'<form id="rare58" class="forge72-form"><div class="forge72-selects forge72-selects-2"><label>Região<select name="zone">'+options(Object.fromEntries(learned.map(z=>[z,regions[z]])))+'</select></label><label class="forge72-base">Peça base<select name="baseId" '+(first>0?'required':'')+'>'+craftBaseOptions(first,'accessory')+'</select></label></div><p class="forge72-band" data-forge-band>Nível automático pela região</p><div class="forge72-quote" data-craft-quote></div><button type="submit" data-forge-cta '+(c.activity?'disabled':'')+'>Forjar joia épica</button></form>':'<p class="muted">Derrote chefes para descobrir receitas. Nenhuma aprendida ainda.</p>')+
   '</section>';
 }
 function skinningPanel(c){
@@ -981,19 +981,25 @@ function gearServices(){const c=data.character,stock=Object.entries(c.runeStock|
 const craftQuoteRequests=new WeakMap();
 let forgeTab71='craft';
 const forgeKindLabels={mob:'Monstro',mining:'Mineração',wood:'Lenhador',herb:'Herbalismo'};
+function paintForgeGrade(field){
+ if(!field)return;
+ const grade=Number(field.value)||0;
+ field.classList.remove('rarity61-0','rarity61-1','rarity61-2','rarity61-3','rarity61-4');
+ field.classList.add('rarity61-'+grade);
+ field.style.setProperty('--rar61',['#b9bec6','#88c88f','#7aaff0','#c29ae5','#efc36e'][grade]);
+}
 function refreshCraftQuote(form){
  const output=form.querySelector('[data-craft-quote]');
  if(!output)return;
- const {zone,level,slot,baseId}=form.elements;
+ const {zone,slot,baseId}=form.elements;
  const submit=form.querySelector('button[type=submit]');
  if(submit)submit.disabled=true;
  const ticket={};
  craftQuoteRequests.set(form,ticket);
- if(!level.validity.valid){output.textContent='Informe um nível válido para a região.';return;}
- const params=new URLSearchParams({zone:zone.value,level:level.value,slot:slot?.value??'accessory',kind:slot?'normal':'rare',baseId:baseId.value});
+ const params=new URLSearchParams({zone:zone.value,slot:slot?.value??'accessory',kind:slot?'normal':'rare',baseId:baseId?.value||''});
  for(const kind of ['mob','mining','wood','herb']){
   const grade=form.elements['grade_'+kind];
-  if(grade)params.set(kind,grade.value);
+  if(grade){params.set(kind,grade.value);paintForgeGrade(grade);}
  }
  output.textContent='Calculando…';
  request('/craft-quote?'+params).then(q=>{
@@ -1010,10 +1016,14 @@ function refreshCraftQuote(form){
     const key=kind+':'+zone.value+':'+option.value;
     option.textContent=rar[Number(option.value)]+(needed?' · '+nf(q.stock[key]||0)+' / '+nf(needed):'');
    }
+   paintForgeGrade(field);
   }
+  const band=form.querySelector('[data-forge-band]');
+  if(band)band.textContent='Peça Nv. '+nf(q.level)+' · faixa '+nf(q.levelMin)+'–'+nf(q.levelMax)+' nesta região';
   const matRows=Object.entries(q.req).map(([key,count])=>{
    const available=q.stock[key]||0,info=materialInfo(key,data.character),ok=available>=count;
-   return '<div class="forge72-mat'+(ok?' ok':' miss')+'"'+materialTarget(key)+'>'+(info.src?'<img src="'+esc(info.src)+'" alt="" width="32" height="32">':'<span class="forge72-fallback">◆</span>')+
+   const tone=Number.isFinite(info.grade)?' rarity61-'+info.grade:'';
+   return '<div class="forge72-mat'+tone+(ok?' ok':' miss')+'"'+materialTarget(key)+'>'+(info.src?'<img src="'+esc(info.src)+'" alt="" width="32" height="32">':'<span class="forge72-fallback">◆</span>')+
     '<div><b>'+esc(info.name)+'</b><small>'+esc(rar[info.grade]||'Troféu')+'</small></div><strong class="px-mono">'+nf(available)+' / '+nf(count)+'</strong></div>';
   }).join('');
   const blocked=q.checks.filter(c=>!c.ok);
@@ -1022,8 +1032,8 @@ function refreshCraftQuote(form){
    :'<p class="forge72-ready">Pronto para forjar</p>';
   if(submit)submit.disabled=!!blocked.length||!!data.character.activity;
   const item={tier:Number(zone.value),slot:slot?.value??'accessory'};
-  const base=data.items.find(i=>i.id===baseId.value);
-  const preview='<div class="forge-result forge72-result" data-forge-result>'+itemIcon(item)+'<div><small>PEÇA</small><b>'+esc(slots[item.slot])+'</b><small>Nv. '+nf(level.value)+' · '+esc(voc[data.character.cls])+(q.qualityLabel?' · '+esc(q.qualityLabel):'')+'</small></div></div>';
+  const base=data.items.find(i=>i.id===baseId?.value);
+  const preview='<div class="forge-result forge72-result" data-forge-result>'+itemIcon(item)+'<div><small>PEÇA</small><b>'+esc(slots[item.slot])+'</b><small>Nv. '+nf(q.level)+' · '+esc(voc[data.character.cls])+(q.qualityLabel?' · '+esc(q.qualityLabel):'')+'</small></div></div>';
   const basePreview=base?'<div class="forge-result forge72-result forge72-base-preview">'+itemIcon(base)+'<div><small>BASE</small><b>'+esc(base.name)+'</b><small>Só some no sucesso</small></div></div>':'';
   output.dataset.success=String(q.success);
   output.innerHTML=preview+basePreview+
@@ -1037,11 +1047,11 @@ function refreshCraftQuote(form){
    '<div class="forge72-dual" aria-hidden="true"><i class="ok" style="width:'+(q.success*100)+'%"></i><i class="fail" style="width:'+((1-q.success)*100)+'%"></i></div>'+
    '<div class="forge72-mats-needed">'+matRows+'</div>'+
    '<details class="forge72-odds"><summary>Raridade no sucesso</summary><div class="forge72-strip">'+
-   q.odds.map((n,i)=>'<i style="flex:'+Math.max(0.01,n)+';background:var(--rar'+i+')"></i>').join('')+
-   '</div><div class="forge72-odds-list">'+q.odds.map((n,i)=>'<span style="color:var(--rar'+i+')">'+esc(rar[i])+' <b>'+percent(n)+'</b></span>').join('')+'</div></details>'+
+   q.odds.map((n,i)=>'<i class="rarity61-'+i+'" style="flex:'+Math.max(0.01,n)+';background:var(--rar61)"></i>').join('')+
+   '</div><div class="forge72-odds-list">'+q.odds.map((n,i)=>'<span class="rarity61-'+i+'" style="color:var(--rar61)">'+esc(rar[i])+' <b>'+percent(n)+'</b></span>').join('')+'</div></details>'+
    '<div class="forge72-checks">'+checks+'</div>';
   const cta=form.querySelector('[data-forge-cta]');
-  if(cta)cta.textContent='Forjar · '+nf(q.cost)+' ◈';
+  if(cta)cta.textContent=(form.id==='rare58'?'Forjar joia':'Forjar')+' · '+nf(q.cost)+' ◈';
  }).catch(e=>{if(form.isConnected&&craftQuoteRequests.get(form)===ticket)output.textContent=e.message;});
 }
 let pendingCraftFeedback='';
@@ -1133,21 +1143,19 @@ function renderCraftPanel(panel){
  const brew=panel.querySelector('#brew59');
  if(brew){if(selectedPotion&&data.character.potionRecipes[selectedPotion])brew.elements.key.value=selectedPotion;updateBrewQuote(brew);}
  for(const form of panel.querySelectorAll('#forge,#rare58')){
-  const {zone,slot,level,baseId}=form.elements,old=selected.get(form.id);
+  const {zone,slot,baseId}=form.elements,old=selected.get(form.id);
   if(old&&Array.from(zone.options).some(option=>option.value===old.get('zone'))){
    zone.value=old.get('zone');
    if(slot)slot.value=old.get('slot');
-   const z=Number(zone.value),lo=1+10*z,selectedLevel=Number(old.get('level'));
-   level.min=String(lo);level.max=String(lo+4);
-   level.value=String(selectedLevel>=lo&&selectedLevel<=lo+4?selectedLevel:lo);
+   const z=Number(zone.value);
    baseId.innerHTML=craftBaseOptions(z,slot?.value??'accessory');
    baseId.required=z>0;
    if(Array.from(baseId.options).some(option=>option.value===old.get('baseId')))baseId.value=old.get('baseId');
    for(const kind of ['mob','mining','wood','herb']){
     const grade=form.elements['grade_'+kind];
-    if(grade)grade.value=old.get(grade.name)??'0';
+    if(grade){grade.value=old.get(grade.name)??'0';paintForgeGrade(grade);}
    }
-  }
+  }else for(const kind of ['mob','mining','wood','herb'])paintForgeGrade(form.elements['grade_'+kind]);
   refreshCraftQuote(form);
  }
 }
@@ -1168,14 +1176,14 @@ function forgeMaterialsBag(c){
 function forgeCraftForm(c){
  const streak=c.craft.failStreak||0;
  return '<form id="forge" class="forge72-form">'+
-  '<div class="forge72-selects">'+
+  '<div class="forge72-selects forge72-selects-2">'+
   '<label>Região<select name="zone">'+options(regions)+'</select></label>'+
   '<label>Slot<select name="slot">'+options(slots)+'</select></label>'+
-  '<label>Nível<input type="number" name="level" value="1" min="1" max="5" required></label>'+
   '</div>'+
+  '<p class="forge72-band" data-forge-band>Nível automático pela região</p>'+
   '<div class="forge72-grades">'+['mob','mining','wood','herb'].map(k=>
    '<label data-forge-mat="'+k+'">'+esc(forgeKindLabels[k])+
-   '<select name="grade_'+k+'">'+options(rar)+'</select></label>'
+   '<select name="grade_'+k+'" class="forge72-grade rarity61-0">'+options(rar)+'</select></label>'
   ).join('')+'</div>'+
   '<label class="forge72-base">Peça base<select name="baseId">'+craftBaseOptions(0,'weapon')+'</select></label>'+
   (streak?'<p class="forge72-focus">Foco +'+Math.min(5,streak)*3+' p.p. · '+streak+'/5 falhas seguidas</p>':'')+
@@ -1183,18 +1191,18 @@ function forgeCraftForm(c){
   '<button type="submit" data-forge-cta '+(c.activity?'disabled':'')+'>Forjar</button>'+
   '</form>'+
   '<details class="forge72-guide"><summary>Detalhes da receita</summary>'+
-  '<ul><li>5 monstro · 4 ofício principal · 2 secundário.</li>'+
+  '<ul><li>Nível da peça: automático na faixa da região (ex.: Bosque 1–5).</li>'+
+  '<li>5 monstro · 4 ofício principal · 2 secundário.</li>'+
   '<li>Metal: arma, peitoral, cabeça, calças, offhand.</li>'+
   '<li>Madeira: luvas e botas · Ervas: anel e amuleto.</li>'+
-  '<li>Qualidade alta pede chefe e sobe raridade.</li>'+
-  '<li>Tier 2+ gasta a peça base só no sucesso.</li></ul></details>'+
+  '<li>Qualidade alta pede chefe · tier 2+ gasta a base só no sucesso.</li></ul></details>'+
   '<h3>Estoque</h3>'+forgeMaterialsBag(c);
 }
 function forgeShell(feedback){
  const c=data.character,tabs=[['craft','Fabricar'],['rare','Joias'],['workshop','Oficina']];
  const body=forgeTab71==='rare'?rareRecipes():forgeTab71==='workshop'?tradePanel()+gearServices():forgeCraftForm(c);
  return '<div class="forge72">'+
-  '<div class="px-banner"><div><h3>Forja</h3><p>Escolha a peça · veja o custo · forje.</p></div>'+
+  '<div class="px-banner"><div><h3>Forja</h3><p>Região e slot · nível automático · forje.</p></div>'+
   '<span class="px-chip">Nv. '+c.craft.level+'</span></div>'+
   '<p data-forge-feedback class="forge72-feedback" role="status" '+(feedback?'':'hidden')+'>'+esc(feedback||'')+'</p>'+
   '<section class="forge72-mastery"><div class="forge72-mastery-head"><b>Maestria de fabricação</b><span class="px-mono">'+(c.craft.level===100?'Máximo':nf(c.craft.xp)+' / '+nf(c.craftXpNeed)+' XP')+'</span></div>'+
@@ -1681,7 +1689,7 @@ $('windowLayer65').addEventListener('submit',e=>{e.preventDefault();if(busy)retu
  data=await request('/action','POST',{action:merchantTrade,key:f.get('key'),count:Number(f.get('count'))});status(data.character.lastEvent);
  }else if(potion){
  data=await request('/action','POST',{action:'buyPotion',key:potion,count:Number(f.get('count'))});status(data.character.lastEvent);
- }else if(id==='listing'){await request('/market','POST',{action:'list',itemId:f.get('itemId'),price:Number(f.get('price'))});data=await request('/state');marketTab65='mine';status('Item reservado para venda.');}else if(id==='brew59'){data=await request('/action','POST',{action:'brew',key:f.get('key'),count:Number(f.get('count'))});status(data.character.lastEvent);}else if(id==='loot58'){data=await request('/action','POST',{action:'lootRules',protect:Number(f.get('protect')),sell:Number(f.get('sell')),notify:Number(f.get('notify'))});status('Filtros salvos.');}else if(id==='rare58'){const beforeS=data.character.craft.success,chance=Number(e.target.querySelector('[data-craft-quote]')?.dataset.success||.6);data=await request('/action','POST',{action:'rareCraft',zone:Number(f.get('zone')),level:Number(f.get('level')),baseId:f.get('baseId')});const ok=data.character.craft.success>beforeS;await playForgeReveal({ok,message:data.character.lastEvent,chance});pendingCraftFeedback=data.character.lastEvent;status(data.character.lastEvent);}else if(id==='expedition57'){data=await request('/action','POST',{action:'start',mode:'dungeon',zone:Number(f.get('zone')),difficulty:Number(f.get('difficulty')),tower:f.get('tower')==='true'});status('Expedição iniciada.');}else if(id==='rotation56'){const ids=Array.from({length:6},(_,i)=>f.get('slot'+i)).filter(Boolean),conditions=Object.fromEntries(Array.from({length:6},(_,i)=>[f.get('slot'+i),f.get('cond'+i)]).filter(([k])=>k));data=await request('/action','POST',{action:'rotation',ids:f.get('mode')==='auto'?null:ids,conditions:f.get('mode')==='auto'?{}:conditions});status('Rotação atualizada.');}else if(id==='sellMaterial56'||id==='buyRune56'){data=await request('/action','POST',{action:id==='sellMaterial56'?'sellMaterial':'buyRune',key:f.get('key'),count:Number(f.get('count'))});status(data.character.lastEvent);}else if(id==='auto-hp'||id==='auto-mp'){data=await request('/action','POST',{action:'autoPotion',key:f.get('key'),threshold:f.has('enabled')?Number(f.get('threshold')):0,potion:f.get('potion'),fallback:f.has('fallback')});status('Automação atualizada.');}else if(id==='potions'||id==='auto52'){data=await request('/action','POST',id==='potions'?{action:'buyPotion',key:f.get('key'),count:Number(f.get('count'))}:{action:'autoPotion',key:f.get('key'),threshold:Number(f.get('threshold'))});status('Configuração atualizada.');}else{const p=Object.fromEntries(f);p.zone=Number(p.zone);if(id==='gatherTravel')p.mode='gather';if(id==='forge'){p.level=Number(p.level);p.grades=Object.fromEntries(['mob','mining','wood','herb'].map(k=>[k,Number(p['grade_'+k])]));}if(id==='forge'){const beforeS=data.character.craft.success,chance=Number(e.target.querySelector('[data-craft-quote]')?.dataset.success||.6);data=await request('/action','POST',{...p,action:'craft'});const ok=data.character.craft.success>beforeS;await playForgeReveal({ok,message:data.character.lastEvent,chance});pendingCraftFeedback=data.character.lastEvent;status(data.character.lastEvent);}else{data=await request('/action','POST',{...p,action:'start'});status(data.character.lastEvent);}}display();await refresh65();});});
+ }else if(id==='listing'){await request('/market','POST',{action:'list',itemId:f.get('itemId'),price:Number(f.get('price'))});data=await request('/state');marketTab65='mine';status('Item reservado para venda.');}else if(id==='brew59'){data=await request('/action','POST',{action:'brew',key:f.get('key'),count:Number(f.get('count'))});status(data.character.lastEvent);}else if(id==='loot58'){data=await request('/action','POST',{action:'lootRules',protect:Number(f.get('protect')),sell:Number(f.get('sell')),notify:Number(f.get('notify'))});status('Filtros salvos.');}else if(id==='rare58'){const beforeS=data.character.craft.success,chance=Number(e.target.querySelector('[data-craft-quote]')?.dataset.success||.6);data=await request('/action','POST',{action:'rareCraft',zone:Number(f.get('zone')),baseId:f.get('baseId')});const ok=data.character.craft.success>beforeS;await playForgeReveal({ok,message:data.character.lastEvent,chance});pendingCraftFeedback=data.character.lastEvent;status(data.character.lastEvent);}else if(id==='expedition57'){data=await request('/action','POST',{action:'start',mode:'dungeon',zone:Number(f.get('zone')),difficulty:Number(f.get('difficulty')),tower:f.get('tower')==='true'});status('Expedição iniciada.');}else if(id==='rotation56'){const ids=Array.from({length:6},(_,i)=>f.get('slot'+i)).filter(Boolean),conditions=Object.fromEntries(Array.from({length:6},(_,i)=>[f.get('slot'+i),f.get('cond'+i)]).filter(([k])=>k));data=await request('/action','POST',{action:'rotation',ids:f.get('mode')==='auto'?null:ids,conditions:f.get('mode')==='auto'?{}:conditions});status('Rotação atualizada.');}else if(id==='sellMaterial56'||id==='buyRune56'){data=await request('/action','POST',{action:id==='sellMaterial56'?'sellMaterial':'buyRune',key:f.get('key'),count:Number(f.get('count'))});status(data.character.lastEvent);}else if(id==='auto-hp'||id==='auto-mp'){data=await request('/action','POST',{action:'autoPotion',key:f.get('key'),threshold:f.has('enabled')?Number(f.get('threshold')):0,potion:f.get('potion'),fallback:f.has('fallback')});status('Automação atualizada.');}else if(id==='potions'||id==='auto52'){data=await request('/action','POST',id==='potions'?{action:'buyPotion',key:f.get('key'),count:Number(f.get('count'))}:{action:'autoPotion',key:f.get('key'),threshold:Number(f.get('threshold'))});status('Configuração atualizada.');}else{const p=Object.fromEntries(f);p.zone=Number(p.zone);if(id==='gatherTravel')p.mode='gather';if(id==='forge'){delete p.level;for(const k of['mob','mining','wood','herb'])delete p['grade_'+k];p.grades=Object.fromEntries(['mob','mining','wood','herb'].map(k=>[k,Number(f.get('grade_'+k)||0)]));}if(id==='forge'){const beforeS=data.character.craft.success,chance=Number(e.target.querySelector('[data-craft-quote]')?.dataset.success||.6);data=await request('/action','POST',{...p,action:'craft'});const ok=data.character.craft.success>beforeS;await playForgeReveal({ok,message:data.character.lastEvent,chance});pendingCraftFeedback=data.character.lastEvent;status(data.character.lastEvent);}else{data=await request('/action','POST',{...p,action:'start'});status(data.character.lastEvent);}}display();await refresh65();});});
 function showSalvageReceipt(win){
  const c=data.character,receipt=c.lastSalvage;
  if(!receipt||win.hidden)return;
@@ -1828,14 +1836,12 @@ $('windowLayer65').addEventListener('change',e=>{
   return;
  }
  if(!['forge','rare58'].includes(form?.id))return;
+ if(field.name?.startsWith('grade_'))paintForgeGrade(field);
  if(!['zone','slot'].includes(field.name)){
-  if(field.name==='level'||field.name==='baseId'||field.name.startsWith('grade_'))refreshCraftQuote(form);
+  if(field.name==='baseId'||field.name?.startsWith('grade_'))refreshCraftQuote(form);
   return;
  }
- const {level,zone,slot,baseId}=form.elements,z=Number(zone.value),lo=1+10*z;
- if(field.name==='zone'){
-  level.min=String(lo);level.max=String(lo+4);level.value=String(lo);
- }
+ const {zone,slot,baseId}=form.elements,z=Number(zone.value);
  baseId.innerHTML=craftBaseOptions(z,slot?.value??'accessory');
  baseId.required=z>0;
  refreshCraftQuote(form);

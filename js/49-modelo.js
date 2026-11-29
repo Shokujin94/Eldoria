@@ -8,13 +8,13 @@ const soft=(n,k,s=.4)=>{n=positive(n);return Math.min(n,k)+Math.max(0,n-k)*s;};
 const round=n=>Math.round(n*100)/100;
 const itemFactors=Object.freeze({damage:.62,hp:.65,def:.70,str:.65,dex:.65,int:.65,vit:.65,wis:.65,skill:.55,crit:.70,haste:.70,tenacity:.75,mana:.75,regen:.65,r30reduction:.65,r30regen:.65,r30recovery:.65,r30dodge:.70,r30critmult:.65,r30special:.65,r30heal:.70,r30move:1});
 function itemMod(k,n,starter=false){return round(positive(n)*(starter?1:(itemFactors[k]??1)));}
-function damageParts(l,a,main,gear){const x=level(l);return {level:5+.72*x,primary:.58*soft(a[main],12+1.4*x),secondary:Object.entries({str:.22,dex:.14,int:.15,wis:.12}).reduce((sum,[k,w])=>sum+(k===main?0:w*soft(a[k],8+.8*x)),0),gear:positive(gear)};}
-function hpBase(l,vit,gear){const x=level(l);return 52+3.8*x+4.8*soft(vit,10+.95*x)+positive(gear);}
-function defenseBase(l,vit,gear){const x=level(l);return 1+.46*x+.32*soft(vit,10+x)+positive(gear);}
-function mastery(n){return 1+.004*soft(n,100,.25);}
-function armor(def,z){return Math.min(.56,positive(def)/(positive(def)+48+10*Math.max(0,z)));}
-const regionHP=Object.freeze([1.25,1.23,1.20,1.14,1.08,1.04,1.02,1,1,1]);
-const regionATK=Object.freeze([1.04,1.04,1.03,1.02,1,1,1,1,1,1]);
+function damageParts(l,a,main,gear){const x=level(l);return {level:6.6+.90*x,primary:.56*soft(a[main],11+1.28*x),secondary:Object.entries({str:.20,dex:.13,int:.14,wis:.11}).reduce((sum,[k,w])=>sum+(k===main?0:w*soft(a[k],8+.72*x)),0),gear:positive(gear)};}
+function hpBase(l,vit,gear){const x=level(l);return 48+3.35*x+4.55*soft(vit,10+.9*x)+positive(gear);}
+function defenseBase(l,vit,gear){const x=level(l);return 1+.40*x+.28*soft(vit,10+x)+positive(gear);}
+function mastery(n){return 1+.0042*soft(n,100,.28);}
+function armor(def,z){return Math.min(.54,positive(def)/(positive(def)+48+8.5*Math.max(0,z)));}
+const regionHP=Object.freeze([1.12,1.10,1.08,1.06,1.04,1.02,1.01,1,1,1]);
+const regionATK=Object.freeze([1.08,1.07,1.06,1.04,1.03,1.02,1.01,1,1,1]);
 const limits=Object.freeze({crit:.42,critMult:2.5,haste:.25,reduction:.42,tenacity:.40,heal:.55,special:2.55,regen:6,servant:.44});
 function finalStats(s,l,cls,main,gear){
  const p=damageParts(l,s.a,main,gear.damage),d=p.level+p.primary+p.secondary+p.gear,h=hpBase(l,s.a.vit,gear.hp);

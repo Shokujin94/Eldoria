@@ -718,8 +718,15 @@ if(previous){const event=s.lastCombat;
  const fallen=s.lastDefeat;
  if(!motion.matches&&a?.enemy&&fallen&&s.kills===previous.kills+1&&fallen.encounter===old?.encounter
     &&fallen.encounter!==a.encounter&&fallen.mode===a.mode&&fallen.zone===a.z&&event?.encounter!==a.encounter){
-  defeated={next:a.encounter,at:now,boss:fallen.boss,index:fallen.index,positions:fallen.positions,finalSeq:fallen.finalHit?.seq};
-  tone('defeat');addTrauma(fallen.boss?.55:.28);
+  const side=Math.sign((fallen.positions.enemy??.68)-(fallen.positions.hero??.32))||1;
+  defeated={
+   next:a.encounter,at:now,boss:fallen.boss,index:fallen.index,positions:fallen.positions,
+   finalSeq:fallen.finalHit?.seq,side,duration:fallen.boss?1480:1120
+  };
+  tone('defeat');
+  combatFeel(fallen.boss?'large':'medium',now,side);
+  burstSparks(fallen.positions.enemy,fallen.positions.enemyY??.84,fallen.boss?'#f4cf79':'#e8c98c',now,fallen.boss?22:14);
+  popup(fallen.boss?'Chefe abatido':'Derrotado','#f0d59c',now,fallen.positions.enemy,(fallen.positions.enemyY??.84)-.06,true,{scale:1.15});
  }
  if(a?.enemy&&event&&event.seq!==previous.lastCombat?.seq){
   const current=(s.recentCombat||[event]).filter(hit=>hit.seq>(previous.lastCombat?.seq||0)&&hit.mode===a.mode&&hit.zone===a.z&&
@@ -877,7 +884,8 @@ if(a.mode!=='gather'){
  const progress=action?(now-action.at)/heroAttackMotion[action.kind].duration:1;
  const striking=progress>=0&&progress<1;
  const [advance,rise,angle,stretch]=striking?attackPose(heroAttackMotion[action.kind],progress):neutralAttackPose;
- const falling=!motion.matches&&defeated&&now-defeated.at<1050;
+ const deathMs=defeated?.duration||1120;
+ const falling=!motion.matches&&defeated&&now-defeated.at<deathMs;
  const facingTarget=falling?defeated.positions.enemy:visual.enemy;
  const enemyOnLeft=facingTarget===visual.hero?target.enemy<target.hero:facingTarget<visual.hero;
  const facing=!!a.enemy&&enemyOnLeft;
@@ -898,14 +906,29 @@ if(a.mode!=='gather'){
   drawActorNameplate(c,x+dx,heroY+dy,hh,s.name,s.activeTitle,{lift:close?12:0});
  }
  if(a?.enemy){const boss=a.mode==='boss'||a.mode==='trial'||a.mode==='dungeon'&&a.wave===4,eh=hh*(boss?1.30:.96),ex=w*visual.enemy;if(falling){
- const p=defeated.positions,px=w*p.enemy,py=h*(p.enemyY??.84),height=hh*(defeated.boss?1.30:.96);
+ const p=defeated.positions,height=hh*(defeated.boss?1.30:.96);
+ const fall=clamp((now-defeated.at)/deathMs,0,1);
+ const hit=Math.min(1,fall*4.2);
+ const settle=fall<.22?easeOutBack(fall/.22):1;
+ const knock=defeated.side*(.028+.04*Math.min(1,fall*2.4))*(1-fall*.35);
+ const px=w*(p.enemy+knock),py=h*(p.enemyY??.84);
+ const squash=1+.22*(1-settle)-.32*Math.min(1,Math.max(0,(fall-.18)/.35));
+ const stretch=.78+.22*settle+.28*Math.min(1,Math.max(0,(fall-.12)/.4));
+ const tilt=(-.42*defeated.side)*Math.min(1,fall*2.1)*(1-Math.max(0,fall-.55)/.45);
+ const sink=height*(.04*hit+.16*Math.max(0,fall-.35)/.65);
  c.save();
- const fall=clamp((now-defeated.at)/1050,0,1);
- const slump=Math.min(1,fall*2.8);
- c.globalAlpha=1-fall;
- shadow(px,py,height);
- draw(c,defeated.boss?art.boss[z]:art.monsters[z]?.[defeated.index||0],px,py+height*.07*slump,height,
-  monsterFlip(z,defeated.index,defeated.boss,p.hero>p.enemy),now>=defeated.at&&now-defeated.at<130,-.18*slump,1-.19*slump);
+ c.globalAlpha=Math.max(0,1-Math.pow(Math.max(0,(fall-.42)/.58),1.35));
+ shadow(px,py+sink*.2,height*(1.05-fall*.25));
+ draw(c,defeated.boss?art.boss[z]:art.monsters[z]?.[defeated.index||0],px,py+sink,height*squash,
+  monsterFlip(z,defeated.index,defeated.boss,p.hero>p.enemy),now-defeated.at<160,tilt,stretch);
+ if(fall<.55){
+  c.globalAlpha*=.55*(1-fall/.55);
+  c.strokeStyle=defeated.boss?'#f4cf79':'#fff1cf';
+  c.lineWidth=2;
+  c.beginPath();
+  c.ellipse(px,py-height*.35,height*(.18+fall*.55),height*(.08+fall*.2),0,0,Math.PI*2);
+  c.stroke();
+ }
  c.restore();
 }else{
  let enemyX=ex,enemyFeet=enemyY,lean=0,stretch=1;
