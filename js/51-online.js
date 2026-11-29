@@ -366,12 +366,18 @@ function setEffectText(effect){
  return effect.pieces+' peças: '+bonuses.join(' · ');
 }
 function equippedSets(sets){
- return sets.counts.map((count,tier)=>{
+ const cards=sets.counts.map((count,tier)=>{
   if(!count)return '';
   const bonus=sets.active?.find(set=>set.tier===tier);
-  return '<section class="set-bonus66"><b>'+esc(regions[tier])+' · '+count+'/5</b>'+
-   (bonus?'<ul>'+bonus.effects.map(effect=>'<li>'+setEffectText(effect)+'</li>').join('')+'</ul>':'<p>O primeiro bônus ativa com 2 peças.</p>')+'</section>';
- }).join('')||'<p>Nenhum conjunto equipado.</p>';
+  const on=!!bonus;
+  return '<article class="gear87-set'+(on?' is-on':'')+'">'+
+   '<header><b>'+esc(regions[tier])+'</b><span class="px-mono">'+count+'/5</span></header>'+
+   (bonus
+    ?'<ul>'+bonus.effects.map(effect=>'<li>'+setEffectText(effect)+'</li>').join('')+'</ul>'
+    :'<p>O primeiro bônus ativa com 2 peças.</p>')+
+   '</article>';
+ }).filter(Boolean).join('');
+ return cards||'<p class="gear87-empty">Nenhum conjunto equipado.</p>';
 }
 function gearSlotSummary(i){
  if(!i)return {title:'Vazio',meta:'Slot livre',chips:[]};
@@ -389,9 +395,10 @@ function gear66(c){
  const accent=themes64[c.cls]?.accent||'#d7b775';
  const filled=Object.keys(eq).length;
  const gearPower=Object.values(eq).reduce((n,i)=>n+(i.power||0),0);
+ const gearTabs=[{id:'gear',label:'Equipado',ico:'🛡',hint:'Peças no corpo'},{id:'stats',label:'Bônus e conjuntos',ico:'✦',hint:'Efeitos e totais'}];
  const slot=k=>{
   const i=eq[k],tone=i?colors[i.rarity]:'#615748',sum=gearSlotSummary(i);
-  return '<button type="button" class="gear-cell'+(gearSlot66===k?' chosen':'')+(i?' occupied':'')+'" data-gearslot66="'+k+'" '+(i?'data-gearitem66="'+esc(i.id)+'"':'')+' data-slot-color="'+tone+'" aria-pressed="'+(gearSlot66===k)+'" aria-label="'+esc(slots[k]+': '+sum.title)+'">'+
+  return '<button type="button" class="gear-cell'+(gearSlot66===k?' chosen':'')+(i?' occupied':'')+'" data-gearslot66="'+k+'" '+(i?'data-gearitem66="'+esc(i.id)+'"':'')+' data-slot-color="'+tone+'" style="--slotrar:'+tone+'" aria-pressed="'+(gearSlot66===k)+'" aria-label="'+esc(slots[k]+': '+sum.title)+'">'+
    '<span class="gear-pic">'+(i?itemIcon(i):emblem63(k==='weapon'?'equip':'bag'))+'</span>'+
    '<span class="gear-cell-meta"><span class="gear-slotname">'+esc(slots[k])+'</span>'+
    '<span class="gear-itemname">'+esc(sum.title)+'</span>'+
@@ -399,13 +406,20 @@ function gear66(c){
    (sum.chips.length?'<span class="gear-chips">'+sum.chips.map(t=>'<em>'+esc(t)+'</em>').join('')+'</span>':'')+
    '</span></button>';
  };
- const metric=(name,k,mul=1,suffix='')=>{
+ const roundStat=v=>Math.round(v*100)/100;
+ const metricRow=(name,k,mul=1,suffix='')=>{
   const v=s[k]*mul,b=(base[k]??0)*mul,delta=v-b;
-  return '<tr><td>'+name+'</td><td class="px-mono">'+nf(Math.round(b*100)/100)+suffix+'</td>'+
-   '<td class="px-mono'+(delta>0?' gear-positive':delta<0?' gear-negative':'')+'">'+(delta>0?'+':'')+nf(Math.round(delta*100)/100)+suffix+'</td>'+
-   '<td class="px-mono">'+nf(Math.round(v*100)/100)+suffix+'</td></tr>';
+  return '<tr><td>'+name+'</td><td class="px-mono">'+nf(roundStat(b))+suffix+'</td>'+
+   '<td class="px-mono'+(delta>0?' gear-positive':delta<0?' gear-negative':'')+'">'+(delta>0?'+':'')+nf(roundStat(delta))+suffix+'</td>'+
+   '<td class="px-mono">'+nf(roundStat(v))+suffix+'</td></tr>';
  };
- const inspectMods=sel?Object.entries(sel.data?.mods||{}).filter(([,v])=>Number.isFinite(v)&&v!==0).slice(0,6):[];
+ const metricCard=(name,k,mul=1,suffix='')=>{
+  const v=s[k]*mul,b=(base[k]??0)*mul,delta=v-b;
+  const tone=delta>0?'hot':delta<0?'fail':'';
+  return '<div class="forge75-guide-stat'+(tone?' '+tone:'')+'"><b class="px-mono">'+(delta>0?'+':'')+nf(roundStat(delta))+suffix+'</b><small>'+esc(name)+'</small>'+
+   '<em class="gear87-metric-base">base '+nf(roundStat(b))+suffix+' · total '+nf(roundStat(v))+suffix+'</em></div>';
+ };
+ const inspectMods=sel?Object.entries(sel.data?.mods||{}).filter(([,v])=>Number.isFinite(v)&&v!==0).slice(0,8):[];
  const inspect=sel
   ?'<header class="gear-inspect-head"><span class="gear-inspect-slot">'+esc(slots[gearSlot66])+'</span>'+
    '<span class="px-chip rarity61-'+sel.rarity+'">'+esc(rar[sel.rarity])+'</span></header>'+
@@ -415,33 +429,53 @@ function gear66(c){
    (inspectMods.length?'<div class="gear-mod-grid">'+inspectMods.map(([k,v])=>'<span><small>'+esc(itemStatName(k))+'</small><b class="px-mono">'+esc(itemStatValue(k,v))+'</b></span>').join('')+'</div>':'')+
    itemDetails(sel)
   :'<header class="gear-inspect-head"><span class="gear-inspect-slot">'+esc(slots[gearSlot66])+'</span></header><h3>Slot vazio</h3><p class="muted">Escolha um item no inventário para este encaixe.</p>';
- return '<div id="content-equip" class="gear71" data-vocation-theme="'+esc(c.cls)+'" style="--sheet-accent:'+accent+'">'+
-  '<nav class="gear46-tabs">'+[['gear','Equipado'],['stats','Bônus e conjuntos']].map(([k,n])=>
-   '<button type="button" class="secondary" data-geartab66="'+k+'" aria-pressed="'+(gearTab66===k)+'">'+n+'</button>'
-  ).join('')+'</nav>'+
-  (gearTab66==='gear'
-   ?'<div class="gear-top"><div><span>Conjunto equipado</span><small>'+esc(voc[c.cls])+' · Poder '+nf(c.power)+'</small></div>'+
-    '<div class="gear-top-stats"><b>'+filled+'/9</b><span>slots</span><b class="px-mono">'+nf(gearPower)+'</b><span>iLvl</span></div></div>'+
-    '<div class="gear-paper">'+
-     '<div class="gear-col">'+['head','weapon','armor','legs'].map(slot).join('')+'</div>'+
-     '<div class="gear-mid"><div class="gear-portrait">'+
-      '<div class="gear-id"><strong>'+esc(c.name)+'</strong><small>Nv. '+c.level+(c.activeTitle?.name?' · '+esc(c.activeTitle.name):'')+'</small></div>'+
-      '<div class="gear-halo" aria-hidden="true"></div>'+
-      '<img class="paper61-hero" src="'+heroPortrait(c.cls,c.gender)+'" alt="">'+
-     '</div>'+slot('feet')+'</div>'+
-     '<div class="gear-col">'+['accessory','offhand','hands','ring'].map(slot).join('')+'</div>'+
-    '</div>'+
-    '<div class="gear-inspect">'+inspect+
-     '<div class="gear-actions"><button class="secondary" data-gearbag66="'+gearSlot66+'">'+(sel?'Trocar':'Buscar no inventário')+'</button>'+
-     (sel?'<button class="secondary" data-act="unequip" data-id="'+esc(sel.id)+'" '+(c.activity?'disabled':'')+'>Desequipar</button>':'')+
-     '</div></div>'
-   :'<div class="gear-sets-panel"><header class="gear-section-head"><h3>Efeitos do conjunto</h3><span class="px-chip">'+filled+'/9</span></header>'+
-    equippedSets(s.sets)+
-    '<header class="gear-section-head subtle"><h3>Bônus de equipamento</h3></header>'+
-    '<table class="sheet-table gear-summary"><thead><tr><th>Estatística</th><th>Base</th><th>Itens</th><th>Total</th></tr></thead><tbody>'+
-    metric('Dano','damage')+metric('Defesa','def')+metric('Vida máxima','hp')+metric('Mana','mana')+
-    metric('Chance crítica','crit',100,'%')+metric('Esquiva','dodge',100,'%')+metric('Poder de habilidade','special')+
-    '</tbody></table></div>')+
+ const gearPane=
+  '<section class="forge75-block gear87-doll">'+
+   '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">⚔</span>'+
+    '<div><b>Conjunto equipado</b><small>'+esc(voc[c.cls])+' · Poder '+nf(c.power)+'</small></div>'+
+    '<div class="gear87-meta"><span class="px-chip px-mono">'+filled+'/9 slots</span><span class="px-chip px-mono">'+nf(gearPower)+' iLvl</span></div>'+
+   '</header>'+
+   '<div class="gear-paper">'+
+    '<div class="gear-col">'+['head','weapon','armor','legs'].map(slot).join('')+'</div>'+
+    '<div class="gear-mid"><div class="gear-portrait">'+
+     '<div class="gear-id"><strong>'+esc(c.name)+'</strong><small>Nv. '+c.level+(c.activeTitle?.name?' · '+esc(c.activeTitle.name):'')+'</small></div>'+
+     '<div class="gear-halo" aria-hidden="true"></div>'+
+     '<img class="paper61-hero" src="'+heroPortrait(c.cls,c.gender)+'" alt="">'+
+    '</div>'+slot('feet')+'</div>'+
+    '<div class="gear-col">'+['accessory','offhand','hands','ring'].map(slot).join('')+'</div>'+
+   '</div>'+
+  '</section>'+
+  '<section class="forge75-block gear87-inspect">'+
+   '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">◎</span>'+
+    '<div><b>Inspeção</b><small>'+esc(slots[gearSlot66])+(sel?' · '+esc(sel.name):' · vazio')+'</small></div></header>'+
+   '<div class="gear-inspect">'+inspect+'</div>'+
+   '<div class="gear-actions">'+
+    '<button type="button" class="secondary" data-gearbag66="'+gearSlot66+'">'+(sel?'Trocar':'Buscar no inventário')+'</button>'+
+    (sel?'<button type="button" class="secondary" data-act="unequip" data-id="'+esc(sel.id)+'" '+(c.activity?'disabled':'')+'>Desequipar</button>':'')+
+   '</div>'+
+  '</section>';
+ const statsPane=
+  '<section class="forge75-block gear87-sets">'+
+   '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">◆</span>'+
+    '<div><b>Efeitos do conjunto</b><small>Bônus regionais das peças equipadas</small></div>'+
+    '<span class="px-chip px-mono">'+filled+'/9</span></header>'+
+   '<div class="gear87-set-grid">'+equippedSets(s.sets)+'</div>'+
+  '</section>'+
+  '<section class="forge75-block gear87-bonus">'+
+   '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">✦</span>'+
+    '<div><b>Bônus de equipamento</b><small>Comparação base · itens · total</small></div></header>'+
+   '<div class="forge75-guide-stats gear87-metric-cards">'+
+    metricCard('Dano','damage')+metricCard('Defesa','def')+metricCard('Vida','hp')+metricCard('Mana','mana')+
+    metricCard('Crítico','crit',100,'%')+metricCard('Esquiva','dodge',100,'%')+metricCard('Habilidade','special')+
+   '</div>'+
+   '<table class="sheet-table gear-summary"><thead><tr><th>Estatística</th><th>Base</th><th>Itens</th><th>Total</th></tr></thead><tbody>'+
+   metricRow('Dano','damage')+metricRow('Defesa','def')+metricRow('Vida máxima','hp')+metricRow('Mana','mana')+
+   metricRow('Chance crítica','crit',100,'%')+metricRow('Esquiva','dodge',100,'%')+metricRow('Poder de habilidade','special')+
+   '</tbody></table>'+
+  '</section>';
+ return '<div id="content-equip" class="gear71 gear87" data-vocation-theme="'+esc(c.cls)+'" style="--sheet-accent:'+accent+'">'+
+  '<nav class="forge75-tabs gear87-tabs" role="tablist" aria-label="Equipamento">'+hallTabs75(gearTabs,gearTab66,'data-geartab66')+'</nav>'+
+  '<div class="gear87-pane">'+(gearTab66==='gear'?gearPane:statsPane)+'</div>'+
   '</div>';
 }
 const materialUses={
