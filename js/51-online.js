@@ -993,7 +993,119 @@ function bestiary(){
   (!st.atlas?'<p class="bestiary71-atlas muted">Atlas (10 domínios): +'+nf(st.atlasReward?.gold||2500)+' ◈ · poções e +2% dano global.</p>':'')+
   '</div></div></div>';
 }
-function rotation(){const c=data.character,learned=c.talentTree.flatMap(p=>p.nodes).filter(n=>n.active&&n.rank),editable=canEditRotation(c);return '<section><h3>Rotação de combate</h3><p>Automática ou até seis habilidades em ordem, ignorando as que estão em recarga ou sem mana. Pode ser ajustada em caça, dungeon e boss — inclusive com a atividade pausada.</p><form id="rotation56"><label>Modo<select name="mode"><option value="auto" '+(c.rotation===null?'selected':'')+'>Automática</option><option value="custom" '+(c.rotation!==null?'selected':'')+'>Personalizada</option></select></label>'+Array.from({length:6},(_,i)=>'<label>Prioridade '+(i+1)+'<select name="slot'+i+'"><option value="">Vazio</option>'+options(Object.fromEntries(learned.map(n=>[n.id,n.name])),c.rotation?.[i])+'</select></label><label>Condição<select name="cond'+i+'">'+options({always:'Sempre',hp:'PV abaixo de 50%',mp:'Mana abaixo de 35%',execute:'Alvo abaixo de 30%',boss:'Chefes e inimigos com afixo',control:'Sem controle ativo'},c.rotationConditions[c.rotation?.[i]])+'</select></label>').join('')+'<button '+(!editable?'disabled':'')+'>Salvar rotação</button></form>'+(editable?'':'<p class="muted">Encerre coleta/treino ou retorne a Vespera para editar a rotação.</p>')+'</section>';}
+function rotation(){
+ const c=data.character;
+ const theme=themes64[c.cls]||{accent:'#d7b775'};
+ const accent=theme.accent;
+ const learned=c.talentTree.flatMap(p=>p.nodes).filter(n=>n.active&&n.rank);
+ const lookup=new Map(learned.map(n=>[n.id,n]));
+ const editable=canEditRotation(c);
+ const custom=c.rotation!==null;
+ const condOpts={always:'Sempre',hp:'PV abaixo de 50%',mp:'Mana abaixo de 35%',execute:'Alvo abaixo de 30%',boss:'Chefes e inimigos com afixo',control:'Sem controle ativo'};
+ const condMeta={always:['◎','neutral'],hp:['❤','hp'],mp:['✦','mp'],execute:['☠','exec'],boss:['♛','boss'],control:['⛓','ctrl']};
+ const slotHtml=i=>{
+  const id=c.rotation?.[i]||'';
+  const node=lookup.get(id);
+  const cond=id?(c.rotationConditions?.[id]||'always'):'always';
+  const meta=condMeta[cond]||condMeta.always;
+  return '<article class="rot78-slot'+(id?' is-filled':' is-empty')+'" data-rot78-slot="'+i+'">'+
+   '<header class="rot78-slot-head"><span class="rot78-step" aria-hidden="true">'+(i+1)+'</span><div><b>Prioridade '+(i+1)+'</b><small class="rot78-slot-state">'+(id?'Ativa':'Vazia')+'</small></div></header>'+
+   '<div class="rot78-slot-body">'+
+    '<div class="rot78-glyph" data-rot78-glyph aria-hidden="true">'+(node?abilityIcon(node,accent):'<span class="rot78-glyph-empty">◇</span>')+'</div>'+
+    '<div class="rot78-fields">'+
+     '<label class="rot78-field"><span>Habilidade</span><select name="slot'+i+'" data-rot78-skill '+(editable?'':'disabled')+'>'+
+      '<option value="">Vazio</option>'+learned.map(n=>'<option value="'+esc(n.id)+'" '+(id===n.id?'selected':'')+'>'+esc(n.name)+'</option>').join('')+
+     '</select></label>'+
+     '<label class="rot78-field"><span>Condição</span><select name="cond'+i+'" data-rot78-cond '+(editable?'':'disabled')+'>'+
+      Object.entries(condOpts).map(([k,n])=>'<option value="'+k+'" '+(cond===k?'selected':'')+'>'+esc(n)+'</option>').join('')+
+     '</select></label>'+
+    '</div></div>'+
+   '<footer class="rot78-slot-foot"><span class="rot78-cond-chip tone-'+meta[1]+'" data-rot78-chip>'+meta[0]+' '+esc(condOpts[cond]||'Sempre')+'</span></footer>'+
+  '</article>';
+ };
+ const chainIds=custom?(c.rotation||[]):learned.map(n=>n.id);
+ const preview=chainIds.filter(Boolean).slice(0,6).map((id,i)=>{
+  const n=lookup.get(id);if(!n)return '';
+  return '<div class="rot78-preview-item" title="'+esc(n.name)+'"><span class="rot78-preview-num">'+(i+1)+'</span>'+abilityIcon(n,accent)+'<small>'+esc(n.name)+'</small></div>';
+ }).join('')||'<p class="rot78-preview-empty">Aprenda habilidades ativas nos talentos para montar a rotação.</p>';
+ const body='<div class="rot78" style="--rot-accent:'+accent+'">'+
+  '<section class="forge75-block rot78-hero">'+
+   '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">⟳</span><div><b>Rotação de combate</b><small>Prioridade, condições e modo</small></div></header>'+
+   '<p class="rot78-lead">Automática usa as ativas aprendidas. Personalizada define até seis habilidades em ordem, ignorando recarga ou mana insuficiente. Editável em caça, dungeon e boss — inclusive pausado.</p>'+
+   '<div class="rot78-modes" role="group" aria-label="Modo da rotação">'+
+    '<button type="button" class="rot78-mode'+(custom?'':' is-on')+'" data-rot78-mode="auto" '+(editable?'':'disabled')+'>'+
+     '<span class="rot78-mode-ico" aria-hidden="true">'+skillIcon63('arcane',accent)+'</span>'+
+     '<span><b>Automática</b><small>Ordem natural das habilidades aprendidas</small></span></button>'+
+    '<button type="button" class="rot78-mode'+(custom?' is-on':'')+'" data-rot78-mode="custom" '+(editable?'':'disabled')+'>'+
+     '<span class="rot78-mode-ico" aria-hidden="true">'+skillIcon63('blade',accent)+'</span>'+
+     '<span><b>Personalizada</b><small>Até 6 prioridades com condições</small></span></button>'+
+   '</div>'+
+   '<div class="rot78-preview" aria-label="Prévia da rotação">'+preview+'</div>'+
+  '</section>'+
+  '<form id="rotation56" class="rot78-form'+(custom?' is-custom':' is-auto')+(editable?'':' is-locked')+'">'+
+   '<input type="hidden" name="mode" value="'+(custom?'custom':'auto')+'" data-rot78-mode-input>'+
+   '<div class="rot78-slots">'+Array.from({length:6},(_,i)=>slotHtml(i)).join('')+'</div>'+
+   '<div class="rot78-actions">'+
+    '<button type="submit" class="rot78-save" '+(editable?'':'disabled')+'><span class="rot78-save-ico" aria-hidden="true">✓</span><span>Salvar rotação</span></button>'+
+    (editable?'<p class="rot78-hint">As condições só valem no modo personalizado.</p>':'<p class="rot78-lock">Encerre coleta/treino ou retorne a Vespera para editar.</p>')+
+   '</div></form></div>';
+ return hallShell75({
+  id:'rotation',
+  meta:'<span class="px-chip" title="Habilidades ativas aprendidas">'+learned.length+' ativas</span>'+
+   '<span class="px-chip">'+(custom?'Personalizada':'Automática')+'</span>'+hallMetaGold75(c),
+  body
+ });
+}
+function bindRotation78(panel){
+ const form=panel.querySelector('#rotation56');
+ if(!form||!data?.character)return;
+ const c=data.character;
+ const accent=(themes64[c.cls]||{}).accent||'#d7b775';
+ const learned=new Map(c.talentTree.flatMap(p=>p.nodes).filter(n=>n.active&&n.rank).map(n=>[n.id,n]));
+ const condOpts={always:'Sempre',hp:'PV abaixo de 50%',mp:'Mana abaixo de 35%',execute:'Alvo abaixo de 30%',boss:'Chefes e inimigos com afixo',control:'Sem controle ativo'};
+ const condMeta={always:['◎','neutral'],hp:['❤','hp'],mp:['✦','mp'],execute:['☠','exec'],boss:['♛','boss'],control:['⛓','ctrl']};
+ const setMode=mode=>{
+  const input=form.querySelector('[data-rot78-mode-input]');
+  if(input)input.value=mode;
+  form.classList.toggle('is-auto',mode==='auto');
+  form.classList.toggle('is-custom',mode==='custom');
+  for(const btn of panel.querySelectorAll('[data-rot78-mode]')){
+   const on=btn.dataset.rot78Mode===mode;
+   btn.classList.toggle('is-on',on);
+   btn.setAttribute('aria-pressed',String(on));
+  }
+  form.classList.add('rot78-pulse');
+  setTimeout(()=>form.classList.remove('rot78-pulse'),280);
+ };
+ for(const btn of panel.querySelectorAll('[data-rot78-mode]')){
+  btn.addEventListener('click',()=>{if(btn.disabled)return;setMode(btn.dataset.rot78Mode);});
+ }
+ form.addEventListener('change',e=>{
+  const slot=e.target.closest('[data-rot78-slot]');
+  if(!slot)return;
+  const skill=slot.querySelector('[data-rot78-skill]');
+  const cond=slot.querySelector('[data-rot78-cond]');
+  if(!skill||!cond)return;
+  const id=skill.value;
+  const node=learned.get(id);
+  const glyph=slot.querySelector('[data-rot78-glyph]');
+  if(glyph)glyph.innerHTML=node?abilityIcon(node,accent):'<span class="rot78-glyph-empty">◇</span>';
+  slot.classList.toggle('is-filled',!!id);
+  slot.classList.toggle('is-empty',!id);
+  const state=slot.querySelector('.rot78-slot-state');
+  if(state)state.textContent=id?'Ativa':'Vazia';
+  const ck=cond.value||'always';
+  const meta=condMeta[ck]||condMeta.always;
+  const chip=slot.querySelector('[data-rot78-chip]');
+  if(chip){chip.className='rot78-cond-chip tone-'+meta[1];chip.textContent=meta[0]+' '+(condOpts[ck]||'Sempre');}
+  slot.classList.add('rot78-slot-flash');
+  setTimeout(()=>slot.classList.remove('rot78-slot-flash'),320);
+ });
+ form.addEventListener('submit',()=>{
+  const save=form.querySelector('.rot78-save');
+  if(save){save.classList.add('is-saving');setTimeout(()=>save.classList.remove('is-saving'),600);}
+ });
+}
 function characterBodyHall(){const c=data.character;const old=characterBody61(),tpl=document.createElement('template');tpl.innerHTML=old;const parts=[...tpl.content.children];if(characterTab61==='gear')return gear66(c);return sheet65(c)+(parts[0]?.outerHTML||'');}
 function character(){
  return hallShell75({
@@ -2156,7 +2268,7 @@ else if(['hunt','boss','train'].includes(id))panel.innerHTML=wrapStageHall75(id,
 else if(id==='sub')panel.innerHTML=wrapStageHall75('sub',sub65(),{meta:hallMetaGold75(data.character)});
 else if(id==='achieve')panel.innerHTML=wrapStageHall75('achieve',achieve67());
 else if(id==='cons')panel.innerHTML=wrapStageHall75('cons',cons65(),{meta:hallMetaGold75(data.character)});
-else if(id==='rotation')panel.innerHTML=wrapStageHall75('rotation',rotation());
+else if(id==='rotation'){panel.innerHTML=rotation();bindRotation78(panel);}
 else if(id==='merchant'){
  if(open&&!merchantId&&!data.character.activity){
   const opened=await request('/action','POST',{action:'openMerchant'});
