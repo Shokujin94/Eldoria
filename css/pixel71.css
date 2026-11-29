@@ -823,3 +823,67 @@ body.play14 .floating65 .window-head h2,body.playing61 .floating65 .window-head 
  .gear74-rune{grid-template-columns:1fr}
  .gear74-rune>button{width:100%}
 }
+
+/* Menu · ícones com profundidade e submenus distintos */
+body.playing61 #tabs.quicknav .navicon svg.px-icon,
+body.play14 #tabs.quicknav .navicon svg.px-icon{
+ width:28px;height:28px;
+ filter:drop-shadow(0 2px 0 #000a) drop-shadow(0 0 3px #d7b77533);
+}
+body.playing61 #tabs .navToggle13,
+body.play14 #tabs .navToggle13{
+ position:relative;
+ gap:2px;
+}
+body.playing61 #tabs .nav14-caret,
+body.play14 #tabs .nav14-caret{
+ display:block;width:0;height:0;margin:1px auto 0;
+ border-left:4px solid transparent;border-right:4px solid transparent;
+ border-top:5px solid #a89068;opacity:.85;
+ transition:transform .18s ease,border-top-color .18s ease;
+}
+body.playing61 #tabs .navToggle13[aria-expanded=true] .nav14-caret,
+body.play14 #tabs .navToggle13[aria-expanded=true] .nav14-caret{
+ transform:rotate(180deg);border-top-color:#e0c48a;
+}
+body.playing61 #tabs .navDrawer13,
+body.play14 #tabs .navDrawer13{
+ min-width:198px;padding:0;gap:0;overflow:hidden;border-radius:0;
+ border:2px solid var(--px-brass,#b08a52);
+ background:linear-gradient(180deg,#221c24 0%,#100e14 100%);
+ box-shadow:4px 6px 0 #000c,0 12px 28px #000a,inset 0 0 0 1px #050406;
+}
+body.playing61 #tabs .navDrawer13-head,
+body.play14 #tabs .navDrawer13-head{
+ margin:0;padding:7px 10px 6px;
+ font:650 10px/1.2 system-ui;letter-spacing:.14em;text-transform:uppercase;
+ color:var(--px-brass,#b08a52);
+ background:linear-gradient(90deg,#2a2228,#141018);
+ border-bottom:1px solid var(--px-line,#5a4a3e);
+}
+body.playing61 #tabs .navDrawer13 button,
+body.play14 #tabs .navDrawer13 button{
+ display:flex;flex-direction:row;align-items:center;justify-content:flex-start;
+ gap:8px;margin:0;padding:7px 10px;min-height:36px;border:0;border-radius:0;
+ border-bottom:1px solid #2a2428;background:transparent;color:#d9c9a8;
+}
+body.playing61 #tabs .navDrawer13 button:last-child,
+body.play14 #tabs .navDrawer13 button:last-child{border-bottom:0}
+body.playing61 #tabs .navDrawer13 button:hover,
+body.playing61 #tabs .navDrawer13 button[aria-pressed=true],
+body.play14 #tabs .navDrawer13 button:hover,
+body.play14 #tabs .navDrawer13 button[aria-pressed=true]{
+ background:linear-gradient(90deg,#3a2428,#1a1418);
+ color:#f3e2b8;
+}
+body.playing61 #tabs .navDrawer13 .navicon svg,
+body.play14 #tabs .navDrawer13 .navicon svg{width:22px;height:22px}
+body.playing61 #tabs .navDrawer13 .navtext,
+body.play14 #tabs .navDrawer13 .navtext{
+ display:inline;font:650 12px/1.2 system-ui;letter-spacing:.02em;white-space:nowrap
+}
+@media(max-width:620px){
+ body.playing61 #tabs .nav14-caret{display:none}
+ body.playing61 #tabs .navDrawer13{min-width:min(220px,calc(100vw - 16px))}
+ body.playing61 #tabs .navDrawer13 .navtext{display:inline!important}
+}
