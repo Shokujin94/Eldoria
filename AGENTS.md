@@ -110,6 +110,15 @@ Adapte a lista ao escopo da mudança, sem declarar itens não executados como ap
 
 Uma tarefa está concluída quando a implementação solicitada funciona, as regressões relevantes foram verificadas e as limitações restantes estão explicitadas. Não considere apenas a aparência ou um build bem-sucedido como prova de paridade funcional.
 
+### Novidades (obrigatório)
+
+Toda alteração perceptível no jogo deve ser postada em **Novidades** na home (`index.html` → `.home71-news`), seguindo o formato já estabelecido:
+
+1. Prefixe um `<article class="home71-patch">` no topo; só o mais recente com `open`.
+2. Tag de versão, título curto, `<time datetime>` + data em pt, e 2–3 bullets ao jogador.
+3. Mantenha ~5 entradas; agrupe commits miúdos do mesmo tema; ignore docs/infra sem efeito no jogo.
+4. Sem essa entrada, a entrega de mudança de jogo **não** está completa.
+
 Na resposta final, informe resumidamente:
 
 1. O que foi implementado ou corrigido.
@@ -117,6 +126,7 @@ Na resposta final, informe resumidamente:
 3. Pendências, bloqueios, riscos e decisões tomadas sem orientação explícita.
 4. Commit, merge e publicação, somente se realmente executados.
 5. Bash de atualização e teste, quando pertinente.
+6. Entrada de Novidades (versão/título), quando a mudança for de jogo.
 
 ## 11. Hierarquia de decisões
 
