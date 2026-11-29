@@ -343,7 +343,7 @@ async function syncCityPresence(){
   window.eldoria52Scene?.setCityPeers?.(Array.isArray(j.players)?j.players:[]);
  }catch{}finally{presenceBusy=false;}
 }
-function display(){const c=data?.character;if(Array.isArray(data?.roster))applyRoster(data.roster,true);document.body.classList.toggle('playing61',!!c);document.body.classList.toggle('play14',!!c);const showHome=!token&&!gateLogin71();document.body.classList.toggle('home71',showHome);const home=$('home71');if(home)home.hidden=!showHome;const showRoster=!!token&&!c&&!creating71;const showCreate=!!token&&!c&&creating71;$('login').hidden=!!token||showHome;$('roster').hidden=!showRoster;$('create').hidden=!showCreate;$('game').hidden=!token||!c;$('logout').hidden=!token;$('security54').hidden=!token;const swap=$('swap71');if(swap)swap.hidden=!c;if(showRoster)renderRoster71();if(!c){leaveCityPresence();showDropNotice(null);gatherChoice={prof:'mining',zone:0};$('offlineReturn').hidden=true;editHud(false);closeAll65();selectedBag64=null;marketTab65='offers';gearSlot66='weapon';gearTab66='gear';bagTab66='equip';bestiaryZone66=0;dungeonZone66=0;analyzerTab66='summary';window.eldoria52Scene?.apply(null);return;}window.eldoria52Scene?.apply(c);if(c.activity&&presenceInCity)leaveCityPresence();showOfflineReturn(c);showDropNotice(c);hud52(c);renderActiveEffects(c);applyHud();$('gold63').textContent=nf(c.gold)+' ◈ ouro';$('activity63').textContent=c.activity?.paused?'Atividade pausada':c.activity?'Em atividade':'Zona segura · Vespera';$('character63').textContent='Nível '+c.level;const titleTxt=c.activeTitle?.name||'';const heroSrc=(window.eldoria52Art.heroFrames?.(c.cls,c.gender)||window.eldoria52Art.hero[c.cls])[0];$('hero').innerHTML='<div class="hero61-head"><div class="hero61-identity"><div class="hero61-portrait"><img src="'+esc(heroSrc)+'" alt=""></div><div class="hero61-meta"><small class="hero61-voc">'+esc(voc[c.cls])+'</small><h2>'+esc(c.name)+'</h2><span class="hero61-level">Nv. '+c.level+(titleTxt?' · '+esc(titleTxt):'')+'</span></div></div><div class="hero61-power" title="Poder de combate"><small>PODER</small><b>'+nf(c.power)+'</b></div></div>';const tracker=$('tracker56'),m=c.creatureCatalog?.find(x=>x.key===c.trackCreature),n=m?c.bestiary[m.key]||0:0,goal=[1,50,250,1000,5000,20000].find(x=>x>n)||20000;tracker.hidden=!m;if(m)tracker.innerHTML='<small>MAESTRIA DE CRIATURAS</small><b>'+esc(n?m.name:'Criatura não registrada')+'</b><progress max="'+goal+'" value="'+Math.min(n,goal)+'"></progress><small>'+nf(n)+' / '+nf(goal)+'</small>';const pending=$('catchup55');pending.hidden=!c.catchupSeconds;pending.textContent=c.catchupSeconds?'Sincronizando progresso offline: '+Math.ceil(c.catchupSeconds/60)+' min de atividade pendente. Aguarde a conclusão antes de realizar ações.':'';}
+function display(){const c=data?.character;if(Array.isArray(data?.roster))applyRoster(data.roster,true);document.body.classList.toggle('playing61',!!c);document.body.classList.toggle('play14',!!c);const showHome=!token&&!gateLogin71();document.body.classList.toggle('home71',showHome);const home=$('home71');if(home)home.hidden=!showHome;const showRoster=!!token&&!c&&!creating71;const showCreate=!!token&&!c&&creating71;$('login').hidden=!!token||showHome;$('roster').hidden=!showRoster;$('create').hidden=!showCreate;$('game').hidden=!token||!c;$('logout').hidden=!token;$('security54').hidden=!token;const swap=$('swap71');if(swap)swap.hidden=!c;if(showRoster)renderRoster71();if(!c){leaveCityPresence();showDropNotice(null);gatherChoice={prof:'mining',zone:0};$('offlineReturn').hidden=true;editHud(false);closeAll65();selectedBag64=null;marketTab65='offers';gearSlot66='weapon';gearTab66='gear';bagTab66='equip';bestiaryZone66=0;dungeonZone66=0;dungeonDiff66=0;dungeonTower66=false;analyzerTab66='summary';window.eldoria52Scene?.apply(null);return;}window.eldoria52Scene?.apply(c);if(c.activity&&presenceInCity)leaveCityPresence();showOfflineReturn(c);showDropNotice(c);hud52(c);renderActiveEffects(c);applyHud();$('gold63').textContent=nf(c.gold)+' ◈ ouro';$('activity63').textContent=c.activity?.paused?'Atividade pausada':c.activity?'Em atividade':'Zona segura · Vespera';$('character63').textContent='Nível '+c.level;const titleTxt=c.activeTitle?.name||'';const heroSrc=(window.eldoria52Art.heroFrames?.(c.cls,c.gender)||window.eldoria52Art.hero[c.cls])[0];$('hero').innerHTML='<div class="hero61-head"><div class="hero61-identity"><div class="hero61-portrait"><img src="'+esc(heroSrc)+'" alt=""></div><div class="hero61-meta"><small class="hero61-voc">'+esc(voc[c.cls])+'</small><h2>'+esc(c.name)+'</h2><span class="hero61-level">Nv. '+c.level+(titleTxt?' · '+esc(titleTxt):'')+'</span></div></div><div class="hero61-power" title="Poder de combate"><small>PODER</small><b>'+nf(c.power)+'</b></div></div>';const tracker=$('tracker56'),m=c.creatureCatalog?.find(x=>x.key===c.trackCreature),n=m?c.bestiary[m.key]||0:0,goal=[1,50,250,1000,5000,20000].find(x=>x>n)||20000;tracker.hidden=!m;if(m)tracker.innerHTML='<small>MAESTRIA DE CRIATURAS</small><b>'+esc(n?m.name:'Criatura não registrada')+'</b><progress max="'+goal+'" value="'+Math.min(n,goal)+'"></progress><small>'+nf(n)+' / '+nf(goal)+'</small>';const pending=$('catchup55');pending.hidden=!c.catchupSeconds;pending.textContent=c.catchupSeconds?'Sincronizando progresso offline: '+Math.ceil(c.catchupSeconds/60)+' min de atividade pendente. Aguarde a conclusão antes de realizar ações.':'';}
 const itemArt=i=>{const d=i.data||{},a=window.eldoria52Art;if(d.relic!=null)return a.relic[d.relic];const cl=d.vocation||data.character.cls;return a.gear[(cl==='necro'?'mage':cl)+':'+(i.tier||0)+':'+i.slot]?.src;};
 const itemIcon=i=>{const src=itemArt(i);return src?'<img class="gear61-icon" src="'+esc(src)+'" alt="" loading="lazy">':'';};
 const label=i=>(i.data?.relic!=null?'✦ ':'')+esc(i.name)+(i.data?.upgrade?' +'+i.data.upgrade:'')+' · Nv. '+i.level+' · '+rar[i.rarity]+' · iLvl '+i.power;
@@ -352,10 +352,42 @@ window.eldoria61CityService=openCityService61;
 const original66={"descs":["Bosque úmido e esquecido, tomado por criaturas corrompidas.","Vestígios de uma fortaleza sepultada; mortos-vivos guardam seus corredores.","Picos vulcânicos e fendas incandescentes sob o domínio de um dragão ancestral.","Brejo envenenado e santuários afundados.","Sepulturas congeladas sob uma nevasca eterna.","Uma cidade sepultada, guardada por penitentes sem vida.","Muralhas de uma ordem militar caída.","Fendas de fogo e forjas abandonadas.","Templos onde a luz desapareceu.","Ruínas na fronteira do mundo conhecido."],"names":["Catacumbas da Raiz Morta","Cripta do Juramento Partido","Santuário da Cinza Eterna","Claustro Afogado","Sepulcro Glacial","Basílica dos Ossos","Bastião da Última Vigília","Fornalha Rubra","Catedral do Eclipse","Trono do Abismo"],"rooms":[["Entrada tomada pelas raízes","Sepulcro dos caçadores","Altar da corrupção"],["Galeria dos mortos","Claustro profanado","Salão dos juramentos"],["Portão de obsidiana","Fornalha ancestral","Santuário em brasas"],["Portão · Pântano do Lamento","Galeria dos condenados","Altar da última vigília"],["Portão · Geleiras de Nhal","Galeria dos condenados","Altar da última vigília"],["Portão · Ossário dos Mártires","Galeria dos condenados","Altar da última vigília"],["Portão · Fortaleza da Vigília","Galeria dos condenados","Altar da última vigília"],["Portão · Fenda Rubra","Galeria dos condenados","Altar da última vigília"],["Portão · Domínio do Eclipse","Galeria dos condenados","Altar da última vigília"],["Portão · Abismo de Eldoria","Galeria dos condenados","Altar da última vigília"]]};
 
 const lootOdds71={hunt:[86,12,1.85,.14,.01],dungeon:[38,38,20,3.8,.2],boss:[48,34,15,2.85,.15]};
-function lootPool71(mode,z){const odds=lootOdds71[mode]||lootOdds71.hunt,drop=([5.5,7,8.5,10.5,13][Math.min(4,z)]||5.5);return '<div class="px-loot"><span>Equip. ~'+drop.toLocaleString('pt-BR')+'%</span>'+odds.map((p,i)=>'<span>'+esc(rar[i])+' '+p+'%</span>').join('')+'</div>';}
+const difficultyNames71=['Normal','Heroica','Pesadelo','Abissal','Profana'];
+function expeditionMods71(difficulty=0,floor=1,tower=false){
+ const d=Math.max(0,Math.min(4,difficulty|0)),t=tower?Math.max(0,(floor|0)-1):0;
+ return {
+  d,t,
+  health:Math.round((d===4?2.15:1+d*.35)*(1+t*.09)*100),
+  attack:Math.round((d===4?1.56:1+d*.17+t*.055)*100),
+  xp:Math.round((1+d*.28+t*.055)*(1+d*.10+(tower?Math.min(.45,t*.022):0))*100),
+  gold:Math.round((1+d*.20+t*.04)*(1+d*.10+(tower?Math.min(.45,t*.022):0))*100),
+  affixes:Math.min(4,Math.max(0,d-1)+(tower?Math.min(2,Math.floor(t/5)):0)),
+  drop:Math.round((1+d*.14+(tower?Math.min(.40,t*.018):0))*100),
+  gateExtra:d*2
+ };
+}
+function expeditionLootOdds71(baseOdds,difficulty=0,floor=1,tower=false){
+ const odds=baseOdds.map(Number),d=Math.max(0,Math.min(4,difficulty|0)),t=tower?Math.max(0,(floor|0)-1):0;
+ const push=Math.min(odds[0]+odds[1]*.4,d*2.2+(tower?Math.min(12,t*.4):0));
+ if(push<=0)return odds;
+ let remain=push;
+ const take0=Math.min(odds[0],remain*.62);odds[0]-=take0;remain-=take0;
+ const take1=Math.min(odds[1],remain);odds[1]-=take1;remain-=take1;
+ const share=push-remain,weights=[0,.12,.48,.28,.12];
+ for(let i=1;i<5;i++)odds[i]+=share*weights[i];
+ const sum=odds.reduce((a,b)=>a+b,0)||1;
+ return odds.map(v=>Math.round(v/sum*10000)/100);
+}
+function lootPool71(mode,z,difficulty=0,tower=false,floor=1){
+ const base=lootOdds71[mode]||lootOdds71.hunt;
+ const odds=mode==='dungeon'?expeditionLootOdds71(base,difficulty,floor,tower):base;
+ const dropBase=([5.5,7,8.5,10.5,13][Math.min(4,z)]||5.5);
+ const drop=mode==='dungeon'?dropBase*expeditionMods71(difficulty,floor,tower).drop/100:dropBase;
+ return '<div class="px-loot"><span>Equip. ~'+drop.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%</span>'+odds.map((p,i)=>'<span>'+esc(rar[i])+' '+p+'%</span>').join('')+'</div>';
+}
 function creatures66(c,z,boss=false){return '<div class="atlas-monsters">'+c.creatureCatalog.filter(m=>m.z===z&&m.boss===boss).map(m=>'<div class="px-monster"><img src="'+esc(boss?window.eldoria52Art.boss[z]:window.eldoria52Art.monsters[z][m.index])+'" alt=""><small>'+esc(m.name)+'</small></div>').join('')+'</div>';}
 function atlas66(c,mode,z,level,needs,active){const prefix=mode==='boss'||mode==='dungeon'?'crypt':'zone',gate=j=>mode==='gather'?[1,8,18,28,38,48,58,68,78,88][j]:1+10*j+({hunt:0,dungeon:4,boss:7}[mode]||0),disabled=active||c.catchupSeconds||mode==='train'&&c.skill>=100||mode!=='train'&&level<needs;return '<div id="content-zones"><nav class="forge75-tabs hall77-inline-tabs" role="tablist" aria-label="Modos de atividade">'+[['hunt','Caçadas','⚔'],['dungeon','Dungeons','🕳'],['boss','Bosses','☠'],['gather','Coleta','⛏'],['train','Treino','✦']].map(([k,n,ico])=>'<button type="button" class="forge75-tab'+(mode===k?' is-on':'')+'" data-mode61="'+k+'" aria-pressed="'+(mode===k)+'"><span class="forge75-tab-ico" aria-hidden="true">'+ico+'</span><span class="forge75-tab-label">'+n+'</span></button>').join('')+'</nav>'+(mode==='gather'?'<div class="filter61">'+Object.entries(prof).map(([k,n])=>'<button type="button" data-prof61="'+k+'" aria-pressed="'+(journeyProf61===k)+'">'+n+'</button>').join('')+'</div>':'')+(mode==='train'?'<div class="activity-card"><h3>Treinamento em Vespera</h3>'+masteryProgress(c)+'<button id="start61" class="primary" '+(disabled?'disabled':'')+'>Iniciar treino</button></div>':'<div class="atlas10"><aside><div class="atlas-heading">MUNDO DE ELDORIA</div>'+regions.map((n,i)=>'<button class="atlas-select '+(z===i?'sel':'')+'" data-zone61="'+i+'" aria-pressed="'+(z===i)+'"><img src="assets/maps/'+prefix+i+'-mini.webp" alt=""><span><b>'+esc(n)+'</b><small>Nv. '+gate(i)+'+ · '+(level<gate(i)?'Bloqueado':'Disponível')+'</small></span></button>').join('')+'</aside><div class="atlas66-body"><div class="atlas-hero" data-atlas-map="'+prefix+z+'"><div><small>REGIÃO</small><h2>'+esc(regions[z])+'</h2><p>'+esc(original66.descs[z])+'</p></div></div><div class="atlas-actions"><button class="primary" type="button" id="start61" '+(disabled?'disabled':'')+'>Iniciar '+(mode==='gather'?'coleta':mode==='hunt'?'caçada':mode==='boss'?'boss':'dungeon')+' · Nv. '+needs+'+</button></div>'+(mode==='gather'?'<p>Ofício: '+esc(prof[journeyProf61])+' · Nível '+level+'</p>':'<h3>Habitantes da região</h3>'+creatures66(c,z)+'<h3>Chefe</h3>'+creatures66(c,z,true)+'<h3>Loot pool · '+esc({hunt:'Caçada',dungeon:'Dungeon',boss:'Boss'}[mode]||mode)+'</h3>'+lootPool71(mode==='dungeon'?'dungeon':mode==='boss'?'boss':'hunt',z))+'</div></div>')+'</div>';}
-let bestiaryZone66=0,dungeonZone66=0,gearSlot66='weapon',gearTab66='gear',bagTab66='equip',analyzerTab66='summary';
+let bestiaryZone66=0,dungeonZone66=0,dungeonDiff66=0,dungeonTower66=false,gearSlot66='weapon',gearTab66='gear',bagTab66='equip',analyzerTab66='summary';
 function setEffectText(effect){
  const bonuses=[];
  if(effect.hp)bonuses.push('+'+nf(effect.hp*100)+'% PV');
@@ -703,8 +735,9 @@ function renderActiveEffects(c){
 }
 function dungeonProgress(a){
  if(a?.mode!=='dungeon')return '';
- const room=a.wave===4?'Câmara do chefe':'Andar '+a.wave+'/3 · '+(a.floorKills??0)+'/3 elites';
- return (a.tower?'Torre · andar '+a.floor+' · ':'')+room;
+ const diff=difficultyNames71[a.difficulty||0]||'Normal';
+ const room=a.wave===4?'Câmara do chefe':'Câmara '+a.wave+'/3 · '+(a.floorKills??0)+'/3 elites';
+ return (a.tower?'Torre · andar '+a.floor+' · ':'')+diff+' · '+room;
 }
 function hud52(c){journey61(c);const a=c.activity,progress=document.getElementById("dungeon-progress66");if(progress)progress.textContent=a?.z===dungeonZone66?dungeonProgress(a):"";$('world52-location').textContent=a?.mode==='train'?'Vespera · Treinamento':a?regions[a.z]+(a.mode==='dungeon'?' · '+dungeonProgress(a):''):'Vespera · Cidade';for(const [id,val,max] of [['hp52',c.hp,c.stats.hp],['mp52',c.mana,c.stats.mana],['energy52',c.energy,100]]){$(id).max=Math.max(1,max);$(id).value=Math.max(0,val||0);$(id+'-text').textContent=nf(Math.floor(val||0))+' / '+nf(max);const liquid=$(id+'-liquid');if(liquid)liquid.style.height=(100*Math.max(0,Math.min(1,(val||0)/Math.max(1,max))))+'%';}const target=$('target60');target.hidden=!a?.enemy;const appearance=c.enemyAppearance,affixes=appearance?.affixes||[];
  target.classList.toggle('target-affixed',affixes.length>0);
@@ -940,46 +973,143 @@ function positionBagActions(panel){
 
 let merchantId=null,merchantTab='sell',merchantSearch='';
 function merchantQuantity(action,key,price,max,label,disabled){
- return '<form class="merchant-quantity" data-merchant-trade="'+action+'" data-unit-price="'+price+'"><input type="hidden" name="key" value="'+esc(key)+'">'+
-  '<label>Quantidade<input type="number" name="count" min="1" max="'+Math.max(1,max)+'" value="1" required '+(max<1?'disabled':'')+'></label>'+
-  '<button type="submit" '+(disabled||max<1?'disabled':'')+'>'+label+' · <span data-merchant-total>'+nf(price)+'</span> ◈</button><small>'+nf(price)+' ◈ por unidade</small></form>';
+ return '<form class="merchant-quantity merchant88-qty" data-merchant-trade="'+action+'" data-unit-price="'+price+'"><input type="hidden" name="key" value="'+esc(key)+'">'+
+  '<label class="merchant88-field"><span>Quantidade</span><input type="number" name="count" min="1" max="'+Math.max(1,max)+'" value="1" required '+(max<1?'disabled':'')+'></label>'+
+  '<button type="submit" class="merchant88-sell" '+(disabled||max<1?'disabled':'')+'>'+label+' · <span data-merchant-total>'+nf(price)+'</span> ◈</button>'+
+  '<small class="merchant88-unit">'+nf(price)+' ◈ por unidade</small></form>';
 }
 function merchant(){
  const c=data.character,rebuy=merchantTab==='buyback';
  const items=rebuy?(merchantId?data.merchantSales||[]:[]):data.items.filter(i=>i.merchantSaleAvailable);
- const batch=merchantTab==='sell'&&items.length&&!c.activity?'<section class="merchant-batch"><div class="merchant-selection-head"><output data-merchant-selection aria-live="polite"></output><button type="button" class="secondary" data-merchant-clear disabled>Limpar</button></div><fieldset><legend>Selecionar por raridade</legend>'+
-  rar.map((name,rank)=>'<label class="merchant-select"><input type="checkbox" data-batch-rarity="'+rank+'" '+(items.some(item=>item.rarity===rank)?'':'disabled')+'> '+esc(name)+'</label>').join('')+'</fieldset>'+
-  '<div class="row"><button type="button" data-merchant-batch="sell" disabled>Vender selecionados</button><button type="button" class="secondary" data-merchant-batch="salvage" disabled>Desmantelar selecionados</button></div></section>':'';
- const list=items.map(i=>'<article class="merchant-stock rarity61-'+i.rarity+'">'+
-  (batch?'<label class="merchant-select"><input type="checkbox" data-batch-item="'+esc(i.id)+'" data-rarity="'+i.rarity+'"> Selecionar</label>':'')+
-  '<div class="merchant-item" tabindex="0" data-merchant-item="'+esc(i.id)+'">'+itemIcon(i)+'<span><b>'+esc(i.name)+'</b><small>'+esc(rar[i.rarity])+' · '+esc(slots[i.slot])+' · Nv. '+i.level+'</small></span></div>'+
-  '<div class="row"><button data-act="'+(rebuy?'buybackItem':'sellItem')+'" data-id="'+esc(i.id)+'" '+(c.activity||rebuy&&c.gold<i.npcValue?'disabled':'')+'>'+(rebuy?'Recomprar':'Vender')+' · '+nf(i.npcValue)+' ◈</button>'+
-  (!rebuy&&!i.starter&&!i.equipped?'<button class="secondary" data-act="salvage" data-id="'+esc(i.id)+'" '+(c.activity?'disabled':'')+'>Desmantelar</button>':'')+'</div></article>').join('');
+ const canBatch=merchantTab==='sell'&&items.length&&!c.activity;
+ const stockValue=items.reduce((n,i)=>n+(i.npcValue||0),0);
+ const rarityCounts=rar.map((_,rank)=>items.filter(i=>i.rarity===rank).length);
+ const batch=canBatch
+  ?'<section class="forge75-block merchant-batch merchant88-batch">'+
+   '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">☑</span>'+
+    '<div><b>Seleção em lote</b><small>Marque raridades ou peças · venda e desmantelamento</small></div>'+
+    '<div class="merchant88-batch-tools">'+
+     '<button type="button" class="secondary merchant88-ghost" data-merchant-all disabled title="Selecionar tudo visível">Tudo</button>'+
+     '<button type="button" class="secondary merchant88-ghost" data-merchant-clear disabled>Limpar</button>'+
+    '</div></header>'+
+   '<div class="merchant88-selection-head"><output data-merchant-selection aria-live="polite">Nenhuma peça selecionada</output></div>'+
+   '<div class="merchant88-rar-row" role="group" aria-label="Selecionar por raridade">'+
+    rar.map((name,rank)=>{
+     const n=rarityCounts[rank],tone=tooltipRarity[rank]||'#b9bec6';
+     return '<label class="merchant88-rar rarity61-'+rank+(n?'':' is-empty')+'" style="--rar61:'+tone+'">'+
+      '<input type="checkbox" data-batch-rarity="'+rank+'" '+(n?'':'disabled')+'>'+
+      '<span class="merchant88-rar-swatch" aria-hidden="true"></span>'+
+      '<span class="merchant88-rar-copy"><b>'+esc(name)+'</b><small class="px-mono">'+nf(n)+'</small></span>'+
+      '<span class="merchant88-rar-mark" aria-hidden="true"></span></label>';
+    }).join('')+
+   '</div>'+
+   '<div class="merchant88-batch-actions">'+
+    '<button type="button" class="merchant88-sell" data-merchant-batch="sell" disabled>'+
+     '<span class="merchant88-cta-ico" aria-hidden="true">◈</span><span data-merchant-sell-label>Vender selecionados</span></button>'+
+    '<button type="button" class="merchant88-salvage" data-merchant-batch="salvage" disabled>'+
+     '<span class="merchant88-cta-ico" aria-hidden="true">⚒</span><span data-merchant-salvage-label>Desmantelar selecionados</span></button>'+
+   '</div></section>'
+  :'';
+ const gearCard=i=>{
+  const tone=tooltipRarity[i.rarity]||'#b9bec6';
+  const canSalvage=!rebuy&&!i.starter&&!i.equipped&&!c.activity;
+  const act=rebuy?'buybackItem':'sellItem';
+  const actLabel=rebuy?'Recomprar':'Vender';
+  const actDisabled=c.activity||(rebuy&&c.gold<i.npcValue);
+  return '<article class="merchant-stock merchant88-card rarity61-'+i.rarity+'" style="--rar61:'+tone+'">'+
+   (canBatch
+    ?'<label class="merchant88-pick" title="Selecionar"><input type="checkbox" data-batch-item="'+esc(i.id)+'" data-rarity="'+i.rarity+'"><span class="merchant88-check" aria-hidden="true"></span><span class="sr61">Selecionar</span></label>'
+    :'')+
+   '<div class="merchant-item merchant88-item" tabindex="0" data-merchant-item="'+esc(i.id)+'">'+
+    '<span class="merchant88-glyph">'+itemIcon(i)+'</span>'+
+    '<span class="merchant88-copy"><span class="merchant88-rar-badge">'+esc(rar[i.rarity])+'</span>'+
+    '<b>'+esc(i.name)+'</b><small>'+esc(slots[i.slot]||i.slot)+' · Nv. '+i.level+(i.power?' · iLvl '+nf(i.power):'')+'</small></span>'+
+    '<span class="merchant88-value px-mono" title="Valor NPC">◈ '+nf(i.npcValue)+'</span>'+
+   '</div>'+
+   '<div class="merchant88-card-actions">'+
+    '<button type="button" class="merchant88-sell" data-act="'+act+'" data-id="'+esc(i.id)+'" '+(actDisabled?'disabled':'')+'>'+actLabel+' · '+nf(i.npcValue)+' ◈</button>'+
+    (canSalvage?'<button type="button" class="merchant88-salvage" data-act="salvage" data-id="'+esc(i.id)+'">Desmantelar</button>':'')+
+   '</div></article>';
+ };
+ const list=items.map(gearCard).join('');
  const materials=()=>Object.entries(c.materials).filter(([key,count])=>count>0&&c.materialQuotes[key]>0).map(([key,count])=>{
-  const m=materialInfo(key,c),price=c.materialQuotes[key];
-  return '<article class="merchant-stock rarity61-'+m.grade+'"><div class="merchant-item"'+materialTarget(key)+'>'+
-   (m.src?'<img class="gear61-icon" src="'+esc(m.src)+'" alt="">':'')+'<span><b>'+esc(m.name)+'</b><small>'+esc(rar[m.grade])+' · T'+(m.zone+1)+' · Estoque '+nf(count)+'</small></span></div>'+
+  const m=materialInfo(key,c),price=c.materialQuotes[key],tone=tooltipRarity[m.grade]||'#b9bec6';
+  return '<article class="merchant-stock merchant88-card rarity61-'+m.grade+'" style="--rar61:'+tone+'">'+
+   '<div class="merchant-item merchant88-item"'+materialTarget(key)+'>'+
+    '<span class="merchant88-glyph">'+(m.src?'<img class="gear61-icon" src="'+esc(m.src)+'" alt="">':'◆')+'</span>'+
+    '<span class="merchant88-copy"><span class="merchant88-rar-badge">'+esc(rar[m.grade])+'</span>'+
+    '<b>'+esc(m.name)+'</b><small>T'+(m.zone+1)+' · Estoque '+nf(count)+'</small></span>'+
+    '<span class="merchant88-value px-mono">◈ '+nf(price)+'</span></div>'+
    merchantQuantity('sellMaterial',key,price,Math.min(9999,count),'Vender',!!c.activity)+'</article>';
- }).join('')||'<p>Nenhum material disponível para venda.</p>';
+ }).join('')||'<p class="merchant88-empty">Nenhum material disponível para venda.</p>';
  const runes=()=>Object.entries(slots).map(([slot,label])=>{
-  const cards=Object.entries(c.runeCatalog).filter(([,rune])=>rune.slot===slot).map(([key,rune])=>
-   '<article class="merchant-stock rarity61-'+rune.rarity+'"><div class="merchant-item" data-rune-tip="'+esc(key)+'" tabindex="0">'+
-   runeIcon(rune)+'<span><b>'+esc(rune.name)+'</b><small>Estoque '+nf(c.runeStock[key]||0)+'</small></span></div>'+
-   merchantQuantity('buyRune',key,rune.price,Math.min(99,999-(c.runeStock[key]||0)),'Comprar',!!c.activity||c.gold<rune.price)+'</article>'
-  ).join('');
-  return cards?'<details class="merchant-rune-group" '+(slot==='weapon'?'open':'')+'><summary>'+esc(label)+'</summary><div class="merchant-grid">'+cards+'</div></details>':'';
+  const cards=Object.entries(c.runeCatalog).filter(([,rune])=>rune.slot===slot).map(([key,rune])=>{
+   const tone=tooltipRarity[rune.rarity]||'#b9bec6';
+   return '<article class="merchant-stock merchant88-card rarity61-'+rune.rarity+'" style="--rar61:'+tone+'">'+
+    '<div class="merchant-item merchant88-item" data-rune-tip="'+esc(key)+'" tabindex="0">'+
+     '<span class="merchant88-glyph">'+runeIcon(rune)+'</span>'+
+     '<span class="merchant88-copy"><span class="merchant88-rar-badge">'+esc(rar[rune.rarity])+'</span>'+
+     '<b>'+esc(rune.name)+'</b><small>Estoque '+nf(c.runeStock[key]||0)+'</small></span>'+
+     '<span class="merchant88-value px-mono">◈ '+nf(rune.price)+'</span></div>'+
+    merchantQuantity('buyRune',key,rune.price,Math.min(99,999-(c.runeStock[key]||0)),'Comprar',!!c.activity||c.gold<rune.price)+
+   '</article>';
+  }).join('');
+  return cards?'<details class="merchant-rune-group merchant88-rune" '+(slot==='weapon'?'open':'')+'><summary><span class="merchant88-rune-ico" aria-hidden="true">◇</span><b>'+esc(label)+'</b></summary><div class="merchant-grid merchant88-grid">'+cards+'</div></details>':'';
  }).join('');
  const restricted=merchantTab==='sell'?data.items.filter(i=>['protected','preset'].includes(i.merchantRestriction)):[];
- const protectedList=restricted.length?'<details class="merchant-protected"><summary>Peças protegidas e reservadas · '+nf(restricted.length)+'</summary><div class="merchant-grid">'+restricted.map(i=>
-  '<article class="merchant-stock rarity61-'+i.rarity+'"><div class="merchant-item" tabindex="0" data-merchant-item="'+esc(i.id)+'">'+itemIcon(i)+'<span><b>'+esc(i.name)+'</b><small>'+
-  (i.merchantRestriction==='preset'?'Guardada em perfil de equipamento':'Protegida contra venda')+'</small></span></div>'+
-  (i.merchantRestriction==='protected'?'<button type="button" class="secondary" data-act="lockItem" data-locked="false" data-id="'+esc(i.id)+'">Desproteger</button>':'')+'</article>'
- ).join('')+'</div></details>':'';
- const hints={sell:'Venda peças livres ou recupere materiais com o desmantelamento.',buyback:'A recompra fica disponível enquanto esta visita estiver aberta.',materials:'Escolha a quantidade e confira o total antes de vender.',runes:'Abra o grupo do encaixe para comparar preços e efeitos.'};
- const body='<p class="merchant-hint">'+hints[merchantTab]+'</p>'+
-  '<div class="merchant-controls"><label>Buscar<input type="search" data-merchant-search placeholder="Nome, tipo ou raridade" value="'+esc(merchantSearch)+'"></label><output data-merchant-matches aria-live="polite"></output></div>'+
-  batch+(merchantTab==='runes'?runes():'<div class="merchant-grid">'+(merchantTab==='materials'?materials():list||'<p>'+(rebuy?'Nenhum item vendido nesta visita.':'Nenhum equipamento disponível.')+'</p>')+'</div>')+protectedList+
-  '<p data-merchant-no-results hidden>Nenhum item corresponde à busca.</p>';
+ const protectedList=restricted.length
+  ?'<details class="merchant-protected merchant88-protected"><summary><span aria-hidden="true">🔒</span> Peças protegidas e reservadas · '+nf(restricted.length)+'</summary>'+
+   '<div class="merchant-grid merchant88-grid">'+restricted.map(i=>{
+    const tone=tooltipRarity[i.rarity]||'#b9bec6';
+    return '<article class="merchant-stock merchant88-card rarity61-'+i.rarity+'" style="--rar61:'+tone+'">'+
+     '<div class="merchant-item merchant88-item" tabindex="0" data-merchant-item="'+esc(i.id)+'">'+
+      '<span class="merchant88-glyph">'+itemIcon(i)+'</span>'+
+      '<span class="merchant88-copy"><span class="merchant88-rar-badge">'+esc(rar[i.rarity])+'</span>'+
+      '<b>'+esc(i.name)+'</b><small>'+(i.merchantRestriction==='preset'?'Guardada em perfil de equipamento':'Protegida contra venda')+'</small></span></div>'+
+     (i.merchantRestriction==='protected'?'<div class="merchant88-card-actions"><button type="button" class="secondary" data-act="lockItem" data-locked="false" data-id="'+esc(i.id)+'">Desproteger</button></div>':'')+
+    '</article>';
+   }).join('')+'</div></details>'
+  :'';
+ const hints={
+  sell:'Venda peças livres ou recupere materiais com o desmantelamento.',
+  buyback:'A recompra fica disponível enquanto esta visita estiver aberta.',
+  materials:'Escolha a quantidade e confira o total antes de vender.',
+  runes:'Abra o grupo do encaixe para comparar preços e efeitos.'
+ };
+ const titles={sell:['Equipamentos livres','Venda e desmantelamento'],buyback:['Recompra da visita','Itens vendidos nesta sessão'],materials:['Materiais na bolsa','Cotação da mercadora'],runes:['Runas de encaixe','Compre por slot']};
+ const heroIco={sell:'⚔',buyback:'↩',materials:'◆',runes:'◇'}[merchantTab]||'◈';
+ const emptyMsg=rebuy?'Nenhum item vendido nesta visita.':'Nenhum equipamento disponível.';
+ const stockBody=merchantTab==='runes'?runes()
+  :'<div class="merchant-grid merchant88-grid">'+(merchantTab==='materials'?materials():(list||'<p class="merchant88-empty">'+emptyMsg+'</p>'))+'</div>';
+ const body='<div class="merchant88">'+
+  '<section class="forge75-block merchant88-hero">'+
+   '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">'+heroIco+'</span>'+
+    '<div><b>'+esc(titles[merchantTab][0])+'</b><small>'+esc(titles[merchantTab][1])+'</small></div></header>'+
+   '<p class="merchant-hint merchant88-lead">'+hints[merchantTab]+'</p>'+
+   (merchantTab==='sell'||merchantTab==='buyback'
+    ?'<div class="merchant88-summary">'+
+      '<div class="merchant88-stat"><b class="px-mono">'+nf(items.length)+'</b><small>Peças</small></div>'+
+      '<div class="merchant88-stat tone-gold"><b class="px-mono">◈ '+nf(stockValue)+'</b><small>Valor NPC</small></div>'+
+      '<div class="merchant88-stat" data-merchant-sel-stat><b class="px-mono" data-merchant-sel-count>0</b><small>Selecionadas</small></div>'+
+     '</div>'
+    :'')+
+  '</section>'+
+  '<section class="forge75-block merchant88-tools">'+
+   '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">⌕</span>'+
+    '<div><b>Buscar</b><small>Nome, tipo ou raridade</small></div>'+
+    '<output class="merchant88-matches px-mono" data-merchant-matches aria-live="polite"></output></header>'+
+   '<label class="merchant88-search"><span class="sr61">Buscar</span>'+
+    '<input type="search" data-merchant-search placeholder="Nome, tipo ou raridade" value="'+esc(merchantSearch)+'" aria-label="Buscar"></label>'+
+  '</section>'+
+  batch+
+  '<section class="forge75-block merchant88-stock">'+
+   '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">▣</span>'+
+    '<div><b>Estoque</b><small>'+(merchantTab==='runes'?'Por encaixe':merchantTab==='materials'?'Materiais cotados':'Lista filtrável')+'</small></div></header>'+
+   stockBody+
+   '<p class="merchant88-empty" data-merchant-no-results hidden>Nenhum item corresponde à busca.</p>'+
+  '</section>'+
+  protectedList+
+ '</div>';
  return hallShell75({
   id:'merchant',title:'Mira · Mercadora',blurb:hints[merchantTab],meta:hallMetaGold75(c),
   tabs:[{id:'sell',label:'Equipamentos',ico:'⚔'},{id:'buyback',label:'Recomprar',ico:'↩'},{id:'materials',label:'Materiais',ico:'◆'},{id:'runes',label:'Runas',ico:'◇'}],
@@ -2412,7 +2542,33 @@ function sub65(){
   }).join(''))+'</div>'+oathsPanel()+grimoire();
 }
 function activity65(id){const c=data.character,train=id==='train',gate=id==='boss'?7:id==='dungeon'?4:0,desc={hunt:'Enfrente monstros da região para obter experiência, ouro e equipamentos.',boss:'Enfrente chefes e dispute relíquias exclusivas.',train:'Aprimore a habilidade da vocação sem obter XP de personagem, ouro ou loot.'};return '<div class="activity-card"><p>'+desc[id]+'</p><form id="activity-'+id+'"><input name="mode" type="hidden" value="'+id+'">'+(train?'<input name="zone" type="hidden" value="0">'+masteryProgress(c):'<label>Região<select name="zone">'+regions.map((n,i)=>'<option value="'+i+'" '+(c.level<1+i*10+gate?'disabled':'')+'>'+esc(n)+' · Nv. '+(1+i*10+gate)+'</option>').join('')+'</select></label>')+'<button class="primary" '+(c.activity||c.catchupSeconds||train&&c.skill>=100?'disabled':'')+'>Iniciar atividade</button></form></div>';}
-function dungeon65(){const c=data.character,z=dungeonZone66,req=3+10*z;return '<div id="content-dungeon"><div class="dungeon11"><aside><div class="atlas-heading">EXPEDIÇÕES</div>'+original66.names.map((n,i)=>'<button class="atlas-select '+(i===z?'sel':'')+'" data-dungeon-zone="'+i+'" aria-pressed="'+(i===z)+'"><img src="assets/maps/crypt'+i+'-mini.webp" alt=""><span><b>'+esc(n)+'</b><small>Nv. '+(3+i*10)+'+</small></span></button>').join('')+'</aside><div class="atlas66-body"><div class="atlas-hero" data-atlas-map="crypt'+z+'"><div><small>'+esc(regions[z])+' · 4 CÂMARAS</small><h2>'+esc(original66.names[z])+'</h2><p>'+esc(original66.descs[z])+'</p></div></div><div class="dungeon-summary11"><div><small>Entrada</small><b>Nv. '+req+'+</b></div><div><small>Nível sugerido</small><b>'+(req+3)+'+</b></div><div><small>Inimigos</small><b>9 elites + chefe</b></div></div><form id="expedition57"><input type="hidden" name="zone" value="'+z+'"><label>Dificuldade<select name="difficulty">'+options(['Normal','Heroica','Pesadelo','Abissal','Profana'])+'</select></label><label>Expedição<select name="tower"><option value="false">Dungeon</option><option value="true">Torre Infinita</option></select></label><button class="primary" '+(c.activity||c.catchupSeconds||c.level<req?'disabled':'')+'>Viajar à entrada</button></form><p id="dungeon-progress66" role="status">'+esc(c.activity?.z===z?dungeonProgress(c.activity):'')+'</p><h3>Loot pool da dungeon</h3>'+lootPool71('dungeon',z)+'<small>Chefe final usa tabela de boss · '+lootOdds71.boss.map((p,i)=>esc(rar[i])+' '+p+'%').join(' · ')+'</small><h3>Andares e inimigos</h3>'+original66.rooms[z].map((n,i)=>'<div class="dungeon-floor11 px-card"><b>'+(i+1)+' · '+esc(n)+'</b>'+creatures66(c,z)+'</div>').join('')+'<div class="dungeon-floor11 px-card"><b>Câmara final</b>'+creatures66(c,z,true)+'</div><p>Recorde da Torre Infinita: '+nf(c.towerRecord)+'</p></div></div></div>';}
+function dungeon65(){
+ const c=data.character,z=dungeonZone66,req=5+10*z,diff=dungeonDiff66,tower=dungeonTower66;
+ const gate=req+diff*2,mods=expeditionMods71(diff,1,tower),suggested=req+3+diff*2;
+ const canEnter=!c.activity&&!c.catchupSeconds&&c.level>=gate;
+ const bossOdds=expeditionLootOdds71(lootOdds71.boss,diff,1,tower);
+ const diffOpts=difficultyNames71.map((n,i)=>{
+  const need=req+i*2,locked=c.level<need;
+  return '<option value="'+i+'" '+(i===diff?'selected':'')+(locked?' disabled':'')+'>'+esc(n)+(locked?' · Nv. '+need+'+':'')+'</option>';
+ }).join('');
+ const modeLabel=tower?'Torre Infinita':'Dungeon';
+ const summary=tower
+  ?'<div><small>Modo</small><b>Torre Infinita</b></div><div><small>Recorde</small><b>Andar '+nf(c.towerRecord)+'</b></div><div><small>Marcos</small><b>A cada 5 andares</b></div>'
+  :'<div><small>Entrada</small><b>Nv. '+gate+'+</b></div><div><small>Nível sugerido</small><b>'+suggested+'+</b></div><div><small>Inimigos</small><b>9 elites + chefe</b></div>';
+ const preview='<div class="dungeon-preview71 px-card"><header><b>'+esc(difficultyNames71[diff])+(tower?' · Torre':'')+'</b><small>Balanceado ao Nv. '+c.level+' na região</small></header>'+
+  '<div class="dungeon-preview71-grid">'+
+   '<span><small>PV inimigos</small><b>×'+(mods.health/100).toFixed(2).replace('.',',')+'</b></span>'+
+   '<span><small>Ataque</small><b>×'+(mods.attack/100).toFixed(2).replace('.',',')+'</b></span>'+
+   '<span><small>XP</small><b>×'+(mods.xp/100).toFixed(2).replace('.',',')+'</b></span>'+
+   '<span><small>Ouro</small><b>×'+(mods.gold/100).toFixed(2).replace('.',',')+'</b></span>'+
+   '<span><small>Afixos</small><b>'+mods.affixes+'</b></span>'+
+   '<span><small>Loot</small><b>×'+(mods.drop/100).toFixed(2).replace('.',',')+'</b></span>'+
+  '</div>'+
+  (tower?'<p class="muted">Cada andar +9% PV e +5,5% ataque. Marcos a cada 5 andares concedem ouro e materiais. A derrota encerra a subida e registra o recorde.</p>':
+   '<p class="muted">Dificuldade maior exige nível e entrega mais XP, ouro, raridade de loot e afixos nos elites.</p>')+
+  '</div>';
+ return '<div id="content-dungeon"><div class="dungeon11"><aside><div class="atlas-heading">EXPEDIÇÕES</div>'+original66.names.map((n,i)=>'<button class="atlas-select '+(i===z?'sel':'')+'" data-dungeon-zone="'+i+'" aria-pressed="'+(i===z)+'"><img src="assets/maps/crypt'+i+'-mini.webp" alt=""><span><b>'+esc(n)+'</b><small>Nv. '+(5+i*10)+'+</small></span></button>').join('')+'</aside><div class="atlas66-body"><div class="atlas-hero" data-atlas-map="crypt'+z+'"><div><small>'+esc(regions[z])+' · '+esc(modeLabel)+'</small><h2>'+esc(original66.names[z])+'</h2><p>'+esc(original66.descs[z])+'</p></div></div><div class="dungeon-summary11">'+summary+'</div><form id="expedition57"><input type="hidden" name="zone" value="'+z+'"><label>Dificuldade<select name="difficulty" data-dungeon-diff>'+diffOpts+'</select></label><label>Expedição<select name="tower" data-dungeon-tower><option value="false" '+(!tower?'selected':'')+'>Dungeon</option><option value="true" '+(tower?'selected':'')+'>Torre Infinita</option></select></label><button class="primary" '+(canEnter?'':'disabled')+'>'+(tower?'Subir a Torre':'Viajar à entrada')+'</button></form>'+preview+'<p id="dungeon-progress66" role="status">'+esc(c.activity?.z===z?dungeonProgress(c.activity):'')+'</p><h3>Loot pool · '+esc(difficultyNames71[diff])+'</h3>'+lootPool71('dungeon',z,diff,tower,1)+'<small>Chefe final · '+bossOdds.map((p,i)=>esc(rar[i])+' '+p+'%').join(' · ')+'</small>'+(tower?'<h3>Torre Infinita</h3><div class="dungeon-floor11 px-card"><b>Subida contínua</b><p>Quatro câmaras por andar (9 elites + chefe). Ao vencer o chefe, o andar sobe e o combate continua. Recorde pessoal: <b>'+nf(c.towerRecord)+'</b>. Marcos: andares 5, 10, 15, 20…</p></div>':'')+'<h3>Câmaras e inimigos</h3>'+original66.rooms[z].map((n,i)=>'<div class="dungeon-floor11 px-card"><b>'+(i+1)+' · '+esc(n)+'</b>'+creatures66(c,z)+'</div>').join('')+'<div class="dungeon-floor11 px-card"><b>Câmara final</b>'+creatures66(c,z,true)+'</div></div></div></div>';
+}
 function chronicles65(){const html=chronicles();return html.slice(html.indexOf('<h3>Eventos raros'));}
 function city65(){return '<h3>Vespera</h3><div class="city65-grid">'+[['train','Treinamento'],['play','Regiões'],['craft','Forja'],['merchant','Mercador'],['sub','Subclasses'],['prof','Profissões'],['vault','Depósito'],['market','Mercado']].map(([id,n])=>{
  const key=keys65[id];
@@ -2821,7 +2977,7 @@ $('windowLayer65').addEventListener('submit',e=>{e.preventDefault();if(busy)retu
  data=await request('/action','POST',{action:merchantTrade,key:f.get('key'),count:Number(f.get('count'))});status(data.character.lastEvent);
  }else if(potion){
  data=await request('/action','POST',{action:'buyPotion',key:potion,count:Number(f.get('count'))});status(data.character.lastEvent);
- }else if(id==='listing'){await request('/market','POST',{action:'list',itemId:f.get('itemId'),price:Number(f.get('price'))});data=await request('/state');marketTab65='mine';status('Item reservado para venda.');}else if(id==='brew59'){data=await request('/action','POST',{action:'brew',key:f.get('key'),count:Number(f.get('count'))});status(data.character.lastEvent);}else if(id==='loot58'){data=await request('/action','POST',{action:'lootRules',protect:Number(f.get('protect')),sell:Number(f.get('sell')),notify:Number(f.get('notify'))});status('Filtros salvos.');}else if(id==='rare58'||id==='forge'){enqueueCraftJobs(craftJobsFromForm(e.target));return;}else if(id==='expedition57'){data=await request('/action','POST',{action:'start',mode:'dungeon',zone:Number(f.get('zone')),difficulty:Number(f.get('difficulty')),tower:f.get('tower')==='true'});status('Expedição iniciada.');}else if(id==='rotation56'){const ids=Array.from({length:6},(_,i)=>f.get('slot'+i)).filter(Boolean),conditions=Object.fromEntries(Array.from({length:6},(_,i)=>[f.get('slot'+i),f.get('cond'+i)]).filter(([k])=>k));data=await request('/action','POST',{action:'rotation',ids:f.get('mode')==='auto'?null:ids,conditions:f.get('mode')==='auto'?{}:conditions});status('Rotação atualizada.');}else if(id==='sellMaterial56'||id==='buyRune56'){data=await request('/action','POST',{action:id==='sellMaterial56'?'sellMaterial':'buyRune',key:f.get('key'),count:Number(f.get('count'))});status(data.character.lastEvent);}else if(id==='auto-hp'||id==='auto-mp'){data=await request('/action','POST',{action:'autoPotion',key:f.get('key'),threshold:f.has('enabled')?Number(f.get('threshold')):0,potion:f.get('potion'),fallback:f.has('fallback')});status('Automação atualizada.');}else if(id==='potions'||id==='auto52'){data=await request('/action','POST',id==='potions'?{action:'buyPotion',key:f.get('key'),count:Number(f.get('count'))}:{action:'autoPotion',key:f.get('key'),threshold:Number(f.get('threshold'))});status('Configuração atualizada.');}else{const p=Object.fromEntries(f);p.zone=Number(p.zone);if(id==='gatherTravel')p.mode='gather';data=await request('/action','POST',{...p,action:'start'});status(data.character.lastEvent);}display();await refresh65();});});
+ }else if(id==='listing'){await request('/market','POST',{action:'list',itemId:f.get('itemId'),price:Number(f.get('price'))});data=await request('/state');marketTab65='mine';status('Item reservado para venda.');}else if(id==='brew59'){data=await request('/action','POST',{action:'brew',key:f.get('key'),count:Number(f.get('count'))});status(data.character.lastEvent);}else if(id==='loot58'){data=await request('/action','POST',{action:'lootRules',protect:Number(f.get('protect')),sell:Number(f.get('sell')),notify:Number(f.get('notify'))});status('Filtros salvos.');}else if(id==='rare58'||id==='forge'){enqueueCraftJobs(craftJobsFromForm(e.target));return;}else if(id==='expedition57'){dungeonDiff66=Number(f.get('difficulty'))||0;dungeonTower66=f.get('tower')==='true';data=await request('/action','POST',{action:'start',mode:'dungeon',zone:Number(f.get('zone')),difficulty:dungeonDiff66,tower:dungeonTower66});status(data.character.lastEvent||'Expedição iniciada.');}else if(id==='rotation56'){const ids=Array.from({length:6},(_,i)=>f.get('slot'+i)).filter(Boolean),conditions=Object.fromEntries(Array.from({length:6},(_,i)=>[f.get('slot'+i),f.get('cond'+i)]).filter(([k])=>k));data=await request('/action','POST',{action:'rotation',ids:f.get('mode')==='auto'?null:ids,conditions:f.get('mode')==='auto'?{}:conditions});status('Rotação atualizada.');}else if(id==='sellMaterial56'||id==='buyRune56'){data=await request('/action','POST',{action:id==='sellMaterial56'?'sellMaterial':'buyRune',key:f.get('key'),count:Number(f.get('count'))});status(data.character.lastEvent);}else if(id==='auto-hp'||id==='auto-mp'){data=await request('/action','POST',{action:'autoPotion',key:f.get('key'),threshold:f.has('enabled')?Number(f.get('threshold')):0,potion:f.get('potion'),fallback:f.has('fallback')});status('Automação atualizada.');}else if(id==='potions'||id==='auto52'){data=await request('/action','POST',id==='potions'?{action:'buyPotion',key:f.get('key'),count:Number(f.get('count'))}:{action:'autoPotion',key:f.get('key'),threshold:Number(f.get('threshold'))});status('Configuração atualizada.');}else{const p=Object.fromEntries(f);p.zone=Number(p.zone);if(id==='gatherTravel')p.mode='gather';data=await request('/action','POST',{...p,action:'start'});status(data.character.lastEvent);}display();await refresh65();});});
 function showSalvageReceipt(win){
  const c=data.character,receipt=c.lastSalvage;
  if(!receipt||win.hidden)return;
@@ -2849,20 +3005,44 @@ function syncMerchantBatch(win){
  if(!sell)return;
  const selected=merchantSelection(win),boxes=[...win.querySelectorAll('[data-batch-item]')];
  const visible=boxes.filter(box=>!box.closest('.merchant-stock').hidden);
+ for(const box of boxes){
+  const card=box.closest('.merchant88-card,.merchant-stock');
+  if(card)card.classList.toggle('is-selected',box.checked);
+ }
  for(const group of win.querySelectorAll('[data-batch-rarity]')){
   const matches=visible.filter(box=>box.dataset.rarity===group.dataset.batchRarity);
   const checked=matches.filter(box=>box.checked).length;
   group.disabled=!matches.length;
   group.checked=matches.length>0&&checked===matches.length;
   group.indeterminate=checked>0&&!group.checked;
+  const chip=group.closest('.merchant88-rar');
+  if(chip){
+   chip.classList.toggle('is-on',group.checked);
+   chip.classList.toggle('is-partial',group.indeterminate);
+   chip.classList.toggle('is-empty',!matches.length);
+  }
  }
  const total=selected.reduce((sum,item)=>sum+item.npcValue,0);
+ const salvageable=selected.filter(i=>!i.equipped&&!i.starter);
  const hidden=boxes.filter(box=>box.checked&&box.closest('.merchant-stock').hidden).length;
+ const blocked=!!selected.length&&hidden>0;
  win.querySelector('[data-merchant-selection]').textContent=selected.length?
   selected.length+' selecionado(s) · '+nf(total)+' ◈ em venda'+(hidden?' · '+hidden+' fora da busca · limpe a busca para negociar':''):'Nenhuma peça selecionada';
- sell.disabled=!selected.length||hidden>0;
- win.querySelector('[data-merchant-batch=salvage]').disabled=!selected.length||hidden>0||selected.some(i=>i.equipped||i.starter);
- win.querySelector('[data-merchant-clear]').disabled=!selected.length;
+ const selCount=win.querySelector('[data-merchant-sel-count]');
+ if(selCount)selCount.textContent=nf(selected.length);
+ const selStat=win.querySelector('[data-merchant-sel-stat]');
+ if(selStat)selStat.classList.toggle('is-hot',selected.length>0);
+ sell.disabled=!selected.length||blocked;
+ const salvage=win.querySelector('[data-merchant-batch=salvage]');
+ if(salvage)salvage.disabled=!salvageable.length||blocked||selected.some(i=>i.equipped||i.starter);
+ const clear=win.querySelector('[data-merchant-clear]');
+ if(clear)clear.disabled=!selected.length;
+ const all=win.querySelector('[data-merchant-all]');
+ if(all)all.disabled=!visible.length||visible.every(box=>box.checked);
+ const sellLabel=win.querySelector('[data-merchant-sell-label]');
+ if(sellLabel)sellLabel.textContent=selected.length?'Vender · '+nf(total)+' ◈':'Vender selecionados';
+ const salvageLabel=win.querySelector('[data-merchant-salvage-label]');
+ if(salvageLabel)salvageLabel.textContent=salvageable.length?'Desmantelar · '+nf(salvageable.length):'Desmantelar selecionados';
 }
 $('windowLayer65').addEventListener('change',e=>{
  if(!e.target.matches('[data-batch-item],[data-batch-rarity]'))return;
@@ -2881,10 +3061,17 @@ $('windowLayer65').addEventListener('input',e=>{
  filterMerchant(e.target.closest('#win-merchant'));
 });
 $('windowLayer65').addEventListener('click',e=>{
- if(!e.target.closest('[data-merchant-clear]'))return;
  const win=e.target.closest('#win-merchant');
- for(const box of win.querySelectorAll('[data-batch-item]:checked'))box.checked=false;
- syncMerchantBatch(win);
+ if(!win)return;
+ if(e.target.closest('[data-merchant-clear]')){
+  for(const box of win.querySelectorAll('[data-batch-item]:checked'))box.checked=false;
+  syncMerchantBatch(win);
+  return;
+ }
+ if(e.target.closest('[data-merchant-all]')){
+  for(const box of win.querySelectorAll('.merchant-stock:not([hidden]) [data-batch-item]'))box.checked=true;
+  syncMerchantBatch(win);
+ }
 });
 const gameConfirmation=document.createElement('dialog');
 gameConfirmation.id='game-confirmation';
@@ -2919,7 +3106,7 @@ $('windowLayer65').addEventListener('click',e=>{
   status('Fila de craft cancelada.');
   return;
  }
- if(busy)return;const win=e.target.closest('.floating65');if(!win)return;focus65(win.dataset.page);const pick=e.target.closest('[data-gearslot66],[data-geartab66],[data-bagtab66],[data-dungeon-zone],[data-bestiary-zone],[data-analyzer66],[data-gearbag66]');if(pick){hide64();const d=pick.dataset;if(d.gearslot66)gearSlot66=d.gearslot66;if(d.geartab66)gearTab66=d.geartab66;if(d.bagtab66)bagTab66=d.bagtab66;if(d.dungeonZone!==undefined)dungeonZone66=Number(d.dungeonZone);if(d.bestiaryZone!==undefined)bestiaryZone66=Number(d.bestiaryZone);if(d.analyzer66)analyzerTab66=d.analyzer66;if(d.gearbag66){bagTab66='equip';bagFilter61=d.gearbag66;selectedBag64=null;run(()=>renderPanel('bag'));return;}run(renderPanel);return;}const open=e.target.closest('[data-open65]');if(open){run(()=>renderPanel(open.dataset.open65));return;}const ui=e.target.closest('[data-ui65]');if(ui){const k=ui.dataset.ui65;if(k==='security')$('security54').click();else if(k==='logout')$('logout').click();else{prefs65.clear();try{localStorage.removeItem('eldoria-online-layout-65');}catch{}for(const [id,w] of windows65)if(!w.hidden)fit65(id);}return;}const batchButton=e.target.closest('[data-merchant-batch]');if(batchButton&&!batchButton.disabled){
+ if(busy)return;const win=e.target.closest('.floating65');if(!win)return;focus65(win.dataset.page);const pick=e.target.closest('[data-gearslot66],[data-geartab66],[data-bagtab66],[data-dungeon-zone],[data-bestiary-zone],[data-analyzer66],[data-gearbag66]');if(pick){hide64();const d=pick.dataset;if(d.gearslot66)gearSlot66=d.gearslot66;if(d.geartab66)gearTab66=d.geartab66;if(d.bagtab66)bagTab66=d.bagtab66;if(d.dungeonZone!==undefined){dungeonZone66=Number(d.dungeonZone);const maxDiff=Math.max(0,Math.min(4,Math.floor(Math.max(0,(data?.character?.level||1)-(5+10*dungeonZone66))/2)));if(dungeonDiff66>maxDiff)dungeonDiff66=maxDiff;}if(d.bestiaryZone!==undefined)bestiaryZone66=Number(d.bestiaryZone);if(d.analyzer66)analyzerTab66=d.analyzer66;if(d.gearbag66){bagTab66='equip';bagFilter61=d.gearbag66;selectedBag64=null;run(()=>renderPanel('bag'));return;}run(renderPanel);return;}const open=e.target.closest('[data-open65]');if(open){run(()=>renderPanel(open.dataset.open65));return;}const ui=e.target.closest('[data-ui65]');if(ui){const k=ui.dataset.ui65;if(k==='security')$('security54').click();else if(k==='logout')$('logout').click();else{prefs65.clear();try{localStorage.removeItem('eldoria-online-layout-65');}catch{}for(const [id,w] of windows65)if(!w.hidden)fit65(id);}return;}const batchButton=e.target.closest('[data-merchant-batch]');if(batchButton&&!batchButton.disabled){
  const selected=merchantSelection(win),operation=batchButton.dataset.merchantBatch;
  const equipped=new Map(data.items.filter(i=>i.equipped).map(i=>[i.slot,i.power]));
  const valuable=selected.some(i=>i.rarity>=3||equipped.has(i.slot)&&i.power>equipped.get(i.slot));
@@ -2933,7 +3120,15 @@ $('windowLayer65').addEventListener('click',e=>{
  select.dispatchEvent(new Event('input',{bubbles:true}));return;
  }const m=e.target.closest('[data-market65]');if(m){marketTab65=m.dataset.market65;run(renderPanel);return;}const achievePick=e.target.closest('[data-achieve82]');if(achievePick){achieveTab82=achievePick.dataset.achieve82;hide64();run(()=>renderPanel('achieve'));return;}
  const tab=e.target.closest('[data-bag64],[data-character61],[data-filter61],[data-path61],[data-node62],[data-tfilter62],[data-jump62]');if(tab){hide64();if(tab.dataset.bag64){e.preventDefault();selectedBag64=selectedBag64===tab.dataset.bag64?null:tab.dataset.bag64;}if(tab.dataset.character61)characterTab61=tab.dataset.character61;if(tab.dataset.filter61)bagFilter61=tab.dataset.filter61;if(tab.dataset.path61!==undefined){talentPath61=Number(tab.dataset.path61);talentSelected61=null;talentFilter61='all';}if(tab.dataset.node62)talentSelected61=tab.dataset.node62;if(tab.dataset.tfilter62)talentFilter61=tab.dataset.tfilter62;if(tab.dataset.jump62){const i=data.character.talentTree.findIndex(p=>p.nodes.some(n=>n.id===tab.dataset.jump62));if(i>=0){talentPath61=i;talentSelected61=tab.dataset.jump62;talentFilter61='all';}}run(()=>renderPanel(page,false));return;}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;run(async()=>{const a=b.dataset.act;if(a==='prev'||a==='next'){rankPage=Math.max(0,rankPage+(a==='next'?1:-1));await renderPanel();return;}if(a==='buy'||a==='cancel'){if(a==='buy'&&!await confirmGame('Comprar por '+nf(+b.dataset.price)+' ouro?'))return;await request('/market','POST',{action:a,id:b.dataset.id,price:+b.dataset.price});data=await request('/state');}else {if(['presetSave','presetLoad','presetDelete'].includes(a)&&!await confirmGame(a==='presetLoad'?'Restaurar perfil? Mudanças de atributos ou talentos têm custo de reset.':a==='presetDelete'?'Excluir perfil salvo?':'Salvar ou substituir perfil?'))return;if(['sellItem','salvage','resetAttrs'].includes(a)&&!await confirmGame(a==='resetAttrs'?'Gastar ouro para redistribuir atributos?':a==='sellItem'?'Vender o equipamento? A recompra fica disponível até fechar a mercadora.':'Esta ação consome o equipamento permanentemente. Confirmar?'))return;if(a==='corrupt'&&!await confirmGame('Corrupção é irreversível e pode não conceder bônus. Continuar?'))return;if(a==='removeRune'&&!await confirmGame('Destruir esta runa permanentemente?'))return;if(a==='resetAnalyzer'&&data.character.analyzer?.seconds&&!await confirmGame('Arquivar os resultados atuais e iniciar uma nova medição?'))return;if(a==='stop'&&!await confirmReturnToCity(data.character))return;if(a==='resetTalents'){const c=data.character,n=Object.values(c.talents).reduce((a,b)=>a+b,0),cost=100+50*c.level+25*n;if(!await confirmGame('Recuperar '+n+' pontos por '+nf(cost)+' ouro? Saldo após reset: '+nf(c.gold-cost)+' ouro.'))return;}data=await request('/action','POST',{action:a,itemId:b.dataset.id,merchantId,key:a==='trackCreature'&&data.character.trackCreature===b.dataset.id?null:b.dataset.id,points:b.dataset.points61?Number(b.dataset.points61):undefined,locked:b.dataset.locked==='true',enabled:b.dataset.enabled==='true',prof:b.dataset.prof,choice:Number(b.dataset.choice),index:Number(b.dataset.index??b.dataset.id),form:b.dataset.form,rune:b.dataset.rune,element:b.closest('article')?.querySelector('[data-element53]')?.value,confirm:['corrupt','sellItem','salvage'].includes(a)});}if(a==='equip'||a==='unequip'){selectedBag64=null;hide64();}display();await refresh65();if(a==='salvage')showSalvageReceipt(win);});});
-$('windowLayer65').addEventListener('change',e=>{if(e.target.id==='market-slot'){marketSlot=e.target.value;hide64();run(()=>renderPanel('market'));return;}if(e.target.id==='rankcat'){focus65('ranking');category=e.target.value;rankPage=0;run(renderPanel);}});
+$('windowLayer65').addEventListener('change',e=>{
+ if(e.target.matches('[data-dungeon-diff],[data-dungeon-tower]')){
+  if(e.target.matches('[data-dungeon-diff]'))dungeonDiff66=Number(e.target.value)||0;
+  if(e.target.matches('[data-dungeon-tower]'))dungeonTower66=e.target.value==='true';
+  hide64();run(()=>renderPanel('dungeon'));return;
+ }
+ if(e.target.id==='market-slot'){marketSlot=e.target.value;hide64();run(()=>renderPanel('market'));return;}
+ if(e.target.id==='rankcat'){focus65('ranking');category=e.target.value;rankPage=0;run(renderPanel);}
+});
 $('windowLayer65').addEventListener('input',e=>{
  const form=e.target.closest('[data-merchant-trade]');
  if(!form)return;

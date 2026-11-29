@@ -464,9 +464,9 @@ test('dungeons advance after three elites per floor and tower bosses advance the
 });
 
 test('encounter layers combine before overlevel and regional reward rounding',async()=>{
- const {enemy}=await import('./content.mjs');
+ const {enemy,expeditionLootOdds,dungeonOdds,dungeonDifficultyGate,towerMilestone}=await import('./content.mjs');
  const encounter=enemy(1,2,'dungeon',2,40,{difficulty:3,floor:3,affixes:2});
- assert.deepEqual(encounter,{name:'Voraz das Catacumbas de elite',hp:715,atk:73,xp:56,gold:8});
+ assert.deepEqual(encounter,{name:'Voraz das Catacumbas de elite',hp:715,atk:73,xp:80,gold:11});
  const final=enemy(0,4,'dungeon',4);
  assert.equal(final.xp,38);
  assert.equal(final.gold,11);
@@ -475,6 +475,53 @@ test('encounter layers combine before overlevel and regional reward rounding',as
  assert(profane.hp>abyssal.hp&&profane.hp/abyssal.hp<1.06);
  assert(profane.atk>abyssal.atk&&profane.atk/abyssal.atk<1.05);
  assert(profane.xp>abyssal.xp&&profane.gold>=abyssal.gold);
+ const normalLoot=expeditionLootOdds(dungeonOdds,0,1,false);
+ const profaneLoot=expeditionLootOdds(dungeonOdds,4,1,false);
+ assert(profaneLoot[0]<normalLoot[0]);
+ assert(profaneLoot[2]+profaneLoot[3]+profaneLoot[4]>normalLoot[2]+normalLoot[3]+normalLoot[4]);
+ assert.equal(dungeonDifficultyGate(0,0),5);
+ assert.equal(dungeonDifficultyGate(0,4),13);
+ assert.equal(towerMilestone(4),null);
+ assert.deepEqual(towerMilestone(5),{gold:394,mats:1,rarity:0});
+ assert.deepEqual(towerMilestone(10),{gold:875,mats:2,rarity:0});
+});
+
+test('dungeon difficulty gates rewards and tower milestones pay out',()=>{
+ const db=new DatabaseSync(':memory:');schema(db);
+ let now=100000;
+ const g=game(db,{clock:()=>now,random:()=>.5});
+ db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('a','a','test',0);
+ g.create('a','Alda','war');
+ const read=()=>JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('a').data);
+ const write=(s,level=s.level)=>db.prepare('UPDATE characters SET data=?,level=?,gold=? WHERE id=?').run(JSON.stringify(s),level,db.prepare('SELECT gold FROM characters WHERE id=?').get('a').gold,'a');
+ let s=read();s.level=5;write(s,5);
+ assert.throws(()=>g.action('a',{action:'start',mode:'dungeon',zone:0,difficulty:2}),/Nível insuficiente/);
+ const normal=g.action('a',{action:'start',mode:'dungeon',zone:0,difficulty:0}).character;
+ const normalHp=normal.activity.enemy.hp;
+ g.action('a',{action:'stop'});
+ s=read();s.level=9;write(s,9);
+ const hard=g.action('a',{action:'start',mode:'dungeon',zone:0,difficulty:2}).character;
+ assert(hard.activity.enemy.hp>normalHp);
+ assert.equal(hard.activity.difficulty,2);
+ g.action('a',{action:'stop'});
+ s=read();s.level=13;write(s,13);
+ g.action('a',{action:'start',mode:'dungeon',zone:0,difficulty:1,tower:true});
+ const goldBefore=db.prepare('SELECT gold FROM characters WHERE id=?').get('a').gold;
+ for(let floor=1;floor<=5;floor++){
+  for(let kill=0;kill<10;kill++){
+   const cur=read(),a=cur.activity;
+   a.enemyHp=1;a.recovery=0;a.attackClock.hero=.9;
+   a.positions={hero:.25,enemy:.37,heroY:.65,enemyY:.65,servant:.34};
+   write(cur,cur.level);now+=1000;g.state('a');
+  }
+ }
+ const after=g.state('a').character;
+ assert.equal(after.towerRecord,5);
+ assert.equal(after.activity.floor,6);
+ assert(after.materials['mob:0:0']>=1);
+ assert(db.prepare('SELECT gold FROM characters WHERE id=?').get('a').gold>=goldBefore+394);
+ assert.match(after.lastEvent,/marco/);
+ db.close();
 });
 
 test('existing encounters migrate early life proportions once without altering rewards',()=>{

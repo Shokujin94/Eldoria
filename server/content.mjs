@@ -20,9 +20,42 @@ export const dropRates=[.055,.07,.085,.105,.13];
 export const monsterOdds=[[86,12,1.85,.14,.01],[82,15,2.7,.28,.02],[77,18,4.4,.55,.05],[71,22,6.2,.72,.08],[66,25,7.8,1.08,.12]];
 export const materialOdds=[[65,27,7,.9,.1],[55,30,12,2.7,.3],[47,32,16,4.5,.5],[38,34,20,7,1],[28,35,25,10,2]];
 export const dungeonOdds=[38,38,20,3.8,.2],bossOdds=[48,34,15,2.85,.15];
+export const difficultyNames=Object.freeze(['Normal','Heroica','Pesadelo','Abissal','Profana']);
 export function rollOdds(odds,rng){let n=rng()*100;for(let i=0;i<odds.length;i++){n-=odds[i];if(n<0)return i;}return odds.length-1;}
+/** Multipliers and budgets for dungeon / Torre Infinita, including level-band awareness. */
+export function expeditionMods(difficulty=0,floor=1,tower=false){
+ const d=clamp41(difficulty|0,0,4),t=Math.max(0,(floor|0)-1),climb=!!tower||t>0;
+ const health=d===4?2.15:1+d*.35,attack=d===4?1.56:1+d*.17;
+ const xp=1+d*.28+t*.055,gold=1+d*.20+t*.04;
+ const reward=1+d*.10+(climb?Math.min(.45,t*.022):0);
+ const affixBudget=Math.min(4,Math.max(0,d-1)+(climb?Math.min(2,Math.floor(t/5)):0));
+ const dropMult=1+d*.14+(climb?Math.min(.40,t*.018):0);
+ const levelBoost=Math.min(4,Math.floor(d/2)+(climb?Math.min(3,Math.floor(t/5)):0));
+ const suggestedExtra=d*2;
+ return {d,t,health,attack,xp,gold,reward,affixBudget,dropMult,levelBoost,suggestedExtra,floorHp:1+t*.09,floorAtk:t*.055};
+}
+export function expeditionLootOdds(baseOdds,difficulty=0,floor=1,tower=false){
+ const odds=baseOdds.map(Number),d=clamp41(difficulty|0,0,4),t=tower?Math.max(0,(floor|0)-1):0;
+ const push=Math.min(odds[0]+odds[1]*.4,d*2.2+(tower?Math.min(12,t*.4):0));
+ if(push<=0)return odds;
+ let remain=push;
+ const take0=Math.min(odds[0],remain*.62);odds[0]-=take0;remain-=take0;
+ const take1=Math.min(odds[1],remain);odds[1]-=take1;remain-=take1;
+ const share=push-remain,weights=[0,.12,.48,.28,.12];
+ for(let i=1;i<5;i++)odds[i]+=share*weights[i];
+ const sum=odds.reduce((a,b)=>a+b,0)||1;
+ return odds.map(v=>Math.round(v/sum*10000)/100);
+}
+export function towerMilestone(floor){
+ const f=floor|0;if(f<5||f%5)return null;
+ return {gold:Math.round(70*f*(1+f*.025)),mats:Math.max(1,Math.floor(f/5)),rarity:Math.min(3,Math.floor((f-1)/10))};
+}
+/** Minimum character level for a dungeon difficulty in a zone (server-authoritative). */
+export function dungeonDifficultyGate(zone,difficulty=0){
+ return 1+10*(zone|0)+4+2*clamp41(difficulty|0,0,4);
+}
 function baseEnemy(z,i){const l=1+10*z;return {name:names[z][i],hp:Math.round((23+4.85*(l-1)+.58*(l-1)**1.15)*[1,1.22,1.48,1.76,2.08][i]*(1+z*.02)),atk:Math.round((9.2+1.58*(l-1)+.018*(l-1)**1.36)*[1,1.12,1.26,1.44,1.62][i]),xp:Math.round((11+3.4*(l-1)+.17*(l-1)**1.48)*[1,1.16,1.35,1.56,1.83][i]),gold:Math.round((5+.5*(l-1))*[1,1.15,1.3,1.5,1.75][i])};}
-export function enemy(z,i,mode='hunt',wave=1,level=1,{difficulty=0,floor=1,affixes=0}={}){
+export function enemy(z,i,mode='hunt',wave=1,level=1,{difficulty=0,floor=1,affixes=0,tower=false}={}){
  const boss=mode==='boss'||mode==='dungeon'&&wave===4,a=baseEnemy(z,boss?1:i);
  if(boss){
   const last=baseEnemy(z,4);
@@ -36,13 +69,12 @@ export function enemy(z,i,mode='hunt',wave=1,level=1,{difficulty=0,floor=1,affix
  }
  if(boss)a.name=bossNames[z];else if(mode==='dungeon')a.name+=' de elite';
  if(mode==='trial')return a;
- const d=mode==='dungeon'?difficulty:0,t=mode==='dungeon'?Math.max(0,floor-1):0;
- const difficultyHealth=d===4?2.15:1+d*.35;
- const difficultyAttack=d===4?1.56:1+d*.17;
- a.hp=Math.round(a.hp*difficultyHealth*(1+t*.09)*(1+affixes*.32));
- a.atk=Math.round(a.atk*(difficultyAttack+t*.055)*(1+affixes*.10));
- a.xp=Math.round(a.xp*(1+d*.24+t*.045+affixes*.20));
- a.gold=Math.round(a.gold*(1+d*.15+t*.03+affixes*.12));
+ const mods=mode==='dungeon'?expeditionMods(difficulty,floor,tower):expeditionMods(0,1,false);
+ const d=mods.d,t=mods.t;
+ a.hp=Math.round(a.hp*mods.health*mods.floorHp*(1+affixes*.32));
+ a.atk=Math.round(a.atk*(mods.attack+mods.floorAtk)*(1+affixes*.10));
+ a.xp=Math.round(a.xp*(mods.xp+affixes*.20)*mods.reward);
+ a.gold=Math.round(a.gold*(mods.gold+affixes*.12)*mods.reward);
  const over=Math.max(0,level-(10+10*z));
  const band=clamp41((level-(1+10*z))/9,0,1),bandHP=.92+band*.30,bandATK=.95+band*.16;
  a.hp=Math.round(a.hp*bandHP);a.atk=Math.round(a.atk*bandATK);
@@ -50,7 +82,7 @@ export function enemy(z,i,mode='hunt',wave=1,level=1,{difficulty=0,floor=1,affix
  a.gold=Math.max(1,Math.round(a.gold*Math.max(.35,1/(1+over*.035))));
  if(boss){a.hp=Math.round(a.hp*1.05);a.xp=Math.round(a.xp*1.13);a.gold=Math.round(a.gold*1.10);}
  const goldScale=(z===0?.85:.64-z*.019)/(1+.012*over);
- a.gold=Math.max(1,Math.round(a.gold*goldScale*(1+.035*d)));
+ a.gold=Math.max(1,Math.round(a.gold*goldScale*(1+.045*d)));
  const scale=encounterScale(z,i,boss);
  a.hp=Math.max(1,Math.round(a.hp*scale));
  a.atk=Math.max(1,Math.round(a.atk*scale));

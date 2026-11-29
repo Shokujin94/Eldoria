@@ -543,7 +543,7 @@ export function enemyAppearance(activity){
  return {name:activity.enemy.name+(names?' '+names:''),rarity,affixes};
 }
 
-export function encounterTraits(a,random){a.affixes=[];a.phase=0;a.bossClock=0;a.warning=null;a.heroEffects={};a.lastCombo=null;delete a.lastComboElement;a.comboSeq=0;let n=a.mode==='dungeon'&&a.wave!==4?Math.max(0,(a.difficulty||0)-1):a.mode==='hunt'&&random()<.065?(random()<.16?2:1):0;const keys=Object.keys(af);while(n--&&keys.length){
+export function encounterTraits(a,random){a.affixes=[];a.phase=0;a.bossClock=0;a.warning=null;a.heroEffects={};a.lastCombo=null;delete a.lastComboElement;a.comboSeq=0;let n=0;if(a.mode==='dungeon'&&a.wave!==4){const floor=a.tower?Math.max(1,a.floor||1):1;n=Math.min(4,Math.max(0,(a.difficulty||0)-1)+(a.tower?Math.min(2,Math.floor((floor-1)/5)):0));}else if(a.mode==='hunt'&&random()<.065)n=random()<.16?2:1;const keys=Object.keys(af);while(n--&&keys.length){
  const total=keys.reduce((sum,key)=>sum+5-affixGrades[key],0);
  let roll=random()*total;
  const index=keys.findIndex(key=>(roll-=5-affixGrades[key])<0);
