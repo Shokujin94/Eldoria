@@ -6,9 +6,10 @@ import {promisify} from 'node:util';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {schema,game,Fault} from './game.mjs';
+import * as chat from './chat.mjs';
 const scrypt=promisify(derive),db=new DatabaseSync(process.env.DB_PATH||'eldoria.sqlite');schema(db);db.exec('CREATE TABLE IF NOT EXISTS recovery_codes(account TEXT PRIMARY KEY REFERENCES accounts(id),digest TEXT NOT NULL,created INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS sessions_account ON sessions(account,expires);');const g=game(db);
 const origins=new Set((process.env.ALLOWED_ORIGINS||'http://localhost:8000,http://127.0.0.1:8000,http://localhost:8787,http://127.0.0.1:8787').split(',').map(s=>s.trim()).filter(Boolean));
-const staticFiles=new Map([['/',['../index.html','text/html; charset=utf-8']],['/index.html',['../index.html','text/html; charset=utf-8']],['/css/online51.css',['../css/online51.css','text/css; charset=utf-8']],['/js/51-online.js',['../js/51-online.js','text/javascript; charset=utf-8']],['/version.json',['../version.json','application/json; charset=utf-8']],['/js/52-scene.js',['../js/52-scene.js','text/javascript; charset=utf-8']],['/js/52-scene-art.js',['../js/52-scene-art.js','text/javascript; charset=utf-8']]]);
+const staticFiles=new Map([['/',['../index.html','text/html; charset=utf-8']],['/index.html',['../index.html','text/html; charset=utf-8']],['/css/online51.css',['../css/online51.css','text/css; charset=utf-8']],['/css/pixel71.css',['../css/pixel71.css','text/css; charset=utf-8']],['/js/71-chat.js',['../js/71-chat.js','text/javascript; charset=utf-8']],['/js/51-online.js',['../js/51-online.js','text/javascript; charset=utf-8']],['/version.json',['../version.json','application/json; charset=utf-8']],['/js/52-scene.js',['../js/52-scene.js','text/javascript; charset=utf-8']],['/js/52-scene-art.js',['../js/52-scene-art.js','text/javascript; charset=utf-8']]]);
 for(const font of ['dm-serif-text','inter']){
  const path='/assets/fonts/'+font+'.woff2';
  staticFiles.set(path,['..'+path,'font/woff2']);
@@ -58,6 +59,8 @@ const server=createServer(async(req,res)=>{const origin=req.headers.origin;res.s
  if(path==='/state'&&method==='GET')return reply(200,g.state(a.id,url.searchParams.get('compact')==='1'));
  if(path==='/character'&&method==='POST'){const p=await body(req);return reply(201,g.create(a.id,p.name,p.cls));}
  if(path==='/action'&&method==='POST'){rate('actions:'+a.id,60,60000);return reply(200,g.action(a.id,await body(req)));}
+ if(path==='/chat'&&method==='GET'){const since=url.searchParams.get('since')??'0';if(!/^\d{1,15}$/.test(since))fail(400,'Parâmetro since inválido.');return reply(200,chat.list(Number(since)));}
+ if(path==='/chat'&&method==='POST'){const p=await body(req),name=db.prepare('SELECT name FROM characters WHERE account=?').get(a.id)?.name;if(!name)fail(409,'Crie seu personagem.');if(typeof p.text!=='string'||p.text.length>2000)fail(400,'Mensagem inválida.');if(!chat.sanitize(p.text))fail(400,'Mensagem vazia.');rate('chat:'+a.id,1,2000);const m=chat.pushWorld(name,p.text);if(!m)fail(400,'Mensagem vazia.');return reply(201,{message:m});}
  if(path==='/market'&&method==='GET')return reply(200,g.market(a.id));
  if(path==='/market'&&method==='POST'){rate('trade:'+a.id,30,60000);return reply(200,g.trade(a.id,await body(req)));}
  if(path==='/ranking'&&method==='GET')return reply(200,g.ranking(url.searchParams.get('category')||'level',Number(url.searchParams.get('page')||0)));
