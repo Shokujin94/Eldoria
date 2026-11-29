@@ -24,12 +24,14 @@ a{color:var(--wiki-gold);text-underline-offset:.22em}
 a:hover{color:#f0d59c}
 a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--wiki-gold);outline-offset:3px}
 
-.wiki-mast{
- display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
- padding:1rem max(1rem,calc((100% - 74rem)/2));
+.wiki-shell{
  border-bottom:1px solid #7a624066;
  background:linear-gradient(180deg,#1a151cdd,#0e0c10cc),radial-gradient(ellipse at top left,#3d2b2244,transparent 60%);
  backdrop-filter:blur(8px);position:sticky;top:0;z-index:5
+}
+.wiki-mast{
+ display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+ width:min(74rem,100%);margin:0 auto;padding:1rem
 }
 .wiki-brand{display:flex;align-items:center;gap:12px;min-width:0}
 .wiki-brand img{width:44px;height:44px;flex:none;filter:drop-shadow(0 0 12px #b08a5244)}
@@ -48,9 +50,9 @@ a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var
 .wiki-back:hover{border-color:var(--wiki-brass);color:#f0d59c;box-shadow:0 0 14px #b08a5233,2px 2px 0 #0006}
 
 .wiki-main{
- max-width:74rem;margin:0 auto;
- padding:1.35rem max(1rem,calc((100% - 74rem)/2)) 3rem;
- display:grid;grid-template-columns:15.5rem minmax(0,1fr);gap:1.35rem;align-items:start
+ width:min(74rem,100%);max-width:100%;margin:0 auto;
+ padding:1.35rem 1rem 3rem;
+ display:grid;grid-template-columns:minmax(12rem,15.5rem) minmax(0,1fr);gap:1.35rem;align-items:start
 }
 
 .wiki-nav,.wiki-section,.wiki-intro{
@@ -58,7 +60,7 @@ a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var
  background:linear-gradient(155deg,#1c161c,#0e0c10 78%);
  box-shadow:inset 0 0 0 1px #050406,0 .55rem 1.4rem #0006
 }
-.wiki-nav{position:sticky;top:5.2rem;padding:0;overflow:hidden}
+.wiki-nav{position:sticky;top:5.2rem;padding:0;overflow:hidden;min-width:0}
 .wiki-nav-head{
  padding:.85rem 1rem;border-bottom:1px solid var(--wiki-line);
  background:linear-gradient(90deg,#2a1e24,#141018)
@@ -84,7 +86,7 @@ a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var
 }
 .wiki-nav a:hover{color:var(--wiki-bone);border-left-color:var(--wiki-brass);background:#b08a5212}
 
-.wiki-article{min-width:0}
+.wiki-article{min-width:0;overflow-wrap:anywhere}
 .wiki-intro{
  margin:0 0 1rem;padding:1.15rem 1.2rem 1.25rem;
  background:
@@ -208,9 +210,12 @@ a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var
 
 .wiki-vocation-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(12.5rem,1fr));gap:.65rem;margin:0 0 1rem}
 .wiki-voc{
- padding:.75rem;border:1px solid color-mix(in srgb,var(--voc,#b08a52) 55%,#3c383c);
- background:linear-gradient(160deg,color-mix(in srgb,var(--voc,#b08a52) 14%,#120e14),#0e0c10 70%);
- box-shadow:inset 0 0 0 1px #050406
+ padding:.75rem;border:1px solid var(--voc,#b08a52);
+ background:linear-gradient(160deg,#1a1418,#0e0c10 70%);
+ box-shadow:inset 0 0 0 1px #050406,inset 0 0 0 1px color-mix(in srgb,var(--voc,#b08a52) 28%,transparent)
+}
+@supports not (background:color-mix(in srgb,red 50%,blue)){
+ .wiki-voc{box-shadow:inset 0 0 0 1px #050406}
 }
 .wiki-voc img{
  width:100%;height:7.5rem;object-fit:contain;image-rendering:pixelated;
@@ -252,9 +257,10 @@ a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var
  .wiki-quick{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:48rem){
- .wiki-main{grid-template-columns:1fr}
+ .wiki-main{grid-template-columns:minmax(0,1fr)}
  .wiki-nav{position:static}
- .wiki-mast{position:static;padding:.9rem 1rem}
+ .wiki-shell{position:static}
+ .wiki-mast{padding:.9rem 1rem}
  .wiki-section{scroll-margin-top:1rem}
  .wiki-vocation-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
