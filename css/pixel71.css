@@ -381,8 +381,9 @@ body.forge-stage-open .floating65:not(.floating65-stage){
  box-shadow:none!important;
  display:flex;flex-direction:column;animation:forge75-enter .38s cubic-bezier(.2,.9,.3,1) both
 }
-#win-craft.floating65-stage .window-head,
-#win-craft.floating65-stage .status65{display:none!important}
+/* Shell interno (padrão Forja) substitui o chrome externo em estágio */
+.floating65-stage > .window-head,
+.floating65-stage > .status65{display:none!important}
 .floating65-stage .window-body,
 .floating65-stage .hall76-body{
  flex:1;min-height:0;padding:0!important;background:transparent!important;overflow:hidden;
@@ -390,7 +391,7 @@ body.forge-stage-open .floating65:not(.floating65-stage){
 }
 .floating65-stage .panel65,
 .floating65-stage .hall76-panel{
- flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;
+ flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:contain;
  width:min(1280px,100%);margin:0 auto;
  padding:
   max(12px,env(safe-area-inset-top,0px))
@@ -399,11 +400,18 @@ body.forge-stage-open .floating65:not(.floating65-stage){
   max(16px,env(safe-area-inset-left,0px));
  scrollbar-width:thin;scrollbar-color:#6a5438 #120e14
 }
-#win-craft.floating65-stage .panel65{overflow:hidden;padding:
-  max(12px,env(safe-area-inset-top,0px))
-  max(16px,env(safe-area-inset-right,0px))
-  max(16px,env(safe-area-inset-bottom,0px))
-  max(16px,env(safe-area-inset-left,0px))
+.hall77{width:100%;max-width:1280px;margin:0 auto}
+.hall77-body{width:min(1280px,100%);display:grid;gap:12px;align-content:start}
+.hall77-journey{width:min(1280px,100%)}
+.hall77-journey #journey61,
+.hall77-journey .journey61{display:block;width:100%}
+.hall77-inline-tabs{margin-bottom:12px}
+.hall77 .bag43-meter{width:min(160px,100%);height:8px;border:1px solid #3a322c;background:#120e14;overflow:hidden}
+.hall77 .bag43-meter>i{display:block;height:100%;background:linear-gradient(90deg,#6a5438,#d7b775)}
+.hall77 .vault71-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.hall77 .prof72-hero-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 8px}
+@media(max-width:900px){
+ .hall77 .vault71-cols{grid-template-columns:1fr}
 }
 /* Cabeçalho estilo Forja nas demais janelas */
 .hall76-head{
