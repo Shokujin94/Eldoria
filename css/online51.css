@@ -1014,10 +1014,41 @@ body.playing61 #combatHUD22 .c22-potion.c22-hp,
 body.play14 #combatHUD22 .c22-potion.c22-hp{border-color:#8a2a2a!important}
 body.playing61 #combatHUD22 .c22-potion.c22-mp,
 body.play14 #combatHUD22 .c22-potion.c22-mp{border-color:#3a4a6a!important}
+body.playing61 #combatHUD22 .c22-potion-group,
+body.play14 #combatHUD22 .c22-potion-group{
+ display:inline-flex;flex-direction:column;align-items:stretch;gap:2px;min-width:0;vertical-align:top
+}
 body.playing61 #combatHUD22 .c22-potion-copy,
 body.play14 #combatHUD22 .c22-potion-copy{display:inline-flex;align-items:center;gap:3px;min-width:0}
-body.playing61 #combatHUD22 .c22-potion-name,
-body.play14 #combatHUD22 .c22-potion-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:8.5em}
+body.playing61 #combatHUD22 .c22-grade-badge,
+body.play14 #combatHUD22 .c22-grade-badge{
+ font:700 8px/1 system-ui,sans-serif;letter-spacing:.04em;color:var(--nethar-brass);min-width:1.1em
+}
+body.playing61 #combatHUD22 .c22-potion .potion-auto,
+body.play14 #combatHUD22 .c22-potion .potion-auto{
+ font:700 7px/1 system-ui,sans-serif;letter-spacing:.04em;color:#c9b08a;opacity:.9;white-space:nowrap
+}
+body.playing61 #combatHUD22 .c22-grades,
+body.play14 #combatHUD22 .c22-grades{display:flex;gap:2px;justify-content:center}
+body.playing61 #combatHUD22 .c22-grade,
+body.play14 #combatHUD22 .c22-grade{
+ flex:1;min-width:0;min-height:14px;padding:1px 2px!important;margin:0;
+ font:700 7px/1 system-ui,sans-serif!important;letter-spacing:.02em;color:#b9a78a!important;
+ border:1px solid #4a3838!important;border-radius:2px!important;
+ background:linear-gradient(180deg,#1c1416ee,#0c0a0ef2)!important;
+ box-shadow:inset 0 1px #ffffff08;cursor:pointer
+}
+body.playing61 #combatHUD22 .c22-grade.is-on,
+body.play14 #combatHUD22 .c22-grade.is-on{
+ color:#f0d9a8!important;border-color:var(--nethar-brass)!important;
+ background:linear-gradient(180deg,#3a2a18ee,#18140ef2)!important
+}
+body.playing61 #combatHUD22 .c22-grade.is-empty:not(.is-on),
+body.play14 #combatHUD22 .c22-grade.is-empty:not(.is-on){opacity:.42}
+body.playing61 #combatHUD22 .c22-potion.c22-hp + .c22-grades .c22-grade.is-on,
+body.play14 #combatHUD22 .c22-potion.c22-hp + .c22-grades .c22-grade.is-on{border-color:#a04040!important}
+body.playing61 #combatHUD22 .c22-potion.c22-mp + .c22-grades .c22-grade.is-on,
+body.play14 #combatHUD22 .c22-potion.c22-mp + .c22-grades .c22-grade.is-on{border-color:#4a6088!important}
 body.playing61 #combatHUD22 .potion-count,
 body.play14 #combatHUD22 .potion-count{color:#c9b08a;font-variant-numeric:tabular-nums}
 body.playing61 #combatHUD22 .c22-energy,
@@ -1112,8 +1143,10 @@ body.play14 .maptools61 button{
  }
  body.playing61 #combatHUD22 .c22-center,
  body.play14 #combatHUD22 .c22-center{min-width:0;max-width:calc(100vw - 112px);padding:3px 4px}
- body.playing61 #combatHUD22 .c22-potion-name,
- body.play14 #combatHUD22 .c22-potion-name{max-width:6.5em}
+ body.playing61 #combatHUD22 .c22-potion-group,
+ body.play14 #combatHUD22 .c22-potion-group{max-width:7.5em}
+ body.playing61 #combatHUD22 .c22-potion .potion-auto,
+ body.play14 #combatHUD22 .c22-potion .potion-auto{max-width:4.2em;overflow:hidden;text-overflow:ellipsis}
 }
 
 #drop-notice{

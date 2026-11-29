@@ -335,12 +335,28 @@ function potionHudLabel(c,key,kind){
  if(catalog)return catalog.replace(/^Poção de /,'');
  return (kind==='hp'?'Vida':'Mana')+({1:' menor',2:'',3:' superior'}[key.slice(-1)]||'');
 }
+function potionGradeMark(key){return ({1:'I',2:'II',3:'III'}[String(key).slice(-1)]||'?');}
+function potionHudChip(c,kind){
+ const preferred=c.autoPotion[kind+'Key']||kind+'1';
+ const key=potionHudKey(c,kind),count=c.potions[key]||0,preferredCount=c.potions[preferred]||0;
+ const cd=c.potionCD[kind]||0,auto=c.autoPotion[kind],fullName=c.potionsCatalog?.[preferred]?.name||potionHudLabel(c,preferred,kind);
+ const grades=[1,2,3].map(n=>{
+  const id=kind+n,stock=c.potions[id]||0,on=preferred===id;
+  return '<button type="button" class="c22-grade'+(on?' is-on':'')+(stock?'':' is-empty')+'" data-potion-set="'+esc(id)+'" data-potion-kind="'+kind+'" title="'+esc((c.potionsCatalog?.[id]?.name||id)+' · ×'+nf(stock))+'" aria-pressed="'+on+'" aria-label="Grau '+n+' · '+nf(stock)+' em estoque">'+potionGradeMark(id)+'</button>';
+ }).join('');
+ return '<span class="c22-potion-group">'+
+  '<button type="button" class="c22-potion c22-'+kind+(cd?' is-recharging':'')+(auto?' has-auto':'')+'" data-potion-tip="'+esc(key)+'" data-quick61="'+esc(key)+'" data-potion-kind="'+kind+'" title="'+esc(fullName+(auto?' · Auto '+auto+'%':'')+(key!==preferred?' · reserva '+potionGradeMark(key):'')+' · graus abaixo')+'" '+(!count||cd?'disabled':'')+'>'+
+   potionIcon(preferred,{kind})+
+   '<span class="c22-potion-copy"><span class="c22-grade-badge" aria-hidden="true">'+potionGradeMark(preferred)+'</span>'+
+   (auto?' <small class="potion-auto">Auto '+auto+'%</small>':'')+
+   ' <b class="potion-count" aria-label="'+(preferredCount||count)+' em estoque">×'+nf(preferredCount||count)+'</b></span>'+
+   potionRecharge(c,kind)+
+  '</button>'+
+  '<span class="c22-grades" role="group" aria-label="Grau da poção de '+(kind==='hp'?'vida':'mana')+'">'+grades+'</span>'+
+ '</span>';
+}
 function journey61(c){$('city61').hidden=!!c.activity;const mode=journeyMode61,z=journeyZone61,level=mode==='gather'?c.prof[journeyProf61].level:c.level,needs=mode==='gather'?c.gatherGates[z]:1+10*z+({hunt:0,dungeon:2,boss:4}[mode]||0),active=!!c.activity,paused=!!c.activity?.paused;document.body.classList.toggle('activity-paused',paused);const el=$('journey61'),signature=JSON.stringify([mode,z,journeyProf61,level,active,paused,c.catchupSeconds>0]);if(el.dataset.signature!==signature){el.dataset.signature=signature;el.innerHTML=atlas66(c,mode,z,level,needs,active);}const quick=$('quick61');const combatHUD=$('combatHUD22');if(combatHUD){combatHUD.classList.toggle('is-paused',paused);combatHUD.dataset.activityMode=c.activity?.mode||'';}const quickMarkup=(active?'<button type="button" class="c22-act c22-pause'+(paused?' is-paused':'')+'" data-quick61="'+(paused?'resumeActivity':'pauseActivity')+'" title="'+(paused?'Retomar atividade (P)':'Pausar atividade (P)')+'" aria-pressed="'+paused+'" '+(c.catchupSeconds?'disabled':'')+'>'+(paused?'▶ Retomar':'Ⅱ Pausar')+'</button>':'')+
- '<button type="button" class="c22-act c22-stop" data-quick61="stop" title="Retornar a Vespera" '+(!active||c.catchupSeconds?'disabled':'')+'>⚑ Vespera</button>'+['hp','mp'].map(kind=>{
-  const key=potionHudKey(c,kind),count=c.potions[key]||0,cd=c.potionCD[kind]||0,name=potionHudLabel(c,key,kind);
-  return '<button type="button" class="c22-potion c22-'+kind+(cd?' is-recharging':'')+'" data-potion-tip="'+esc(key)+'" data-quick61="'+esc(key)+'" data-potion-kind="'+kind+'" title="'+esc((c.potionsCatalog?.[key]?.name||name)+' · botão direito troca o grau')+'" '+(!count||cd?'disabled':'')+'>'+
-   potionIcon(key,{kind})+'<span class="c22-potion-copy"><span class="c22-potion-name">'+esc(name)+(c.autoPotion[kind]?' <small class="potion-auto">Auto '+c.autoPotion[kind]+'%</small>':'')+'</span>'+' <b class="potion-count" aria-label="'+count+' em estoque">×'+nf(count)+'</b></span>'+potionRecharge(c,kind)+'</button>';
- }).join('');if(previousQuickMarkup!==quickMarkup){previousQuickMarkup=quickMarkup;quick.innerHTML=quickMarkup;}$('event61').hidden=true;$('event61').textContent=c.lastEvent;const a=c.analyzer;$('session61').textContent=(paused?'Ⅱ Pausado · ':'')+(a?nf(a.kills)+' abates · '+nf(a.xp)+' XP · '+nf(a.gold)+' ◈ · '+nf(Math.round(analyzerDamage(a)/Math.max(1,a.seconds)))+' DPS':'Cidade · '+nf(c.kills)+' abates totais');}
+ '<button type="button" class="c22-act c22-stop" data-quick61="stop" title="Retornar a Vespera" '+(!active||c.catchupSeconds?'disabled':'')+'>⚑ Vespera</button>'+['hp','mp'].map(kind=>potionHudChip(c,kind)).join('');if(previousQuickMarkup!==quickMarkup){previousQuickMarkup=quickMarkup;quick.innerHTML=quickMarkup;}$('event61').hidden=true;$('event61').textContent=c.lastEvent;const a=c.analyzer;$('session61').textContent=(paused?'Ⅱ Pausado · ':'')+(a?nf(a.kills)+' abates · '+nf(a.xp)+' XP · '+nf(a.gold)+' ◈ · '+nf(Math.round(analyzerDamage(a)/Math.max(1,a.seconds)))+' DPS':'Cidade · '+nf(c.kills)+' abates totais');}
 const heroStatuses={bleed:['Sangramento','bleed'],poison:['Veneno','poison'],burn:['Queimadura','fire'],
  slow:['Lentidão','slow'],freeze:['Congelamento','ice'],stun:['Atordoamento','shock'],expose:['Exposição','dark'],shock:['Choque','shock']};
 function renderActiveEffects(c){
@@ -1099,19 +1115,26 @@ async function runActivityAction(action){
  if(windows65.has('rotation')&&!windows65.get('rotation').hidden)await renderPanel('rotation',false);
  status(data.character.lastEvent);
 }
+async function setPotionGrade(kind,potion){
+ const c=data.character;if(!c||!['hp','mp'].includes(kind)||!potion)return;
+ data=await request('/action','POST',{action:'autoPotion',key:kind,threshold:c.autoPotion[kind]||0,potion,fallback:!!c.autoPotion[kind+'Fallback']});
+ display();
+ status('Poção de '+(kind==='hp'?'vida':'mana')+' ativa: '+(data.character.potionsCatalog?.[potion]?.name||potion)+'.');
+}
 async function cyclePotionGrade(kind){
  const c=data.character;if(!c||!['hp','mp'].includes(kind))return;
  const grades=[1,2,3].map(n=>kind+n).filter(id=>Object.hasOwn(c.potionsCatalog||{},id)||Object.hasOwn(c.potions,id));
  if(!grades.length)return;
  const current=c.autoPotion[kind+'Key']||potionHudKey(c,kind);
- const next=grades[(Math.max(0,grades.indexOf(current))+1)%grades.length];
- data=await request('/action','POST',{action:'autoPotion',key:kind,threshold:c.autoPotion[kind]||0,potion:next,fallback:!!c.autoPotion[kind+'Fallback']});
- display();
- status('Poção de '+(kind==='hp'?'vida':'mana')+' ativa: '+(data.character.potionsCatalog?.[next]?.name||next)+'.');
+ await setPotionGrade(kind,grades[(Math.max(0,grades.indexOf(current))+1)%grades.length]);
 }
 $('journey61').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.quick66==='city'){run(async()=>{if(!await confirmReturnToCity(data.character))return;data=await request('/action','POST',{action:'stop'});display();close65('play');});return;}if(b.dataset.mode61){journeyMode61=b.dataset.mode61;journeyZone61=0;}else if(b.dataset.zone61!==undefined)journeyZone61=Number(b.dataset.zone61);else if(b.dataset.prof61)journeyProf61=b.dataset.prof61;else if(b.id==='start61'){run(async()=>{data=await request('/action','POST',{action:'start',mode:journeyMode61,zone:journeyMode61==='train'?0:journeyZone61,prof:journeyProf61});display();close65('play');status(data.character.lastEvent);});return;}journey61(data.character);};
-$('quick61').onclick=e=>{const b=e.target.closest('[data-quick61]');if(!b||b.disabled)return;run(async()=>{const k=b.dataset.quick61;if(k==='stop'){if(!await confirmReturnToCity(data.character))return;await runActivityAction('stop');return;}if(['pauseActivity','resumeActivity'].includes(k)){await runActivityAction(k);return;}data=await request('/action','POST',{action:'usePotion',key:k});display();if(windows65.has('play')&&!windows65.get('play').hidden)await renderPanel('play',false);status(data.character.lastEvent);});};
-$('quick61').oncontextmenu=e=>{const b=e.target.closest('[data-potion-kind]');if(!b)return;e.preventDefault();run(()=>cyclePotionGrade(b.dataset.potionKind));};
+$('quick61').onclick=e=>{
+ const grade=e.target.closest('[data-potion-set]');
+ if(grade){e.preventDefault();run(()=>setPotionGrade(grade.dataset.potionKind,grade.dataset.potionSet));return;}
+ const b=e.target.closest('[data-quick61]');if(!b||b.disabled)return;run(async()=>{const k=b.dataset.quick61;if(k==='stop'){if(!await confirmReturnToCity(data.character))return;await runActivityAction('stop');return;}if(['pauseActivity','resumeActivity'].includes(k)){await runActivityAction(k);return;}data=await request('/action','POST',{action:'usePotion',key:k});display();if(windows65.has('play')&&!windows65.get('play').hidden)await renderPanel('play',false);status(data.character.lastEvent);});
+};
+$('quick61').oncontextmenu=e=>{const b=e.target.closest('[data-potion-kind]');if(!b||e.target.closest('[data-potion-set]'))return;e.preventDefault();run(()=>cyclePotionGrade(b.dataset.potionKind));};
 $('skill52').onclick=e=>{if(!e.target.closest('.c22-slot,[data-hud-skill]'))return;run(async()=>{data=await request('/state');display();await renderPanel('rotation');});};
 $('interact61').onclick=()=>window.eldoria52Scene.interact();$('zoomIn61').onclick=()=>window.eldoria52Scene.zoom(.15);$('zoomOut61').onclick=()=>window.eldoria52Scene.zoom(-.15);
 
