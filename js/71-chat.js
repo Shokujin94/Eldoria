@@ -185,6 +185,12 @@ function paint(){
  body.scrollTop=body.scrollHeight;
 }
 
+function emitCitySpeech(m){
+ if(!m||m.channel!=='world'||!m.text)return;
+ if(!window.eldoria52Scene?.citySnapshot?.())return;
+ window.eldoria52Scene.showCitySpeech?.(m.name,m.text);
+}
+
 async function poll(){
  if(!token()||!document.body.classList.contains('playing61')||bootstrapping)return;
  try{
@@ -193,7 +199,12 @@ async function poll(){
   const j=await r.json();
   if(!window.__chat71Bag)window.__chat71Bag=new Map();
   if(j.last<since){clearLocal();}
-  for(const m of j.messages||[]){window.__chat71Bag.set(m.id,m);seen.add(m.id);}
+  for(const m of j.messages||[]){
+   const fresh=!seen.has(m.id);
+   window.__chat71Bag.set(m.id,m);
+   seen.add(m.id);
+   if(fresh)emitCitySpeech(m);
+  }
   since=Math.max(since,j.last||0);
   paint();
  }catch{}
