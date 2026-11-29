@@ -440,13 +440,38 @@ body.forge-stage-open .floating65:not(.floating65-stage){
 .hall76-city{display:inline-flex;align-items:center;gap:8px}
 .hall76-city .navkey65{margin-left:auto}
 #tabs [data-tab]{position:relative}
-#tabs .navkey65{
- position:absolute;right:4px;bottom:3px;opacity:.55;
- pointer-events:none
+/* Barra principal: tecla no canto do ícone, só no hover/foco — não cobre a legenda */
+#tabs > .direct14[data-tab] .navkey65,
+#tabs > [data-tab].direct14 .navkey65{
+ position:absolute;top:2px;right:2px;bottom:auto;left:auto;
+ min-width:1rem;height:1rem;padding:0 3px;font-size:8px;line-height:1;
+ opacity:0;transform:scale(.92);pointer-events:none;
+ transition:opacity .12s ease,transform .12s ease;
+ border-color:#5a4a38;background:#0e0c10cc;color:#c8b898
 }
-#tabs.fold14 .navkey65,#tabs .direct14 .navkey65{right:2px;bottom:2px;min-width:1.1rem;height:1.1rem;font-size:9px}
-#tabs .navDrawer13 .navkey65{position:static;margin-left:auto;opacity:.7}
-#tabs .navDrawer13 button{display:flex;align-items:center;gap:8px;width:100%}
+#tabs > .direct14[data-tab]:hover .navkey65,
+#tabs > .direct14[data-tab]:focus-visible .navkey65,
+#tabs > .direct14[data-tab][aria-pressed=true] .navkey65{
+ opacity:.85;transform:none
+}
+#tabs.fold14 > .direct14[data-tab] .navkey65{
+ top:1px;right:1px;min-width:.95rem;height:.95rem;font-size:8px
+}
+/* Submenu: tecla à direita, legenda com espaço próprio */
+#tabs .navDrawer13 [data-tab]{
+ display:flex;align-items:center;gap:8px;width:100%;
+ padding-right:8px
+}
+#tabs .navDrawer13 .navtext{
+ flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis
+}
+#tabs .navDrawer13 .navkey65{
+ position:static;flex:0 0 auto;margin-left:8px;
+ opacity:.55;align-self:center
+}
+#tabs .navDrawer13 [data-tab]:hover .navkey65,
+#tabs .navDrawer13 [data-tab]:focus-visible .navkey65,
+#tabs .navDrawer13 [data-tab][aria-pressed=true] .navkey65{opacity:.9}
 .hall76-shortcuts{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;margin:8px 0 0}
 .hall76-shortcut{
  display:flex;align-items:center;justify-content:space-between;gap:8px;
