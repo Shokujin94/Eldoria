@@ -1,7 +1,7 @@
 {
   "enemies": {
     "slime": {
-      "name": "Mucor, a Gosma Errante",
+      "name": "Larva Pálida",
       "hp": 36,
       "atk": 6,
       "xp": 12,
@@ -10,7 +10,7 @@
       "level": 1
     },
     "wolf": {
-      "name": "Lobo de Uivacinza",
+      "name": "Lobo Esfolado",
       "hp": 44,
       "atk": 7,
       "xp": 14,
@@ -19,7 +19,7 @@
       "level": 3
     },
     "skeleton": {
-      "name": "Ossário Andante de Valdren",
+      "name": "Ossada Errante",
       "hp": 162,
       "atk": 26,
       "xp": 55,
@@ -28,7 +28,7 @@
       "level": 11
     },
     "bat": {
-      "name": "Asa de Túmulo",
+      "name": "Morcego de Túmulo",
       "hp": 199,
       "atk": 30,
       "xp": 64,
@@ -37,7 +37,7 @@
       "level": 13
     },
     "golem": {
-      "name": "Pedra Viva de Karvash",
+      "name": "Golem de Cinza",
       "hp": 320,
       "atk": 46,
       "xp": 103,
@@ -46,7 +46,7 @@
       "level": 21
     },
     "drake": {
-      "name": "Draco das Sete Brasas",
+      "name": "Draco de Brasa",
       "hp": 393,
       "atk": 52,
       "xp": 119,
@@ -55,7 +55,7 @@
       "level": 23
     },
     "spider": {
-      "name": "Tecedeira do Espinhal",
+      "name": "Tecelã de Espinhos",
       "hp": 53,
       "atk": 9,
       "xp": 16,
@@ -64,7 +64,7 @@
       "level": 5
     },
     "boar": {
-      "name": "Cerval, o Javali Ferido",
+      "name": "Javali Cravejado",
       "hp": 66,
       "atk": 10,
       "xp": 19,
@@ -73,7 +73,7 @@
       "level": 7
     },
     "wraith": {
-      "name": "Lâmia da Bruma Verde",
+      "name": "Dríade Apodrecida",
       "hp": 76,
       "atk": 11,
       "xp": 22,
@@ -82,7 +82,7 @@
       "level": 9
     },
     "ghoul": {
-      "name": "Voraz das Catacumbas",
+      "name": "Faminto das Catacumbas",
       "hp": 239,
       "atk": 34,
       "xp": 74,
@@ -91,7 +91,7 @@
       "level": 15
     },
     "cultist": {
-      "name": "Oficiante do Sino Rachado",
+      "name": "Sineiro Rachado",
       "hp": 294,
       "atk": 40,
       "xp": 86,
@@ -100,7 +100,7 @@
       "level": 17
     },
     "knight": {
-      "name": "Vassalo do Juramento Morto",
+      "name": "Vassalo Perjuro",
       "hp": 339,
       "atk": 46,
       "xp": 101,
@@ -109,7 +109,7 @@
       "level": 19
     },
     "imp": {
-      "name": "Íncubo da Carvoaria",
+      "name": "Íncubo de Carvão",
       "hp": 473,
       "atk": 59,
       "xp": 139,
@@ -118,7 +118,7 @@
       "level": 25
     },
     "scorpion": {
-      "name": "Aguilhão de Vidro Negro",
+      "name": "Aguilhão de Obsidiana",
       "hp": 582,
       "atk": 70,
       "xp": 161,
@@ -127,7 +127,7 @@
       "level": 27
     },
     "elemental": {
-      "name": "Vulcário, o Coração de Escória",
+      "name": "Coração de Escória",
       "hp": 672,
       "atk": 80,
       "xp": 188,
@@ -136,7 +136,7 @@
       "level": 29
     },
     "t3m0": {
-      "name": "Sugador de Várzea",
+      "name": "Sanguessuga Gigante",
       "hp": 504,
       "atk": 66,
       "xp": 154,
@@ -145,7 +145,7 @@
       "level": 31
     },
     "t3m1": {
-      "name": "Mastim dos Afogados",
+      "name": "Mastim Afogado",
       "hp": 620,
       "atk": 75,
       "xp": 179,
@@ -154,7 +154,7 @@
       "level": 33
     },
     "t3m2": {
-      "name": "Tecedeira do Lodo",
+      "name": "Tecelã do Lodo",
       "hp": 746,
       "atk": 85,
       "xp": 208,
@@ -163,7 +163,7 @@
       "level": 35
     },
     "t3m3": {
-      "name": "Torvo, o Inchado",
+      "name": "Inchado do Brejo",
       "hp": 917,
       "atk": 100,
       "xp": 241,
@@ -172,7 +172,7 @@
       "level": 37
     },
     "t3m4": {
-      "name": "Morwen, a Bruxa Submersa",
+      "name": "Bruxa Submersa",
       "hp": 1058,
       "atk": 116,
       "xp": 282,
@@ -181,7 +181,7 @@
       "level": 39
     },
     "t4m0": {
-      "name": "Mucor de Cristal",
+      "name": "Limo Gélido",
       "hp": 712,
       "atk": 87,
       "xp": 208,
@@ -190,7 +190,7 @@
       "level": 41
     },
     "t4m1": {
-      "name": "Lobo de Dente Branco",
+      "name": "Lobo de Presa Branca",
       "hp": 876,
       "atk": 99,
       "xp": 241,
@@ -199,7 +199,7 @@
       "level": 43
     },
     "t4m2": {
-      "name": "Asa da Geada Fúnebre",
+      "name": "Asa da Geada",
       "hp": 1054,
       "atk": 112,
       "xp": 281,
@@ -208,7 +208,7 @@
       "level": 45
     },
     "t4m3": {
-      "name": "Jotun de Nhal",
+      "name": "Jotun Congelado",
       "hp": 1296,
       "atk": 132,
       "xp": 325,
@@ -235,7 +235,7 @@
       "level": 51
     },
     "t5m1": {
-      "name": "Mastim das Urnas",
+      "name": "Mastim de Urnas",
       "hp": 1161,
       "atk": 122,
       "xp": 306,
@@ -244,7 +244,7 @@
       "level": 53
     },
     "t5m2": {
-      "name": "Sacristão sem Olhos",
+      "name": "Sacristão Cego",
       "hp": 1397,
       "atk": 138,
       "xp": 357,
@@ -253,7 +253,7 @@
       "level": 55
     },
     "t5m3": {
-      "name": "Varkun, o Talhador de Marfim",
+      "name": "Talhador de Marfim",
       "hp": 1718,
       "atk": 163,
       "xp": 412,
@@ -262,7 +262,7 @@
       "level": 57
     },
     "t5m4": {
-      "name": "Custódio das Cinzas",
+      "name": "Custódio de Ossos",
       "hp": 1982,
       "atk": 188,
       "xp": 483,
@@ -271,7 +271,7 @@
       "level": 59
     },
     "t6m0": {
-      "name": "Vigia da Bandeira Rota",
+      "name": "Sentinela Rota",
       "hp": 1199,
       "atk": 128,
       "xp": 322,
@@ -289,7 +289,7 @@
       "level": 63
     },
     "t6m2": {
-      "name": "Besteiro da Última Patrulha",
+      "name": "Besteiro Condenado",
       "hp": 1775,
       "atk": 166,
       "xp": 435,
@@ -298,7 +298,7 @@
       "level": 65
     },
     "t6m3": {
-      "name": "Cavaleiro de Elmo Vazio",
+      "name": "Cavaleiro Sem Rosto",
       "hp": 2182,
       "atk": 195,
       "xp": 503,
@@ -307,7 +307,7 @@
       "level": 67
     },
     "t6m4": {
-      "name": "Capelão do Sangue Seco",
+      "name": "Capelão Sangrento",
       "hp": 2518,
       "atk": 225,
       "xp": 590,
@@ -316,7 +316,7 @@
       "level": 69
     },
     "t7m0": {
-      "name": "Verme da Fornalha",
+      "name": "Verme de Forja",
       "hp": 1477,
       "atk": 150,
       "xp": 382,
@@ -325,7 +325,7 @@
       "level": 71
     },
     "t7m1": {
-      "name": "Fera de Pele em Brasa",
+      "name": "Fera Esfolada",
       "hp": 1817,
       "atk": 171,
       "xp": 443,
@@ -343,7 +343,7 @@
       "level": 75
     },
     "t7m3": {
-      "name": "Colosso do Ferro Líquido",
+      "name": "Colosso de Ferro Líquido",
       "hp": 2689,
       "atk": 228,
       "xp": 596,
@@ -352,7 +352,7 @@
       "level": 77
     },
     "t7m4": {
-      "name": "Salamandra de Karvash",
+      "name": "Salamandra Profana",
       "hp": 3102,
       "atk": 262,
       "xp": 700,
@@ -361,7 +361,7 @@
       "level": 79
     },
     "t8m0": {
-      "name": "Umbral, o Rastejante",
+      "name": "Rastejante Umbral",
       "hp": 1779,
       "atk": 171,
       "xp": 444,
@@ -397,7 +397,7 @@
       "level": 87
     },
     "t8m4": {
-      "name": "Serafim de Asas Queimadas",
+      "name": "Serafim Chamuscado",
       "hp": 3736,
       "atk": 300,
       "xp": 812,
@@ -406,7 +406,7 @@
       "level": 89
     },
     "t9m0": {
-      "name": "Limo da Boca do Mundo",
+      "name": "Limo do Vazio",
       "hp": 2104,
       "atk": 193,
       "xp": 507,
@@ -415,7 +415,7 @@
       "level": 91
     },
     "t9m1": {
-      "name": "Tricéfalo de Nethar",
+      "name": "Cérbero do Abismo",
       "hp": 2588,
       "atk": 220,
       "xp": 588,
@@ -442,7 +442,7 @@
       "level": 97
     },
     "t9m4": {
-      "name": "Profeta do Silêncio Eterno",
+      "name": "Profeta do Silêncio",
       "hp": 4419,
       "atk": 338,
       "xp": 928,
@@ -580,7 +580,7 @@
   },
   "regions": [
     {
-      "name": "Bosque do Alvorecer",
+      "name": "Clareira Morta",
       "type": "floresta",
       "icon": "♣",
       "level": 1,
@@ -616,7 +616,7 @@
       ]
     },
     {
-      "name": "Montes de Cinza",
+      "name": "Picos de Cinza",
       "type": "montanhas",
       "icon": "▲",
       "level": 21,
@@ -634,7 +634,7 @@
       ]
     },
     {
-      "name": "Pântano do Lamento",
+      "name": "Brejo dos Afogados",
       "type": "pântano",
       "level": 31,
       "enemy": [
@@ -652,7 +652,7 @@
       "icon": "◆"
     },
     {
-      "name": "Geleiras de Nhal",
+      "name": "Geleira de Nhal",
       "type": "gelo",
       "level": 41,
       "enemy": [
@@ -670,7 +670,7 @@
       "icon": "◆"
     },
     {
-      "name": "Ossário dos Mártires",
+      "name": "Ossário de Marfim",
       "type": "necrópole",
       "level": 51,
       "enemy": [
@@ -688,7 +688,7 @@
       "icon": "◆"
     },
     {
-      "name": "Fortaleza da Vigília",
+      "name": "Cidadela Rota",
       "type": "fortaleza",
       "level": 61,
       "enemy": [
@@ -742,7 +742,7 @@
       "icon": "◆"
     },
     {
-      "name": "Abismo de Eldoria",
+      "name": "Abismo de Nethar",
       "type": "abismo",
       "level": 91,
       "enemy": [
@@ -7784,7 +7784,7 @@
             "name": "Runas ígneas",
             "level": 28,
             "max": 3,
-            "desc": "+1 Inteligência (bônus de talento) por graduação.",
+            "desc": "+1 Intelecto (bônus de talento) por graduação.",
             "requires32": [
               "s162"
             ],
@@ -8008,7 +8008,7 @@
             "name": "Sintonia do éter",
             "level": 28,
             "max": 3,
-            "desc": "+1 Inteligência (bônus de talento) por graduação.",
+            "desc": "+1 Intelecto (bônus de talento) por graduação.",
             "requires32": [
               "s160"
             ],
@@ -8915,7 +8915,7 @@
             "name": "Grimório dos ossos",
             "level": 28,
             "max": 3,
-            "desc": "+1 Inteligência (bônus de talento) por graduação.",
+            "desc": "+1 Intelecto (bônus de talento) por graduação.",
             "requires32": [
               "s160"
             ],
@@ -9163,7 +9163,7 @@
             "name": "Sigilo funerário",
             "level": 28,
             "max": 3,
-            "desc": "+1 Inteligência (bônus de talento) por graduação.",
+            "desc": "+1 Intelecto (bônus de talento) por graduação.",
             "requires32": [
               "s162"
             ],

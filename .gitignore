@@ -17,3 +17,7 @@ server/*.sqlite*
 server/.env
 
 .cursor/
+tools/node_modules/
+tools/package-lock.json
+tools/_art-manifest.json
+tools/_probe-sizes.mjs

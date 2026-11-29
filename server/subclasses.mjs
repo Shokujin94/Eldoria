@@ -51,7 +51,7 @@ const subclassLore=Object.freeze({
  cleric:Object.freeze([
   Object.freeze(['Dano sagrado','Inquisidores que punem com fé, exposição e luz abrasadora.','Sinergia: exposição + habilidades sagradas; burst em troca de sustentação.']),
   Object.freeze(['Escudo e defesa','Templários que sustentam a linha com guarda, PV e juramento de ferro.','Sinergia: guarda + PV elevado; ritmo mais lento na limpeza.']),
-  Object.freeze(['Cura e suporte','Curandeiros cuja graça supera o burst — pelea longa e milagres.','Sinergia: cura potente + regeneração; pouco burst ofensivo.'])
+  Object.freeze(['Cura e suporte','Curandeiros cuja graça supera o burst — luta longa e milagres.','Sinergia: cura potente + regeneração; pouco burst ofensivo.'])
  ]),
  necro:Object.freeze([
   Object.freeze(['Servos e legião','Senhores dos Ossos erguem dois lacaios com papéis distintos — sentinela, arqueiro ou arauto — e sustentam a linha com PV extra.','Sinergia: dois servos + lentidão do proc; PV e redução cobrem erros de posicionamento.']),
@@ -64,7 +64,7 @@ const subclassLore=Object.freeze({
 const subclassTradeOffs=Object.freeze({
  war:Object.freeze([
   Object.freeze(['Menos sustentação: PV e redução ficam para os outros caminhos.','Alta exposição se o sangramento não matar rápido.']),
-  Object.freeze(['Dano pessoal mais baixo que o caminho de fúria.','Depende de guarda e tempo de pelea longo.']),
+  Object.freeze(['Dano pessoal mais baixo que o caminho de fúria.','Depende de guarda e tempo de luta longo.']),
   Object.freeze(['Sobrevive pior sem crítico.','Pouco foco em redução de dano ou cura.'])
  ]),
  ranger:Object.freeze([

@@ -1,0 +1,44 @@
+ESQUEMA DE NOMENCLATURA — Nethar · Última Vigília (somente textos PT-BR visíveis; IDs e números intactos)
+
+1) REGIÕES (server/game.mjs `regions`, js/51-online.js `regions`, wiki, catálogo)
+   01 Clareira Morta · 02 Ruínas de Valdren · 03 Montes de Cinza · 04 Brejo do Lamento · 05 Geleiras de Nhal
+   06 Ossário de Marfim · 07 Fortaleza da Vigília · 08 Fenda Rubra · 09 Domínio do Eclipse · 10 Abismo de Nethar
+   regionShort (server): Clareira, Valdren, Cinza, Lamento, Nhal, Ossário, Vigília, Fenda, Eclipse, Abismo
+   regionOf   (server): da Clareira, de Valdren, de Cinza, do Lamento, de Nhal, do Ossário, da Vigília, da Fenda, do Eclipse, do Abismo
+   (Wiki/portões de dungeon alinhados: "Portão · Brejo do Lamento", "Geleiras de Nhal", "Fortaleza da Vigília".)
+
+2) EQUIPAMENTO (server/game.mjs `equipmentName`)
+   Base por peça: Espada/Arco/Cajado/Maça/Foice (arma por vocação) · Elmo · Couraça · Escudo · Manoplas · Grevas · Botas · Anel · Amuleto
+   Sufixo por origem (raridade Comum):  caça = "<peça> <regionOf>" · forja = "de Forja" · dungeon = "da Cripta" · chefe = "do Tirano"
+   Raridade ≥ Incomum troca o sufixo pela marca (concorda em gênero):
+     Incomum "Marcado/a" · Raro "Jurado/a" · Épico "Profano/a" · Lendário "Anátema"
+     ex.: Espada Marcada, Arco Marcado, Couraça Jurada, Anel Profano, Amuleto Anátema
+   Rótulos de raridade exibidos (cliente e servidor): MANTIDOS — Comum, Incomum, Raro, Épico, Lendário
+     (js/51-online.js `rar`, js/01 RARITIES, server/equipment.mjs); a marca vive só no nome da peça.
+   Rótulos de slot (inalterados, já claros e iguais em 5 arquivos): Arma, Cabeça, Peitoral, Mão secundária, Luvas, Calças, Botas, Anel, Amuleto.
+
+3) ARTE (js/52-scene-art.js, 360 entradas gear.name — tools/_rewrite-gear-names.mjs)
+   Mesmo esquema de caça: "<peça> <regionOf>" por vocação/região (ex.: Espada da Clareira, Maça do Lamento, Cajado da Vigília).
+   Só `name` muda; chaves e `src` (assets/images) não são tocados. Script idempotente.
+
+4) ATRIBUTOS E CLASSES (js/51-online.js, server/game.mjs, server/combat.mjs)
+   Força · Destreza · Intelecto (não "Inteligência") · Vitalidade · Sabedoria.
+   attributeDescriptions: 1 frase por atributo; attributeEffectLines: 3 linhas curtas (dano · números · sinergia).
+   classDesc: Linha de frente · Distância · Éter · Fé · Almas (cada um com 3 palavras-chave).
+   Ficha de vocação (server/combat.mjs): role/fantasy/tips já curtos; alinhados ao classDesc.
+
+5) PODERES E PERKS (server/item-perks.mjs)
+   Poderes: Carrasco, Guarda, Ressonância, Colheita, Pacto, Sede, Brasa, Peçonha, Geada, Juízo, Algoz de Titãs
+   Perks: Casca, Fluxo, Cadência, Graça, Ferro, Crueldade, Matilha, Cisterna, Clemência, Fio
+   Templates no formato "+X% de dano em alvos <condição>."
+   Únicos (1 por região × 3 peças): Presa de Raiz, Talismã de Musgo, Anel de Espinho · Lâmina Perjura, Sinete Fúnebre, Elmo do Sineiro ·
+   Fio de Cinza, Couraça de Karvash, Brasa Viva · Presa do Brejo, Véu Afogado, Pérola Turva · Agulha Glacial, Grevas do Inverno, Cristal Mudo ·
+   Serra de Marfim, Rosário Ósseo, Manoplas do Custódio · Gládio Vazio, Insígnia Rota, Botas do Condenado · Martelo Rubro, Núcleo Ígneo, Couraça Fundida ·
+   Lança do Eclipse, Selo Negro, Coroa Quebrada · Foice do Vazio, Talismã do Abismo, Anel do Silêncio
+
+6) NOTAS TÉCNICAS
+   - server/game.test.mjs: asserção do Amuleto épico atualizada de /Ruína/ para /Profano/ (48/48 testes ok).
+   - Migração legada em game.mjs (itens "Slot · Região") casa pelo nome antigo; itens muito antigos com região antiga permanecem como estão (sem perda de dados).
+   - tools/rename-gear-art.mjs (outro agente) teve o regionOf alinhado; _rewrite-gear-names.mjs e rename-gear-art.mjs produzem o mesmo resultado.
+   - tools/_apply-region-names.mjs sincroniza regiões em 51-online/23-catalogo/wiki (idempotente).
+   - Sem commit, sem alterações em assets/images.

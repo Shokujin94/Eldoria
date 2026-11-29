@@ -2641,19 +2641,30 @@ body.play14 #content-equip.gear87 .gear-inspect,
   linear-gradient(135deg,color-mix(in srgb,#efc36e 28%,transparent),transparent 60%),
   #141018f0;
 }
-.rarity61-0{--rar61:#b9bec6}
-.rarity61-1{--rar61:#88c88f}
-.rarity61-2{--rar61:#7aaff0}
-.rarity61-3{--rar61:#c29ae5}
-.rarity61-4{--rar61:#efc36e}
-.rarity61-2 :is(img,svg),.stock19-slot.rarity61-2 :is(img,svg){filter:drop-shadow(0 0 6px color-mix(in srgb,var(--rar61) 55%,transparent))}
+.rarity61-0{--rar61:#9a948c}
+.rarity61-1{--rar61:#6f9a68}
+.rarity61-2{--rar61:#6a9ec8}
+.rarity61-3{--rar61:#b070e0}
+.rarity61-4{--rar61:#efb45a}
+.rarity61-1 :is(img,svg),.stock19-slot.rarity61-1 :is(img,svg){filter:drop-shadow(0 0 4px color-mix(in srgb,var(--rar61) 45%,transparent))}
+.rarity61-2 :is(img,svg),.stock19-slot.rarity61-2 :is(img,svg){filter:drop-shadow(0 0 7px color-mix(in srgb,var(--rar61) 60%,transparent)) saturate(1.08)}
 .rarity61-3 :is(img,svg),.stock19-slot.rarity61-3 :is(img,svg){
- filter:drop-shadow(0 0 8px color-mix(in srgb,var(--rar61) 70%,transparent));
+ filter:drop-shadow(0 0 9px color-mix(in srgb,var(--rar61) 75%,transparent)) saturate(1.12) contrast(1.05);
  animation:rar61-pulse 2.8s ease-in-out infinite
 }
 .rarity61-4 :is(img,svg),.stock19-slot.rarity61-4 :is(img,svg){
- filter:drop-shadow(0 0 10px color-mix(in srgb,var(--rar61) 85%,transparent)) drop-shadow(0 0 18px #efc36e55);
+ filter:drop-shadow(0 0 11px color-mix(in srgb,var(--rar61) 90%,transparent)) drop-shadow(0 0 20px #efb45a66) saturate(1.18) contrast(1.08);
  animation:rar61-pulse 2.1s ease-in-out infinite
+}
+.bag71-slot.rarity61-3::after,.stock19-slot.rarity61-3::after,.drop-card.rarity61-3::after,
+.bag71-slot.rarity61-4::after,.stock19-slot.rarity61-4::after,.drop-card.rarity61-4::after{
+ content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+ background:linear-gradient(125deg,color-mix(in srgb,var(--rar61) 22%,transparent),transparent 42%,color-mix(in srgb,var(--rar61) 10%,transparent) 70%,transparent);
+ mix-blend-mode:screen;opacity:.55
+}
+.bag71-slot.rarity61-4::before,.stock19-slot.rarity61-4::before,.drop-card.rarity61-4::before{
+ content:"";position:absolute;inset:-1px;pointer-events:none;border-radius:inherit;
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rar61) 55%,#fff3),0 0 14px color-mix(in srgb,var(--rar61) 35%,transparent)
 }
 .stock19-slot.rarity61-2,.bag71-slot.rarity61-2,.merchant88-card.rarity61-2,.drop-card.rarity61-2{
  box-shadow:inset 0 0 10px color-mix(in srgb,var(--rar61) 14%,transparent),0 0 8px color-mix(in srgb,var(--rar61) 12%,transparent)

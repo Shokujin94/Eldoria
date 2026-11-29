@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),nf=n=>Number(n).toLocaleString('pt-BR');
-const voc={war:'Guerreiro',ranger:'Arqueiro',mage:'Mago',cleric:'Clérigo',necro:'Necromante'},prof={mining:'Mineração',wood:'Lenhador',herb:'Herbalismo'},rar=['Comum','Incomum','Raro','Épico','Lendário'],regions=['Bosque do Alvorecer','Ruínas de Valdren','Montes de Cinza','Pântano do Lamento','Geleiras de Nhal','Ossário dos Mártires','Fortaleza da Vigília','Fenda Rubra','Domínio do Eclipse','Abismo de Eldoria'],slots={weapon:'Arma',head:'Cabeça',armor:'Peitoral',offhand:'Mão secundária',hands:'Luvas',legs:'Calças',feet:'Botas',ring:'Anel',accessory:'Amuleto'},cats={level:'Nível',power:'Poder de combate',professions:'Profissões (soma)',mining:'Mineração',wood:'Lenhador',herb:'Herbalismo',craft:'Fabricação',collected:'Coletas totais',mined:'Minérios coletados',logged:'Madeiras coletadas',herbs:'Ervas coletadas'};
+const voc={war:'Guerreiro',ranger:'Arqueiro',mage:'Mago',cleric:'Clérigo',necro:'Necromante'},prof={mining:'Mineração',wood:'Lenhador',herb:'Herbalismo'},rar=['Comum','Incomum','Raro','Épico','Lendário'],regions=['Clareira Morta','Ruínas de Valdren','Montes de Cinza','Brejo do Lamento','Geleiras de Nhal','Ossário de Marfim','Fortaleza da Vigília','Fenda Rubra','Domínio do Eclipse','Abismo de Nethar'],slots={weapon:'Arma',head:'Cabeça',armor:'Peitoral',offhand:'Mão secundária',hands:'Luvas',legs:'Calças',feet:'Botas',ring:'Anel',accessory:'Amuleto'},cats={level:'Nível',power:'Poder de combate',professions:'Profissões (soma)',mining:'Mineração',wood:'Lenhador',herb:'Herbalismo',craft:'Fabricação',collected:'Coletas totais',mined:'Minérios coletados',logged:'Madeiras coletadas',herbs:'Ervas coletadas'};
 const api=String(window.ELDORIA_CONFIG.onlineApi||'').replace(/\/$/,'');let token='',data=null,page='play',busy=false,polling=null,category='level',rankPage=0,market=null;
 let presenceBusy=false,presenceInCity=false;
 let rosterSlots=[],selectedCharId=null,creating71=false;
@@ -247,7 +247,7 @@ function clearPollingNotice(){
  pollingNotice='';
 }
 const options=(o,sel)=>Object.entries(o).map(([k,v])=>'<option value="'+esc(k)+'" '+(String(sel)===k?'selected':'')+'>'+esc(v)+'</option>').join('');
-$('vocations').innerHTML=options(voc);const classDesc={war:'Linha de frente · ímpeto, sangramento e muralha',ranger:'Distância · precisão, veneno e mobilidade',mage:'Éter · fogo, gelo e convergência',cleric:'Fé · julgamento, cura e égide',necro:'Almas · lacaios, maldições e sacrifício'};const vocFemale={war:'Guerreira',ranger:'Arqueira',mage:'Maga',cleric:'Clériga',necro:'Necromante'};const heroPortrait=(cls,gender)=>esc((window.eldoria52Art.heroFrames?.(cls,gender)||window.eldoria52Art.hero[cls])[0]);let createGender71='m';const classCards=$('class61');
+$('vocations').innerHTML=options(voc);const classDesc={war:'Linha de frente · fúria, sangramento e guarda',ranger:'Distância · precisão, veneno e recuo',mage:'Éter · fogo, gelo e convergência',cleric:'Fé · julgamento, cura e égide',necro:'Almas · lacaios, maldições e sacrifício'};const vocFemale={war:'Guerreira',ranger:'Arqueira',mage:'Maga',cleric:'Clériga',necro:'Necromante'};const heroPortrait=(cls,gender)=>esc((window.eldoria52Art.heroFrames?.(cls,gender)||window.eldoria52Art.hero[cls])[0]);let createGender71='m';const classCards=$('class61');
 function renderClassCards71(){const names=createGender71==='f'?vocFemale:voc;classCards.innerHTML=Object.entries(voc).map(([k])=>'<button type="button" data-cls61="'+k+'" aria-pressed="'+(($('vocations').value||'war')===k)+'"><img src="'+heroPortrait(k,createGender71)+'" alt=""><b>'+esc(names[k])+'</b><small>'+classDesc[k]+'</small></button>').join('');}
 renderClassCards71();
 classCards.onclick=e=>{const b=e.target.closest('[data-cls61]');if(!b)return;$('vocations').value=b.dataset.cls61;for(const x of classCards.querySelectorAll('button'))x.setAttribute('aria-pressed',String(x===b));};
@@ -364,10 +364,10 @@ const itemIcon=i=>{const src=itemArt(i);return src?'<img class="gear61-icon" src
 const label=i=>(i.data?.relic!=null?'✦ ':i.data?.unique?'♛ ':i.data?.power||i.data?.perk?'◆ ':'')+esc(i.name)+(i.data?.upgrade?' +'+i.data.upgrade:'')+' · Nv. '+i.level+' · '+rar[i.rarity]+' · iLvl '+i.power;
 function openCityService61(mode){if(!data?.character||data.character.activity)return;const id={train:'train',zones:'play',forge:'craft',merchant:'merchant',sub:'sub',prof:'prof',vault:'vault'}[mode];if(id)run(async()=>{data=await request('/state');display();await renderPanel(id);});}
 window.eldoria61CityService=openCityService61;
-const original66={"descs":["Bosque úmido e esquecido, tomado por criaturas corrompidas.","Vestígios de uma fortaleza sepultada; mortos-vivos guardam seus corredores.","Picos vulcânicos e fendas incandescentes sob o domínio de um dragão ancestral.","Brejo envenenado e santuários afundados.","Sepulturas congeladas sob uma nevasca eterna.","Uma cidade sepultada, guardada por penitentes sem vida.","Muralhas de uma ordem militar caída.","Fendas de fogo e forjas abandonadas.","Templos onde a luz desapareceu.","Ruínas na fronteira do mundo conhecido."],"names":["Catacumbas da Raiz Morta","Cripta do Juramento Partido","Santuário da Cinza Eterna","Claustro Afogado","Sepulcro Glacial","Basílica dos Ossos","Bastião da Última Vigília","Fornalha Rubra","Catedral do Eclipse","Trono do Abismo"],"rooms":[["Entrada tomada pelas raízes","Sepulcro dos caçadores","Altar da corrupção"],["Galeria dos mortos","Claustro profanado","Salão dos juramentos"],["Portão de obsidiana","Fornalha ancestral","Santuário em brasas"],["Portão · Pântano do Lamento","Galeria dos condenados","Altar da última vigília"],["Portão · Geleiras de Nhal","Galeria dos condenados","Altar da última vigília"],["Portão · Ossário dos Mártires","Galeria dos condenados","Altar da última vigília"],["Portão · Fortaleza da Vigília","Galeria dos condenados","Altar da última vigília"],["Portão · Fenda Rubra","Galeria dos condenados","Altar da última vigília"],["Portão · Domínio do Eclipse","Galeria dos condenados","Altar da última vigília"],["Portão · Abismo de Eldoria","Galeria dos condenados","Altar da última vigília"]]};
+const original66={"descs":["Raízes mortas cobrem túmulos esquecidos.","Mortos juramentados guardam as galerias de Valdren.","Fendas em brasa sob o ninho de Karvash.","Santuários afundados em lodo e veneno.","Tumbas congeladas sob inverno sem fim.","Cidade de osso guardada por penitentes.","Muralhas de uma ordem caída.","Forjas abandonadas e fogo vivo.","Templos onde o sol se apagou.","A última porta antes do vazio."],"names":["Catacumbas da Raiz Morta","Cripta do Juramento Partido","Santuário da Cinza Eterna","Claustro Afogado","Sepulcro Glacial","Basílica dos Ossos","Bastião do Elmo Vazio","Fornalha Rubra","Catedral do Eclipse","Trono do Abismo"],"rooms":[["Entrada tomada pelas raízes","Sepulcro dos caçadores","Altar da corrupção"],["Galeria dos mortos","Claustro profanado","Salão dos juramentos"],["Portão de obsidiana","Fornalha ancestral","Santuário em brasas"],["Portão · Brejo do Lamento","Galeria dos condenados","Altar da última vigília"],["Portão · Geleiras de Nhal","Galeria dos condenados","Altar da última vigília"],["Portão · Ossário de Marfim","Galeria dos condenados","Altar da última vigília"],["Portão · Fortaleza da Vigília","Galeria dos condenados","Altar da última vigília"],["Portão · Fenda Rubra","Galeria dos condenados","Altar da última vigília"],["Portão · Domínio do Eclipse","Galeria dos condenados","Altar da última vigília"],["Portão · Abismo de Nethar","Galeria dos condenados","Altar da última vigília"]]};
 
 const lootOdds71={hunt:[86,12,1.85,.14,.01],dungeon:[38,38,20,3.8,.2],boss:[48,34,15,2.85,.15]};
-const difficultyNames71=['Normal','Heroica','Pesadelo','Abissal','Profana'];
+const difficultyNames71=['Normal','Sombria','Pesadelo','Abissal','Anátema'];
 function expeditionMods71(difficulty=0,floor=1,tower=false){
  const d=Math.max(0,Math.min(4,difficulty|0)),t=tower?Math.max(0,(floor|0)-1):0;
  return {
@@ -1017,7 +1017,7 @@ function updateBrewQuote(form){
  form.querySelector('[data-brew-quote]').textContent=total+' Ervas em estoque: '+nf(herbs)+'. '+limit;
 }
 function combatDetails(){const c=data.character;return '<section><h3>Combate avançado</h3><button data-act="defensive" data-enabled="'+(!c.defensive)+'">Recuo defensivo '+(c.defensive?'ligado':'desligado')+'</button><p>Evita habilidade especial de chefe quando abaixo de 30% PV.</p><h4>Resistências efetivas</h4><p>'+Object.entries(c.stats.advanced.resist).map(([k,n])=>esc(elementNames[k]||k)+' '+Math.round(n*1000)/10+'%').join(' · ')+'</p><h4>Afixos</h4>'+Object.values(c.affixCatalog).map(([n,d])=>'<p><b>'+esc(n)+'</b> · '+esc(d)+'</p>').join('')+'<p>Combos: fogo + veneno; físico + congelamento; arcano + shock; sangramento + exposição.</p><p>Coleção registrada: '+Object.keys(c.collection).length+' categorias de equipamentos e relíquias.</p></section>';}
-function chronicles(){const c=data.character,points=Math.max(0,Math.floor(Math.sqrt(c.legacyXP/100))-Object.values(c.legacy).reduce((a,b)=>a+b,0));return '<h2>Crônicas</h2><h3>Torre Infinita</h3><p>Recorde: andar '+nf(c.towerRecord)+'</p><form id="expedition57"><label>Região<select name="zone">'+options(regions)+'</select></label><label>Dificuldade<select name="difficulty">'+options(['Normal','Heroica','Pesadelo','Abissal','Profana'])+'</select></label><label>Expedição<select name="tower"><option value="false">Dungeon</option><option value="true">Torre Infinita</option></select></label><button '+(c.activity?'disabled':'')+'>Iniciar expedição</button></form><h3>Eventos raros</h3>'+ (c.rareEvent?'<p><strong>'+esc(c.rareEventName??'Evento raro')+'</strong> · '+esc(regions[c.rareEvent.z])+'</p><button data-act="resolveEvent">Resolver evento</button>':'<p>Eventos raros aparecem durante caçadas, com 0,3% de chance por vitória.</p>')+'<h3>Legado · nível 100</h3><p>'+nf(c.legacyXP)+' XP de legado · '+points+' pontos disponíveis</p>'+[['power','Poder','+0,6% de dano'],['survive','Sobrevivência','+0,6% de PV e +0,4 p.p. de resistências'],['fortune','Fortuna','+0,5% de ouro por vitória'],['craft','Ofícios','+0,5% de XP de especialização']].map(([k,n,bonus])=>'<article class="item"><span>'+n+' '+(c.legacy[k]||0)+'/20 · '+bonus+' por ponto</span><button data-act="legacy" data-id="'+k+'" '+(c.level<100||!points||c.activity||(c.legacy[k]||0)>=20?'disabled':'')+'>Investir</button></article>').join('');}
+function chronicles(){const c=data.character,points=Math.max(0,Math.floor(Math.sqrt(c.legacyXP/100))-Object.values(c.legacy).reduce((a,b)=>a+b,0));return '<h2>Crônicas</h2><h3>Torre Infinita</h3><p>Recorde: andar '+nf(c.towerRecord)+'</p><form id="expedition57"><label>Região<select name="zone">'+options(regions)+'</select></label><label>Dificuldade<select name="difficulty">'+options(['Normal','Sombria','Pesadelo','Abissal','Anátema'])+'</select></label><label>Expedição<select name="tower"><option value="false">Dungeon</option><option value="true">Torre Infinita</option></select></label><button '+(c.activity?'disabled':'')+'>Iniciar expedição</button></form><h3>Eventos raros</h3>'+ (c.rareEvent?'<p><strong>'+esc(c.rareEventName??'Evento raro')+'</strong> · '+esc(regions[c.rareEvent.z])+'</p><button data-act="resolveEvent">Resolver evento</button>':'<p>Eventos raros aparecem durante caçadas, com 0,3% de chance por vitória.</p>')+'<h3>Legado · nível 100</h3><p>'+nf(c.legacyXP)+' XP de legado · '+points+' pontos disponíveis</p>'+[['power','Poder','+0,6% de dano'],['survive','Sobrevivência','+0,6% de PV e +0,4 p.p. de resistências'],['fortune','Fortuna','+0,5% de ouro por vitória'],['craft','Ofícios','+0,5% de XP de especialização']].map(([k,n,bonus])=>'<article class="item"><span>'+n+' '+(c.legacy[k]||0)+'/20 · '+bonus+' por ponto</span><button data-act="legacy" data-id="'+k+'" '+(c.level<100||!points||c.activity||(c.legacy[k]||0)>=20?'disabled':'')+'>Investir</button></article>').join('');}
 let bagFilter61='all',characterTab61='sheet',talentPath61=0,talentSelected61=null,talentFilter61='all',journeyMode61='hunt',journeyZone61=0,journeyProf61='mining';
 let selectedBag64=null;
 function inventory(){
@@ -1421,11 +1421,11 @@ function attributeIcon(key,color,size=16){
   '<path d="'+glyph.mark+'" fill="none" stroke="'+color+'" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 }
 const attributeDescriptions={
- str:'Pilar do combate corpo a corpo: eleva o dano bruto e o multiplicador de críticos. Em Guerreiro, é o atributo principal e pesa mais no DPS.',
- dex:'Precisão e mobilidade: crítico, ataques extras e esquiva. Em Arqueiro, é o principal — cada ponto melhora acerto e sobrevivência evasiva.',
- int:'Canaliza mana e magia: máximo de PM, regeneração e potência de habilidades. Principal de Mago e Necromante.',
- vit:'Resiliência: PV, defesa e tenacidade contra controle. Essencial em qualquer build que precise aguentar chefes longos.',
- wis:'Espírito e suporte: mana, cura e potência espiritual. Principal do Clérigo; também ajuda builds híbridas a sustentar rotações.'
+ str:'Dano físico e multiplicador crítico. Principal do Guerreiro.',
+ dex:'Crítico, ataque extra e esquiva. Principal do Arqueiro.',
+ int:'Mana, regeneração e potência de habilidades. Principal de Mago e Necromante.',
+ vit:'Vida, defesa e tenacidade contra controle.',
+ wis:'Mana, cura e potência espiritual. Principal do Clérigo.'
 };
 const attributeTags={
  str:['Dano','Dano crítico','Peso de vocação'],
@@ -1443,29 +1443,29 @@ const attributePalette={
 };
 const attributeEffectLines={
  str:[
-  'Dano: entra na fórmula base; se for o atributo principal da vocação, o peso é maior.',
-  '+0,30 p.p. de multiplicador de crítico por ponto (respeita o teto de combate).',
-  'Sinergia: talentos de sangramento/execução e armas físicas escalam melhor com Força alta.'
+  'Dano: peso maior quando é o atributo principal.',
+  '+0,30 p.p. de multiplicador crítico por ponto (respeita o teto).',
+  'Sinergia: sangramento, execução e armas físicas.'
  ],
  dex:[
-  'Dano: contribui com peso maior quando é o atributo principal.',
+  'Dano: peso maior quando é o atributo principal.',
   '+0,65 p.p. crítico · +0,20 p.p. ataque extra · +0,35 p.p. esquiva por ponto.',
-  'Sinergia: builds de ritmo (haste) e veneno aproveitam crítico + proc juntos.'
+  'Sinergia: ritmo (haste) e veneno com crítico.'
  ],
  int:[
-  'Dano mágico/habilidade: peso maior se for o principal da vocação.',
-  '+4 mana máxima e +0,08 regeneração bruta por ponto; eleva potência de habilidades.',
-  'Sinergia: rotações longas e skills caras ficam estáveis com Inteligência + Sabedoria.'
+  'Dano de habilidade: peso maior quando é o atributo principal.',
+  '+4 mana máxima e +0,08 regeneração por ponto; eleva a potência de habilidades.',
+  'Sinergia: rotações longas pedem Intelecto + Sabedoria.'
  ],
  vit:[
-  'PV máximos e defesa sobem pela curva de progressão do servidor (não é flat linear).',
+  'PV e defesa crescem pela curva do servidor (não linear).',
   '+0,30 p.p. de tenacidade por ponto contra atordoamento e lentidão.',
-  'Sinergia: reduz tempo morto em DG/boss; combina com títulos e sets defensivos.'
+  'Sinergia: sustenta chefes e dungeons longas.'
  ],
  wis:[
-  'Dano espiritual/suporte: peso maior se for o principal (Clérigo).',
-  '+2 mana · +0,12 regeneração bruta · +0,20 p.p. de cura e potência espiritual por ponto.',
-  'Sinergia: cura, guarda e buffs de litania escalam; ajuda híbridos a não secar PM.'
+  'Dano espiritual: peso maior quando é o atributo principal.',
+  '+2 mana · +0,12 regeneração · +0,20 p.p. de cura e potência espiritual por ponto.',
+  'Sinergia: cura, guarda e litania; evita secar PM.'
  ]
 };
 const vocationPrimaryAttribute={war:'str',ranger:'dex',mage:'int',cleric:'wis',necro:'int'};
@@ -2288,7 +2288,7 @@ function forgeGuidePanel(c){
  const xpLabel=c.craft.level===100?'Máximo':nf(c.craft.xp)+' / '+nf(c.craftXpNeed)+' XP';
  const xpVal=c.craft.level===100?c.craftXpNeed:c.craft.xp;
  const focusBonus=Math.min(5,streak)*3;
- const qualities=['Rudimentar','Adequada','Capaz','Exímia','Obra-prima'];
+ const qualities=['Tosca','Sólida','Refinada','Exímia','Obra-prima'];
  const craftOdds=[
   ['68%','26%','5%','1%','<1%'],
   ['42%','38%','16%','4%','1%'],
@@ -2315,8 +2315,8 @@ function forgeGuidePanel(c){
   '</div></section>'+
 
   '<div class="forge75-guide-callouts">'+
-  '<article class="forge75-guide-callout"><span aria-hidden="true">①</span><div><b>Nível automático</b><p>A peça nasce na faixa da região (ex.: Bosque 1–5). Personagem e maestria precisam alcançar o mínimo da faixa.</p></div></article>'+
-  '<article class="forge75-guide-callout accent"><span aria-hidden="true">②</span><div><b>Qualidade decide o risco</b><p>Materiais melhores elevam a qualidade da peça, a chance de sucesso e empurram raridades altas — e pedem chefes a partir de Capaz.</p></div></article>'+
+  '<article class="forge75-guide-callout"><span aria-hidden="true">①</span><div><b>Nível automático</b><p>A peça nasce na faixa da região (ex.: Clareira 1–5). Personagem e maestria precisam alcançar o mínimo da faixa.</p></div></article>'+
+  '<article class="forge75-guide-callout accent"><span aria-hidden="true">②</span><div><b>Qualidade decide o risco</b><p>Materiais melhores elevam a qualidade da peça, a chance de sucesso e empurram raridades altas — e pedem chefes a partir de Refinada.</p></div></article>'+
   '<article class="forge75-guide-callout warn"><span aria-hidden="true">③</span><div><b>Falha não é perda total</b><p>Materiais e ouro saem na tentativa. A peça base só some no sucesso. Parte do ouro volta na falha (10–22%).</p></div></article>'+
   '</div>'+
 
@@ -2344,7 +2344,7 @@ function forgeGuidePanel(c){
    (i>=2?'<span class="forge75-guide-boss">Chefe ×'+(i-1)+'</span>':'<span class="forge75-guide-boss mute">Sem chefe</span>')+
    '</article>'
   ).join('')+'</div>'+
-  '<p class="forge75-guide-note">Cada ponto de qualidade soma cerca de <b>+5 p.p.</b> na chance base. Qualidade Capaz+ exige troféu de chefe da mesma região.</p>'+
+  '<p class="forge75-guide-note">Cada ponto de qualidade soma cerca de <b>+5 p.p.</b> na chance base. Qualidade Refinada+ exige troféu de chefe da mesma região.</p>'+
   '</section>'+
 
   '<section class="forge75-block forge75-guide-section">'+
@@ -2360,7 +2360,7 @@ function forgeGuidePanel(c){
   '<section class="forge75-block forge75-guide-section">'+
   '<header class="forge75-guide-sec-head"><b>Chance de sucesso</b><small>Faixa 40%–96%</small></header>'+
   '<ul class="forge75-guide-list">'+
-  '<li><b>~60%</b> com maestria igual à receita e qualidade Rudimentar.</li>'+
+  '<li><b>~60%</b> com maestria igual à receita e qualidade Tosca.</li>'+
   '<li><b>±2,2 p.p.</b> por nível de diferença entre maestria e receita.</li>'+
   '<li><b>+5 p.p.</b> por grau de qualidade (até Obra-prima).</li>'+
   '<li><b>+3 p.p.</b> por falha seguida (Foco), até 5 · +15 p.p.</li>'+
@@ -2541,7 +2541,7 @@ function sheet65(c){
   '<dl>'+stats.map(([name,value,unit=''])=>'<div><dt>'+name+'</dt><dd>'+exact.format(value)+unit+'</dd></div>').join('')+'</dl></details></section>';
 }
 
-const attrNames67={str:'Força',dex:'Destreza',int:'Inteligência',vit:'Vitalidade',wis:'Sabedoria'};
+const attrNames67={str:'Força',dex:'Destreza',int:'Intelecto',vit:'Vitalidade',wis:'Sabedoria'};
 const itemStatLabels={
  ...attrNames67,damage:'Dano',def:'Defesa',hp:'Vida máxima',mana:'Mana máxima',
  crit:'Chance de crítico',haste:'Chance de ataque extra',tenacity:'Tenacidade',skill:'Maestria efetiva',

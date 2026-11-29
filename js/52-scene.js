@@ -1090,6 +1090,17 @@ if(a.mode!=='gather'){
    popStretch=(enemyPop.sx-1)*(1-k);
   }
  }
+ if(boss&&!motion.matches){
+  const pulse=.55+.45*Math.sin(now/420+z);
+  const hues=['#6a9840','#c9b896','#f0a040','#4a7040','#9ad4f0','#e8dcc0','#b0a090','#ff8c28','#b478ff','#9570ff'];
+  const g=c.createRadialGradient(enemyX,enemyFeet-eh*.55,eh*.08,enemyX,enemyFeet-eh*.5,eh*(.85+pulse*.12));
+  g.addColorStop(0,(hues[z]||'#efb45a')+'66');
+  g.addColorStop(.55,(hues[z]||'#efb45a')+'18');
+  g.addColorStop(1,'#0000');
+  c.fillStyle=g;c.beginPath();c.ellipse(enemyX,enemyFeet-eh*.42,eh*(.72+pulse*.08),eh*(.92+pulse*.06),0,0,Math.PI*2);c.fill();
+  c.save();c.strokeStyle=(hues[z]||'#efb45a')+'55';c.lineWidth=1.5;c.setLineDash([3,5]);c.lineDashOffset=-now/80;
+  c.beginPath();c.ellipse(enemyX,enemyFeet-eh*.45,eh*.78,eh*.98,0,0,Math.PI*2);c.stroke();c.restore();
+ }
  draw(c,boss?art.boss[z]:art.monsters[z]?.[a.index||0],enemyX,enemyFeet-enemyLift-attackLift,eh*(1+popStretch*.08),monsterFlip(z,a.index||0,boss,enemyOnLeft),!motion.matches&&now>=flash&&now-flash<130,lean+gait*.045,stretch-gait*.055+enemyBreathing*.014,s.enemyAppearance?.affixes?.length?titleColors[s.enemyAppearance.rarity]:null);
  drawConditions(c,a.effects,enemyX,enemyFeet,eh);
  drawCombatHealth(c,enemyX,enemyFeet,a.enemyHp/a.enemy.hp,'#ac4b47');

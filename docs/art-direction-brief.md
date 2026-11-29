@@ -1,0 +1,31 @@
+# Direção visual — Nethar · Última Vigília
+
+## Intenção
+Dark fantasy brutal, silhuetas agressivas, metal gasto e ossos. Referência temática: peso e horror de Berserk (sem copiar personagens).
+
+## Técnico
+- Canvas nativo: **96×96** PNG com alpha
+- Lógica de desenho: **32×32** escalado NN ×3 (pixel art limpo)
+- Filtro: `image-rendering: pixelated`
+- Contorno: `#0a0809` 1px lógico
+
+## Paleta base
+| Papel | Hex |
+| --- | --- |
+| Void | `#0a0809` |
+| Ferro | `#3a3d42` `#6b7078` `#a8adb4` |
+| Ferrugem | `#5a2a1e` `#8b3d28` |
+| Sangue seco | `#4a1218` `#7a1f28` |
+| Osso | `#c9b896` `#e8dcc0` |
+| Ouro maldito | `#8a6a2e` `#d4b05a` |
+| Éter | `#3a2a5a` `#7b5cff` |
+| Brasa | `#c45a22` `#f0a040` |
+
+## Riqueza por tier (0–9)
+0–2: ferro simples · 3–5: runas/ornamento · 6–8: gemas e glow · 9: aura abissal
+
+## Raridade (UI)
+A sprite base não muda por raridade; o impacto vem de `--rar61` (borda, glow, shimmer) escalado 0–4.
+
+## Famílias
+Itens (slot×classe×tier) · monstros (zona×índice) · bosses (zona, aura única) · materiais/relíquias

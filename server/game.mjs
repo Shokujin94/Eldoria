@@ -119,14 +119,14 @@ const titleMetrics={
  bestiaryKinds:s=>Object.keys(s.bestiary||{}).length
 };
 export const titleProgress=(s,t)=>Object.hasOwn(titleMetrics,t.metric)?titleMetrics[t.metric](s):s[t.metric]||0;
-const attrLabels={str:'Força',dex:'Destreza',int:'Inteligência',vit:'Vitalidade',wis:'Sabedoria'};
+const attrLabels={str:'Força',dex:'Destreza',int:'Intelecto',vit:'Vitalidade',wis:'Sabedoria'};
 export function titleRewardText(t){if(!t.reward)return '';const parts=[];if(t.reward.gold)parts.push(t.reward.gold+' ouro');for(const [k,n] of Object.entries(t.reward.potions||{}))parts.push(n+'× '+(combat.consumables[k]?.name||k));for(const [k,n] of Object.entries(t.reward.materials||{})){const [kind,z]=k.split(':');parts.push(n+'× '+(content.materialResources[kind]?.[Number(z)]||k));}return parts.join(' · ');}
 export const titleBonusText=t=>'+'+t.bonus+' '+attrLabels[t.attribute];
 export const titleCatalogView=s=>titles.map(t=>{const progress=titleProgress(s,t),earned=progress>=t.goal;return {...t,progress,earned,bonusText:titleBonusText(t),rewardText:titleRewardText(t),claimed:!!s.titleClaims?.[t.id],equipped:s.title===t.id};});
 export const earnedTitle=s=>titles.find(t=>t.id===s.title&&titleProgress(s,t)>=t.goal)||null;
 export const MAX=1_000_000_000;
 export const vocations={war:'Guerreiro',ranger:'Arqueiro',mage:'Mago',cleric:'Clérigo',necro:'Necromante'};
-export const regions=['Bosque do Alvorecer','Ruínas de Valdren','Montes de Cinza','Pântano do Lamento','Geleiras de Nhal','Ossário dos Mártires','Fortaleza da Vigília','Fenda Rubra','Domínio do Eclipse','Abismo de Eldoria'];
+export const regions=['Clareira Morta','Ruínas de Valdren','Montes de Cinza','Brejo do Lamento','Geleiras de Nhal','Ossário de Marfim','Fortaleza da Vigília','Fenda Rubra','Domínio do Eclipse','Abismo de Nethar'];
 export const profs={mining:'Mineração',wood:'Lenhador',herb:'Herbalismo'};
 export const slots={weapon:'Arma',head:'Cabeça',armor:'Peitoral',offhand:'Mão secundária',hands:'Luvas',legs:'Calças',feet:'Botas',ring:'Anel',accessory:'Amuleto'};
 export const gates=[1,8,18,28,38,48,58,68,78,88];
@@ -144,16 +144,19 @@ export function resolveCraftLevel(s,zone){
 }
 const weaponNames={war:'Espada',ranger:'Arco',mage:'Cajado',cleric:'Maça',necro:'Foice'};
 const gearNames={head:'Elmo',armor:'Couraça',offhand:'Escudo',hands:'Manoplas',legs:'Grevas',feet:'Botas',ring:'Anel',accessory:'Amuleto'};
-const regionShort=['Bosque','Valdren','Cinza','Lamento','Nhal','Ossário','Vigília','Rubra','Eclipse','Abismo'];
-const rarityMark=['','Vigília','Juramento','Ruína','Eclipse'];
+const regionShort=['Clareira','Valdren','Cinza','Lamento','Nhal','Ossário','Vigília','Fenda','Eclipse','Abismo'];
+const regionOf=['da Clareira','de Valdren','de Cinza','do Lamento','de Nhal','do Ossário','da Vigília','da Fenda','do Eclipse','do Abismo'];
+// Marca de raridade (masculino); peças femininas flexionam: Espada Marcada, Arco Marcado.
+const rarityMark=['','Marcado','Jurado','Profano','Anátema'];
+const feminineGear=new Set(['Espada','Maça','Foice','Lâmina','Couraça','Manoplas','Grevas','Botas']);
 function equipmentName(slot,tier,source,rarity,vocation){
  const base=slot==='weapon'?(weaponNames[vocation]||'Lâmina'):gearNames[slot];
- const mark=rarityMark[rarity];
+ const mark=feminineGear.has(base)?rarityMark[rarity].replace(/o$/,'a'):rarityMark[rarity];
  if(mark)return base+' '+mark;
- if(source==='craft')return base+' Forjado';
+ if(source==='craft')return base+' de Forja';
  if(source==='dungeon')return base+' da Cripta';
- if(source==='boss')return base+' do Chefe';
- return base+' do '+(regionShort[tier]||'Bosque');
+ if(source==='boss')return base+' do Tirano';
+ return base+' '+(regionOf[tier]||regionOf[0]);
 }
 const sourceTax={hunt:0,craft:50,dungeon:100,boss:200},rarityMult=[1,1.25,1.65,2.15,2.85];
 const mains={war:'str',ranger:'dex',mage:'int',cleric:'wis',necro:'int'};

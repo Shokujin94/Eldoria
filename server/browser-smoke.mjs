@@ -173,7 +173,7 @@ try{
  await page.locator('[data-group65="3"]').click();
  await page.locator('[data-tab=chronicles]').click();
  const chronicles=page.locator('#win-chronicles');
- await chronicles.getByText('Mercador itinerante').waitFor({state:'visible'});
+ await chronicles.getByText('Mercador errante').waitFor({state:'visible'});
  await chronicles.locator('[data-act=resolveEvent]').click();
  await chronicles.getByText(/0,3% de chance por vitória/).waitFor({state:'visible'});
  await chronicles.locator('[data-close65]').click();
@@ -343,14 +343,14 @@ try{
  await page.locator('[data-group65="2"]').click();await page.locator('[data-tab=prof]').click();
  const gatherForm=page.locator('#gatherTravel');
  await gatherForm.locator('[name=prof]').selectOption('wood');
- await gatherForm.locator('[data-gather-resources]').getByText('Madeira ancestral',{exact:true}).waitFor();
+ await gatherForm.locator('[data-gather-resources]').getByText('Madeira morta',{exact:true}).waitFor();
  await gatherForm.locator('[data-gather-resources]').getByText('+5 XP por coleta base',{exact:true}).waitFor();
  assert.equal(await page.locator('#professionMastery progress').count(),3);
  await gatherForm.locator('[data-gather-resources]').getByText('Comum · 72% · 0 em estoque',{exact:true}).waitFor();
  const commonWood=gatherForm.locator('[data-material-tip="wood:0:0"]');
  await commonWood.focus();
  const materialTip=page.locator('#tal47-tip');
- await materialTip.getByRole('heading',{name:'Madeira ancestral',exact:true}).waitFor();
+ await materialTip.getByRole('heading',{name:'Madeira morta',exact:true}).waitFor();
  await materialTip.locator('.detail-tooltip-effects').getByText('Usada em receitas de equipamento conforme o tipo de peça.',{exact:true}).waitFor();
  await page.keyboard.press('Escape');
  await materialTip.waitFor({state:'hidden'});

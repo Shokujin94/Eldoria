@@ -15,9 +15,9 @@ export {perkCatalog,pickUnique,rollUniqueExtras,uniqueCatalog,uniqueDropChance};
 export const powerCatalog=Object.freeze(Object.fromEntries(
  Object.entries(rawPowerCatalog).map(([k,p])=>[k,Object.freeze({name:p.name,min:p.min,max:p.max,tpl:p.tpl,desc:p.tpl})])
 ));
-const names=[['Mucor, a Gosma Errante','Lobo de Uivacinza','Tecedeira do Espinhal','Cerval, o Javali Ferido','Lâmia da Bruma Verde'],['Ossário Andante de Valdren','Asa de Túmulo','Voraz das Catacumbas','Oficiante do Sino Rachado','Vassalo do Juramento Morto'],['Pedra Viva de Karvash','Draco das Sete Brasas','Íncubo da Carvoaria','Aguilhão de Vidro Negro','Vulcário, o Coração de Escória'],['Sugador de Várzea','Mastim dos Afogados','Tecedeira do Lodo','Torvo, o Inchado','Morwen, a Bruxa Submersa'],['Mucor de Cristal','Lobo de Dente Branco','Asa da Geada Fúnebre','Jotun de Nhal','O Sem-Sopro'],['Aranha de Costelas','Mastim das Urnas','Sacristão sem Olhos','Varkun, o Talhador de Marfim','Custódio das Cinzas'],['Vigia da Bandeira Rota','Mastim de Ferro','Besteiro da Última Patrulha','Cavaleiro de Elmo Vazio','Capelão do Sangue Seco'],['Verme da Fornalha','Fera de Pele em Brasa','Flagelante Rubro','Colosso do Ferro Líquido','Salamandra de Karvash'],['Umbral, o Rastejante','Lobo da Lua Cega','Vidente do Sol Morto','Algoz do Astro Partido','Serafim de Asas Queimadas'],['Limo da Boca do Mundo','Tricéfalo de Nethar','Aracne do Vazio','Gigante da Última Porta','Profeta do Silêncio Eterno']];
+const names=[['Larva Pálida','Lobo Esfolado','Tecelã de Espinhos','Javali Cravejado','Dríade Apodrecida'],['Ossada Errante','Morcego de Túmulo','Faminto das Catacumbas','Sineiro Rachado','Vassalo Perjuro'],['Golem de Cinza','Draco de Brasa','Íncubo de Carvão','Aguilhão de Obsidiana','Coração de Escória'],['Sanguessuga Gigante','Mastim Afogado','Tecelã do Lodo','Inchado do Brejo','Bruxa Submersa'],['Limo Gélido','Lobo de Presa Branca','Asa da Geada','Jotun Congelado','O Sem-Sopro'],['Aranha de Costelas','Mastim de Urnas','Sacristão Cego','Talhador de Marfim','Custódio de Ossos'],['Sentinela Rota','Mastim de Ferro','Besteiro Condenado','Cavaleiro Sem Rosto','Capelão Sangrento'],['Verme de Forja','Fera Esfolada','Flagelante Rubro','Colosso de Ferro Líquido','Salamandra Profana'],['Rastejante Umbral','Lobo da Lua Cega','Vidente do Sol Morto','Algoz do Astro Partido','Serafim Chamuscado'],['Limo do Vazio','Cérbero do Abismo','Aracne do Vazio','Gigante da Última Porta','Profeta do Silêncio']];
 
-const bossNames=['Aldren, o Coração das Raízes','Odran, Rei do Juramento Partido','Karvash, Dragão da Cinza Eterna','Morghessa, Mãe dos Afogados','Nhal, o Arauto sem Primavera','Vortem, Cardeal de Marfim','Veyr, Marechal do Elmo Vazio','Azrak, Titã das Forjas Mortas','Elyr, Prelado do Sol Negro','Nethar, Senhor da Última Noite'];
+const bossNames=['Aldren, Coração de Raiz','Odran, Rei Perjuro','Karvash, Dragão de Cinza','Morghessa, Mãe dos Afogados','Nhal, Arauto do Inverno','Vortem, Cardeal de Marfim','Veyr, Marechal do Elmo Vazio','Azrak, Titã da Forja','Elyr, Prelado do Sol Negro','Nethar, Senhor da Última Noite'];
 export function xpNeed(level){
  const l=Math.max(1,level|0),excess=Math.max(0,l-100);
  // Early ladder is short and punchy; mid/late stretch without flattening rewards.
@@ -26,7 +26,7 @@ export function xpNeed(level){
  return Math.max(40,Math.round(base*(1.22+Math.min(l,100)*.0085+Math.log2(1+excess)*.08)*pace));
 }
 export const rareEvents=Object.freeze([
- 'Mercador itinerante','Baú amaldiçoado','Mini-boss errante','Portal secreto','Altar antigo','Criatura rara'
+ 'Mercador errante','Baú maldito','Arauto errante','Fenda secreta','Altar esquecido','Criatura rara'
 ]);
 export const skillXpNeed=level=>Math.round((10+level*2.6)*1.15);
 export const earlyCombatScale=level=>.78+.22*Math.min(1,Math.max(0,(level-1)/18));
@@ -35,7 +35,7 @@ export const dropRates=[.065,.082,.095,.115,.14];
 export const monsterOdds=[[82,14,3.2,.7,.1],[78,16,4.2,1.5,.3],[72,18,6.2,3,.8],[66,22,7.5,3.5,1],[60,24,9,5.5,1.5]];
 export const materialOdds=[[60,28,9,2.5,.5],[52,30,13,4,1],[44,32,16,6,2],[36,34,18,8.5,3.5],[28,34,22,11,5]];
 export const dungeonOdds=[34,36,22,6.5,1.5],bossOdds=[42,34,16,6,2];
-export const difficultyNames=Object.freeze(['Normal','Heroica','Pesadelo','Abissal','Profana']);
+export const difficultyNames=Object.freeze(['Normal','Sombria','Pesadelo','Abissal','Anátema']);
 export function rollOdds(odds,rng){let n=rng()*100;for(let i=0;i<odds.length;i++){n-=odds[i];if(n<0)return i;}return odds.length-1;}
 /** Multipliers and budgets for dungeon / Torre Infinita, including level-band awareness. */
 export function expeditionMods(difficulty=0,floor=1,tower=false){
@@ -96,7 +96,7 @@ export function enemy(z,i,mode='hunt',wave=1,level=1,{difficulty=0,floor=1,affix
   a.hp=Math.round(a.hp*balance.regionHP[z]);a.atk=Math.round(a.atk*balance.regionATK[z]);
   if(mode==='dungeon'){a.hp=Math.floor(a.hp*(1.04+wave*.10));a.atk=Math.floor(a.atk*(1+wave*.055));}
  }
- if(boss)a.name=bossNames[z];else if(mode==='dungeon')a.name+=' de elite';
+ if(boss)a.name=bossNames[z];else if(mode==='dungeon')a.name+=' · Elite';
  if(mode==='trial')return a;
  const mods=mode==='dungeon'?expeditionMods(difficulty,floor,tower):expeditionMods(0,1,false);
  const d=mods.d,t=mods.t;
@@ -134,7 +134,7 @@ const pools={
  ring:['crit','skill','mana','regen','haste','r30critmult','r30special','r30heal','int','wis'],
  accessory:['hp','mana','crit','regen','wis','int','vit','r30special','r30heal','r30regen']
 };
-const affixNames={damage:'Ferocidade',def:'Proteção',hp:'Vigor',crit:'Precisão',skill:'Maestria',str:'Força',dex:'Agilidade',int:'Intelecto',vit:'Resiliência',wis:'Discernimento',mana:'Reserva arcana',regen:'Fluxo',haste:'Cadência',tenacity:'Firmeza',r30reduction:'Égide',r30regen:'Meditação',r30recovery:'Renovação',r30dodge:'Evasão',r30critmult:'Devastação',r30special:'Ritual',r30heal:'Graça'};
+const affixNames={damage:'Ferocidade',def:'Bastião',hp:'Vigor',crit:'Gume',skill:'Maestria',str:'Força',dex:'Destreza',int:'Intelecto',vit:'Resiliência',wis:'Discernimento',mana:'Reserva',regen:'Fluxo',haste:'Cadência',tenacity:'Firmeza',r30reduction:'Égide',r30regen:'Meditação',r30recovery:'Renovação',r30dodge:'Evasão',r30critmult:'Devastação',r30special:'Ritual',r30heal:'Graça'};
 export function sourceRange(z,mode,index=0){const lo=1+10*z,hi=lo+9;if(mode==='hunt')return [Math.min(hi,lo+index*2),Math.min(hi,lo+index*2+2)];if(mode==='dungeon')return [lo+4,hi];if(mode==='boss')return [lo+7,hi];return [lo,lo+4];}
 function bounds(k,n,level,rarity,quality,affix=false){
  const scale=1+(level-1)*.092,rf=rarFactor[rarity],q=qFactor[quality];
@@ -180,7 +180,7 @@ export function itemPower45(it){
 export const materialPrice=[1,2,5,12,35];
 /** Rarity weights by material quality band — higher grades push epic/legendary harder. */
 export const craftOdds=[[68,26,5.2,.7,.1],[42,38,16,3.5,.5],[18,36,34,10,2],[7,20,40,26,7],[1.5,9,28,46,15.5]];
-export const qualityNames=['Rudimentar','Adequada','Capaz','Exímia','Obra-prima'];
+export const qualityNames=['Tosca','Sólida','Refinada','Exímia','Obra-prima'];
 /** Progression ladder: monster mats → primary craft → secondary craft. */
 export function recipeParts(slot){
  const kind=['weapon','offhand','head','armor','legs'].includes(slot)?'mining':['feet','hands'].includes(slot)?'wood':'herb';
@@ -234,16 +234,16 @@ export function bestiaryView(s){
 }
 
 export const professionResources={
- mining:['Minério de ferro','Minério de prata','Minério de obsidiana','Ferro pantanoso','Prata glacial','Ferro de ossário','Aço negro','Adamante rubro','Prata lunar','Obsidiana abissal'],
- wood:['Madeira ancestral','Madeira espectral','Madeira carbonizada','Madeira de mangue','Pinho branco','Cipreste fúnebre','Carvalho de guerra','Lenho ígneo','Ébano lunar','Raiz do vazio'],
- herb:['Erva lunar','Erva sepulcral','Flor de cinzas','Lótus fúnebre','Flor de geada','Mandrágora pálida','Erva da vigília','Rosa de brasa','Flor do eclipse','Lírio negro']
+ mining:['Minério de ferro','Minério de prata','Obsidiana bruta','Ferro de brejo','Prata glacial','Ferro de ossário','Aço negro','Adamante rubro','Prata do eclipse','Obsidiana abissal'],
+ wood:['Madeira morta','Lenho espectral','Madeira carbonizada','Raiz de brejo','Pinho gelado','Cipreste fúnebre','Carvalho de cerco','Lenho ígneo','Ébano do eclipse','Raiz do vazio'],
+ herb:['Erva pálida','Erva sepulcral','Flor de cinzas','Lótus de brejo','Flor de geada','Mandrágora','Erva de sentinela','Rosa de brasa','Flor do eclipse','Lírio negro']
 };
 export const materialResources={
  ...professionResources,
- mob:['Fragmento do Bosque','Ossada de Valdren','Escória de Cinza','Muco do lamento','Estilhaço glacial','Osso consagrado','Estilhaço de armadura','Escória rubra','Pó de sombra','Fragmento do vazio'],
- boss:['Núcleo da Raiz Morta','Essência Sepulcral','Coração de Cinza','Pérola da Matriarca','Cristal do Arauto','Dente do Cardeal','Insígnia partida','Núcleo do Titã','Selo do Prelado','Essência do Soberano']
+ mob:['Lasca da Clareira','Ossada de Valdren','Escória de Cinza','Lodo do Brejo','Estilhaço glacial','Osso de marfim','Placa de armadura rota','Escória rubra','Pó do eclipse','Fragmento do Abismo'],
+ boss:['Coração de Raiz','Selo Perjuro','Brasa de Karvash','Pérola Afogada','Cristal do Arauto','Dente do Cardeal','Elmo Vazio','Núcleo da Forja','Selo do Prelado','Essência de Nethar']
 };
-export const professionTalents={speed:{max:3,level:1,name:'Eficiência',desc:'−1 s por ponto'},yield:{max:3,level:4,name:'Rendimento',desc:'+15 p.p. chance de recurso extra por ponto'},quality:{max:5,level:7,name:'Perícia',desc:'Melhora a chance de raridades'}};
+export const professionTalents={speed:{max:3,level:1,name:'Eficiência',desc:'−1 s por ponto'},yield:{max:3,level:4,name:'Rendimento',desc:'+15 p.p. de chance de recurso extra por ponto'},quality:{max:5,level:7,name:'Perícia',desc:'Aumenta a chance de raridades.'}};
 export const professionXpNeed=p=>20+p.level*12;
 export const professionInterval=p=>1000*(6-Math.min(3,p.talents?.speed||0));
 export function professionOdds(p){

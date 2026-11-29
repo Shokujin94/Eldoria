@@ -8,7 +8,7 @@ const data=()=>state.era20??=( {rotation:null,conditions:{},difficulty:0,tower:f
 const elements=['physical','fire','ice','shock','arcane','holy','dark','poison','bleed'];
 const affinities=['poison','dark','fire','poison','ice','holy','physical','fire','arcane','dark'];
 const opposites={poison:'fire',dark:'holy',fire:'ice',ice:'fire',holy:'dark',physical:'shock',arcane:'physical'};
-const diffs=['Normal','Heroica','Pesadelo','Abissal','Profana'];
+const diffs=['Normal','Sombria','Pesadelo','Abissal','Anátema'];
 const af={vamp:['Vampírico','Recupera 20% do dano causado'],rage:['Enfurecido','Dano cresce até +35% conforme perde PV'],armor:['Blindado','25% resistência física'],ghost:['Espectral','35% resistência física'],venom:['Venenoso','Aplica veneno ao atacar'],regen:['Regenerador','Recupera 1% dos PV por segundo'],exec:['Carrasco','+25% dano contra alvo abaixo de 35% PV'],curse:['Amaldiçoado','Reduz cura de habilidades em 30%'],fast:['Voraz','+25% velocidade de ataque'],profane:['Profano','Dano sombrio e exposição']};
 const mechanics=[['Raízes','slow'],['Julgamento sepulcral','expose'],['Sopro de cinzas','burn'],['Maré tóxica','poison'],['Prisão glacial','freeze'],['Selo dos mártires','bleed'],['Golpe do marechal','stun'],['Erupção da fornalha','burn'],['Eclipse','shock'],['Sentença da noite','expose']];
 const owned=eq=>Object.values(eq||state.equipment).map(id=>state.inventory.find(i=>i.id===id)).filter(Boolean);
