@@ -8,10 +8,10 @@ function readStoredToken(){try{const t=localStorage.getItem(TOKEN_KEY);return /^
 function persistToken(value){try{if(value)localStorage.setItem(TOKEN_KEY,value);else localStorage.removeItem(TOKEN_KEY);}catch{}}
 function setSessionToken(value){token=value||'';persistToken(token);}
 function clearSession(opts){setSessionToken('');data=null;market=null;if(opts?.gate)setGateLogin71(true);else setGateLogin71(false);}
-function readRememberedLogin(){try{const raw=JSON.parse(localStorage.getItem(REMEMBER_KEY)||'null');if(!raw||typeof raw.u!=='string'||typeof raw.p!=='string')return null;if(raw.u.length<3||raw.u.length>24||raw.p.length<12||raw.p.length>128)return null;return {u:raw.u,p:raw.p};}catch{return null;}}
-function writeRememberedLogin(username,password){try{localStorage.setItem(REMEMBER_KEY,JSON.stringify({u:String(username),p:String(password)}));}catch{}}
+function readRememberedLogin(){try{const raw=JSON.parse(localStorage.getItem(REMEMBER_KEY)||'null');if(!raw||typeof raw.u!=='string')return null;const u=String(raw.u);if(u.length<3||u.length>24)return null;if(Object.prototype.hasOwnProperty.call(raw,'p'))writeRememberedLogin(u);return {u};}catch{return null;}}
+function writeRememberedLogin(username){try{localStorage.setItem(REMEMBER_KEY,JSON.stringify({u:String(username)}));}catch{}}
 function clearRememberedLogin(){try{localStorage.removeItem(REMEMBER_KEY);}catch{}}
-function applyRememberedLogin(){const form=$('auth');if(!form)return;const saved=readRememberedLogin(),box=form.querySelector('[name=remember]');if(!saved){if(box)box.checked=false;return;}form.username.value=saved.u;form.password.value=saved.p;if(box)box.checked=true;}
+function applyRememberedLogin(){const form=$('auth');if(!form)return;const saved=readRememberedLogin(),box=form.querySelector('[name=remember]');if(!saved){if(box)box.checked=false;return;}form.username.value=saved.u;form.password.value='';if(box)box.checked=true;}
 try{for(const k of Object.keys(localStorage))if(/^eldoria-(idle-v\d+|autosave-v\d+)(?:-.*)?$/.test(k))localStorage.removeItem(k);}catch{}
 token=readStoredToken();
 
@@ -2055,7 +2055,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('resize',()=>{hide64();connect64();});
 
 
-$('auth').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),op=e.submitter?.value==='register'?'register':'login',user=String(f.get('username')||''),pass=String(f.get('password')||''),keep=f.get('remember')==='1';run(async()=>{const r=await request('/auth/'+op,'POST',{username:user,password:pass,...(op==='register'?{invite:f.get('invite')||''}:{})});setSessionToken(r.token);if(keep)writeRememberedLogin(user,pass);else clearRememberedLogin();e.target.reset();applyRememberedLogin();if(r.recoveryCode)showRecovery(r.recoveryCode);data=await request('/state');display();closeAll65();status('Conectado ao servidor.');});};
+$('auth').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),op=e.submitter?.value==='register'?'register':'login',user=String(f.get('username')||''),pass=String(f.get('password')||''),keep=f.get('remember')==='1';run(async()=>{const r=await request('/auth/'+op,'POST',{username:user,password:pass,...(op==='register'?{invite:f.get('invite')||''}:{})});setSessionToken(r.token);if(keep)writeRememberedLogin(user);else clearRememberedLogin();e.target.reset();applyRememberedLogin();if(r.recoveryCode)showRecovery(r.recoveryCode);data=await request('/state');display();closeAll65();status('Conectado ao servidor.');});};
 $('character').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);run(async()=>{data=await request('/character','POST',Object.fromEntries(f));display();closeAll65();});};
 function showRecovery(code){$('code54').textContent=code;$('recovery54-dialog').showModal();}
 $('code54-close').onclick=()=>{$('recovery54-dialog').close();};$('recovery54-dialog').addEventListener('close',()=>{$('code54').textContent='';});
