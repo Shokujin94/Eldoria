@@ -657,8 +657,8 @@ const g=s.lastGather,pg=previous.lastGather;if(a?.mode==='gather'&&g&&g.kind===a
 if(s.rareEventName&&(s.rareEvent?.k!==oldRare?.k||s.rareEvent?.z!==oldRare?.z)){
  popup(s.rareEventName+' · Crônicas','#e9cc82',now,.5,.26);tone('rare');addTrauma(.2);
 }
-if((s.analyzer?.deaths||0)>(previous.analyzer?.deaths||0)){tone('death');addTrauma(.55);}
-if(!!previous.activity!==!!s.activity)tone('ui');
+if(previous&&(s.analyzer?.deaths||0)>(previous.analyzer?.deaths||0)){tone('death');addTrauma(.55);}
+if(previous&&!!previous.activity!==!!s.activity)tone('ui');
 syncPendingProjectiles(a,old,s.cls,now);
 previous=s;state=s;if(!raf)raf=requestAnimationFrame(frame);}
 function drawLevelEffect(c,x,y,height,now){
