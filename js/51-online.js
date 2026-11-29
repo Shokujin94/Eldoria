@@ -610,12 +610,15 @@ function oathsPanel(){
 function gatheringStatus(c){
  const a=c.activity,cycle=c.gatherCycle;
  if(a?.mode!=='gather'||!cycle)return '';
- return '<h3 data-gather-key="'+esc([a.prof,a.z,!!a.paused].join(':'))+'">'+esc(prof[a.prof])+' · '+esc(regions[a.z])+'</h3><p>'+(a.paused?'Coleta pausada':
-  c.catchupSeconds?'Sincronizando progresso offline':'Próxima coleta em '+Math.ceil(cycle.remaining)+' s')+'</p>'+
+ const phase=a.paused?'Coleta pausada':c.catchupSeconds?'Sincronizando progresso offline':'Próxima coleta em '+Math.ceil(cycle.remaining)+' s';
+ return '<article class="prof72-status" data-gather-key="'+esc([a.prof,a.z,!!a.paused].join(':'))+'">'+
+  '<header class="prof72-status-head"><div><small>Coleta em andamento</small><b>'+esc(prof[a.prof])+' · '+esc(regions[a.z])+'</b></div>'+
+  '<span class="prof72-status-chip'+(a.paused?' is-paused':'')+'">'+(a.paused?'Pausada':'Ativa')+'</span></header>'+
+  '<p class="prof72-status-msg">'+phase+'</p>'+
   '<progress aria-label="Progresso da coleta" max="'+cycle.interval+'" value="'+(cycle.interval-cycle.remaining)+'"></progress>'+
-  '<div class="row"><button type="button" data-act="'+(a.paused?'resumeActivity':'pauseActivity')+'" '+
+  '<div class="prof72-status-actions"><button type="button" class="secondary" data-act="'+(a.paused?'resumeActivity':'pauseActivity')+'" '+
   (c.catchupSeconds?'disabled':'')+'>'+(a.paused?'Retomar coleta':'Pausar coleta')+'</button>'+
-  '<button type="button" data-act="stop" '+(c.catchupSeconds?'disabled':'')+'>Retornar a Vespera</button></div>';
+  '<button type="button" data-act="stop" '+(c.catchupSeconds?'disabled':'')+'>Retornar a Vespera</button></div></article>';
 }
 let gatherChoice={prof:'mining',zone:0};
 function gatherRegions(c,kind,selected){
