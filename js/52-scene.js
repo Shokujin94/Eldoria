@@ -484,10 +484,27 @@ function drawCombatLabel(c,x,y,text,color,font){
  c.fillStyle=color;c.fillText(text,0,0);
  c.restore();
 }
-function drawCityNameplate(c,px,py,actorH,name,title){
- const nameY=py-actorH-10;
- drawCombatLabel(c,px,nameY,name,'#ede2c8','600 12px system-ui');
- if(title?.name)drawCombatLabel(c,px,nameY-14,title.name,titleColors[title.rarity]||titleColors[0],'italic 600 11px Georgia');
+function actorSpriteTop(feetY,height){
+ const p=projection,sx=p?.scale||1,sy=p?.scaleY||1;
+ return feetY-height*(sx/sy);
+}
+function nameplateOffset(px){
+ return px/(projection?.scaleY||1);
+}
+function drawActorNameplate(c,px,feetY,actorH,name,title,opts={}){
+ if(!name)return;
+ const top=actorSpriteTop(feetY,actorH);
+ const nameY=top-nameplateOffset(opts.gap??7)-(opts.lift?nameplateOffset(opts.lift):0);
+ const sub=title?.name||opts.subtitle||null;
+ if(sub){
+  const color=title?titleColors[title.rarity]||titleColors[0]:opts.subtitleColor||'#c3a36d';
+  const font=title?'italic 600 11px Georgia':opts.subtitleFont||'600 10px system-ui';
+  drawCombatLabel(c,px,nameY-nameplateOffset(14),sub,color,font);
+ }
+ drawCombatLabel(c,px,nameY,name,opts.nameColor||'#ede2c8',opts.nameFont||'600 12px system-ui');
+}
+function drawCityNameplate(c,px,py,actorH,name,title,opts){
+ drawActorNameplate(c,px,py,actorH,name,title,opts);
 }
 function setCityPeers(list){
  const next=Array.isArray(list)?list:[];
@@ -805,7 +822,7 @@ if(!a){const dt=Math.min(.06,Math.max(0,(now-lastCityFrame)/1000));lastCityFrame
   shadow(px,py,actorH);
   if(n.npc){
    draw(c,art.npcs[n.mode],px,py,actorH,false);
-   const label=n.name,ly=py-actorH-8;c.font='bold 11px "Segoe UI",system-ui,sans-serif';c.textAlign='center';const tw=c.measureText(label).width;c.fillStyle='rgba(8,8,12,.72)';c.beginPath();c.roundRect?.(px-tw/2-6,ly-12,tw+12,16,3);if(!c.roundRect){c.fillRect(px-tw/2-6,ly-12,tw+12,16);}else c.fill();c.strokeStyle='rgba(176,140,74,.55)';c.lineWidth=1;if(c.roundRect){c.beginPath();c.roundRect(px-tw/2-6,ly-12,tw+12,16,3);c.stroke();}c.fillStyle='#f0d59c';c.fillText(label,px,ly);
+   drawCityNameplate(c,px,py,actorH,n.name,null,{subtitle:n.role,nameColor:'#f0d59c',subtitleColor:'#c3a36d'});
   }else{
    const walk=n.moving&&!motion.matches;
    draw(c,art.hero[n.cls][walk?1+Math.floor(now/130)%2:0],px,py,actorH,!!n.facingLeft);
@@ -842,9 +859,7 @@ if(a.mode!=='gather'){
  if(a.enemy){
   drawCombatHealth(c,x+dx,heroY+dy,s.hp/s.stats.hp,'#83ac75');
   const close=Math.abs((visual.hero-visual.enemy)*w*scale)<105;
-  const nameY=heroY+dy-hh*scale/scaleY-(close?44:22)/scaleY;
-  drawCombatLabel(c,x+dx,nameY,s.name,'#ede2c8','600 12px system-ui');
-  if(s.activeTitle)drawCombatLabel(c,x+dx,nameY-15/scaleY,s.activeTitle.name,titleColors[s.activeTitle.rarity],'italic 600 11px Georgia');
+  drawActorNameplate(c,x+dx,heroY+dy,hh,s.name,s.activeTitle,{lift:close?12:0});
  }
  if(a?.enemy){const boss=a.mode==='boss'||a.mode==='trial'||a.mode==='dungeon'&&a.wave===4,eh=hh*(boss?1.30:.96),ex=w*visual.enemy;if(falling){
  const p=defeated.positions,px=w*p.enemy,py=h*(p.enemyY??.84),height=hh*(defeated.boss?1.30:.96);
@@ -886,12 +901,12 @@ if(a.mode!=='gather'){
  draw(c,boss?art.boss[z]:art.monsters[z]?.[a.index||0],enemyX,enemyFeet-enemyLift-attackLift,eh,monsterFlip(z,a.index||0,boss,enemyOnLeft),!motion.matches&&now>=flash&&now-flash<130,lean+gait*.045,stretch-gait*.055+enemyBreathing*.014,s.enemyAppearance?.affixes?.length?titleColors[s.enemyAppearance.rarity]:null);
  drawConditions(c,a.effects,enemyX,enemyFeet,eh);
  drawCombatHealth(c,enemyX,enemyFeet,a.enemyHp/a.enemy.hp,'#ac4b47');
- const nameY=enemyFeet-eh*scale/scaleY-22/scaleY;
  const appearance=s.enemyAppearance,color=appearance?.affixes?.length?titleColors[appearance.rarity]:'#e4d6bd';
- drawCombatLabel(c,enemyX,nameY,appearance?.name||a.enemy.name,color,'600 12px system-ui');
  const rank=a.mode==='trial'?'Provação':boss?'Chefe':a.mode==='dungeon'?'Elite':null;
- if(rank)drawCombatLabel(c,enemyX,nameY-14/scaleY,rank,'#edb477','600 10px system-ui');
-}minionVisual.length=Math.min(minionVisual.length,(s.minions||[]).length);if(s.cls==='necro')for(const [i,m] of (s.minions||[]).entries()){const slot=minionVisual[i]??={x:m.x,y:m.y??0},step=motion.matches?1:1-Math.exp(-dt/172);slot.x+=(m.x-slot.x)*step;slot.y+=((m.y??0)-slot.y)*step;const mx=w*slot.x,my=enemyY+h*slot.y;shadow(mx,my,hh*.55);c.save();if(m.role!=='bone')c.filter=({sentinel:'saturate(.45) brightness(1.12)',archer:'sepia(.35) hue-rotate(65deg)',herald:'sepia(.6) hue-rotate(220deg)'})[m.role]||'none';draw(c,art.monsters[1][0],mx,my,hh*.55,mx>w*visual.enemy);c.restore();c.font='10px system-ui';c.textAlign='center';c.fillStyle='#d4e1d2';c.fillText(({bone:'Servo',sentinel:'Sentinela',archer:'Arqueiro',herald:'Arauto'})[m.role]||'Servo',mx,my-hh*.58);} }}
+ drawActorNameplate(c,enemyX,enemyFeet,eh,appearance?.name||a.enemy.name,null,{
+  nameColor:color,subtitle:rank,subtitleColor:'#edb477',subtitleFont:'600 10px system-ui'
+ });
+}minionVisual.length=Math.min(minionVisual.length,(s.minions||[]).length);if(s.cls==='necro')for(const [i,m] of (s.minions||[]).entries()){const slot=minionVisual[i]??={x:m.x,y:m.y??0},step=motion.matches?1:1-Math.exp(-dt/172);slot.x+=(m.x-slot.x)*step;slot.y+=((m.y??0)-slot.y)*step;const mx=w*slot.x,my=enemyY+h*slot.y,mh=hh*.55;shadow(mx,my,mh);c.save();if(m.role!=='bone')c.filter=({sentinel:'saturate(.45) brightness(1.12)',archer:'sepia(.35) hue-rotate(65deg)',herald:'sepia(.6) hue-rotate(220deg)'})[m.role]||'none';draw(c,art.monsters[1][0],mx,my,mh,mx>w*visual.enemy);c.restore();drawActorNameplate(c,mx,my,mh,({bone:'Servo',sentinel:'Sentinela',archer:'Arqueiro',herald:'Arauto'})[m.role]||'Servo',null,{nameColor:'#d4e1d2',nameFont:'600 10px system-ui',gap:4});} }}
 if(a.mode==='gather'){
  const field=gatherFields[z],active=s.prof[a.prof].total%18,targetNode=field.find(node=>node.index===active);
  const scale=hh/125,burst=fx.find(f=>f.parts);
