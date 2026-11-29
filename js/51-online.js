@@ -183,9 +183,14 @@ function fit65(id){
 }
 function close65(id){const w=windows65.get(id);if(!w||w.hidden)return;hide64();remember65(id);w.hidden=true;w.classList.remove('floating65-stage');w.setAttribute('aria-modal','false');syncStageBody65();pressed65();if(id==='merchant'&&merchantId){const mid=merchantId;merchantId=null;merchantTab='sell';merchantSearch='';request('/action','POST',{action:'closeMerchant',merchantId:mid}).catch(e=>status(e.message));}if(id==='play')$('journey61').hidden=true;if(page===id)page=[...windows65.entries()].filter(([,v])=>!v.hidden).sort((a,b)=>Number(b[1].style.zIndex)-Number(a[1].style.zIndex))[0]?.[0]||'play';}
 function closeAll65(){for(const id of windows65.keys())close65(id);menus65();}
+async function logout71(){
+ if(!await confirmGame('Deseja encerrar a sessão e voltar à página inicial?',{title:'Sair da conta',cancel:'Continuar',confirm:'Sair'}))return;
+ try{await leaveCityPresence();await request('/auth/logout','POST');}
+ finally{clearSession();page='play';window.eldoriaChat71?.resetSession?.();applyRememberedLogin();display();window.scrollTo({top:0,behavior:'smooth'});status('Sessão encerrada.');}
+}
 async function toggleTab65(id){
  if(id==='security'){$('security54').click();return;}
- if(id==='logout'){$('logout').click();return;}
+ if(id==='logout'){await logout71();return;}
  if(!defs65[id])return;
  if(windows65.has(id)&&!windows65.get(id).hidden){close65(id);return;}
  data=await request('/state');display();await renderPanel(id);
@@ -2991,11 +2996,7 @@ $('code54-close').onclick=()=>{$('recovery54-dialog').close();};$('recovery54-di
 $('recover54').onsubmit=e=>{e.preventDefault();const form=e.target,p=Object.fromEntries(new FormData(form));run(async()=>{const r=await request('/auth/recover','POST',p);form.reset();showRecovery(r.recoveryCode);status('Senha redefinida. Entre com a nova senha.');});};
 $('security54').onclick=()=>{$('security54-status').textContent='';$('security54-dialog').showModal();};$('security54-close').onclick=()=>$('security54-dialog').close();$('security54-dialog').addEventListener('close',()=>{$('security54-form').reset();});
 $('security54-form').onsubmit=e=>{e.preventDefault();const form=e.target,p=Object.fromEntries(new FormData(form)),change=e.submitter?.value==='change';run(async()=>{if(change&&!p.newPassword)throw Error('Informe a nova senha.');const r=await request(change?'/auth/change-password':'/auth/recovery-code','POST',p);form.reset();$('security54-dialog').close();if(change){clearRememberedLogin();clearSession({gate:true});page='play';window.eldoriaChat71?.resetSession?.();display();status('Senha alterada. Entre novamente e gere um novo código de recuperação.');}else showRecovery(r.recoveryCode);});};
-$('logout').onclick=()=>run(async()=>{
- if(!await confirmGame('Deseja encerrar a sessão e voltar à página inicial?',{title:'Sair da conta',cancel:'Continuar',confirm:'Sair'}))return;
- try{await leaveCityPresence();await request('/auth/logout','POST');}
- finally{clearSession();page='play';window.eldoriaChat71?.resetSession?.();applyRememberedLogin();display();window.scrollTo({top:0,behavior:'smooth'});status('Sessão encerrada.');}
-});
+$('logout').onclick=()=>run(logout71);
 $('play71')?.addEventListener('click',enterLogin71);
 $('back71')?.addEventListener('click',leaveLogin71);
 async function confirmReturnToCity(c){
@@ -3218,7 +3219,7 @@ $('windowLayer65').addEventListener('click',e=>{
   status('Fila de craft cancelada.');
   return;
  }
- if(busy)return;const win=e.target.closest('.floating65');if(!win)return;focus65(win.dataset.page);const pick=e.target.closest('[data-gearslot66],[data-geartab66],[data-bagtab66],[data-dungeon-zone],[data-bestiary-zone],[data-analyzer66],[data-gearbag66]');if(pick){hide64();const d=pick.dataset;if(d.gearslot66)gearSlot66=d.gearslot66;if(d.geartab66)gearTab66=d.geartab66;if(d.bagtab66)bagTab66=d.bagtab66;if(d.dungeonZone!==undefined){dungeonZone66=Number(d.dungeonZone);const maxDiff=Math.max(0,Math.min(4,Math.floor(Math.max(0,(data?.character?.level||1)-(5+10*dungeonZone66))/2)));if(dungeonDiff66>maxDiff)dungeonDiff66=maxDiff;}if(d.bestiaryZone!==undefined)bestiaryZone66=Number(d.bestiaryZone);if(d.analyzer66)analyzerTab66=d.analyzer66;if(d.gearbag66){bagTab66='equip';bagFilter61=d.gearbag66;selectedBag64=null;run(()=>renderPanel('bag'));return;}run(renderPanel);return;}const open=e.target.closest('[data-open65]');if(open){run(()=>renderPanel(open.dataset.open65));return;}const ui=e.target.closest('[data-ui65]');if(ui){const k=ui.dataset.ui65;if(k==='security')$('security54').click();else if(k==='logout')$('logout').click();else{prefs65.clear();try{localStorage.removeItem('eldoria-online-layout-65');}catch{}for(const [id,w] of windows65)if(!w.hidden)fit65(id);}return;}const batchButton=e.target.closest('[data-merchant-batch]');if(batchButton&&!batchButton.disabled){
+ if(busy)return;const win=e.target.closest('.floating65');if(!win)return;focus65(win.dataset.page);const pick=e.target.closest('[data-gearslot66],[data-geartab66],[data-bagtab66],[data-dungeon-zone],[data-bestiary-zone],[data-analyzer66],[data-gearbag66]');if(pick){hide64();const d=pick.dataset;if(d.gearslot66)gearSlot66=d.gearslot66;if(d.geartab66)gearTab66=d.geartab66;if(d.bagtab66)bagTab66=d.bagtab66;if(d.dungeonZone!==undefined){dungeonZone66=Number(d.dungeonZone);const maxDiff=Math.max(0,Math.min(4,Math.floor(Math.max(0,(data?.character?.level||1)-(5+10*dungeonZone66))/2)));if(dungeonDiff66>maxDiff)dungeonDiff66=maxDiff;}if(d.bestiaryZone!==undefined)bestiaryZone66=Number(d.bestiaryZone);if(d.analyzer66)analyzerTab66=d.analyzer66;if(d.gearbag66){bagTab66='equip';bagFilter61=d.gearbag66;selectedBag64=null;run(()=>renderPanel('bag'));return;}run(renderPanel);return;}const open=e.target.closest('[data-open65]');if(open){run(()=>renderPanel(open.dataset.open65));return;}const ui=e.target.closest('[data-ui65]');if(ui){const k=ui.dataset.ui65;if(k==='security')$('security54').click();else if(k==='logout'){run(logout71);return;}else{prefs65.clear();try{localStorage.removeItem('eldoria-online-layout-65');}catch{}for(const [id,w] of windows65)if(!w.hidden)fit65(id);}return;}const batchButton=e.target.closest('[data-merchant-batch]');if(batchButton&&!batchButton.disabled){
  const selected=merchantSelection(win),operation=batchButton.dataset.merchantBatch;
  const equipped=new Map(data.items.filter(i=>i.equipped).map(i=>[i.slot,i.power]));
  const valuable=selected.some(i=>i.rarity>=3||equipped.has(i.slot)&&i.power>equipped.get(i.slot));
