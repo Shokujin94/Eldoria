@@ -1629,23 +1629,25 @@ body.home71 main{max-width:920px;padding-bottom:48px}
   radial-gradient(ellipse at 90% 100%,#7a304022,transparent 48%),
   linear-gradient(180deg,transparent 60%,#0004)
 }
-.gate71-head{display:grid;justify-items:center;text-align:center;gap:6px;margin:0 0 14px}
+.gate71-head{display:grid;justify-items:center;text-align:center;gap:6px;margin:0 0 16px}
 .gate71-crest{filter:drop-shadow(0 0 14px #b08a5244);margin-bottom:2px}
 .gate71-head>small{letter-spacing:.28em;font-size:10px;color:var(--nethar-ash,#a89f93)}
 #login.gate71 h2{
  margin:0;font:400 clamp(26px,5vw,32px)/1.1 "DM Serif Text",Georgia,serif;
  color:var(--nethar-brass,#b08a52);letter-spacing:.04em
 }
-.gate71-head>p{margin:0;max-width:28em;font-size:13px;color:var(--nethar-ash,#a89f93);line-height:1.45}
-.gate71-points{
- display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 16px;padding:0;list-style:none
+#login.gate71 label{
+ gap:5px;margin:10px 0;color:var(--nethar-ash,#a89f93);font-size:12px;letter-spacing:.04em
 }
-.gate71-points li{
- padding:4px 9px;border:1px solid #5a4a3e;background:#120e14;
- font:700 10px/1.2 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;
- color:var(--nethar-brass,#b08a52)
+.gate71-hint{
+ display:block;margin:0 0 2px;font-size:11px;letter-spacing:0;text-transform:none;
+ color:#7a7368;font-weight:400
 }
-#login.gate71 label{gap:5px;margin:10px 0;color:var(--nethar-ash,#a89f93);font-size:12px;letter-spacing:.04em}
+.gate71-note{
+ margin:8px 0 0;padding:10px 12px;border:1px solid #3c383c;background:#100e14;
+ font-size:12px;line-height:1.45;color:var(--nethar-ash,#a89f93)
+}
+.gate71-note b{color:#f0d59c;font-weight:600}
 #login.gate71 input{
  border-radius:0;border-color:#5a4a3e;background:#0e0c12;color:var(--nethar-bone,#e6dcc8);
  padding:11px 12px
