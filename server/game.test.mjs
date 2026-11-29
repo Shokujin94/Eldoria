@@ -22,6 +22,15 @@ test('returning voluntarily restores current maximum health from an active or pa
  }
  db.close();
 });
+test('character gender is stored, defaults to male and rejects invalid appearance',()=>{
+ const db=new DatabaseSync(':memory:');schema(db);const g=game(db,{clock:()=>100000});
+ for(const id of ['m','f','x'])db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run(id,id,'test',0);
+ assert.equal(g.create('m','Marcus','war').character.gender,'m');
+ assert.equal(g.create('f','Fiona','mage','f').character.gender,'f');
+ assert.throws(()=>g.create('x','Xena','cleric','x'));
+ assert.equal(g.state('f').character.gender,'f');
+ db.close();
+});
 test('server-only state, elapsed time, ranking, custody and gold burn',()=>{
  const db=new DatabaseSync(':memory:');schema(db);let now=100000;const g=game(db,{clock:()=>now,random:()=>.05});
  for(const id of ['a','b','c'])db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run(id,id,'test',0);

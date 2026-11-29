@@ -1,6 +1,7 @@
 /* Presentation only. Server snapshots are the only source of progress. */
 (()=>{'use strict';
 const art=window.eldoria52Art,canvas=()=>document.getElementById('scene52'),systemMotion=matchMedia('(prefers-reduced-motion: reduce)'),cache=new Map();
+const heroFrames=(cls,gender)=>art.heroFrames?.(cls,gender)||art.hero[cls]||[];
 let motionMode='system';
 try{const saved=localStorage.getItem('eldoria-scene-motion');if(saved==='full'||saved==='reduced')motionMode=saved;}catch{}
 const motion={get matches(){return motionMode==='reduced'||motionMode==='system'&&systemMotion.matches;}};
@@ -656,7 +657,7 @@ function setCityPeers(list){
   }
   return true;
  }).map(p=>({
-  id:p.id,name:p.name,cls:p.cls,level:p.level||1,
+  id:p.id,name:p.name,cls:p.cls,gender:p.gender==='f'?'f':'m',level:p.level||1,
   x:p.x,y:p.y,facingLeft:!!p.facingLeft,
   title:p.title&&typeof p.title.name==='string'?{name:p.title.name,rarity:Number(p.title.rarity)||0}:null
  }));
@@ -788,7 +789,7 @@ function breakPixels(kind,z,index,now){
  fx=fx.filter(f=>!f.parts);
  fx.push({parts,index,at:now});
 }
-function apply(s){if(!s){cityKeys.clear();cityNear=null;cityDest=null;cityRoute=[];cityClickNPC=null;projection=null;huntCamera=null;gatherHero=null;lastGatherFrame=0;seen='';cityPos={...citySpawn};cityFacingLeft=false;cityPeers=[];cityPeerVisual.clear();citySpeech.clear();zoom61=cityZoom;state=previous=null;fx=[];combatQueue=[];heroAction=null;enemyAction=null;bossAction=null;heroStride=enemyStride=0;heroHitAt=-Infinity;defeated=null;levelEffect=null;minionVisual=[];trauma=0;shakeClock=0;hitStopUntil=0;enemyPop=null;knockNudge=0;if(raf)cancelAnimationFrame(raf);raf=0;return;}if(!state||state.cls!==s.cls)for(const src of art.hero[s.cls]||[])image(src);const now=performance.now(),a=s.activity,old=previous?.activity,oldRare=previous?.rareEvent,key=a?a.mode+':'+a.z+':'+(a.prof||''):'city';if(a){cityPeers=[];cityPeerVisual.clear();citySpeech.clear();}if(key!==seen||a?.encounter!==old?.encounter){const areaChanged=key!==seen;seen=key;fx=[];combatQueue=[];heroAction=null;enemyAction=null;bossAction=null;enemyStride=0;heroHitAt=-Infinity;
+function apply(s){if(!s){cityKeys.clear();cityNear=null;cityDest=null;cityRoute=[];cityClickNPC=null;projection=null;huntCamera=null;gatherHero=null;lastGatherFrame=0;seen='';cityPos={...citySpawn};cityFacingLeft=false;cityPeers=[];cityPeerVisual.clear();citySpeech.clear();zoom61=cityZoom;state=previous=null;fx=[];combatQueue=[];heroAction=null;enemyAction=null;bossAction=null;heroStride=enemyStride=0;heroHitAt=-Infinity;defeated=null;levelEffect=null;minionVisual=[];trauma=0;shakeClock=0;hitStopUntil=0;enemyPop=null;knockNudge=0;if(raf)cancelAnimationFrame(raf);raf=0;return;}if(!state||state.cls!==s.cls||state.gender!==s.gender)for(const src of heroFrames(s.cls,s.gender))image(src);const now=performance.now(),a=s.activity,old=previous?.activity,oldRare=previous?.rareEvent,key=a?a.mode+':'+a.z+':'+(a.prof||''):'city';if(a){cityPeers=[];cityPeerVisual.clear();citySpeech.clear();}if(key!==seen||a?.encounter!==old?.encounter){const areaChanged=key!==seen;seen=key;fx=[];combatQueue=[];heroAction=null;enemyAction=null;bossAction=null;enemyStride=0;heroHitAt=-Infinity;
  const keepHero=!areaChanged&&!motion.matches&&a?.enemy&&old?.enemy;
  if(!keepHero)heroStride=0;
  visual={
@@ -960,10 +961,10 @@ if(!a){const dt=Math.min(.06,Math.max(0,(now-lastCityFrame)/1000));lastCityFrame
   else vis.facingLeft=peer.facingLeft;
   vis.moving=moved||Math.hypot((tx-vis.x)*800,(ty-vis.y)*600)>1.2;
   peerActors.push({...peer,x:vis.x,y:vis.y,facingLeft:vis.facingLeft,moving:vis.moving,peer:true,npc:false});
-  for(const src of art.hero[peer.cls]||[])image(src);
- }
+for(const src of heroFrames(peer.cls,peer.gender))image(src);
+  }
  pruneCitySpeech(now);
- const actors=cityNPC.map(n=>({...n,npc:true})).concat([{...cityPos,cls:s.cls,npc:false,self:true,name:s.name,title:s.activeTitle||null,facingLeft:cityFacingLeft,moving:!!distance}]).concat(peerActors).sort((a,b)=>a.y-b.y);
+ const actors=cityNPC.map(n=>({...n,npc:true})).concat([{...cityPos,cls:s.cls,gender:s.gender,npc:false,self:true,name:s.name,title:s.activeTitle||null,facingLeft:cityFacingLeft,moving:!!distance}]).concat(peerActors).sort((a,b)=>a.y-b.y);
  for(const n of actors){
   const px=n.x*w,py=n.y*h;
   shadow(px,py,actorH);
@@ -972,7 +973,7 @@ if(!a){const dt=Math.min(.06,Math.max(0,(now-lastCityFrame)/1000));lastCityFrame
    drawCityNameplate(c,px,py,actorH,n.name,null,{subtitle:n.role,nameColor:'#f0d59c',subtitleColor:'#c3a36d'});
   }else{
    const walk=n.moving&&!motion.matches;
-   draw(c,art.hero[n.cls][walk?1+Math.floor(now/130)%2:0],px,py,actorH,!!n.facingLeft);
+   draw(c,heroFrames(n.cls,n.gender)[walk?1+Math.floor(now/130)%2:0],px,py,actorH,!!n.facingLeft);
    drawCityNameplate(c,px,py,actorH,n.name,n.title);
    const bubble=citySpeech.get(n.name);
    if(bubble){
@@ -1007,7 +1008,7 @@ if(a.mode!=='gather'){
  const peak=action?heroAttackMotion[action.kind].peak:0;
  const sprite=striking?(progress<peak*.65?0:progress<.79?3:0):moving?1+Math.floor(heroStride)%2:0;
  shadow(x+dx,heroY+dy,hh);
- draw(c,art.hero[s.cls][sprite],x+dx,heroY+dy-lift,hh,facing,!motion.matches&&now>=heroHitAt&&now-heroHitAt<130,angle+walk*.035,stretch+breathing*.009*(1-heroGait));
+ draw(c,heroFrames(s.cls,s.gender)[sprite],x+dx,heroY+dy-lift,hh,facing,!motion.matches&&now>=heroHitAt&&now-heroHitAt<130,angle+walk*.035,stretch+breathing*.009*(1-heroGait));
  drawConditions(c,a.heroEffects,x+dx,heroY+dy,hh);
  if(a.enemy){
   drawCombatHealth(c,x+dx,heroY+dy,s.hp/s.stats.hp,'#83ac75');
@@ -1103,7 +1104,7 @@ if(a.mode==='gather'){
   const px=node.x*w,py=node.y*h;
   if(node===gatherHero){
    shadow(px,py,hh*.7);
-   draw(c,art.hero[s.cls][moving&&!a.paused&&!motion.matches?1+Math.floor(now/130)%2:0],px,py,hh*.7,dx<0);
+   draw(c,heroFrames(s.cls,s.gender)[moving&&!a.paused&&!motion.matches?1+Math.floor(now/130)%2:0],px,py,hh*.7,dx<0);
    continue;
   }
   const opacity=burst?.index===node.index?clamp((now-burst.at-750)/400,0,1):1;

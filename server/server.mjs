@@ -59,7 +59,7 @@ const server=createServer(async(req,res)=>{const origin=req.headers.origin;res.s
   return reply(200,g.craftQuote(a.id,{zone:Number(p.get('zone')??NaN),slot:p.get('slot'),kind:p.get('kind'),baseId:p.get('baseId'),grades}));
  }
  if(path==='/state'&&method==='GET')return reply(200,g.state(a.id,url.searchParams.get('compact')==='1'));
- if(path==='/character'&&method==='POST'){const p=await body(req);return reply(201,g.create(a.id,p.name,p.cls));}
+ if(path==='/character'&&method==='POST'){const p=await body(req);return reply(201,g.create(a.id,p.name,p.cls,p.gender));}
  if(path==='/action'&&method==='POST'){rate('actions:'+a.id,60,60000);const result=g.action(a.id,await body(req));if(result?.character?.activity)presence.leave(a.id);return reply(200,result);}
  if(path==='/presence'&&method==='GET'){rate('presence:'+a.id,30,10000);return reply(200,{players:presence.list(a.id)});}
  if(path==='/presence'&&method==='POST'){
@@ -67,10 +67,10 @@ const server=createServer(async(req,res)=>{const origin=req.headers.origin;res.s
   const p=await body(req),row=db.prepare('SELECT name,cls,level,data FROM characters WHERE account=?').get(a.id);
   if(!row?.name)fail(409,'Crie seu personagem.');
   if(p.leave===true){presence.leave(a.id);return reply(200,{players:presence.list(a.id)});}
-  let activity=null,title=null;
-  try{const s=combat.normalize(JSON.parse(row.data));activity=s.activity;title=earnedTitle(s);}catch{fail(500,'Estado inválido.');}
+  let activity=null,title=null,gender='m';
+  try{const s=combat.normalize(JSON.parse(row.data));activity=s.activity;title=earnedTitle(s);gender=s.gender;}catch{fail(500,'Estado inválido.');}
   if(activity){presence.leave(a.id);return reply(200,{players:[]});}
-  const self=presence.upsert(a.id,{name:row.name,cls:row.cls,level:row.level,title:title?{name:title.name,rarity:title.rarity}:null},{x:p.x,y:p.y,facingLeft:p.facingLeft===true});
+  const self=presence.upsert(a.id,{name:row.name,cls:row.cls,level:row.level,gender,title:title?{name:title.name,rarity:title.rarity}:null},{x:p.x,y:p.y,facingLeft:p.facingLeft===true});
   if(!self)fail(400,'Posição inválida.');
   return reply(200,{players:presence.list(a.id)});
  }

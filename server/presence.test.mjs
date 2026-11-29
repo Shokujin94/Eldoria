@@ -11,8 +11,9 @@ import {schema,game} from './game.mjs';
 
 test('presence upsert lists peers and expires stale entries',()=>{
  presence.reset();
- const self=presence.upsert('a',{name:'Alda',cls:'war',level:12,title:{name:'O Sobrevivente',rarity:0}},{x:.4,y:.5,facingLeft:true});
+ const self=presence.upsert('a',{name:'Alda',cls:'war',level:12,gender:'f',title:{name:'O Sobrevivente',rarity:0}},{x:.4,y:.5,facingLeft:true});
  assert.equal(self.name,'Alda');
+ assert.equal(self.gender,'f');
  assert.equal(self.facingLeft,true);
  assert.deepEqual(self.title,{name:'O Sobrevivente',rarity:0});
  presence.upsert('b',{name:'Beta',cls:'mage',level:8},{x:.55,y:.62});
