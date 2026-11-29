@@ -3,7 +3,17 @@ const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,
 const voc={war:'Guerreiro',ranger:'Arqueiro',mage:'Mago',cleric:'Clérigo',necro:'Necromante'},prof={mining:'Mineração',wood:'Lenhador',herb:'Herbalismo'},rar=['Comum','Incomum','Raro','Épico','Lendário'],regions=['Bosque do Alvorecer','Ruínas de Valdren','Montes de Cinza','Pântano do Lamento','Geleiras de Nhal','Ossário dos Mártires','Fortaleza da Vigília','Fenda Rubra','Domínio do Eclipse','Abismo de Eldoria'],slots={weapon:'Arma',head:'Cabeça',armor:'Peitoral',offhand:'Mão secundária',hands:'Luvas',legs:'Calças',feet:'Botas',ring:'Anel',accessory:'Amuleto'},cats={level:'Nível',power:'Poder de combate',professions:'Profissões (soma)',mining:'Mineração',wood:'Lenhador',herb:'Herbalismo',craft:'Fabricação',collected:'Coletas totais',mined:'Minérios coletados',logged:'Madeiras coletadas',herbs:'Ervas coletadas'};
 const api=String(window.ELDORIA_CONFIG.onlineApi||'').replace(/\/$/,'');let token='',data=null,page='play',busy=false,polling=null,category='level',rankPage=0,market=null;
 let presenceBusy=false,presenceInCity=false;
+const TOKEN_KEY='nethar-session-token',REMEMBER_KEY='nethar-login-remember';
+function readStoredToken(){try{const t=localStorage.getItem(TOKEN_KEY);return /^[a-f0-9]{64}$/.test(t||'')?t:'';}catch{return '';}}
+function persistToken(value){try{if(value)localStorage.setItem(TOKEN_KEY,value);else localStorage.removeItem(TOKEN_KEY);}catch{}}
+function setSessionToken(value){token=value||'';persistToken(token);}
+function clearSession(opts){setSessionToken('');data=null;market=null;if(opts?.gate)setGateLogin71(true);else setGateLogin71(false);}
+function readRememberedLogin(){try{const raw=JSON.parse(localStorage.getItem(REMEMBER_KEY)||'null');if(!raw||typeof raw.u!=='string'||typeof raw.p!=='string')return null;if(raw.u.length<3||raw.u.length>24||raw.p.length<12||raw.p.length>128)return null;return {u:raw.u,p:raw.p};}catch{return null;}}
+function writeRememberedLogin(username,password){try{localStorage.setItem(REMEMBER_KEY,JSON.stringify({u:String(username),p:String(password)}));}catch{}}
+function clearRememberedLogin(){try{localStorage.removeItem(REMEMBER_KEY);}catch{}}
+function applyRememberedLogin(){const form=$('auth');if(!form)return;const saved=readRememberedLogin(),box=form.querySelector('[name=remember]');if(!saved){if(box)box.checked=false;return;}form.username.value=saved.u;form.password.value=saved.p;if(box)box.checked=true;}
 try{for(const k of Object.keys(localStorage))if(/^eldoria-(idle-v\d+|autosave-v\d+)(?:-.*)?$/.test(k))localStorage.removeItem(k);}catch{}
+token=readStoredToken();
 
 // Original 0.45.0 artwork, extracted from the legacy presentation only (no game logic).
 const emblems63={"bag":"<path d=\"M9 3h14l-3 6 7 8v9l-3 3H8l-3-3v-9l7-8Z\" fill=\"#514131\"/><path d=\"M11 4h10l-2 5h-6Z\" fill=\"#c1a477\"/><path d=\"M8 15l4-4h8l4 4v10H8Z\" fill=\"#8c6a45\"/><path d=\"M7 18h18v3H7Z\" fill=\"#362b28\"/><path d=\"M14 17h4v5h-4Z\" fill=\"#d3b67d\"/>","hero":"<path d=\"M5 29l2-10 5-3h8l5 3 2 10Z\" fill=\"#595e63\"/><path d=\"M8 8l5-6h7l5 6-2 11-7 3-7-3Z\" fill=\"#989b97\"/><path d=\"M9 10h14v4H9Z\" fill=\"#202127\"/><path d=\"M15 10h2v8h-2Z\" fill=\"#c6c1ae\"/><path d=\"M5 22l6-3 2 5-5 5Z\" fill=\"#777c7d\"/><path d=\"M27 22l-6-3-2 5 5 5Z\" fill=\"#777c7d\"/>","equip":"<path d=\"M23 3l6-1-1 6-16 16-5-5Z\" fill=\"#9ca4a4\"/><path d=\"M25 5L9 21\" stroke=\"#e2d9c4\" stroke-width=\"1.2\"/><path d=\"M5 16l11 11-3 3L2 19Z\" fill=\"#96774d\"/><path d=\"M8 24l-5 5 2 2 5-5Z\" fill=\"#604731\"/>","talent":"<path d=\"M16 3l4 8-4 5-4-5Z\" fill=\"#d1b47b\"/><path d=\"M16 15v5L6 24m10-4 10 4\" fill=\"none\" stroke=\"#b49a6c\" stroke-width=\"2.3\"/><path d=\"M6 20l5 5-5 5-5-5Zm20 0 5 5-5 5-5-5Zm-10 1 4 5-4 5-4-5Z\" fill=\"#846849\"/><path d=\"M16 4v8\" stroke=\"#f3d6a2\"/>","zones":"<path d=\"M3 6l9-3 9 4 8-3v23l-8 3-9-4-9 3Z\" fill=\"#9a835d\"/><path d=\"M6 9l6-2 9 4 5-2v15l-5 2-9-4-6 2Z\" fill=\"#c6ae80\"/><path d=\"M12 5v21M21 8v20\" stroke=\"#63513c\"/><path d=\"M8 20l6-7 4 5 5-6\" stroke=\"#594f40\" fill=\"none\" stroke-dasharray=\"2 2\"/>","dungeon":"<path d=\"M3 29V13L16 2l13 11v16Z\" fill=\"#5d5d61\"/><path d=\"M8 29V15l8-8 8 8v14Z\" fill=\"#15161b\"/><path d=\"M3 14h6m14 0h6M5 20h4m14 0h4M3 26h6m14 0h6M12 5l3 4m5-4-3 4\" stroke=\"#b2aa96\"/><path d=\"M11 29V16l5-5 5 5v13Z\" fill=\"#332820\"/><path d=\"M13 22h6m-6 4h6\" stroke=\"#9e8456\"/>","analyzer":"<path d=\"M4 3h24v26H4Z\" fill=\"#4e3c2b\"/><path d=\"M7 6h18v20H7Z\" fill=\"#bdab83\"/><path d=\"M9 23V12m0 11h14\" stroke=\"#69543d\" fill=\"none\"/><path d=\"M10 21l4-6 4 3 5-8\" stroke=\"#5f6d50\" stroke-width=\"2\" fill=\"none\"/><path d=\"M5 5h22M5 27h22\" stroke=\"#d6bb86\"/>","forge":"<path d=\"M2 12h28l-6 6-5 1v5l6 5H7l6-5v-5l-6-2Z\" fill=\"#66666a\"/><path d=\"M4 12h24l-4 3H7Z\" fill=\"#b3b3a7\"/><path d=\"M9 5l8-3 3 5-8 4Z\" fill=\"#b6b3a5\"/><path d=\"M16 9l5 9\" stroke=\"#886443\" stroke-width=\"3\"/>","settings":"<path d=\"M13 2h6l1 5 4 2 4-2 3 5-4 4v3l3 4-3 5-5-2-3 2-1 3h-6l-1-4-4-2-4 2-3-5 4-4v-3L1 11l3-5 5 2 3-2Z\" fill=\"#92784f\"/><circle cx=\"16\" cy=\"16\" r=\"8\" fill=\"#282329\"/><circle cx=\"16\" cy=\"16\" r=\"4\" fill=\"#ad9870\"/>","sub":"<path d=\"M3 8l7 5 6-11 6 11 7-5-4 17H7Z\" fill=\"#95713e\"/><path d=\"M7 24h18v5H7Z\" fill=\"#c6a66c\"/><path d=\"M16 8l4 8-4 5-4-5Z\" fill=\"#9b494b\"/>","vault":"<path d=\"M3 12l5-7h16l5 7v17H3Z\" fill=\"#695339\"/><path d=\"M3 13h26v4H3Z\" fill=\"#b49a6a\"/><path d=\"M5 25h22v4H5Z\" fill=\"#4e4032\"/><path d=\"M13 14h6v9h-6Z\" fill=\"#b8a57c\"/><path d=\"M16 17v3\" stroke=\"#242125\"/>"},navPaths63={"bestiary":"M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3Z M12 6v15 M5 8h4 M5 11h4 M15 8h4 M15 11h4","hero":"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21v-3q0-5 8-5t8 5v3Z","bag":"M7 3h10l-2 5 5 6v7H4v-7l5-6Z M8 9h8","equip":"M4 20L19 5l1-3-3 1L5 15 M3 13l8 8 M3 21l4-4","attr":"M4 20V12h4v8 M10 20V8h4v12 M16 20V3h4v17","talent":"M12 2v6 M12 16v6 M2 12h6 M16 12h6 M12 8l4 4-4 4-4-4Z","sub":"M3 5l5 5 4-7 4 7 5-5-3 13H6Z M6 21h12","zones":"M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3Z M9 2v17 M15 5v17","hunt":"M3 3l17 17 M21 3L4 20 M3 17l4 4 M17 17l4 4","train":"M3 9h18 M5 5v14 M19 5v14 M2 8v8 M22 8v8","dungeon":"M4 22V9a8 8 0 0 1 16 0v13 M8 22V10a4 4 0 0 1 8 0v12 M2 22h20","boss":"M4 3l3 5h10l3-5v8l-3 5v4H7v-4l-3-5Z M8 12h2 M14 12h2 M10 17h4","analyzer":"M3 3v18h18 M6 16l5-6 4 3 6-8","log":"M5 3h14v18H5Z M8 7h8 M8 11h8 M8 15h8","records":"M7 3h10v7q0 5-5 5t-5-5Z M7 5H3v3q0 4 5 4 M17 5h4v3q0 4-5 4 M12 15v5 M7 21h10","settings":"M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2 M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"},skillPaths63={"hp":"M9 3h6v6l5 7v5H4v-5l5-7Z M8 16h8","mp":"M9 3h6v6l5 7v5H4v-5l5-7Z M12 12l3 4-3 3-3-3Z","attr":"M12 2l8 9-8 11-8-11Z M12 6v12","loot":"M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z","blade":"M5 21l14-17 2-1-1 6L8 19 M4 15l7 6","bow":"M4 3q22 9 0 18V3 M4 12h17 M17 8l4 4-4 4","fire":"M12 2q11 10 5 17-6 6-12-1-4-5 2-11 0 6 4 4Z","ice":"M12 2v20 M3 7l18 10 M3 17L21 7 M8 4l4 4 4-4","arcane":"M12 2l3 8 7 2-7 3-3 7-3-7-7-3 7-2Z","holy":"M10 2h4v8h8v4h-8v8h-4v-8H2v-4h8Z","guard":"M4 4l8-2 8 2v9q0 5-8 9-8-4-8-9Z M12 6v12","dark":"M12 2a10 10 0 1 0 10 10A7 7 0 0 1 12 2Z M16 5l2 2-2 2-2-2Z","poison":"M12 3q8 9 8 13a8 6 0 0 1-16 0q0-4 8-13Z M9 16h1 M14 16h1","shock":"M14 2L4 14h7l-1 8L21 9h-8Z","bleed":"M12 2q8 9 8 13a8 7 0 0 1-16 0q0-4 8-13Z","slow":"M6 3h12M6 21h12M7 3v5l10 8v5M17 3v5L7 16v5","expose":"M4 4l8-2 8 2v9l-8 9-8-9Z M14 5l-5 7 6 2-4 6","stun":"M12 2l2 7 7-3-3 7 4 4-8-1-2 6-3-6-7 1 4-5-3-6 7 3Z"};
@@ -96,9 +106,9 @@ async function request(path,method='GET',body){
  let d;
  try{d=await r.json();}catch{throw Error(apiUnavailable);}
  if(!r.ok){
-  if(r.status===401&&token&&!path.startsWith('/auth/')){token='';data=null;setGateLogin71(false);display();}
+  if(r.status===401&&token&&!path.startsWith('/auth/')){clearSession();display();}
   throw Error(d?.error||'Erro no servidor.');
- }
+}
  return d;
 }
 function clearPollingNotice(){
@@ -210,7 +220,7 @@ async function syncCityPresence(){
  try{
   const r=await fetch(api+'/presence',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({x:snap.x,y:snap.y,facingLeft:!!snap.facingLeft}),signal:AbortSignal.timeout(5000)});
   const j=await r.json().catch(()=>({}));
-  if(r.status===401){token='';data=null;setGateLogin71(false);display();return;}
+  if(r.status===401){clearSession();display();return;}
   if(!r.ok)return;
   window.eldoria52Scene?.setCityPeers?.(Array.isArray(j.players)?j.players:[]);
  }catch{}finally{presenceBusy=false;}
@@ -1595,14 +1605,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tooltip64.hidden){
 window.addEventListener('resize',()=>{hide64();connect64();});
 
 
-$('auth').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),op=e.submitter?.value==='register'?'register':'login';run(async()=>{const r=await request('/auth/'+op,'POST',{username:f.get('username'),password:f.get('password'),...(op==='register'?{invite:f.get('invite')||''}:{})});token=r.token;e.target.reset();if(r.recoveryCode)showRecovery(r.recoveryCode);data=await request('/state');display();closeAll65();status('Conectado ao servidor.');});};
+$('auth').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),op=e.submitter?.value==='register'?'register':'login',user=String(f.get('username')||''),pass=String(f.get('password')||''),keep=f.get('remember')==='1';run(async()=>{const r=await request('/auth/'+op,'POST',{username:user,password:pass,...(op==='register'?{invite:f.get('invite')||''}:{})});setSessionToken(r.token);if(keep)writeRememberedLogin(user,pass);else clearRememberedLogin();e.target.reset();applyRememberedLogin();if(r.recoveryCode)showRecovery(r.recoveryCode);data=await request('/state');display();closeAll65();status('Conectado ao servidor.');});};
 $('character').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);run(async()=>{data=await request('/character','POST',Object.fromEntries(f));display();closeAll65();});};
 function showRecovery(code){$('code54').textContent=code;$('recovery54-dialog').showModal();}
 $('code54-close').onclick=()=>{$('recovery54-dialog').close();};$('recovery54-dialog').addEventListener('close',()=>{$('code54').textContent='';});
 $('recover54').onsubmit=e=>{e.preventDefault();const form=e.target,p=Object.fromEntries(new FormData(form));run(async()=>{const r=await request('/auth/recover','POST',p);form.reset();showRecovery(r.recoveryCode);status('Senha redefinida. Entre com a nova senha.');});};
 $('security54').onclick=()=>{$('security54-status').textContent='';$('security54-dialog').showModal();};$('security54-close').onclick=()=>$('security54-dialog').close();$('security54-dialog').addEventListener('close',()=>{$('security54-form').reset();});
-$('security54-form').onsubmit=e=>{e.preventDefault();const form=e.target,p=Object.fromEntries(new FormData(form)),change=e.submitter?.value==='change';run(async()=>{if(change&&!p.newPassword)throw Error('Informe a nova senha.');const r=await request(change?'/auth/change-password':'/auth/recovery-code','POST',p);form.reset();$('security54-dialog').close();if(change){token='';data=null;market=null;setGateLogin71(true);display();status('Senha alterada. Entre novamente e gere um novo código de recuperação.');}else showRecovery(r.recoveryCode);});};
-$('logout').onclick=()=>run(async()=>{try{await leaveCityPresence();await request('/auth/logout','POST');}finally{token='';data=null;market=null;page='play';setGateLogin71(false);window.eldoriaChat71?.resetSession?.();display();status('Sessão encerrada.');}});
+$('security54-form').onsubmit=e=>{e.preventDefault();const form=e.target,p=Object.fromEntries(new FormData(form)),change=e.submitter?.value==='change';run(async()=>{if(change&&!p.newPassword)throw Error('Informe a nova senha.');const r=await request(change?'/auth/change-password':'/auth/recovery-code','POST',p);form.reset();$('security54-dialog').close();if(change){clearRememberedLogin();clearSession({gate:true});page='play';window.eldoriaChat71?.resetSession?.();display();status('Senha alterada. Entre novamente e gere um novo código de recuperação.');}else showRecovery(r.recoveryCode);});};
+$('logout').onclick=()=>run(async()=>{try{await leaveCityPresence();await request('/auth/logout','POST');}finally{clearSession();page='play';window.eldoriaChat71?.resetSession?.();applyRememberedLogin();display();status('Sessão encerrada.');}});
 $('play71')?.addEventListener('click',enterLogin71);
 $('back71')?.addEventListener('click',leaveLogin71);
 async function confirmReturnToCity(c){
@@ -1920,7 +1930,10 @@ $('windowLayer65').addEventListener('input',e=>{
 });
 window.addEventListener('resize',applyHud);
 editHud(false);
-if(!configured()){status('Servidor ainda não publicado/configurado. O jogo online permanece bloqueado.');for(const b of $('auth').querySelectorAll('button'))b.disabled=true;}display();
+applyRememberedLogin();
+if(!configured()){status('Servidor ainda não publicado/configurado. O jogo online permanece bloqueado.');for(const b of $('auth').querySelectorAll('button'))b.disabled=true;display();}
+else if(token){display();run(async()=>{try{data=await request('/state');display();status('Sessão restaurada.');}catch{applyRememberedLogin();}});}
+else display();
 function chatWhoTip71(who){
  if(!who)return '';
  const accent=themes64[who.cls]?.accent||'#d7b775';
