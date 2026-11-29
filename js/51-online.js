@@ -49,7 +49,7 @@ function abilityIcon(n,color='#d7b775'){
   '<path transform="translate(4.8 4.8) scale(.6)" d="'+glyph+'" fill="'+color+'29" stroke="'+color+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
 
-const defs65={character:['hero','Personagem',560,520],bag:['bag','Inventário',540,520],talent:['talent','Talentos',700,560],sub:['sub','Subclasses',420,480],achieve:['achieve','Conquistas',520,500],play:['zones','Regiões',620,560],bestiary:['bestiary','Bestiário',560,500],hunt:['hunt','Caçadas',320,280],dungeon:['dungeon','Dungeons',640,540],boss:['boss','Bosses',320,280],city:['city','Cidade',360,360],train:['train','Treinamento',320,260],prof:['train','Ofícios',560,540],craft:['forge','Forja',640,640],merchant:['merchant','Mercador',460,520],vault:['vault','Depósito',540,520],market:['bag','Mercado',620,520],cons:['cons','Consumíveis',440,480],rotation:['talent','Rotação',440,500],analyzer:['analyzer','Hunt Analyzer',440,520],log:['log','Registro',360,360],chronicles:['records','Crônicas',440,460],ranking:['records','Ranking',520,480],settings:['settings','Configurações',400,440]};
+const defs65={character:['hero','Personagem',620,640],bag:['bag','Inventário',540,520],talent:['talent','Talentos',700,560],sub:['sub','Subclasses',420,480],achieve:['achieve','Conquistas',520,500],play:['zones','Regiões',620,560],bestiary:['bestiary','Bestiário',560,500],hunt:['hunt','Caçadas',320,280],dungeon:['dungeon','Dungeons',640,540],boss:['boss','Bosses',320,280],city:['city','Cidade',360,360],train:['train','Treinamento',320,260],prof:['train','Ofícios',560,540],craft:['forge','Forja',640,640],merchant:['merchant','Mercador',460,520],vault:['vault','Depósito',540,520],market:['bag','Mercado',620,520],cons:['cons','Consumíveis',440,480],rotation:['talent','Rotação',440,500],analyzer:['analyzer','Hunt Analyzer',440,520],log:['log','Registro',360,360],chronicles:['records','Crônicas',440,460],ranking:['records','Ranking',520,480],settings:['settings','Configurações',400,440]};
 const windows65=new Map(),prefs65=new Map();let z65=20;
 function compactSize65(def){return {w:def[2],h:def[3]};}
 try{
@@ -245,7 +245,77 @@ function equippedSets(sets){
    (bonus?'<ul>'+bonus.effects.map(effect=>'<li>'+setEffectText(effect)+'</li>').join('')+'</ul>':'<p>O primeiro bônus ativa com 2 peças.</p>')+'</section>';
  }).join('')||'<p>Nenhum conjunto equipado.</p>';
 }
-function gear66(c){const eq=Object.fromEntries(data.items.filter(i=>i.equipped).map(i=>[i.slot,i])),sel=eq[gearSlot66],s=c.stats,base=c.statsWithoutGear||{},colors=['#a8afb6','#73b88d','#75a9dc','#c28de5','#e2bd75'];const slot=k=>{const i=eq[k];return '<button class="gear-cell '+(gearSlot66===k?'chosen ':'')+(i?'occupied':'')+'" data-gearslot66="'+k+'" '+(i?'data-gearitem66="'+esc(i.id)+'"':'')+' data-slot-color="'+(i?colors[i.rarity]:'#615748')+'"><span class="gear-pic">'+(i?itemIcon(i):emblem63(k==='weapon'?'equip':'bag'))+'</span><span class="gear-slotname">'+esc(slots[k])+'</span><span class="gear-itemname">'+esc(i?.name||'Vazio')+'</span></button>';};const metric=(name,k,mul=1,suffix='')=>{const v=s[k]*mul,b=base[k]*mul;return '<tr><td>'+name+'</td><td>'+nf(Math.round(b*100)/100)+suffix+'</td><td>'+nf(Math.round((v-b)*100)/100)+suffix+'</td><td>'+nf(Math.round(v*100)/100)+suffix+'</td></tr>';};return '<div id="content-equip"><nav class="gear46-tabs">'+[['gear','Equipado'],['stats','Bônus e conjuntos']].map(([k,n])=>'<button class="secondary" data-geartab66="'+k+'" aria-pressed="'+(gearTab66===k)+'">'+n+'</button>').join('')+'</nav>'+(gearTab66==='gear'?'<div class="gear-top"><span>Conjunto equipado</span><b>'+Object.keys(eq).length+'/9 slots</b></div><div class="gear-paper"><div class="gear-col">'+['head','weapon','armor','legs'].map(slot).join('')+'</div><div class="gear-mid"><div class="gear-portrait"><img class="paper61-hero" src="'+esc(window.eldoria52Art.hero[c.cls][0])+'" alt=""><strong>'+esc(c.name)+'</strong><small>Nível '+c.level+'</small></div>'+slot('feet')+'</div><div class="gear-col">'+['accessory','offhand','hands','ring'].map(slot).join('')+'</div></div><div class="gear-inspect"><small>'+esc(slots[gearSlot66])+'</small>'+(sel?'<h3>'+label(sel)+'</h3>'+itemDetails(sel):'<h3>Slot vazio</h3>')+'<div class="gear-actions"><button class="secondary" data-gearbag66="'+gearSlot66+'">'+(sel?'Trocar equipamento':'Buscar no inventário')+'</button>'+(sel?'<button class="secondary" data-act="unequip" data-id="'+esc(sel.id)+'" '+(c.activity?'disabled':'')+'>Desequipar</button>':'')+'</div></div>':'<h3>Efeitos do conjunto</h3>'+equippedSets(s.sets)+'<table class="sheet-table gear-summary"><thead><tr><th>Estatística</th><th>Sem itens</th><th>Bônus</th><th>Total</th></tr></thead><tbody>'+metric('Dano','damage')+metric('Defesa','def')+metric('Vida máxima','hp')+metric('Mana','mana')+metric('Chance crítica','crit',100,'%')+metric('Esquiva','dodge',100,'%')+metric('Poder de habilidade','special')+'</tbody></table>')+'</div>';}
+function gearSlotSummary(i){
+ if(!i)return {title:'Vazio',meta:'Slot livre',chips:[]};
+ const parts=String(i.name||'').split(' · ');
+ const title=(parts[0]||i.name)+(i.data?.upgrade?' +'+i.data.upgrade:'');
+ const chips=[rar[i.rarity], 'iLvl '+nf(i.power)];
+ if(i.data?.refine)chips.push('Ref. '+['','I','II','III'][i.data.refine]);
+ if(Number.isFinite(i.data?.sockets))chips.push((i.data.runes?.length||0)+'/'+i.data.sockets+' runas');
+ return {title,meta:parts.slice(1).join(' · ')||('Nv. '+i.level),chips};
+}
+function gear66(c){
+ const eq=Object.fromEntries(data.items.filter(i=>i.equipped).map(i=>[i.slot,i]));
+ const sel=eq[gearSlot66],s=c.stats,base=c.statsWithoutGear||{};
+ const colors=['#a8afb6','#73b88d','#75a9dc','#c28de5','#e2bd75'];
+ const accent=themes64[c.cls]?.accent||'#d7b775';
+ const filled=Object.keys(eq).length;
+ const gearPower=Object.values(eq).reduce((n,i)=>n+(i.power||0),0);
+ const slot=k=>{
+  const i=eq[k],tone=i?colors[i.rarity]:'#615748',sum=gearSlotSummary(i);
+  return '<button type="button" class="gear-cell'+(gearSlot66===k?' chosen':'')+(i?' occupied':'')+'" data-gearslot66="'+k+'" '+(i?'data-gearitem66="'+esc(i.id)+'"':'')+' data-slot-color="'+tone+'" aria-pressed="'+(gearSlot66===k)+'" aria-label="'+esc(slots[k]+': '+sum.title)+'">'+
+   '<span class="gear-pic">'+(i?itemIcon(i):emblem63(k==='weapon'?'equip':'bag'))+'</span>'+
+   '<span class="gear-cell-meta"><span class="gear-slotname">'+esc(slots[k])+'</span>'+
+   '<span class="gear-itemname">'+esc(sum.title)+'</span>'+
+   (sum.meta?'<span class="gear-itemsub">'+esc(sum.meta)+'</span>':'')+
+   (sum.chips.length?'<span class="gear-chips">'+sum.chips.map(t=>'<em>'+esc(t)+'</em>').join('')+'</span>':'')+
+   '</span></button>';
+ };
+ const metric=(name,k,mul=1,suffix='')=>{
+  const v=s[k]*mul,b=(base[k]??0)*mul,delta=v-b;
+  return '<tr><td>'+name+'</td><td class="px-mono">'+nf(Math.round(b*100)/100)+suffix+'</td>'+
+   '<td class="px-mono'+(delta>0?' gear-positive':delta<0?' gear-negative':'')+'">'+(delta>0?'+':'')+nf(Math.round(delta*100)/100)+suffix+'</td>'+
+   '<td class="px-mono">'+nf(Math.round(v*100)/100)+suffix+'</td></tr>';
+ };
+ const inspectMods=sel?Object.entries(sel.data?.mods||{}).filter(([,v])=>Number.isFinite(v)&&v!==0).slice(0,6):[];
+ const inspect=sel
+  ?'<header class="gear-inspect-head"><span class="gear-inspect-slot">'+esc(slots[gearSlot66])+'</span>'+
+   '<span class="px-chip rarity61-'+sel.rarity+'">'+esc(rar[sel.rarity])+'</span></header>'+
+   '<h3>'+esc(sel.name)+(sel.data?.upgrade?' <small>+'+sel.data.upgrade+'</small>':'')+'</h3>'+
+   '<p class="gear-inspect-line">Nv. '+sel.level+' · iLvl '+nf(sel.power)+(sel.data?.refine?' · Refino '+['','I','II','III'][sel.data.refine]:'')+
+   (Number.isFinite(sel.data?.sockets)?' · Encaixes '+(sel.data.runes?.length||0)+'/'+sel.data.sockets:'')+'</p>'+
+   (inspectMods.length?'<div class="gear-mod-grid">'+inspectMods.map(([k,v])=>'<span><small>'+esc(itemStatName(k))+'</small><b class="px-mono">'+esc(itemStatValue(k,v))+'</b></span>').join('')+'</div>':'')+
+   itemDetails(sel)
+  :'<header class="gear-inspect-head"><span class="gear-inspect-slot">'+esc(slots[gearSlot66])+'</span></header><h3>Slot vazio</h3><p class="muted">Escolha um item no inventário para este encaixe.</p>';
+ return '<div id="content-equip" class="gear71" data-vocation-theme="'+esc(c.cls)+'" style="--sheet-accent:'+accent+'">'+
+  '<nav class="gear46-tabs">'+[['gear','Equipado'],['stats','Bônus e conjuntos']].map(([k,n])=>
+   '<button type="button" class="secondary" data-geartab66="'+k+'" aria-pressed="'+(gearTab66===k)+'">'+n+'</button>'
+  ).join('')+'</nav>'+
+  (gearTab66==='gear'
+   ?'<div class="gear-top"><div><span>Conjunto equipado</span><small>'+esc(voc[c.cls])+' · Poder '+nf(c.power)+'</small></div>'+
+    '<div class="gear-top-stats"><b>'+filled+'/9</b><span>slots</span><b class="px-mono">'+nf(gearPower)+'</b><span>iLvl</span></div></div>'+
+    '<div class="gear-paper">'+
+     '<div class="gear-col">'+['head','weapon','armor','legs'].map(slot).join('')+'</div>'+
+     '<div class="gear-mid"><div class="gear-portrait">'+
+      '<div class="gear-id"><strong>'+esc(c.name)+'</strong><small>Nv. '+c.level+(c.activeTitle?.name?' · '+esc(c.activeTitle.name):'')+'</small></div>'+
+      '<div class="gear-halo" aria-hidden="true"></div>'+
+      '<img class="paper61-hero" src="'+esc(window.eldoria52Art.hero[c.cls][0])+'" alt="">'+
+     '</div>'+slot('feet')+'</div>'+
+     '<div class="gear-col">'+['accessory','offhand','hands','ring'].map(slot).join('')+'</div>'+
+    '</div>'+
+    '<div class="gear-inspect">'+inspect+
+     '<div class="gear-actions"><button class="secondary" data-gearbag66="'+gearSlot66+'">'+(sel?'Trocar':'Buscar no inventário')+'</button>'+
+     (sel?'<button class="secondary" data-act="unequip" data-id="'+esc(sel.id)+'" '+(c.activity?'disabled':'')+'>Desequipar</button>':'')+
+     '</div></div>'
+   :'<div class="gear-sets-panel"><header class="gear-section-head"><h3>Efeitos do conjunto</h3><span class="px-chip">'+filled+'/9</span></header>'+
+    equippedSets(s.sets)+
+    '<header class="gear-section-head subtle"><h3>Bônus de equipamento</h3></header>'+
+    '<table class="sheet-table gear-summary"><thead><tr><th>Estatística</th><th>Base</th><th>Itens</th><th>Total</th></tr></thead><tbody>'+
+    metric('Dano','damage')+metric('Defesa','def')+metric('Vida máxima','hp')+metric('Mana','mana')+
+    metric('Chance crítica','crit',100,'%')+metric('Esquiva','dodge',100,'%')+metric('Poder de habilidade','special')+
+    '</tbody></table></div>')+
+  '</div>';
+}
 const materialUses={
  mob:'Usado na fabricação, no refino e em outros serviços de equipamento. Serviços podem exigir a qualidade comum.',
  boss:'Usado na receita de joia épica da região, junto com minérios raros.',
