@@ -52,7 +52,13 @@ const cityObstacles=[
  [[900,240],[940,234],[970,255],[960,285],[925,290],[900,268]],
  [[960,185],[1030,184],[1040,245],[1005,255],[975,225]]
 ];
-const cityActorHeight=(w,h)=>Math.min(h*.28,w*.12,118);
+// City sprites are drawn inside scale(scale,scaleY); on-screen height ≈ actorH * scale.
+// Invert map scale so zoom-out / wider plaza keeps characters readable next to stalls.
+const cityActorHeight=(w,h)=>{
+ const sx=Math.max(.78,projection?.scale||1);
+ const desiredScreen=Math.min(h*.205,w*.092,98);
+ return Math.max(120,Math.min(168,desiredScreen/sx));
+};
 function insideCityPolygon(px,py,polygon){
  let inside=false;
  for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){
@@ -788,7 +794,8 @@ function frame(now){raf=requestAnimationFrame(frame);const realDt=Math.min(64,Ma
 }const c=el.getContext('2d');c.setTransform(d,0,0,d,0,0);const w=W/d,h=H/d,s=state,a=s.activity,z=a?.z||0,key=!a||a.mode==='train'?'city':['boss','dungeon','trial'].includes(a.mode)?'crypt'+z:'zone'+z,full=image('assets/maps/'+key+'.webp'),preview=image('assets/maps/'+key+'-mini.webp'),im=full?.complete&&full.naturalWidth?full:preview;const focus=a?.mode==='gather'?(gatherHero??{x:.5,y:.64}):a?{x:visual.hero,y:visual.heroY??.84}:cityPos;const hunt=a?.mode==='hunt';
 const cityView=!a;
 const fixedScale=clamp(zoom61/(cityView?cityZoom:baseZoom),cityView?.85:1,1.8);
-let scale=fixedScale*(cityView?.92:1),scaleY=scale*(cityView?.58:.62),panorama=.5;
+// Keep scaleY ratio close to the original plaza so feet stay on the cobbles; widen via scale/zoom only.
+let scale=fixedScale*(cityView?.88:1),scaleY=scale*(cityView?.62:.62),panorama=.5;
 let ox=clamp(w*.5-focus.x*w*scale,w*(1-scale),0);
 let backgroundY=clamp(h*(.62-focus.y*scaleY-.33*scale),h*(1-scale),0),oy=backgroundY+h*.33*scale;
 if(hunt){
@@ -827,7 +834,7 @@ c.save();c.translate(ox,oy);c.scale(scale,scaleY);drawAtmosphere(c,w,h,d,now,a?.
 const heroBeforeX=visual.hero,heroBeforeY=visual.heroY??.84;
 const enemyBeforeX=visual.enemy,enemyBeforeY=visual.enemyY??.84;
 for(const k of ['hero','enemy','servant'])visual[k]+=(target[k]-visual[k])*blend;for(const axis of ['heroY','enemyY']){visual[axis]??=.84;visual[axis]+=((target[axis]??.84)-visual[axis])*blend;}const x=w*visual.hero,heroY=h*visual.heroY,enemyY=h*visual.enemyY;
-function shadow(x,y,h){c.fillStyle='#0008';c.beginPath();c.ellipse(x,y,Math.max(10,h*.22),h*.055,0,0,Math.PI*2);c.fill();}
+function shadow(x,y,h){c.fillStyle='#0008';c.beginPath();c.ellipse(x,y,Math.max(12,h*.24),Math.max(5,h*.06),0,0,Math.PI*2);c.fill();}
 if(!a){const dt=Math.min(.06,Math.max(0,(now-lastCityFrame)/1000));lastCityFrame=now;const keys=cityKeys;let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));if(dx||dy){cityDest=null;cityRoute=[];cityClickNPC=null;}else if(cityDest){const waypoint=cityRoute[0];if(waypoint){dx=waypoint.x-cityPos.x;dy=waypoint.y-cityPos.y;}else cityDest=null;}const lastX=cityPos.x;const distance=Math.hypot(dx,dy);if(distance){const step=Math.min(.18*dt,distance),nx=cityPos.x+dx/distance*step,ny=cityPos.y+dy/distance*step;if(openSegment(cityPos,{x:nx,y:ny}))cityPos={x:nx,y:ny};else if(!cityDest){if(cityWalkable(nx,cityPos.y))cityPos.x=nx;if(cityWalkable(cityPos.x,ny))cityPos.y=ny;}}if(cityPos.x!==lastX)cityFacingLeft=cityPos.x<lastX;if(cityRoute[0]&&Math.hypot(cityRoute[0].x-cityPos.x,cityRoute[0].y-cityPos.y)<.001)cityRoute.shift();
  const actorH=cityActorHeight(w,h);
  const peerBlend=1-Math.exp(-dt/0.18);
