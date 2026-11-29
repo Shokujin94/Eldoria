@@ -1539,12 +1539,18 @@ function equipmentSockets(d,c){
   '<div class="item-tooltip-rune rarity61-'+(rune?.rarity??0)+'">'+runeIcon(rune)+'<strong>'+esc(label)+'</strong>'+(rune?.desc?'<p>'+esc(rune.desc)+'</p>':'')+'</div>'
  ).join('');
 }
+function itemPowerDesc(meta,value){
+ if(!meta)return '';
+ if(typeof meta.desc==='function')return meta.desc(value);
+ const raw=meta.tpl||meta.desc||'';
+ return String(raw).replaceAll('{v}',String(value));
+}
 function itemPerkBlock(d,c){
  const power=d.power,perkKey=d.perk;
  const powerMeta=power?.key?c.powerCatalog?.[power.key]:null;
  const perkMeta=perkKey?c.perkCatalog?.[perkKey]:null;
  const bits=[];
- if(powerMeta&&Number.isFinite(power.value))bits.push('<div class="item-perk-hit is-power"><span class="item-perk-mark" aria-hidden="true">✦</span><div><b>'+esc(powerMeta.name)+'</b><p>'+esc(typeof powerMeta.desc==='function'?powerMeta.desc(power.value):powerMeta.desc||'')+'</p></div></div>');
+ if(powerMeta&&Number.isFinite(power.value))bits.push('<div class="item-perk-hit is-power"><span class="item-perk-mark" aria-hidden="true">✦</span><div><b>'+esc(powerMeta.name)+'</b><p>'+esc(itemPowerDesc(powerMeta,power.value))+'</p></div></div>');
  if(perkMeta)bits.push('<div class="item-perk-hit is-perk"><span class="item-perk-mark" aria-hidden="true">◆</span><div><b>'+esc(perkMeta.name)+'</b><p>'+esc(perkMeta.desc||'')+'</p></div></div>');
  if(d.unique)bits.push('<div class="item-perk-hit is-unique"><span class="item-perk-mark" aria-hidden="true">♛</span><div><b>Único</b><p>Peça nomeada · perk e poder garantidos.</p></div></div>');
  return bits.length?'<div class="item-perk-stack">'+bits.join('')+'</div>':'';
@@ -2794,9 +2800,13 @@ const tooltip64=document.createElement('div');tooltip64.id='tal47-tip';tooltip64
 const tooltipTargets='[data-node62],[data-bag64],[data-gearitem66],[data-hud-skill],[data-potion-tip],[data-material-tip],[data-rune-tip],[data-merchant-item],[data-mastery-tip],[data-market-item],[data-chat-item],[data-chat-who],[data-attr-tip]';
 const tooltipRarity=['#b9bec6','#88c88f','#7aaff0','#c29ae5','#efc36e'];
 let tooltipAnchor=null;
+function clearTipRarity64(){
+ tooltip64.classList.remove('rarity61-0','rarity61-1','rarity61-2','rarity61-3','rarity61-4','is-unique-tip');
+}
 function hide64(){
  tooltip64.hidden=true;
  tooltip64.classList.remove('bag-compare-tip','chat71-who-tip');
+ clearTipRarity64();
  if(tooltipAnchor?.getAttribute('aria-describedby')===tooltip64.id)tooltipAnchor.removeAttribute('aria-describedby');
  tooltipAnchor=null;
 }
@@ -2906,6 +2916,12 @@ function show64(e){
  if(!el.hasAttribute('aria-describedby'))el.setAttribute('aria-describedby',tooltip64.id);
  const theme=themes64[c.cls],color=rune?tooltipRarity[rune.rarity]:m?tooltipRarity[m.grade]:i?tooltipRarity[i.rarity]:n?theme.colors[path]||theme.accent:({hp:'#d98289',mp:'#8eb4f2',attr:'#b5a0df',loot:'#efc36e'}[p.kind]);
  tooltip64.style.setProperty('--path',color||'#d7b775');
+ clearTipRarity64();
+ if(i){
+  tooltip64.classList.add('rarity61-'+i.rarity);
+  if(i.data?.unique)tooltip64.classList.add('is-unique-tip');
+ }else if(rune)tooltip64.classList.add('rarity61-'+rune.rarity);
+ else if(m&&Number.isInteger(m.grade))tooltip64.classList.add('rarity61-'+m.grade);
  tooltip64.innerHTML=mastery?tooltipHeader('<span class="tal47-symbol">'+abilityIcon(n)+'</span>','Maestria',n.name)+
   tooltipRows([['Conjurações',nf(c.casts[n.id]||0)],['Primeira escolha','30 conjurações · grátis'],['Domínio','120 conjurações'],['Troca de forma',nf(60+c.level*3)+' ◈']])+
   tooltipEffects('Formas',Object.values(masteryForms).map(form=>[form.name,form.details])):rune?tooltipHeader('<span class="tal47-symbol">'+runeIcon(rune)+'</span>',rar[rune.rarity],rune.name)+

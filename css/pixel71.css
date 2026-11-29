@@ -2548,3 +2548,78 @@ body.play14 #content-equip.gear87 .gear-inspect,
 @media(prefers-reduced-motion:reduce){
  .vault89-card,.vault89-act{transition:none}
 }
+
+
+/* ----- Item perks + rarity juice ----- */
+.item-perk-stack{display:grid;gap:6px;margin:8px 0 10px}
+.item-perk-hit{
+ display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start;
+ padding:8px 10px;border-radius:6px;
+ border:1px solid color-mix(in srgb,var(--rar61,var(--path,#efc36e)) 55%,#2a2430);
+ background:
+  linear-gradient(135deg,color-mix(in srgb,var(--rar61,var(--path,#efc36e)) 22%,transparent),transparent 55%),
+  #10141ce8;
+ box-shadow:inset 0 0 12px color-mix(in srgb,var(--rar61,var(--path,#efc36e)) 18%,transparent),0 0 10px color-mix(in srgb,var(--rar61,var(--path,#efc36e)) 12%,transparent);
+}
+.item-perk-hit b{display:block;color:var(--rar61,var(--path,#efc36e));font:700 12px/1.2 system-ui;letter-spacing:.02em}
+.item-perk-hit p{margin:3px 0 0;color:#e8e2d4;font:12px/1.35 system-ui}
+.item-perk-mark{font-size:14px;line-height:1.2;color:var(--rar61,var(--path,#efc36e));text-shadow:0 0 8px color-mix(in srgb,var(--rar61,var(--path,#efc36e)) 70%,transparent)}
+.item-perk-hit.is-power{border-color:color-mix(in srgb,var(--rar61,var(--path,#efc36e)) 75%,#fff)}
+.item-perk-hit.is-unique{
+ border-style:dashed;
+ background:
+  linear-gradient(135deg,color-mix(in srgb,#efc36e 28%,transparent),transparent 60%),
+  #141018f0;
+}
+.rarity61-0{--rar61:#b9bec6}
+.rarity61-1{--rar61:#88c88f}
+.rarity61-2{--rar61:#7aaff0}
+.rarity61-3{--rar61:#c29ae5}
+.rarity61-4{--rar61:#efc36e}
+.rarity61-2 :is(img,svg),.stock19-slot.rarity61-2 :is(img,svg){filter:drop-shadow(0 0 6px color-mix(in srgb,var(--rar61) 55%,transparent))}
+.rarity61-3 :is(img,svg),.stock19-slot.rarity61-3 :is(img,svg){
+ filter:drop-shadow(0 0 8px color-mix(in srgb,var(--rar61) 70%,transparent));
+ animation:rar61-pulse 2.8s ease-in-out infinite
+}
+.rarity61-4 :is(img,svg),.stock19-slot.rarity61-4 :is(img,svg){
+ filter:drop-shadow(0 0 10px color-mix(in srgb,var(--rar61) 85%,transparent)) drop-shadow(0 0 18px #efc36e55);
+ animation:rar61-pulse 2.1s ease-in-out infinite
+}
+.stock19-slot.rarity61-2,.bag71-slot.rarity61-2,.merchant88-card.rarity61-2,.drop-card.rarity61-2{
+ box-shadow:inset 0 0 10px color-mix(in srgb,var(--rar61) 14%,transparent),0 0 8px color-mix(in srgb,var(--rar61) 12%,transparent)
+}
+.stock19-slot.rarity61-3,.bag71-slot.rarity61-3,.merchant88-card.rarity61-3,.drop-card.rarity61-3{
+ box-shadow:inset 0 0 14px color-mix(in srgb,var(--rar61) 22%,transparent),0 0 12px color-mix(in srgb,var(--rar61) 18%,transparent)!important
+}
+.stock19-slot.rarity61-4,.bag71-slot.rarity61-4,.merchant88-card.rarity61-4,.drop-card.rarity61-4{
+ box-shadow:inset 0 0 18px color-mix(in srgb,var(--rar61) 30%,transparent),0 0 18px color-mix(in srgb,var(--rar61) 28%,transparent),0 0 2px #fff2!important;
+ border-color:color-mix(in srgb,var(--rar61) 85%,#fff)!important;
+ animation:rar61-slot 2.6s ease-in-out infinite
+}
+#tal47-tip.rarity61-2{
+ box-shadow:0 10px 22px #000b,0 0 12px color-mix(in srgb,var(--rar61) 18%,transparent)
+}
+#tal47-tip.rarity61-3,#tal47-tip.rarity61-4,
+#tal47-tip:has(.item-perk-hit){
+ border-color:color-mix(in srgb,var(--rar61,var(--path,#efc36e)) 55%,#2a2430);
+ box-shadow:0 12px 28px #000c,0 0 18px color-mix(in srgb,var(--rar61,var(--path,#efc36e)) 28%,transparent)
+}
+#tal47-tip.rarity61-4,#tal47-tip.is-unique-tip{
+ box-shadow:0 14px 32px #000d,0 0 22px color-mix(in srgb,var(--rar61,#efc36e) 38%,transparent),0 0 2px #fff3
+}
+#tal47-tip.rarity61-3 .tal47-detailhead h3,
+#tal47-tip.rarity61-4 .tal47-detailhead h3{color:var(--rar61);text-shadow:0 0 10px color-mix(in srgb,var(--rar61) 45%,transparent)}
+#tal47-tip.is-unique-tip .tal47-detailhead small{color:#efc36e;letter-spacing:.04em}
+@keyframes rar61-pulse{
+ 0%,100%{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--rar61) 55%,transparent))}
+ 50%{filter:drop-shadow(0 0 14px color-mix(in srgb,var(--rar61) 90%,transparent))}
+}
+@keyframes rar61-slot{
+ 0%,100%{box-shadow:inset 0 0 18px color-mix(in srgb,var(--rar61) 28%,transparent),0 0 14px color-mix(in srgb,var(--rar61) 24%,transparent),0 0 2px #fff2}
+ 50%{box-shadow:inset 0 0 22px color-mix(in srgb,var(--rar61) 40%,transparent),0 0 22px color-mix(in srgb,var(--rar61) 36%,transparent),0 0 3px #fff3}
+}
+@media(prefers-reduced-motion:reduce){
+ .rarity61-3 :is(img,svg),.rarity61-4 :is(img,svg),
+ .stock19-slot.rarity61-3 :is(img,svg),.stock19-slot.rarity61-4 :is(img,svg),
+ .stock19-slot.rarity61-4,.bag71-slot.rarity61-4,.merchant88-card.rarity61-4,.drop-card.rarity61-4{animation:none}
+}

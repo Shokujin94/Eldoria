@@ -1,7 +1,20 @@
 // Port of 0.45.0: js/12-combate-economia.js, js/41-itens.js, js/49-balanceamento.js, js/23-catalogo-e-bestiario.js.
 import balance from '../js/49-modelo.js';
+import {
+ powerCatalog as rawPowerCatalog,
+ perkCatalog,
+ pickUnique,
+ rollPowerPerk,
+ rollUniqueExtras,
+ uniqueCatalog,
+ uniqueDropChance
+} from './item-perks.mjs';
 const mains={war:'str',ranger:'dex',mage:'int',cleric:'wis',necro:'int'};
 const clamp41=(x,a,b)=>Math.max(a,Math.min(b,x)),pick=(a,rng)=>a[Math.min(a.length-1,Math.floor(rng()*a.length))],roll=(a,b,rng)=>a+Math.floor(clamp41(rng(),0,.999999999)*(b-a+1));
+export {perkCatalog,pickUnique,rollUniqueExtras,uniqueCatalog,uniqueDropChance};
+export const powerCatalog=Object.freeze(Object.fromEntries(
+ Object.entries(rawPowerCatalog).map(([k,p])=>[k,Object.freeze({name:p.name,min:p.min,max:p.max,tpl:p.tpl,desc:p.tpl})])
+));
 const names=[['Mucor, a Gosma Errante','Lobo de Uivacinza','Tecedeira do Espinhal','Cerval, o Javali Ferido','Lâmia da Bruma Verde'],['Ossário Andante de Valdren','Asa de Túmulo','Voraz das Catacumbas','Oficiante do Sino Rachado','Vassalo do Juramento Morto'],['Pedra Viva de Karvash','Draco das Sete Brasas','Íncubo da Carvoaria','Aguilhão de Vidro Negro','Vulcário, o Coração de Escória'],['Sugador de Várzea','Mastim dos Afogados','Tecedeira do Lodo','Torvo, o Inchado','Morwen, a Bruxa Submersa'],['Mucor de Cristal','Lobo de Dente Branco','Asa da Geada Fúnebre','Jotun de Nhal','O Sem-Sopro'],['Aranha de Costelas','Mastim das Urnas','Sacristão sem Olhos','Varkun, o Talhador de Marfim','Custódio das Cinzas'],['Vigia da Bandeira Rota','Mastim de Ferro','Besteiro da Última Patrulha','Cavaleiro de Elmo Vazio','Capelão do Sangue Seco'],['Verme da Fornalha','Fera de Pele em Brasa','Flagelante Rubro','Colosso do Ferro Líquido','Salamandra de Karvash'],['Umbral, o Rastejante','Lobo da Lua Cega','Vidente do Sol Morto','Algoz do Astro Partido','Serafim de Asas Queimadas'],['Limo da Boca do Mundo','Tricéfalo de Nethar','Aracne do Vazio','Gigante da Última Porta','Profeta do Silêncio Eterno']];
 
 const bossNames=['Aldren, o Coração das Raízes','Odran, Rei do Juramento Partido','Karvash, Dragão da Cinza Eterna','Morghessa, Mãe dos Afogados','Nhal, o Arauto sem Primavera','Vortem, Cardeal de Marfim','Veyr, Marechal do Elmo Vazio','Azrak, Titã das Forjas Mortas','Elyr, Prelado do Sol Negro','Nethar, Senhor da Última Noite'];
@@ -105,13 +118,6 @@ const pools={
  accessory:['hp','mana','crit','regen','wis','int','vit','r30special','r30heal','r30regen']
 };
 const affixNames={damage:'Ferocidade',def:'Proteção',hp:'Vigor',crit:'Precisão',skill:'Maestria',str:'Força',dex:'Agilidade',int:'Intelecto',vit:'Resiliência',wis:'Discernimento',mana:'Reserva arcana',regen:'Fluxo',haste:'Cadência',tenacity:'Firmeza',r30reduction:'Égide',r30regen:'Meditação',r30recovery:'Renovação',r30dodge:'Evasão',r30critmult:'Devastação',r30special:'Ritual',r30heal:'Graça'};
-const powers={
- execute:{name:'Fúria do Ocaso',min:8,max:12,desc:v=>'+'+v+'% de dano direto contra inimigos abaixo de 30% de PV.'},
- ward:{name:'Última Vigília',min:5,max:8,desc:v=>'Reduz em '+v+'% o dano direto recebido enquanto seu PV estiver abaixo de 40%.'},
- resonance:{name:'Ressonância Arcana',min:5,max:9,desc:v=>'+'+v+'% de dano direto de habilidades enquanto tiver ao menos 60% de mana.'},
- harvest:{name:'Colheita Vital',min:1,max:2,desc:v=>'Recupera '+v+'% do PV máximo ao derrotar um inimigo em combate.'},
- pact:{name:'Pacto Sepulcral',min:2,max:4,desc:v=>'+'+v+' pontos percentuais de poder dos lacaios do Necromante (limite total de 44%).'}
-};
 export function sourceRange(z,mode,index=0){const lo=1+10*z,hi=lo+9;if(mode==='hunt')return [Math.min(hi,lo+index*2),Math.min(hi,lo+index*2+2)];if(mode==='dungeon')return [lo+4,hi];if(mode==='boss')return [lo+7,hi];return [lo,lo+4];}
 function bounds(k,n,level,rarity,quality,affix=false){
  const scale=1+(level-1)*.092,rf=rarFactor[rarity],q=qFactor[quality];
@@ -141,9 +147,8 @@ export function generate(it,mode,index,rng,chosenLevel=null){
   const weight=k==='hp'?5.5:k==='mana'?3:k==='damage'?1.5:k==='def'?1.25:k==='skill'?1.2:.8;
   add(k,weight,true);
  }
- const pool=Object.keys(powers).filter(k=>k!=='pact'||v==='necro');
- let power=null;if(r>=3&&rng()<(r===3?.12:.30)){const key=pick(pool,rng),p=powers[key];power={key,value:roll(p.min,p.max,rng)};}
- return {level,required:level,source:mode||'forge',ranges,affixes,power,baseMods:raw};
+ const {power,perk}=rollPowerPerk(r,mode,v,rng);
+ return {level,required:level,source:mode||'forge',ranges,affixes,power,perk,baseMods:raw};
 }
 
 const powerWeights45={damage:1,def:1.35,hp:.17,mana:.26,str:1.8,dex:1.8,int:1.8,vit:1.8,wis:1.8,skill:1.5,crit:2,haste:2,tenacity:1.5,regen:2,r30regen:1.8,r30reduction:2,r30recovery:1.5,r30dodge:2,r30critmult:1.3,r30special:1.5,r30heal:1.5};
