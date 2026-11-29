@@ -597,11 +597,10 @@ body.forge-stage-open .floating65:not(.floating65-stage){
 }
 #win-market.floating65-stage .forge72-field{max-width:280px;margin-bottom:10px}
 
-#win-vault.floating65-stage .vault71-cols{gap:18px}
-#win-vault.floating65-stage .vault71-cols .px-card.item,
-#win-vault.floating65-stage .vault71-cols article{
- padding:10px 12px;margin:0 0 8px;gap:10px
-}
+#win-vault.floating65-stage .vault89{width:min(1280px,100%);margin:0 auto;gap:14px}
+#win-vault.floating65-stage .vault89-cols{gap:16px}
+#win-vault.floating65-stage .vault89-card{padding:10px 12px}
+#win-vault.floating65-stage .vault89-list{max-height:min(58vh,640px);overflow:auto;padding-right:4px}
 
 #win-prof.floating65-stage .prof72{display:grid;gap:16px}
 #win-prof.floating65-stage .prof71-grid,
@@ -2461,4 +2460,91 @@ body.play14 #content-equip.gear87 .gear-inspect,
 }
 @media(prefers-reduced-motion:reduce){
  .merchant88-card,.merchant88-rar,.merchant88-sell,.merchant88-salvage{transition:none}
+}
+
+/* ----- Depósito · Orven (cofre forge-depth) ----- */
+.vault89{display:grid;gap:14px;width:100%}
+.vault89-lead{margin:0;color:var(--px-ash,#a89f93);line-height:1.5;max-width:72ch}
+.vault89-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
+.vault89-stat{
+ display:grid;gap:4px;padding:10px 12px;border:1px solid #3a322c;
+ background:linear-gradient(160deg,#1a1618,#100e12);box-shadow:inset 0 0 0 1px #050406
+}
+.vault89-stat b{color:var(--px-bone,#e8e7e3);font:700 16px/1.1 system-ui}
+.vault89-stat small{color:var(--px-ash);font:650 10px/1.2 system-ui;letter-spacing:.04em;text-transform:uppercase}
+.vault89-stat.tone-bag{border-color:#5a4a38}
+.vault89-stat.tone-bag b{color:#e8d4a8}
+.vault89-stat.tone-vault{border-color:#48586a}
+.vault89-stat.tone-vault b{color:#a8c8e0}
+.vault89-tools .forge75-block-head{margin-bottom:8px}
+.vault89-matches{margin-left:auto;color:var(--px-ash);font-size:12px}
+.vault89-search{display:block;margin:0}
+.vault89-search input[type=search]{
+ width:100%;min-height:38px;padding:8px 12px;border:1px solid #5a4a3e;border-radius:0;
+ background:#0e0c10;color:var(--px-bone,#e8e7e3);font:14px/1.2 system-ui
+}
+.vault89-search input[type=search]:focus{
+ outline:1px solid var(--px-brass,#d7b775);outline-offset:1px;border-color:#8a6a48
+}
+.vault89-cols{align-items:stretch}
+.vault89-col{min-width:0;display:grid;gap:12px;align-content:start}
+.vault89-list{display:grid;gap:8px;align-content:start}
+.vault89-card{
+ margin:0;padding:10px 12px;
+ border:1px solid color-mix(in srgb,var(--rar61,#b9bec6) 48%,#3a322c);
+ background:
+  linear-gradient(125deg,color-mix(in srgb,var(--rar61,#b9bec6) 14%,transparent),transparent 48%),
+  linear-gradient(165deg,#1c181f,#100e14 78%);
+ box-shadow:inset 0 0 0 1px #050406,0 3px 0 #0004;
+ transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease
+}
+.vault89-card:hover{transform:translateY(-1px);box-shadow:inset 0 0 0 1px #050406,0 8px 16px #0007}
+.vault89-item{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center}
+.vault89-glyph{
+ display:grid;place-items:center;width:48px;height:48px;
+ border:1px solid color-mix(in srgb,var(--rar61,#b9bec6) 40%,#3a322c);background:#0c0a0e
+}
+.vault89-glyph .gear61-icon,.vault89-glyph img,.vault89-glyph svg{width:36px;height:36px;object-fit:contain;image-rendering:pixelated}
+.vault89-copy{min-width:0;display:grid;gap:3px}
+.vault89-badges{display:flex;flex-wrap:wrap;gap:4px}
+.vault89-rar,.vault89-slot{
+ padding:1px 6px;font:700 9px/1.3 system-ui;letter-spacing:.06em;text-transform:uppercase;
+ border:1px solid color-mix(in srgb,var(--rar61,#b9bec6) 40%,#3a322c);background:#120e14
+}
+.vault89-rar{color:color-mix(in srgb,var(--rar61,#d7b775) 85%,#efe4d0)}
+.vault89-slot{color:var(--px-ash);border-color:#4a4038}
+.vault89-copy b{display:block;color:var(--px-brass,#d7b775);font:400 15px/1.2 "DM Serif Display",Georgia,serif;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vault89-copy b small{color:#e8d4a8;font-size:12px}
+.vault89-copy>small{display:block;color:var(--px-ash);font-size:11px}
+.vault89-copy .item53-details{margin-top:4px}
+.vault89-act{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;min-width:7.5rem;
+ padding:6px 12px;border-radius:0;cursor:pointer;font:650 12px/1.2 system-ui;letter-spacing:.02em;
+ transition:transform .14s ease,filter .14s ease,box-shadow .14s ease,border-color .14s ease
+}
+.vault89-act-ico{
+ display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#0004;font-size:11px
+}
+.vault89-act-deposit{
+ border:1px solid #c5a66a;color:#1a120e;
+ background:linear-gradient(180deg,#f0d9a0 0%,#d7b775 42%,#a8894a 100%);
+ box-shadow:0 2px 0 #120e0a,0 6px 12px #0006,inset 0 1px #fff6
+}
+.vault89-act-deposit:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+.vault89-act-withdraw{
+ border:1px solid #5a6a88;color:#d8e4f0;
+ background:linear-gradient(180deg,#2a3448,#141820);
+ box-shadow:0 2px 0 #0a0808,inset 0 1px #ffffff12
+}
+.vault89-act-withdraw:hover:not(:disabled){border-color:#8aa0c0;color:#eef4ff;filter:brightness(1.08);transform:translateY(-1px)}
+.vault89-act:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none;filter:none}
+.vault89-empty{margin:8px 0;padding:14px;border:1px dashed #4a3a30;text-align:center;background:#120e14;color:var(--px-ash)}
+@media(max-width:900px){
+ .vault89-summary{grid-template-columns:1fr}
+ .vault89-item{grid-template-columns:44px minmax(0,1fr)}
+ .vault89-act{grid-column:1/-1;width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+ .vault89-card,.vault89-act{transition:none}
 }
