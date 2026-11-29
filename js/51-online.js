@@ -48,7 +48,7 @@ function abilityIcon(n,color='#d7b775'){
   '<path transform="translate(4.8 4.8) scale(.6)" d="'+glyph+'" fill="'+color+'29" stroke="'+color+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
 
-const defs65={character:['hero','Personagem',850,750],bag:['bag','Inventário',610,640],talent:['talent','Talentos',820,670],sub:['sub','Subclasses',440,570],achieve:['achieve','Conquistas',660,620],play:['zones','Regiões',660,740],bestiary:['bestiary','Bestiário',620,540],hunt:['hunt','Caçadas',340,320],dungeon:['dungeon','Dungeons',740,660],boss:['boss','Bosses',340,320],city:['city','Cidade',400,420],train:['train','Treinamento',350,300],prof:['train','Ofícios',660,690],craft:['forge','Forja',520,650],merchant:['merchant','Mercador',490,620],vault:['vault','Depósito',610,640],market:['bag','Mercado',720,620],cons:['cons','Consumíveis',490,580],rotation:['talent','Rotação',490,620],analyzer:['analyzer','Hunt Analyzer',380,600],log:['log','Registro',390,400],chronicles:['records','Crônicas',490,550],ranking:['records','Ranking',620,540],settings:['settings','Configurações',430,500]};
+const defs65={character:['hero','Personagem',640,620],bag:['bag','Inventário',560,560],talent:['talent','Talentos',820,670],sub:['sub','Subclasses',440,570],achieve:['achieve','Conquistas',660,620],play:['zones','Regiões',660,740],bestiary:['bestiary','Bestiário',620,540],hunt:['hunt','Caçadas',340,320],dungeon:['dungeon','Dungeons',740,660],boss:['boss','Bosses',340,320],city:['city','Cidade',400,420],train:['train','Treinamento',350,300],prof:['train','Ofícios',660,690],craft:['forge','Forja',520,650],merchant:['merchant','Mercador',490,620],vault:['vault','Depósito',610,640],market:['bag','Mercado',720,620],cons:['cons','Consumíveis',490,580],rotation:['talent','Rotação',490,620],analyzer:['analyzer','Hunt Analyzer',380,600],log:['log','Registro',390,400],chronicles:['records','Crônicas',490,550],ranking:['records','Ranking',620,540],settings:['settings','Configurações',430,500]};
 const windows65=new Map(),prefs65=new Map();let z65=20;
 function compactSize65(def){return {w:Math.round(def[2]*.89),h:Math.round(def[3]*.84)};}
 try{
@@ -275,7 +275,7 @@ function stock66(){const c=data.character;return '<div class="stock19-grid">'+(b
  return '<article class="stock19-slot material-slot rarity61-'+(rune?.rarity??0)+'" tabindex="0" data-rune-tip="'+esc(key)+'">'+
   runeIcon(rune)+'<span class="stock19-name">'+esc(rune?.name||key)+'</span><small>×'+nf(n)+'</small></article>';
 }).join(''))+'</div>';}
-function inventory66(){const banner='<div class="px-banner"><div><h3>Inventário</h3><p>Equipamentos, materiais e runas.</p></div><span class="px-chip px-mono" title="Itens na mochila">'+nf(data.items?.length||0)+'/120</span></div>',nav='<nav class="gear46-tabs bag-nav19">'+[['equip','Equipamentos'],['mat','Materiais'],['rune','Runas']].map(([k,n])=>'<button class="secondary" data-bagtab66="'+k+'" aria-pressed="'+(bagTab66===k)+'">'+n+'</button>').join('')+'</nav>';return banner+nav+(bagTab66==='equip'?inventory():'<div id="content-bag">'+stock66()+'</div>');}
+function inventory66(){const fill=Math.min(100,(data.items?.length||0)/120*100),nav='<nav class="bag71-tabs" role="tablist">'+[['equip','Equipamentos'],['mat','Materiais'],['rune','Runas']].map(([k,n])=>'<button type="button" class="secondary" role="tab" data-bagtab66="'+k+'" aria-selected="'+(bagTab66===k)+'" aria-pressed="'+(bagTab66===k)+'">'+n+'</button>').join('')+'</nav>';return '<div class="bag71-shell"><header class="bag71-head"><div><h3>Inventário</h3><p class="muted">Mochila e estoque</p></div><div class="bag71-cap" title="Ocupação da mochila"><strong class="px-mono">'+nf(data.items?.length||0)+'<small>/120</small></strong><div class="bag43-meter" aria-hidden="true"><i data-stock-width="'+fill+'%"></i></div></div></header>'+nav+(bagTab66==='equip'?inventory():'<div id="content-bag" class="bag71 bag71-stock">'+stock66()+'</div>')+'</div>';}
 function analyzerDamage(a){
  return a?.damageSources?Object.values(a.damageSources).reduce((sum,damage)=>sum+damage,0):a?.damage||0;
 }
@@ -494,32 +494,48 @@ function chronicles(){const c=data.character,points=Math.max(0,Math.floor(Math.s
 let bagFilter61='all',characterTab61='sheet',talentPath61=0,talentSelected61=null,talentFilter61='all',journeyMode61='hunt',journeyZone61=0,journeyProf61='mining';
 let selectedBag64=null;
 function inventory(){
- const c=data.character,equipped=data.items.filter(i=>i.equipped);
+ const c=data.character;
+ const order=['head','weapon','armor','offhand','hands','legs','feet','ring','accessory'];
+ const bySlot=Object.fromEntries(data.items.filter(i=>i.equipped).map(i=>[i.slot,i]));
+ const equipped=order.map(s=>bySlot[s]).filter(Boolean);
  const stored=data.items.filter(i=>!i.equipped&&(bagFilter61==='all'||i.slot===bagFilter61));
- const selected=[...equipped,...stored].find(i=>String(i.id)===selectedBag64);
- const tile=i=>{
-  const current=!i.equipped&&equipped.find(item=>item.slot===i.slot);
+ const selected=[...data.items.filter(i=>i.equipped),...stored].find(i=>String(i.id)===selectedBag64);
+ const tile=(i,compact=false)=>{
+  const current=!i.equipped&&bySlot[i.slot];
   const direction=current?Math.sign(i.power-current.power):0;
-  const indicator=direction?'<span class="bag-comparison '+(direction>0?'better':'worse')+'" aria-label="'+(direction>0?'Nível de item maior':'Nível de item menor')+'">'+(direction>0?'▲':'▼')+'</span>':'';
-  return '<button type="button" class="bag56 stock19-slot rarity61-'+i.rarity+(selected===i?' active':'')+'" data-bag64="'+esc(i.id)+'" data-bag-slot="'+esc(i.slot)+'" aria-pressed="'+(selected===i)+'" aria-expanded="'+(selected===i)+'">'+
-   indicator+itemIcon(i)+'<span class="stock19-name">'+esc(i.name)+'</span><small class="tile42-level">Nv. '+i.level+(i.equipped?' · E':i.data.locked?' · ◆':'')+'</small></button>';
+  const indicator=direction?'<span class="bag-comparison '+(direction>0?'better':'worse')+'" aria-hidden="true">'+(direction>0?'▲':'▼')+'</span>':'';
+  const labelTxt=i.name+(i.equipped?' · Equipado':'')+' · Nv. '+i.level+' · '+rar[i.rarity];
+  return '<button type="button" class="bag71-slot stock19-slot rarity61-'+i.rarity+(selected===i?' active':'')+(compact?' is-equip':'')+(i.data.locked?' is-locked':'')+'" data-bag64="'+esc(i.id)+'" data-bag-slot="'+esc(i.slot)+'" aria-label="'+esc(labelTxt)+'" aria-pressed="'+(selected===i)+'" aria-expanded="'+(selected===i)+'" title="'+esc(labelTxt)+'">'+
+   indicator+itemIcon(i)+
+   (compact?'<small class="bag71-slot-tag">'+esc(slots[i.slot]||i.slot)+'</small>':'<span class="stock19-name">'+esc(i.name)+'</span>')+
+   '<small class="tile42-level">Nv. '+i.level+(i.data.locked?' ◆':'')+'</small></button>';
  };
+ const emptySlot=k=>'<div class="bag71-slot is-empty" aria-label="'+esc(slots[k])+' vazio"><span class="bag71-slot-ico" aria-hidden="true">◇</span><small class="bag71-slot-tag">'+esc(slots[k])+'</small></div>';
  const groups=rar.map((name,r)=>{
   const list=stored.filter(i=>i.rarity===r);
-  return list.length?'<div class="stock19-group"><h4>'+esc(name)+'<span>'+list.length+'</span></h4><div class="stock19-grid">'+list.map(tile).join('')+'</div></div>':'';
+  return list.length?'<section class="bag71-group stock19-group" style="--rar:var(--rar'+r+')"><header><h4>'+esc(name)+'</h4><span class="px-mono">'+list.length+'</span></header><div class="stock19-grid bag71-grid">'+list.map(i=>tile(i,false)).join('')+'</div></section>':'';
  }).join('');
- const menu=selected?'<div class="stock19-details bag-action-popup" role="group" aria-label="Ações do equipamento"><h3>'+esc(selected.name)+'</h3><div class="row">'+
+ const menu=selected?'<aside class="bag71-inspect stock19-details bag-action-popup" role="group" aria-label="Ações do equipamento">'+
+  '<div class="bag71-inspect-top">'+itemIcon(selected)+'<div><small>'+esc(rar[selected.rarity])+' · '+esc(slots[selected.slot])+'</small><h3>'+esc(selected.name)+'</h3><p class="px-mono">Nv. '+selected.level+(selected.equipped?' · Equipado':'')+(selected.data.locked?' · Protegido':'')+'</p></div></div>'+
+  '<div class="row bag71-actions">'+
   '<button data-act="'+(selected.equipped?'unequip':'equip')+'" data-id="'+esc(selected.id)+'" '+(selected.escrow||(c.activity&&(selected.equipped||!['hunt','dungeon','boss'].includes(c.activity.mode)))||!selected.equipped&&(selected.level>c.level||selected.data.vocation&&selected.data.vocation!==c.cls)?'disabled':'')+'>'+
-  (selected.equipped?'Desequipar':'Equipar')+'</button><button data-act="lockItem" data-id="'+esc(selected.id)+'" data-locked="'+(!selected.data.locked)+'" '+(selected.starter||selected.escrow?'disabled':'')+'>'+(selected.data.locked?'Desproteger':'Proteger')+'</button></div>'+
-  itemDetails(selected)+'</div>':'';
- return '<div id="content-bag"><header class="bag46-head"><div><h3>Inventário</h3></div><div><strong>'+data.items.length+'<small>/120</small></strong><div class="bag43-meter"><i data-stock-width="'+Math.min(100,data.items.length/120*100)+'%"></i></div></div></header>'+
-  '<section class="bag-equipped"><h4>Equipados</h4><div class="stock19-grid">'+(equipped.map(tile).join('')||'<p>Nenhum item equipado.</p>')+'</div></section>'+
-  '<div class="filter61">'+[['all','Todos'],...Object.entries(slots)].map(([k,n])=>'<button type="button" data-filter61="'+k+'" aria-pressed="'+(bagFilter61===k)+'">'+esc(n)+'</button>').join('')+'</div>'+
-  (groups||'<p class="muted">Nenhum equipamento guardado neste filtro.</p>')+menu+'</div>';
+  (selected.equipped?'Desequipar':'Equipar')+'</button>'+
+  '<button class="secondary" data-act="lockItem" data-id="'+esc(selected.id)+'" data-locked="'+(!selected.data.locked)+'" '+(selected.starter||selected.escrow?'disabled':'')+'>'+(selected.data.locked?'Desproteger':'Proteger')+'</button></div>'+
+  itemDetails(selected)+'</aside>':'';
+ return '<div id="content-bag" class="bag71">'+
+  '<section class="bag71-equipped" aria-label="Equipados"><header><h4>Equipados</h4><small class="px-mono">'+equipped.length+'/9</small></header>'+
+  '<div class="bag71-paper">'+order.map(k=>bySlot[k]?tile(bySlot[k],true):emptySlot(k)).join('')+'</div></section>'+
+  '<nav class="bag71-filters filter61" aria-label="Filtro de slot">'+[['all','Todos'],...Object.entries(slots)].map(([k,n])=>'<button type="button" data-filter61="'+k+'" aria-pressed="'+(bagFilter61===k)+'">'+esc(n)+'</button>').join('')+'</nav>'+
+  '<div class="bag71-body">'+(groups||'<p class="muted bag71-empty">Nenhum equipamento neste filtro.</p>')+menu+'</div></div>';
 }
+
 function positionBagActions(panel){
  const popup=panel.querySelector('.bag-action-popup'),anchor=panel.querySelector('[data-bag64].active');
  if(!popup||!anchor)return;
+ if(popup.classList.contains('bag71-inspect')){
+  popup.style.left='';popup.style.top='';popup.style.maxHeight='';
+  return;
+ }
  const r=anchor.getBoundingClientRect(),w=popup.offsetWidth,h=popup.offsetHeight;
  popup.style.left=Math.max(6,Math.min(innerWidth-w-6,r.right+8+w<=innerWidth?r.right+8:r.left-w-8))+'px';
  const filterBottom=panel.querySelector('.filter61')?.getBoundingClientRect().bottom??0;
@@ -650,26 +666,80 @@ function bestiary(){
 function rotation(){const c=data.character,learned=c.talentTree.flatMap(p=>p.nodes).filter(n=>n.active&&n.rank),editable=canEditRotation(c);return '<section><h3>Rotação de combate</h3><p>Automática ou até seis habilidades em ordem, ignorando as que estão em recarga ou sem mana. Pode ser ajustada em caça, dungeon e boss — inclusive com a atividade pausada.</p><form id="rotation56"><label>Modo<select name="mode"><option value="auto" '+(c.rotation===null?'selected':'')+'>Automática</option><option value="custom" '+(c.rotation!==null?'selected':'')+'>Personalizada</option></select></label>'+Array.from({length:6},(_,i)=>'<label>Prioridade '+(i+1)+'<select name="slot'+i+'"><option value="">Vazio</option>'+options(Object.fromEntries(learned.map(n=>[n.id,n.name])),c.rotation?.[i])+'</select></label><label>Condição<select name="cond'+i+'">'+options({always:'Sempre',hp:'PV abaixo de 50%',mp:'Mana abaixo de 35%',execute:'Alvo abaixo de 30%',boss:'Chefes e inimigos com afixo',control:'Sem controle ativo'},c.rotationConditions[c.rotation?.[i]])+'</select></label>').join('')+'<button '+(!editable?'disabled':'')+'>Salvar rotação</button></form>'+(editable?'':'<p class="muted">Encerre coleta/treino ou retorne a Vespera para editar a rotação.</p>')+'</section>';}
 function character(){const c=data.character;const old=characterBody61(),t=document.createElement('template');t.innerHTML=old;const parts=[...t.content.children];const nav='<div class="filter61 character48-tabs">'+[['sheet','Ficha'],['gear','Equipamentos']].map(([k,n])=>'<button type="button" data-character61="'+k+'" aria-pressed="'+(characterTab61===k)+'">'+n+'</button>').join('')+'</div>';if(characterTab61==='gear')return nav+gear66(c);return nav+sheet65(c)+parts[0].outerHTML;}
 const attributeGlyphs={
- str:'M3 6l4-2 2 3h6l2-3 4 2v12l-4 2-2-3H9l-2 3-4-2Zm6 3v6m6-6v6M9 12h6',
- dex:'M4 17l15-12m-4 0h4v4M4 17h5l-4 4H2Zm5 1l3 3M5 12l2 2',
- int:'M4 5h6l2 2 2-2h6v14h-6l-2 2-2-2H4Zm8 2v14M7 9h2m-2 4h2m6-4h2m-2 4h2',
- vit:'M12 20l-8-8a5 5 0 0 1 8-6 5 5 0 0 1 8 6ZM5 13h4l2-4 2 7 2-3h4',
- wis:'M12 3v5m0 8v5M3 12h5m8 0h5m-9-4 4 4-4 4-4-4Zm-6-2 2 2m8 8 2 2m0-12-2 2m-8 8-2 2'
+ str:{body:'M5 9l3-5h8l3 5v5l-3 7H8l-3-7Z',mark:'M9 10h6v2H9Zm1 3h4l-1 5h-2Z'},
+ dex:{body:'M4 4q20 8 0 16V4Z',mark:'M5 12h15m-3-3 3 3-3 3'},
+ int:{body:'M5 4h6l1 2h6v14H5Zm7 2v14',mark:'M8 10h2m0 4H8m6-4h2m0 4h-2'},
+ vit:{body:'M12 21l-7-7a4.5 4.5 0 0 1 7-5.5 4.5 4.5 0 0 1 7 5.5Z',mark:'M12 10v6m-3-3h6'},
+ wis:{body:'M12 3l7 4v6c0 5-3 8-7 10-4-2-7-5-7-10V7Z',mark:'M12 8v5m0 2.5h.01'}
 };
-function attributeIcon(key,color){
- const path=attributeGlyphs[key];
- return path?'<svg class="attribute-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>':'';
+function attributeIcon(key,color,size=16){
+ const glyph=attributeGlyphs[key];
+ if(!glyph)return '';
+ return '<svg class="attribute-glyph" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges" focusable="false">'+
+  '<path d="'+glyph.body+'" fill="'+color+'28" stroke="'+color+'" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"/>'+
+  '<path d="'+glyph.mark+'" fill="none" stroke="'+color+'" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 }
 const attributeDescriptions={
- str:'Aumenta o dano e o multiplicador de dano crítico.',
- dex:'Aumenta o dano, a chance de crítico, de ataque extra e de esquiva.',
- int:'Aumenta o dano, a mana máxima, sua regeneração e a potência das habilidades.',
- vit:'Aumenta os PV máximos, a defesa e a tenacidade contra condições negativas.',
- wis:'Aumenta o dano, a mana, a regeneração, a potência das habilidades e a cura.'
+ str:'Impulsiona o dano físico e o multiplicador de crítico.',
+ dex:'Afinidade com precisão: crítico, ataque extra e esquiva.',
+ int:'Alimenta mana, regeneração e a potência das habilidades.',
+ vit:'Sustenta PV, defesa e resistência a condições.',
+ wis:'Equilibra mana, cura e potência espiritual.'
+};
+const attributeTags={
+ str:['Dano','Dano crítico'],
+ dex:['Dano','Crítico','Ataque extra','Esquiva'],
+ int:['Dano','Mana','Potência','Regen. mana'],
+ vit:['PV','Defesa','Tenacidade'],
+ wis:['Dano','Mana','Cura','Potência']
+};
+const attributeEffectLines={
+ str:[
+  'Contribui para o dano (peso maior se for o atributo principal da vocação).',
+  '+0,30 p.p. de dano crítico por ponto, até o teto de combate.'
+ ],
+ dex:[
+  'Contribui para o dano (peso maior se for o atributo principal da vocação).',
+  '+0,65 p.p. de chance crítica · +0,20 p.p. de ataque extra · +0,35 p.p. de esquiva por ponto.'
+ ],
+ int:[
+  'Contribui para o dano (peso maior se for o atributo principal da vocação).',
+  '+4 mana máxima e +0,08 regeneração bruta por ponto; eleva a potência das habilidades.'
+ ],
+ vit:[
+  'Aumenta PV máximos e defesa pela curva de progressão do servidor.',
+  '+0,30 p.p. de tenacidade por ponto contra atordoamento e lentidão.'
+ ],
+ wis:[
+  'Contribui para o dano (peso maior se for o atributo principal da vocação).',
+  '+2 mana · +0,12 regeneração bruta · +0,20 p.p. de cura e potência espiritual por ponto.'
+ ]
 };
 const vocationPrimaryAttribute={war:'str',ranger:'dex',mage:'int',cleric:'wis',necro:'int'};
-function characterBody61(){const c=data.character;return '<section><h3>Atributos · '+(c.freeAttrs||0)+' pontos</h3>'+Object.entries(c.stats.a||{}).map(([k,n])=>'<article class="attribute-sheet-row" data-attribute="'+k+'"><div><b>'+attributeIcon(k,themes64[c.cls].accent)+esc(attrNames67[k]||k)+' · '+nf(Math.round(n))+'</b>'+
- (vocationPrimaryAttribute[c.cls]===k?'<small>Atributo principal</small>':'')+'<p>'+esc(attributeDescriptions[k]||'')+'</p></div><div class="row"><button data-act="attribute" data-id="'+k+'" data-points61="1" '+(!c.freeAttrs||c.activity?'disabled':'')+'>+1</button><button data-act="attribute" data-id="'+k+'" data-points61="5" '+(c.freeAttrs<5||c.activity?'disabled':'')+'>+5</button><button data-act="attribute" data-id="'+k+'" data-points61="'+c.freeAttrs+'" '+(!c.freeAttrs||c.activity?'disabled':'')+'>Todos</button></div></article>').join('')+'<button data-act="resetAttrs" '+(c.activity?'disabled':'')+'>Redistribuir · '+nf(100+25*(c.level-1))+' ◈</button></section><section><h3>Equipamentos equipados</h3><p class="muted">Conjuntos ativos: '+c.stats.sets.counts.map((n,i)=>n>=2?'T'+(i+1)+' ('+n+'/5)':'').filter(Boolean).join(' · ')+'</p>' +data.items.filter(i=>i.equipped).map(i=>'<article class="item"><span>'+label(i)+(i.escrow?' · Anunciado':i.equipped?' · Equipado':'')+itemDetails(i)+'</span><button data-act="'+(i.equipped?'unequip':'equip')+'" data-id="'+esc(i.id)+'" '+(i.escrow||i.level>c.level||i.equipped&&c.activity?'disabled':'')+'>'+(i.equipped?'Desequipar':'Equipar')+'</button></article>').join('')+'</section><section><h3>Consumíveis</h3><form id="potions"><div class="grid"><label>Poção<select name="key">'+Object.entries(c.potionsCatalog).map(([k,p])=>'<option value="'+k+'">'+esc(p.name)+' · '+p.price+' ◈</option>').join('')+'</select></label><label>Quantidade<input name="count" type="number" min="1" max="99" value="1" required></label></div><button>Comprar na cidade</button></form>'+Object.entries(c.potionsCatalog).map(([k,p])=>'<div class="row"><span>'+esc(p.name)+' ×'+(c.potions[k]||0)+'</span><button data-act="usePotion" data-id="'+k+'" '+(!(c.potions[k]>0)||c.potionCD[p.kind]>0?'disabled':'')+'>Usar</button></div>').join('')+'<form id="auto52"><label>Tipo<select name="key"><option value="hp">Vida</option><option value="mp">Mana</option></select></label><label>Usar automaticamente abaixo de % (0 desativa)<input name="threshold" type="number" min="0" max="90" value="0" required></label><button>Configurar</button></form></section>';}
+function attributeTooltip(key,c){
+ const accent=themes64[c.cls].accent,primary=vocationPrimaryAttribute[c.cls]===key;
+ const value=Math.round(c.stats.a?.[key]||0);
+ return tooltipHeader('<span class="tal47-symbol">'+attributeIcon(key,accent)+'</span>',primary?'Atributo principal':'Atributo',attrNames67[key]||key)+
+  tooltipRows([['Valor atual',nf(value)],['Vocação',voc[c.cls]],['Papel',primary?'Principal · maior peso no dano':'Secundário']])+
+  tooltipEffects('Efeitos',[
+   [null,attributeDescriptions[key]],
+   ...attributeEffectLines[key].map(line=>[null,line])
+  ])+
+  tooltipEffects('Influencia',attributeTags[key].map(tag=>[tag,'Afeta o cálculo de '+tag.toLowerCase()+'.']));
+}
+function characterBody61(){const c=data.character,accent=themes64[c.cls].accent,free=c.freeAttrs||0;
+ return '<section class="sheet-allocate"><header class="sheet-allocate-head"><div><h3>Distribuir · '+nf(free)+' pontos</h3><p>Principal da vocação pesa mais no dano. Detalhes no tooltip.</p></div></header>'+
+ Object.entries(c.stats.a||{}).map(([k,n])=>{
+  const primary=vocationPrimaryAttribute[c.cls]===k;
+  return '<article class="attribute-sheet-row'+(primary?' primary':'')+'" data-attribute="'+k+'" data-attr-tip="'+esc(k)+'" tabindex="0">'+
+   '<span class="attribute-sheet-ico">'+attributeIcon(k,accent,16)+'</span>'+
+   '<div class="attribute-sheet-meta"><b>'+esc(attrNames67[k]||k)+'</b><strong class="px-mono">'+nf(Math.round(n))+'</strong>'+
+   (primary?'<em>Principal</em>':'')+
+   '<span class="sheet-attr-tags">'+attributeTags[k].slice(0,3).map(t=>'<span>'+esc(t)+'</span>').join('')+'</span></div>'+
+   '<div class="row attribute-sheet-actions"><button data-act="attribute" data-id="'+k+'" data-points61="1" '+(!free||c.activity?'disabled':'')+'>+1</button><button data-act="attribute" data-id="'+k+'" data-points61="5" '+(free<5||c.activity?'disabled':'')+'>+5</button><button data-act="attribute" data-id="'+k+'" data-points61="'+free+'" '+(!free||c.activity?'disabled':'')+'>Todos</button></div></article>';
+ }).join('')+
+ '<button data-act="resetAttrs" '+(c.activity?'disabled':'')+'>Redistribuir · '+nf(100+25*(c.level-1))+' ◈</button></section>'+
+ '<section><h3>Equipamentos equipados</h3><p class="muted">Conjuntos ativos: '+c.stats.sets.counts.map((n,i)=>n>=2?'T'+(i+1)+' ('+n+'/5)':'').filter(Boolean).join(' · ')+'</p>' +data.items.filter(i=>i.equipped).map(i=>'<article class="item"><span>'+label(i)+(i.escrow?' · Anunciado':i.equipped?' · Equipado':'')+itemDetails(i)+'</span><button data-act="'+(i.equipped?'unequip':'equip')+'" data-id="'+esc(i.id)+'" '+(i.escrow||i.level>c.level||i.equipped&&c.activity?'disabled':'')+'>'+(i.equipped?'Desequipar':'Equipar')+'</button></article>').join('')+'</section><section><h3>Consumíveis</h3><form id="potions"><div class="grid"><label>Poção<select name="key">'+Object.entries(c.potionsCatalog).map(([k,p])=>'<option value="'+k+'">'+esc(p.name)+' · '+p.price+' ◈</option>').join('')+'</select></label><label>Quantidade<input name="count" type="number" min="1" max="99" value="1" required></label></div><button>Comprar na cidade</button></form>'+Object.entries(c.potionsCatalog).map(([k,p])=>'<div class="row"><span>'+esc(p.name)+' ×'+(c.potions[k]||0)+'</span><button data-act="usePotion" data-id="'+k+'" '+(!(c.potions[k]>0)||c.potionCD[p.kind]>0?'disabled':'')+'>Usar</button></div>').join('')+'<form id="auto52"><label>Tipo<select name="key"><option value="hp">Vida</option><option value="mp">Mana</option></select></label><label>Usar automaticamente abaixo de % (0 desativa)<input name="threshold" type="number" min="0" max="90" value="0" required></label><button>Configurar</button></form></section>';}
 function talentText61(n){const k=n.skill,s=n.synergy;
  const synergy=s?s.name+' · '+s.condition+' · '+s.effect+' · '+s.requirement+(s.rank?' · Grau '+s.rank:' · Prévia do grau 1'):null;
  if(!k)return [n.desc||n.name,synergy].filter(Boolean).join(' · ');const effects={bleed:'Sangramento',poison:'Veneno',burn:'Queimadura',slow:'Lentidão',freeze:'Congelamento',stun:'Atordoamento',expose:'Exposição',shock:'Choque',curse:'Maldição'};return [k.mana+' PM',k.lowManaCost!==undefined?k.lowManaCost+' PM abaixo de 35% de mana':null,k.cd+' s de recarga',k.power?nf(k.power)+'× potência':null,k.heal?nf(k.heal*100)+'% de cura base':null,k.guard?'Guarda':null,k.buff13?'Bônus '+k.buff13.stat+' · '+k.buff13.duration+' s':null,...(k.effects||[]).map(e=>effects[e]||e),synergy].filter(Boolean).join(' · ');}
@@ -867,10 +937,12 @@ function updateMarketCountdown(){
 setInterval(updateMarketCountdown,1000);
 
 const masteryNames={war:'Combate físico',ranger:'Pontaria',mage:'Domínio arcano',cleric:'Fé',necro:'Domínio dos mortos'};
-function masteryProgress(c){
+function masteryProgress(c,compact=false){
  const name=masteryNames[c.cls]??'Maestria';
- const label=c.skill>=100?'Máximo':nf(c.skillXp)+' / '+nf(c.skillXpNeed)+' XP de maestria';
- return '<p class="mastery-progress"><b>'+name+' · Nv. '+c.skill+'/100</b> · '+label+'</p>';
+ const maxed=c.skill>=100,pct=maxed?100:Math.min(100,100*(c.skillXp||0)/Math.max(1,c.skillXpNeed||1));
+ const label=maxed?'Máximo':nf(c.skillXp)+' / '+nf(c.skillXpNeed)+' XP';
+ if(!compact)return '<p class="mastery-progress"><b>'+name+' · Nv. '+c.skill+'/100</b> · '+label+'</p>';
+ return '<div class="sheet-meter" title="'+esc(name+' · Nv. '+c.skill+'/100 · '+label)+'"><div class="sheet-meter-copy"><b>'+esc(name)+'</b><span>Nv. '+c.skill+'/100'+(maxed?' · Máximo':'')+'</span></div><progress max="100" value="'+pct.toFixed(1)+'" aria-label="Progresso de maestria"></progress><small class="px-mono">'+label+'</small></div>';
 }
 const vocationCrests={
  war:'M9 24L21 9l2-2-1 4-11 15m-4-7 8 7M11 14 7 10m14 14-4-4',
@@ -888,20 +960,41 @@ function sheet65(c){
  const seal=({war:'blade',ranger:'bow',mage:'arcane',cleric:'holy',necro:'dark'})[c.cls];
  const accent=themes64[c.cls].accent;
  const stats=[
-  ['Vida máxima',s.hp],['Mana máxima',s.mana],['Dano',s.damage],['Defesa',s.def],
-  ['Chance de crítico',s.crit*100,'%'],['Dano crítico',s.critMult*100,'%'],['Ataque extra',s.haste*100,'%'],
-  ['Tenacidade',s.tenacity*100,'%'],['Esquiva',s.dodge*100,'%'],['Bônus de cura',s.heal*100,'%'],
-  ['Regeneração de mana',s.manaRegen,' PM/s'],['Maestria de combate',c.skill]
+  ['Vida máxima',s.hp,'','PV totais após equipamentos, talentos e bônus'],['Mana máxima',s.mana,'','Reserva de mana para habilidades'],
+  ['Dano',s.damage,'','Dano básico por golpe'],['Defesa',s.def,'','Reduz o dano recebido via armadura'],
+  ['Chance de crítico',s.crit*100,'%','Probabilidade de golpe crítico'],['Dano crítico',s.critMult*100,'%','Multiplicador aplicado em críticos'],
+  ['Ataque extra',s.haste*100,'%','Chance de um segundo golpe no mesmo turno'],['Tenacidade',s.tenacity*100,'%','Resistência a atordoamento e lentidão'],
+  ['Esquiva',s.dodge*100,'%','Chance de anular o golpe inimigo'],['Bônus de cura',s.heal*100,'%','Amplifica curas recebidas e aplicadas'],
+  ['Regeneração de mana',s.manaRegen,' PM/s','Mana recuperada por segundo'],['Maestria de combate',c.skill,'','Nível de maestria da vocação']
  ];
- const portrait='<div class="identity13 sheet65"><span class="sheet-atmosphere" aria-hidden="true"></span><img src="'+esc(window.eldoria52Art.hero[c.cls][0])+'" alt=""><div><small class="sheet-vocation">'+vocationCrest(c.cls,accent)+esc(voc[c.cls])+'</small><h3>'+esc(c.name)+'</h3><small>'+esc(c.activeTitle?.name||'Sem título')+'</small><p class="sheet-vocation-role">'+esc(classDesc[c.cls])+'</p><p>Nível '+c.level+' · '+nf(c.xp)+' / '+nf(c.xpNeed)+' XP</p>'+masteryProgress(c)+'</div><div class="sheet-power"><small>Poder de combate</small><b>'+nf(c.power)+'</b></div></div>';
+ const xpPct=Math.min(100,100*(c.xp||0)/Math.max(1,c.xpNeed||1));
+ const free=c.freeAttrs||0;
+ const portrait='<div class="identity13 sheet65"><span class="sheet-atmosphere" aria-hidden="true"></span>'+
+  '<div class="sheet-portrait"><img src="'+esc(window.eldoria52Art.hero[c.cls][0])+'" alt=""><span class="sheet-level-badge">Nv. '+c.level+'</span></div>'+
+  '<div class="sheet-identity"><div class="sheet-identity-top"><small class="sheet-vocation">'+vocationCrest(c.cls,accent)+esc(voc[c.cls])+'</small>'+
+  '<span class="sheet-power-inline" title="Poder de combate"><small>Poder</small><b>'+nf(c.power)+'</b></span></div>'+
+  '<h3>'+esc(c.name)+'</h3><small class="sheet-title">'+esc(c.activeTitle?.name||'Sem título')+' · '+esc(classDesc[c.cls])+'</small>'+
+  '<div class="sheet-meter" title="Experiência"><div class="sheet-meter-copy"><b>XP</b><span>'+nf(c.xp)+' / '+nf(c.xpNeed)+'</span></div>'+
+  '<progress max="100" value="'+xpPct.toFixed(1)+'" aria-label="Progresso de experiência"></progress></div>'+
+  masteryProgress(c,true)+'</div></div>';
  const exact=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2});
  const icons=['hp','mp','blade','guard','bow','blade','shock','guard','slow','holy','mp',seal];
- const statCell=([name,value,unit=''],index)=>'<div class="stat13" title="'+esc(name+' · '+exact.format(value)+unit)+'"><span class="sheet-stat-icon">'+skillIcon63(icons[index],accent)+'</span><small>'+name+'</small><b class="px-mono">'+nf(Math.round(value))+unit+'</b></div>';
- const attributes=Object.entries(s.a||{}).map(([k,n])=>'<article class="px-card px-mono" data-attribute-summary="'+esc(k)+'" title="'+esc((attrNames67[k]||k)+' · '+exact.format(n))+'">'+attributeIcon(k,accent)+'<b>'+esc(attrNames67[k]||k)+'</b><small>'+nf(Math.round(n))+'</small></article>').join('');
+ const statCell=([name,value,unit='',hint=''],index)=>'<div class="stat13 sheet-stat" title="'+esc(name+' · '+exact.format(value)+unit+(hint?' · '+hint:''))+'"><span class="sheet-stat-icon">'+skillIcon63(icons[index],accent)+'</span><div><small>'+name+'</small><b class="px-mono">'+nf(Math.round(value))+unit+'</b></div></div>';
+ const attributes=Object.entries(s.a||{}).map(([k,n])=>{
+  const primary=vocationPrimaryAttribute[c.cls]===k;
+  return '<article class="sheet-attr'+(primary?' primary':'')+'" data-attribute-summary="'+esc(k)+'" data-attr-tip="'+esc(k)+'" tabindex="0" title="'+esc((attrNames67[k]||k)+' · '+attributeDescriptions[k])+'">'+
+   '<span class="sheet-attr-ico">'+attributeIcon(k,accent,14)+'</span>'+
+   '<span class="sheet-attr-name">'+esc(attrNames67[k]||k)+(primary?' ·':'')+'</span>'+
+   (primary?'<em>P</em>':'')+
+   '<strong class="px-mono">'+nf(Math.round(n))+'</strong></article>';
+ }).join('');
  return '<section class="vocation-sheet" data-vocation-theme="'+esc(c.cls)+'">'+portrait+
-  (attributes?'<div class="px-banner"><div><h3>Atributos</h3><p>Resumo · distribua pontos na seção abaixo.</p></div></div><div class="px-grid">'+attributes+'</div>':'')+
-  '<div class="stats65">'+stats.slice(0,4).map((stat,index)=>statCell(stat,index)).join('')+'</div>'+
-  '<p class="px-mono"><small>Atributos secundários</small></p><div class="stats65">'+stats.slice(4).map((stat,index)=>statCell(stat,index+4)).join('')+'</div><details class="attribute-precision"><summary>Valores detalhados</summary>'+
+  (attributes?'<header class="sheet-section-head"><h3>Atributos</h3><span class="px-chip'+(free?' sheet-free-chip':'')+'" title="Pontos livres">'+(free?nf(free)+' livres':'Sem pontos')+'</span></header><div class="sheet-attr-grid">'+attributes+'</div>':'')+
+  '<header class="sheet-section-head"><h3>Combate</h3></header>'+
+  '<div class="stats65 sheet-stats-core">'+stats.slice(0,4).map((stat,index)=>statCell(stat,index)).join('')+'</div>'+
+  '<header class="sheet-section-head subtle"><h3>Secundários</h3></header>'+
+  '<div class="stats65 sheet-stats-sec">'+stats.slice(4).map((stat,index)=>statCell(stat,index+4)).join('')+'</div>'+
+  '<details class="attribute-precision"><summary>Valores detalhados</summary>'+
   '<dl>'+stats.map(([name,value,unit=''])=>'<div><dt>'+name+'</dt><dd>'+exact.format(value)+unit+'</dd></div>').join('')+'</dl></details></section>';
 }
 
@@ -1033,7 +1126,7 @@ async function run(fn){if(busy)return;busy=true;try{if(polling)await polling;awa
 function connect64(){const grid=document.querySelector('.tal47-grid'),svg=grid?.querySelector('svg');if(!svg||!data?.character)return;const r=grid.getBoundingClientRect();if(!r.width||!r.height)return;svg.setAttribute('viewBox','0 0 '+r.width+' '+r.height);const nodes=new Map([...grid.querySelectorAll('[data-node62]')].map(e=>[e.dataset.node62,e]));const model=data.character.talentTree.flatMap(p=>p.nodes);let markup='';for(const n of model){const e=nodes.get(n.id);if(!e)continue;const t=e.getBoundingClientRect();for(const id of n.req){const from=nodes.get(id);if(!from)continue;const s=from.getBoundingClientRect(),x=s.left+s.width/2-r.left,y=s.bottom-r.top,X=t.left+t.width/2-r.left,Y=t.top-r.top,mid=(y+Y)/2;markup+='<path class="'+((model.find(k=>k.id===id)?.rank||0)>=2?'lit':'')+'" d="M'+x+' '+y+' V'+mid+' H'+X+' V'+Y+'"/>';}}svg.innerHTML=markup;}
 const panelObserver64=new ResizeObserver(connect64);
 const tooltip64=document.createElement('div');tooltip64.id='tal47-tip';tooltip64.hidden=true;tooltip64.setAttribute('role','tooltip');document.body.append(tooltip64);
-const tooltipTargets='[data-node62],[data-bag64],[data-gearitem66],[data-hud-skill],[data-potion-tip],[data-material-tip],[data-rune-tip],[data-merchant-item],[data-mastery-tip],[data-market-item],[data-chat-item]';
+const tooltipTargets='[data-node62],[data-bag64],[data-gearitem66],[data-hud-skill],[data-potion-tip],[data-material-tip],[data-rune-tip],[data-merchant-item],[data-mastery-tip],[data-market-item],[data-chat-item],[data-chat-who],[data-attr-tip]';
 const tooltipRarity=['#b9bec6','#88c88f','#7aaff0','#c29ae5','#efc36e'];
 let tooltipAnchor=null;
 function hide64(){
@@ -1099,8 +1192,10 @@ function potionTooltip(id,p,c){
 }
 function show64(e){
  const el=e.target.closest?.(tooltipTargets),c=data?.character,chatItem=el?.dataset?.chatItem?(()=>{try{return JSON.parse(el.dataset.chatItem)}catch{return null}})():null;
+ const chatWho=el?.dataset?.chatWho?(()=>{try{return JSON.parse(el.dataset.chatWho)}catch{return null}})():null;
  if(!el||!c||e.pointerType==='touch'||el===tooltipAnchor||el.matches('[data-bag64].active'))return;
  const mastery=el.dataset.masteryTip;
+ const attrTip=el.dataset.attrTip;
  const nodeId=el.dataset.node62||el.dataset.hudSkill||mastery;
  const path=nodeId?c.talentTree?.findIndex(p=>p.nodes.some(n=>n.id===nodeId)):-1;
  const n=path>=0?c.talentTree[path].nodes.find(n=>n.id===nodeId):null;
@@ -1109,11 +1204,31 @@ function show64(e){
  const potionId=el.dataset.potionTip,p=c.potionsCatalog?.[potionId];
  const key=el.dataset.materialTip,m=key?materialInfo(key,c):null;
  const runeId=el.dataset.runeTip,rune=c.runeCatalog?.[runeId];
+ if(chatWho){
+  hide64();tooltipAnchor=el;
+  if(!el.hasAttribute('aria-describedby'))el.setAttribute('aria-describedby',tooltip64.id);
+  tooltip64.style.setProperty('--path',themes64[chatWho.cls]?.accent||'#d7b775');
+  tooltip64.innerHTML=chatWhoTip71(chatWho);
+  tooltip64.classList.remove('bag-compare-tip');
+  tooltip64.hidden=false;
+  positionTooltip64(el);
+  return;
+ }
  if(chatItem){
   hide64();tooltipAnchor=el;
   if(!el.hasAttribute('aria-describedby'))el.setAttribute('aria-describedby',tooltip64.id);
   tooltip64.style.setProperty('--path',tooltipRarity[chatItem.rarity]||'#efc36e');
-  tooltip64.innerHTML=chatPreviewTip71(chatItem);
+  tooltip64.innerHTML=chatPreviewTip71(chatItem,c);
+  tooltip64.classList.remove('bag-compare-tip');
+  tooltip64.hidden=false;
+  positionTooltip64(el);
+  return;
+ }
+ if(attrTip&&attributeGlyphs[attrTip]){
+  hide64();tooltipAnchor=el;
+  if(!el.hasAttribute('aria-describedby'))el.setAttribute('aria-describedby',tooltip64.id);
+  tooltip64.style.setProperty('--path',themes64[c.cls].accent);
+  tooltip64.innerHTML=attributeTooltip(attrTip,c);
   tooltip64.classList.remove('bag-compare-tip');
   tooltip64.hidden=false;
   positionTooltip64(el);
@@ -1181,7 +1296,7 @@ $('code54-close').onclick=()=>{$('recovery54-dialog').close();};$('recovery54-di
 $('recover54').onsubmit=e=>{e.preventDefault();const form=e.target,p=Object.fromEntries(new FormData(form));run(async()=>{const r=await request('/auth/recover','POST',p);form.reset();showRecovery(r.recoveryCode);status('Senha redefinida. Entre com a nova senha.');});};
 $('security54').onclick=()=>{$('security54-status').textContent='';$('security54-dialog').showModal();};$('security54-close').onclick=()=>$('security54-dialog').close();$('security54-dialog').addEventListener('close',()=>{$('security54-form').reset();});
 $('security54-form').onsubmit=e=>{e.preventDefault();const form=e.target,p=Object.fromEntries(new FormData(form)),change=e.submitter?.value==='change';run(async()=>{if(change&&!p.newPassword)throw Error('Informe a nova senha.');const r=await request(change?'/auth/change-password':'/auth/recovery-code','POST',p);form.reset();$('security54-dialog').close();if(change){token='';data=null;market=null;setGateLogin71(true);display();status('Senha alterada. Entre novamente e gere um novo código de recuperação.');}else showRecovery(r.recoveryCode);});};
-$('logout').onclick=()=>run(async()=>{try{await request('/auth/logout','POST');}finally{token='';data=null;market=null;page='play';setGateLogin71(false);display();status('Sessão encerrada.');}});
+$('logout').onclick=()=>run(async()=>{try{await request('/auth/logout','POST');}finally{token='';data=null;market=null;page='play';setGateLogin71(false);window.eldoriaChat71?.resetSession?.();display();status('Sessão encerrada.');}});
 $('play71')?.addEventListener('click',enterLogin71);
 $('back71')?.addEventListener('click',leaveLogin71);
 async function confirmReturnToCity(c){
@@ -1499,6 +1614,45 @@ $('windowLayer65').addEventListener('input',e=>{
 window.addEventListener('resize',applyHud);
 editHud(false);
 if(!configured()){status('Servidor ainda não publicado/configurado. O jogo online permanece bloqueado.');for(const b of $('auth').querySelectorAll('button'))b.disabled=true;}display();
-function chatPreviewTip71(p){if(!p)return '';const color=tooltipRarity[p.rarity]||'#efc36e';return tooltipHeader('<span class="tal47-symbol" style="color:'+color+'">◆</span>',rar[p.rarity]||'Item',p.name||'Item')+tooltipRows([['Tipo',slots[p.slot]||p.slot||null],['Nível',p.level||null],['Preço',Number.isFinite(p.price)?nf(p.price)+' ◈':null],['Origem',p.source||null]]);}
+function chatWhoTip71(who){
+ if(!who)return '';
+ const accent=themes64[who.cls]?.accent||'#d7b775';
+ const crest=vocationCrests[who.cls]?vocationCrest(who.cls,accent):'<span class="tal47-symbol" style="color:'+accent+'">◆</span>';
+ return tooltipHeader(crest,voc[who.cls]||'Aventureiro',who.name||'Desconhecido')+
+  tooltipRows([['Vocação',voc[who.cls]||null],['Nível',who.level||null],['Poder',Number.isFinite(who.power)?nf(who.power):null]]);
+}
+function chatPreviewTip71(p,c){
+ if(!p)return '';
+ const color=tooltipRarity[p.rarity]||'#efc36e';
+ const corruption={ward:'Concede +2,5 pontos percentuais de resistência.',power:'Aumenta o dano em 3,5%.',scar:'Cicatriz sem bônus de combate.'};
+ const attributes=Object.entries(p.mods||{}).filter(([,v])=>Number.isFinite(v)&&v!==0).map(([k,v])=>[itemStatName(k),itemStatValue(k,v)]);
+ const runes=Array.isArray(p.runes)?p.runes.filter(Boolean):[];
+ const sockets=Math.max(p.sockets||0,runes.length);
+ const effects=[
+  [p.relic!=null?(c?.relicCatalog?.[p.relic]?.name||'Relíquia'):null,p.relic!=null?(c?.relicCatalog?.[p.relic]?.effect||'Relíquia especial.'):null],
+  ['Encantamento',p.enchant?'Concede resistência a '+(elementNames[p.enchant]||p.enchant)+'.':null],
+  ['Despertar',p.awake?'Aumenta a potência em 4%.':null],
+  ['Corrupção',corruption[p.corrupt]]
+ ].filter(([,description])=>description);
+ const socketBlock=sockets?'<h4>Encaixes <span>'+runes.length+' / '+sockets+'</span></h4><ol class="item-tooltip-sockets">'+
+  Array.from({length:sockets},(_,i)=>{
+   const id=runes[i],rune=c?.runeCatalog?.[id];
+   return '<li aria-label="Encaixe '+(i+1)+': '+(id?esc(rune?.name||'Runa'):'vazio')+'"><span aria-hidden="true" class="item-tooltip-socket'+(id?' filled rarity61-'+(rune?.rarity??0):'')+'"></span></li>';
+  }).join('')+'</ol>':'';
+ return tooltipHeader('<span class="tal47-symbol" style="color:'+color+'">◆</span>',rar[p.rarity]||'Item',(p.name||'Item')+(p.upgrade?' +'+p.upgrade:''))+
+  tooltipRows([
+   ['Tipo',slots[p.slot]||p.slot||null],
+   ['Nível necessário',p.level||null],
+   ['Nível do item',p.power||null],
+   ['Vocação',voc[p.vocation]||(p.vocation?null:'Todas')],
+   ['Refino',p.refine?['','I','II','III'][p.refine]:null],
+   ['Qualidade dos materiais',Number.isFinite(p.materialQuality)?nf(p.materialQuality)+' / 4':null],
+   ['Preço',Number.isFinite(p.price)?nf(p.price)+' ◈':null],
+   ['Origem',p.source||null]
+  ])+
+  (attributes.length?'<h4>Atributos</h4>'+tooltipRows(attributes):'')+
+  tooltipEffects('Efeitos especiais',effects)+
+  socketBlock;
+}
 window.eldoriaOnline={get token(){return token;},status,showItemTip(el,preview){if(!el||!preview)return;el.title=[preview.name,rar[preview.rarity]||'',preview.slot?slots[preview.slot]:'',preview.level?('Nv. '+preview.level):'',Number.isFinite(preview.price)?(preview.price.toLocaleString('pt-BR')+' ◈'):''].filter(Boolean).join(' · ');}};
 })();
