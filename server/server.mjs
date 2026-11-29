@@ -5,8 +5,10 @@ import {randomBytes,randomUUID,scrypt as derive,timingSafeEqual,createHash} from
 import {promisify} from 'node:util';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {schema,game,Fault} from './game.mjs';
+import {schema,game,Fault,earnedTitle} from './game.mjs';
 import * as chat from './chat.mjs';
+import * as presence from './presence.mjs';
+import * as combat from './combat.mjs';
 const scrypt=promisify(derive),db=new DatabaseSync(process.env.DB_PATH||'eldoria.sqlite');schema(db);db.exec('CREATE TABLE IF NOT EXISTS recovery_codes(account TEXT PRIMARY KEY REFERENCES accounts(id),digest TEXT NOT NULL,created INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS sessions_account ON sessions(account,expires);');const g=game(db);
 const origins=new Set((process.env.ALLOWED_ORIGINS||'http://localhost:8000,http://127.0.0.1:8000,http://localhost:8787,http://127.0.0.1:8787').split(',').map(s=>s.trim()).filter(Boolean));
 const staticFiles=new Map([['/',['../index.html','text/html; charset=utf-8']],['/index.html',['../index.html','text/html; charset=utf-8']],['/css/online51.css',['../css/online51.css','text/css; charset=utf-8']],['/css/pixel71.css',['../css/pixel71.css','text/css; charset=utf-8']],['/js/71-chat.js',['../js/71-chat.js','text/javascript; charset=utf-8']],['/js/51-online.js',['../js/51-online.js','text/javascript; charset=utf-8']],['/version.json',['../version.json','application/json; charset=utf-8']],['/js/52-scene.js',['../js/52-scene.js','text/javascript; charset=utf-8']],['/js/52-scene-art.js',['../js/52-scene-art.js','text/javascript; charset=utf-8']]]);
@@ -48,7 +50,7 @@ const server=createServer(async(req,res)=>{const origin=req.headers.origin;res.s
   const result=atomic(()=>({token:issueSession(a.id),username:a.username,...(path.endsWith('register')?{recoveryCode:newRecovery(a.id)}:{})}));return reply(200,result);
  }
  const a=auth(req);rate('account:'+a.id,240,60000);
- if(path==='/auth/logout'&&method==='POST'){db.prepare('DELETE FROM sessions WHERE hash=?').run(a.key);return reply(200,{ok:true});}
+ if(path==='/auth/logout'&&method==='POST'){presence.leave(a.id);db.prepare('DELETE FROM sessions WHERE hash=?').run(a.key);return reply(200,{ok:true});}
  if(path==='/auth/recovery-code'&&method==='POST'){rate('security:'+a.id,5,300000);const p=await body(req),r=db.prepare('SELECT password FROM accounts WHERE id=?').get(a.id);if(!validPassword(p.password)||!await matches(p.password,r))fail(403,'Senha atual inválida.');const code=atomic(()=>{if(db.prepare('SELECT password FROM accounts WHERE id=?').get(a.id)?.password!==r.password||!db.prepare('SELECT hash FROM sessions WHERE hash=? AND expires>?').get(a.key,Date.now()))fail(401,'Sessão expirada.');return newRecovery(a.id);});return reply(200,{recoveryCode:code});}
  if(path==='/auth/change-password'&&method==='POST'){rate('security:'+a.id,5,300000);const p=await body(req),r=db.prepare('SELECT password FROM accounts WHERE id=?').get(a.id);if(!validPassword(p.password)||!validPassword(p.newPassword)||!await matches(p.password,r))fail(403,'Senha atual inválida ou nova senha fora dos requisitos.');const pass=await password(p.newPassword);atomic(()=>{if(!db.prepare('SELECT hash FROM sessions WHERE hash=? AND expires>?').get(a.key,Date.now())||db.prepare('UPDATE accounts SET password=? WHERE id=? AND password=?').run(pass,a.id,r.password).changes!==1)fail(401,'Sessão expirada.');db.prepare('DELETE FROM sessions WHERE account=?').run(a.id);db.prepare('DELETE FROM recovery_codes WHERE account=?').run(a.id);});return reply(200,{ok:true});}
  if(path==='/craft-quote'&&method==='GET'){
@@ -58,7 +60,20 @@ const server=createServer(async(req,res)=>{const origin=req.headers.origin;res.s
  }
  if(path==='/state'&&method==='GET')return reply(200,g.state(a.id,url.searchParams.get('compact')==='1'));
  if(path==='/character'&&method==='POST'){const p=await body(req);return reply(201,g.create(a.id,p.name,p.cls));}
- if(path==='/action'&&method==='POST'){rate('actions:'+a.id,60,60000);return reply(200,g.action(a.id,await body(req)));}
+ if(path==='/action'&&method==='POST'){rate('actions:'+a.id,60,60000);const result=g.action(a.id,await body(req));if(result?.character?.activity)presence.leave(a.id);return reply(200,result);}
+ if(path==='/presence'&&method==='GET'){rate('presence:'+a.id,30,10000);return reply(200,{players:presence.list(a.id)});}
+ if(path==='/presence'&&method==='POST'){
+  rate('presence:'+a.id,12,2000);
+  const p=await body(req),row=db.prepare('SELECT name,cls,level,data FROM characters WHERE account=?').get(a.id);
+  if(!row?.name)fail(409,'Crie seu personagem.');
+  if(p.leave===true){presence.leave(a.id);return reply(200,{players:presence.list(a.id)});}
+  let activity=null,title=null;
+  try{const s=combat.normalize(JSON.parse(row.data));activity=s.activity;title=earnedTitle(s);}catch{fail(500,'Estado inválido.');}
+  if(activity){presence.leave(a.id);return reply(200,{players:[]});}
+  const self=presence.upsert(a.id,{name:row.name,cls:row.cls,level:row.level,title:title?{name:title.name,rarity:title.rarity}:null},{x:p.x,y:p.y,facingLeft:p.facingLeft===true});
+  if(!self)fail(400,'Posição inválida.');
+  return reply(200,{players:presence.list(a.id)});
+ }
  if(path==='/chat'&&method==='GET'){const since=url.searchParams.get('since')??'0';if(!/^\d{1,15}$/.test(since))fail(400,'Parâmetro since inválido.');return reply(200,chat.list(Number(since)));}
  if(path==='/chat'&&method==='POST'){const p=await body(req),who=db.prepare('SELECT name,cls,level,power FROM characters WHERE account=?').get(a.id);if(!who?.name)fail(409,'Crie seu personagem.');if(typeof p.text!=='string'||p.text.length>2000)fail(400,'Mensagem inválida.');if(!chat.sanitize(p.text))fail(400,'Mensagem vazia.');rate('chat:'+a.id,1,2000);const m=chat.pushWorld(who.name,p.text,{cls:who.cls,level:who.level,power:who.power});if(!m)fail(400,'Mensagem vazia.');return reply(201,{message:m});}
  if(path==='/market'&&method==='GET')return reply(200,g.market(a.id));

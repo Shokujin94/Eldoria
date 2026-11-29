@@ -693,6 +693,13 @@ const attributeTags={
  vit:['PV','Defesa','Tenacidade'],
  wis:['Dano','Mana','Cura','Potência']
 };
+const attributePalette={
+ str:'#e08a72',
+ dex:'#8fbf7a',
+ int:'#a99be8',
+ vit:'#d97a8c',
+ wis:'#e2c57a'
+};
 const attributeEffectLines={
  str:[
   'Contribui para o dano (peso maior se for o atributo principal da vocação).',
@@ -717,9 +724,9 @@ const attributeEffectLines={
 };
 const vocationPrimaryAttribute={war:'str',ranger:'dex',mage:'int',cleric:'wis',necro:'int'};
 function attributeTooltip(key,c){
- const accent=themes64[c.cls].accent,primary=vocationPrimaryAttribute[c.cls]===key;
+ const tone=attributePalette[key]||themes64[c.cls].accent,primary=vocationPrimaryAttribute[c.cls]===key;
  const value=Math.round(c.stats.a?.[key]||0);
- return tooltipHeader('<span class="tal47-symbol">'+attributeIcon(key,accent)+'</span>',primary?'Atributo principal':'Atributo',attrNames67[key]||key)+
+ return tooltipHeader('<span class="tal47-symbol">'+attributeIcon(key,tone)+'</span>',primary?'Atributo principal':'Atributo',attrNames67[key]||key)+
   tooltipRows([['Valor atual',nf(value)],['Vocação',voc[c.cls]],['Papel',primary?'Principal · maior peso no dano':'Secundário']])+
   tooltipEffects('Efeitos',[
    [null,attributeDescriptions[key]],
@@ -727,12 +734,12 @@ function attributeTooltip(key,c){
   ])+
   tooltipEffects('Influencia',attributeTags[key].map(tag=>[tag,'Afeta o cálculo de '+tag.toLowerCase()+'.']));
 }
-function characterBody61(){const c=data.character,accent=themes64[c.cls].accent,free=c.freeAttrs||0;
+function characterBody61(){const c=data.character,free=c.freeAttrs||0;
  return '<section class="sheet-allocate"><header class="sheet-allocate-head"><div><h3>Distribuir · '+nf(free)+' pontos</h3><p>Principal da vocação pesa mais no dano. Detalhes no tooltip.</p></div></header>'+
  Object.entries(c.stats.a||{}).map(([k,n])=>{
-  const primary=vocationPrimaryAttribute[c.cls]===k;
-  return '<article class="attribute-sheet-row'+(primary?' primary':'')+'" data-attribute="'+k+'" data-attr-tip="'+esc(k)+'" tabindex="0">'+
-   '<span class="attribute-sheet-ico">'+attributeIcon(k,accent,16)+'</span>'+
+  const primary=vocationPrimaryAttribute[c.cls]===k,tone=attributePalette[k]||themes64[c.cls].accent;
+  return '<article class="attribute-sheet-row'+(primary?' primary':'')+'" data-attribute="'+k+'" data-attr="'+esc(k)+'" data-attr-tip="'+esc(k)+'" tabindex="0" style="--attr-tone:'+tone+'">'+
+   '<span class="attribute-sheet-ico">'+attributeIcon(k,tone,16)+'</span>'+
    '<div class="attribute-sheet-meta"><b>'+esc(attrNames67[k]||k)+'</b><strong class="px-mono">'+nf(Math.round(n))+'</strong>'+
    (primary?'<em>Principal</em>':'')+
    '<span class="sheet-attr-tags">'+attributeTags[k].slice(0,3).map(t=>'<span>'+esc(t)+'</span>').join('')+'</span></div>'+
@@ -942,7 +949,9 @@ function masteryProgress(c,compact=false){
  const maxed=c.skill>=100,pct=maxed?100:Math.min(100,100*(c.skillXp||0)/Math.max(1,c.skillXpNeed||1));
  const label=maxed?'Máximo':nf(c.skillXp)+' / '+nf(c.skillXpNeed)+' XP';
  if(!compact)return '<p class="mastery-progress"><b>'+name+' · Nv. '+c.skill+'/100</b> · '+label+'</p>';
- return '<div class="sheet-meter" title="'+esc(name+' · Nv. '+c.skill+'/100 · '+label)+'"><div class="sheet-meter-copy"><b>'+esc(name)+'</b><span>Nv. '+c.skill+'/100'+(maxed?' · Máximo':'')+'</span></div><progress max="100" value="'+pct.toFixed(1)+'" aria-label="Progresso de maestria"></progress><small class="px-mono">'+label+'</small></div>';
+ return '<div class="sheet-meter sheet-meter-mastery'+(maxed?' is-max':'')+'" title="'+esc(name+' · Nv. '+c.skill+'/100 · '+label)+'">'+
+  '<div class="sheet-meter-copy"><b>'+esc(name)+'</b><span>Nv. '+c.skill+'/100'+(maxed?' · Máximo':'')+'</span></div>'+
+  '<progress max="100" value="'+pct.toFixed(1)+'" aria-label="Progresso de maestria"></progress></div>';
 }
 const vocationCrests={
  war:'M9 24L21 9l2-2-1 4-11 15m-4-7 8 7M11 14 7 10m14 14-4-4',
@@ -969,24 +978,31 @@ function sheet65(c){
  ];
  const xpPct=Math.min(100,100*(c.xp||0)/Math.max(1,c.xpNeed||1));
  const free=c.freeAttrs||0;
+ const title=c.activeTitle?.name||'Sem título';
  const portrait='<div class="identity13 sheet65"><span class="sheet-atmosphere" aria-hidden="true"></span>'+
   '<div class="sheet-portrait"><img src="'+esc(window.eldoria52Art.hero[c.cls][0])+'" alt=""><span class="sheet-level-badge">Nv. '+c.level+'</span></div>'+
-  '<div class="sheet-identity"><div class="sheet-identity-top"><small class="sheet-vocation">'+vocationCrest(c.cls,accent)+esc(voc[c.cls])+'</small>'+
-  '<span class="sheet-power-inline" title="Poder de combate"><small>Poder</small><b>'+nf(c.power)+'</b></span></div>'+
-  '<h3>'+esc(c.name)+'</h3><small class="sheet-title">'+esc(c.activeTitle?.name||'Sem título')+' · '+esc(classDesc[c.cls])+'</small>'+
-  '<div class="sheet-meter" title="Experiência"><div class="sheet-meter-copy"><b>XP</b><span>'+nf(c.xp)+' / '+nf(c.xpNeed)+'</span></div>'+
+  '<div class="sheet-identity">'+
+  '<div class="sheet-identity-top"><small class="sheet-vocation">'+vocationCrest(c.cls,accent)+esc(voc[c.cls])+'</small>'+
+  '<span class="sheet-power-inline" title="Poder de combate · índice de ameaça"><small>Poder</small><b>'+nf(c.power)+'</b></span></div>'+
+  '<h3>'+esc(c.name)+'</h3>'+
+  '<div class="sheet-chips"><span class="sheet-chip sheet-chip-title" title="Título equipado">'+esc(title)+'</span>'+
+  '<span class="sheet-chip sheet-chip-role" title="Papel de combate">'+esc(classDesc[c.cls])+'</span></div>'+
+  '<div class="sheet-meters">'+
+  '<div class="sheet-meter sheet-meter-xp" title="Experiência do personagem"><div class="sheet-meter-copy"><b>Experiência</b><span>'+nf(c.xp)+' / '+nf(c.xpNeed)+'</span></div>'+
   '<progress max="100" value="'+xpPct.toFixed(1)+'" aria-label="Progresso de experiência"></progress></div>'+
-  masteryProgress(c,true)+'</div></div>';
+  masteryProgress(c,true)+
+  '</div></div></div>';
  const exact=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2});
  const icons=['hp','mp','blade','guard','bow','blade','shock','guard','slow','holy','mp',seal];
  const statCell=([name,value,unit='',hint=''],index)=>'<div class="stat13 sheet-stat" title="'+esc(name+' · '+exact.format(value)+unit+(hint?' · '+hint:''))+'"><span class="sheet-stat-icon">'+skillIcon63(icons[index],accent)+'</span><div><small>'+name+'</small><b class="px-mono">'+nf(Math.round(value))+unit+'</b></div></div>';
  const attributes=Object.entries(s.a||{}).map(([k,n])=>{
-  const primary=vocationPrimaryAttribute[c.cls]===k;
-  return '<article class="sheet-attr'+(primary?' primary':'')+'" data-attribute-summary="'+esc(k)+'" data-attr-tip="'+esc(k)+'" tabindex="0" title="'+esc((attrNames67[k]||k)+' · '+attributeDescriptions[k])+'">'+
-   '<span class="sheet-attr-ico">'+attributeIcon(k,accent,14)+'</span>'+
-   '<span class="sheet-attr-name">'+esc(attrNames67[k]||k)+(primary?' ·':'')+'</span>'+
-   (primary?'<em>P</em>':'')+
-   '<strong class="px-mono">'+nf(Math.round(n))+'</strong></article>';
+  const primary=vocationPrimaryAttribute[c.cls]===k,tone=attributePalette[k]||accent;
+  return '<article class="sheet-attr'+(primary?' primary':'')+'" data-attribute-summary="'+esc(k)+'" data-attr="'+esc(k)+'" data-attr-tip="'+esc(k)+'" tabindex="0" style="--attr-tone:'+tone+'" title="'+esc((attrNames67[k]||k)+' · '+attributeDescriptions[k])+'">'+
+   '<span class="sheet-attr-ico">'+attributeIcon(k,tone,14)+'</span>'+
+   '<span class="sheet-attr-name">'+esc(attrNames67[k]||k)+'</span>'+
+   (primary?'<em title="Atributo principal">P</em>':'')+
+   '<strong class="px-mono">'+nf(Math.round(n))+'</strong>'+
+   '<span class="sheet-attr-hint">'+esc(attributeTags[k][0])+(attributeTags[k][1]?' · '+esc(attributeTags[k][1]):'')+'</span></article>';
  }).join('');
  return '<section class="vocation-sheet" data-vocation-theme="'+esc(c.cls)+'">'+portrait+
   (attributes?'<header class="sheet-section-head"><h3>Atributos</h3><span class="px-chip'+(free?' sheet-free-chip':'')+'" title="Pontos livres">'+(free?nf(free)+' livres':'Sem pontos')+'</span></header><div class="sheet-attr-grid">'+attributes+'</div>':'')+
@@ -1131,6 +1147,7 @@ const tooltipRarity=['#b9bec6','#88c88f','#7aaff0','#c29ae5','#efc36e'];
 let tooltipAnchor=null;
 function hide64(){
  tooltip64.hidden=true;
+ tooltip64.classList.remove('bag-compare-tip','chat71-who-tip');
  if(tooltipAnchor?.getAttribute('aria-describedby')===tooltip64.id)tooltipAnchor.removeAttribute('aria-describedby');
  tooltipAnchor=null;
 }
@@ -1209,7 +1226,7 @@ function show64(e){
   if(!el.hasAttribute('aria-describedby'))el.setAttribute('aria-describedby',tooltip64.id);
   tooltip64.style.setProperty('--path',themes64[chatWho.cls]?.accent||'#d7b775');
   tooltip64.innerHTML=chatWhoTip71(chatWho);
-  tooltip64.classList.remove('bag-compare-tip');
+  tooltip64.classList.add('chat71-who-tip');
   tooltip64.hidden=false;
   positionTooltip64(el);
   return;
@@ -1219,7 +1236,6 @@ function show64(e){
   if(!el.hasAttribute('aria-describedby'))el.setAttribute('aria-describedby',tooltip64.id);
   tooltip64.style.setProperty('--path',tooltipRarity[chatItem.rarity]||'#efc36e');
   tooltip64.innerHTML=chatPreviewTip71(chatItem,c);
-  tooltip64.classList.remove('bag-compare-tip');
   tooltip64.hidden=false;
   positionTooltip64(el);
   return;
@@ -1617,9 +1633,18 @@ if(!configured()){status('Servidor ainda não publicado/configurado. O jogo onli
 function chatWhoTip71(who){
  if(!who)return '';
  const accent=themes64[who.cls]?.accent||'#d7b775';
- const crest=vocationCrests[who.cls]?vocationCrest(who.cls,accent):'<span class="tal47-symbol" style="color:'+accent+'">◆</span>';
- return tooltipHeader(crest,voc[who.cls]||'Aventureiro',who.name||'Desconhecido')+
-  tooltipRows([['Vocação',voc[who.cls]||null],['Nível',who.level||null],['Poder',Number.isFinite(who.power)?nf(who.power):null]]);
+ const crest=vocationCrests[who.cls]?vocationCrest(who.cls,accent):'<span class="chat71-who-mark" style="color:'+accent+'">◆</span>';
+ const vocation=voc[who.cls]||'Aventureiro';
+ const level=who.level?nf(who.level):'—';
+ const power=Number.isFinite(+who.power)?nf(+who.power):'—';
+ return '<article class="chat71-who">'+
+  '<header class="chat71-who-head">'+crest+
+   '<div><b class="chat71-who-name">'+esc(who.name||'Desconhecido')+'</b>'+
+   '<small class="chat71-who-voc">'+esc(vocation)+'</small></div></header>'+
+  '<dl class="chat71-who-stats">'+
+   '<div><dt>Nível</dt><dd>'+level+'</dd></div>'+
+   '<div><dt>Poder</dt><dd>'+power+'</dd></div>'+
+  '</dl></article>';
 }
 function chatPreviewTip71(p,c){
  if(!p)return '';

@@ -11,6 +11,7 @@ function setMotionMode(mode){
 }
 const citySpawn={x:400/800,y:300/600};
 let cityPos={...citySpawn},cityFacingLeft=false,cityDest=null,cityNear=null,cityClickNPC=null,cityRoute=[],cityKeys=new Set(),lastCityFrame=0,projection=null,huntCamera=null;
+let cityPeers=[],cityPeerVisual=new Map();
 const cityNPC=[
  {x:150,y:192,name:'Bram',role:'Ferreiro',mode:'forge'},
  {x:270,y:192,name:'Mira',role:'Mercadora',mode:'merchant'},
@@ -483,6 +484,34 @@ function drawCombatLabel(c,x,y,text,color,font){
  c.fillStyle=color;c.fillText(text,0,0);
  c.restore();
 }
+function drawCityNameplate(c,px,py,actorH,name,title){
+ const nameY=py-actorH-10;
+ drawCombatLabel(c,px,nameY,name,'#ede2c8','600 12px system-ui');
+ if(title?.name)drawCombatLabel(c,px,nameY-14,title.name,titleColors[title.rarity]||titleColors[0],'italic 600 11px Georgia');
+}
+function setCityPeers(list){
+ const next=Array.isArray(list)?list:[];
+ const keep=new Set();
+ cityPeers=next.filter(p=>{
+  if(!p||typeof p.id!=='string'||typeof p.name!=='string'||!art.hero[p.cls])return false;
+  if(!Number.isFinite(p.x)||!Number.isFinite(p.y))return false;
+  keep.add(p.id);
+  const vis=cityPeerVisual.get(p.id);
+  if(!vis)cityPeerVisual.set(p.id,{x:p.x,y:p.y,facingLeft:!!p.facingLeft,moving:false});
+  else{
+   vis.targetX=p.x;vis.targetY=p.y;vis.facingLeft=!!p.facingLeft;
+  }
+  return true;
+ }).map(p=>({
+  id:p.id,name:p.name,cls:p.cls,level:p.level||1,
+  x:p.x,y:p.y,facingLeft:!!p.facingLeft,
+  title:p.title&&typeof p.title.name==='string'?{name:p.title.name,rarity:Number(p.title.rarity)||0}:null
+ }));
+ for(const id of [...cityPeerVisual.keys()])if(!keep.has(id))cityPeerVisual.delete(id);
+}
+function citySnapshot(){
+ return state&&!state.activity?{x:cityPos.x,y:cityPos.y,facingLeft:cityFacingLeft}:null;
+}
 function drawCombatHealth(c,x,y,ratio,color){
  if(!Number.isFinite(ratio))return;
  c.save();
@@ -605,7 +634,7 @@ function breakPixels(kind,z,index,now){
  fx=fx.filter(f=>!f.parts);
  fx.push({parts,index,at:now});
 }
-function apply(s){if(!s){cityKeys.clear();cityNear=null;cityDest=null;cityRoute=[];cityClickNPC=null;projection=null;huntCamera=null;gatherHero=null;lastGatherFrame=0;seen='';cityPos={...citySpawn};cityFacingLeft=false;zoom61=baseZoom;state=previous=null;fx=[];combatQueue=[];heroAction=null;enemyAction=null;bossAction=null;heroStride=enemyStride=0;heroHitAt=-Infinity;defeated=null;levelEffect=null;minionVisual=[];if(raf)cancelAnimationFrame(raf);raf=0;return;}if(!state||state.cls!==s.cls)for(const src of art.hero[s.cls]||[])image(src);const now=performance.now(),a=s.activity,old=previous?.activity,oldRare=previous?.rareEvent,key=a?a.mode+':'+a.z+':'+(a.prof||''):'city';if(key!==seen||a?.encounter!==old?.encounter){const areaChanged=key!==seen;seen=key;fx=[];combatQueue=[];heroAction=null;enemyAction=null;bossAction=null;enemyStride=0;heroHitAt=-Infinity;
+function apply(s){if(!s){cityKeys.clear();cityNear=null;cityDest=null;cityRoute=[];cityClickNPC=null;projection=null;huntCamera=null;gatherHero=null;lastGatherFrame=0;seen='';cityPos={...citySpawn};cityFacingLeft=false;cityPeers=[];cityPeerVisual.clear();zoom61=baseZoom;state=previous=null;fx=[];combatQueue=[];heroAction=null;enemyAction=null;bossAction=null;heroStride=enemyStride=0;heroHitAt=-Infinity;defeated=null;levelEffect=null;minionVisual=[];if(raf)cancelAnimationFrame(raf);raf=0;return;}if(!state||state.cls!==s.cls)for(const src of art.hero[s.cls]||[])image(src);const now=performance.now(),a=s.activity,old=previous?.activity,oldRare=previous?.rareEvent,key=a?a.mode+':'+a.z+':'+(a.prof||''):'city';if(a){cityPeers=[];cityPeerVisual.clear();}if(key!==seen||a?.encounter!==old?.encounter){const areaChanged=key!==seen;seen=key;fx=[];combatQueue=[];heroAction=null;enemyAction=null;bossAction=null;enemyStride=0;heroHitAt=-Infinity;
  const keepHero=!areaChanged&&!motion.matches&&a?.enemy&&old?.enemy;
  if(!keepHero)heroStride=0;
  visual={
@@ -753,7 +782,37 @@ const heroBeforeX=visual.hero,heroBeforeY=visual.heroY??.84;
 const enemyBeforeX=visual.enemy,enemyBeforeY=visual.enemyY??.84;
 for(const k of ['hero','enemy','servant'])visual[k]+=(target[k]-visual[k])*blend;for(const axis of ['heroY','enemyY']){visual[axis]??=.84;visual[axis]+=((target[axis]??.84)-visual[axis])*blend;}const x=w*visual.hero,heroY=h*visual.heroY,enemyY=h*visual.enemyY;
 function shadow(x,y,h){c.fillStyle='#0008';c.beginPath();c.ellipse(x,y,Math.max(10,h*.22),h*.055,0,0,Math.PI*2);c.fill();}
-if(!a){const dt=Math.min(.06,Math.max(0,(now-lastCityFrame)/1000));lastCityFrame=now;const keys=cityKeys;let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));if(dx||dy){cityDest=null;cityRoute=[];cityClickNPC=null;}else if(cityDest){const waypoint=cityRoute[0];if(waypoint){dx=waypoint.x-cityPos.x;dy=waypoint.y-cityPos.y;}else cityDest=null;}const lastX=cityPos.x;const distance=Math.hypot(dx,dy);if(distance){const step=Math.min(.21*dt,distance),nx=cityPos.x+dx/distance*step,ny=cityPos.y+dy/distance*step;if(openSegment(cityPos,{x:nx,y:ny}))cityPos={x:nx,y:ny};else if(!cityDest){if(cityWalkable(nx,cityPos.y))cityPos.x=nx;if(cityWalkable(cityPos.x,ny))cityPos.y=ny;}}if(cityPos.x!==lastX)cityFacingLeft=cityPos.x<lastX;if(cityRoute[0]&&Math.hypot(cityRoute[0].x-cityPos.x,cityRoute[0].y-cityPos.y)<.001)cityRoute.shift();const actorH=cityActorHeight(w,h),actors=cityNPC.map(n=>({...n,npc:true})).concat([{...cityPos,cls:s.cls,npc:false}]).sort((a,b)=>a.y-b.y);for(const n of actors){const px=n.x*w,py=n.y*h;shadow(px,py,actorH);draw(c,n.npc?art.npcs[n.mode]:art.hero[n.cls][distance&&!motion.matches?1+Math.floor(now/130)%2:0],px,py,actorH,!n.npc&&cityFacingLeft);if(n.npc){const label=n.name,ly=py-actorH-8;c.font='bold 11px "Segoe UI",system-ui,sans-serif';c.textAlign='center';const tw=c.measureText(label).width;c.fillStyle='rgba(8,8,12,.72)';c.beginPath();c.roundRect?.(px-tw/2-6,ly-12,tw+12,16,3);if(!c.roundRect){c.fillRect(px-tw/2-6,ly-12,tw+12,16);}else c.fill();c.strokeStyle='rgba(176,140,74,.55)';c.lineWidth=1;if(c.roundRect){c.beginPath();c.roundRect(px-tw/2-6,ly-12,tw+12,16,3);c.stroke();}c.fillStyle='#f0d59c';c.fillText(label,px,ly);}}cityNear=cityNPC.map(n=>({n,d:Math.hypot((n.x-cityPos.x)*w,(n.y-cityPos.y)*h)})).sort((a,b)=>a.d-b.d).find(x=>x.d<=Math.max(35,actorH*.8))?.n||null;const hint=document.getElementById('city61-hint'),button=document.getElementById('interact61');if(hint)hint.textContent=cityNear?cityNear.name+' · '+cityNear.role:'WASD / setas · clique para andar';if(button)button.disabled=!cityNear;if(cityClickNPC&&cityNear===cityClickNPC){cityDest=null;cityRoute=[];cityClickNPC=null;interact();}c.restore();c.restore();mini(c,key,w,h,cityPos,cityNPC);return;}
+if(!a){const dt=Math.min(.06,Math.max(0,(now-lastCityFrame)/1000));lastCityFrame=now;const keys=cityKeys;let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));if(dx||dy){cityDest=null;cityRoute=[];cityClickNPC=null;}else if(cityDest){const waypoint=cityRoute[0];if(waypoint){dx=waypoint.x-cityPos.x;dy=waypoint.y-cityPos.y;}else cityDest=null;}const lastX=cityPos.x;const distance=Math.hypot(dx,dy);if(distance){const step=Math.min(.21*dt,distance),nx=cityPos.x+dx/distance*step,ny=cityPos.y+dy/distance*step;if(openSegment(cityPos,{x:nx,y:ny}))cityPos={x:nx,y:ny};else if(!cityDest){if(cityWalkable(nx,cityPos.y))cityPos.x=nx;if(cityWalkable(cityPos.x,ny))cityPos.y=ny;}}if(cityPos.x!==lastX)cityFacingLeft=cityPos.x<lastX;if(cityRoute[0]&&Math.hypot(cityRoute[0].x-cityPos.x,cityRoute[0].y-cityPos.y)<.001)cityRoute.shift();
+ const actorH=cityActorHeight(w,h);
+ const peerBlend=1-Math.exp(-dt/0.18);
+ const peerActors=[];
+ for(const peer of cityPeers){
+  let vis=cityPeerVisual.get(peer.id);
+  if(!vis){vis={x:peer.x,y:peer.y,facingLeft:peer.facingLeft,moving:false};cityPeerVisual.set(peer.id,vis);}
+  const tx=peer.x,ty=peer.y;
+  const beforeX=vis.x,beforeY=vis.y;
+  vis.x+=(tx-vis.x)*peerBlend;vis.y+=(ty-vis.y)*peerBlend;
+  const moved=Math.hypot((vis.x-beforeX)*800,(vis.y-beforeY)*600)>0.35;
+  if(Math.abs(tx-beforeX)>0.0004)vis.facingLeft=tx<beforeX?true:tx>beforeX?false:vis.facingLeft;
+  else vis.facingLeft=peer.facingLeft;
+  vis.moving=moved||Math.hypot((tx-vis.x)*800,(ty-vis.y)*600)>1.2;
+  peerActors.push({...peer,x:vis.x,y:vis.y,facingLeft:vis.facingLeft,moving:vis.moving,peer:true,npc:false});
+  for(const src of art.hero[peer.cls]||[])image(src);
+ }
+ const actors=cityNPC.map(n=>({...n,npc:true})).concat([{...cityPos,cls:s.cls,npc:false,self:true,name:s.name,title:s.activeTitle||null,facingLeft:cityFacingLeft,moving:!!distance}]).concat(peerActors).sort((a,b)=>a.y-b.y);
+ for(const n of actors){
+  const px=n.x*w,py=n.y*h;
+  shadow(px,py,actorH);
+  if(n.npc){
+   draw(c,art.npcs[n.mode],px,py,actorH,false);
+   const label=n.name,ly=py-actorH-8;c.font='bold 11px "Segoe UI",system-ui,sans-serif';c.textAlign='center';const tw=c.measureText(label).width;c.fillStyle='rgba(8,8,12,.72)';c.beginPath();c.roundRect?.(px-tw/2-6,ly-12,tw+12,16,3);if(!c.roundRect){c.fillRect(px-tw/2-6,ly-12,tw+12,16);}else c.fill();c.strokeStyle='rgba(176,140,74,.55)';c.lineWidth=1;if(c.roundRect){c.beginPath();c.roundRect(px-tw/2-6,ly-12,tw+12,16,3);c.stroke();}c.fillStyle='#f0d59c';c.fillText(label,px,ly);
+  }else{
+   const walk=n.moving&&!motion.matches;
+   draw(c,art.hero[n.cls][walk?1+Math.floor(now/130)%2:0],px,py,actorH,!!n.facingLeft);
+   drawCityNameplate(c,px,py,actorH,n.name,n.title);
+  }
+ }
+ cityNear=cityNPC.map(n=>({n,d:Math.hypot((n.x-cityPos.x)*w,(n.y-cityPos.y)*h)})).sort((a,b)=>a.d-b.d).find(x=>x.d<=Math.max(35,actorH*.8))?.n||null;const hint=document.getElementById('city61-hint'),button=document.getElementById('interact61');if(hint)hint.textContent=cityNear?cityNear.name+' · '+cityNear.role:'WASD / setas · clique para andar';if(button)button.disabled=!cityNear;if(cityClickNPC&&cityNear===cityClickNPC){cityDest=null;cityRoute=[];cityClickNPC=null;interact();}c.restore();c.restore();mini(c,key,w,h,cityPos,cityNPC.concat(peerActors.map(p=>({x:p.x,y:p.y,peer:true}))));return;}
 if(a.mode!=='gather'){
  const heroTravel=Math.hypot(x-heroBeforeX*w,heroY-heroBeforeY*h);
  const enemyTravel=Math.hypot(visual.enemy*w-enemyBeforeX*w,enemyY-enemyBeforeY*h);
@@ -904,5 +963,5 @@ function toggle(){
 }
 function interact(){if(!state||state.activity||!cityNear)return;window.eldoria61CityService?.(cityNear.mode);}
 const blocked=()=>!state||state.activity||document.querySelector('dialog[open]')||document.querySelector('#window53.floating53:not([hidden])');document.addEventListener('keydown',e=>{if(blocked()||e.target.closest?.('input,select,textarea,button,[contenteditable]'))return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){e.preventDefault();cityKeys.add(k);}else if(k==='e'){e.preventDefault();interact();}});document.addEventListener('keyup',e=>cityKeys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>cityKeys.clear());document.addEventListener('visibilitychange',()=>{cityKeys.clear();if(document.hidden)levelEffect=null;});canvas()?.addEventListener('click',e=>{if(blocked()||!projection)return;const r=canvas().getBoundingClientRect(),p=projection,x=((e.clientX-r.left)/r.width*p.w-p.ox)/(p.w*p.scale),y=((e.clientY-r.top)/r.height*p.h-p.oy)/(p.h*p.scaleY),actorH=cityActorHeight(p.w,p.h);cityClickNPC=cityNPC.filter(n=>Math.abs((x-n.x)*p.w)<actorH*.32&&(y-n.y)*p.h*p.scaleY>=-actorH*p.scale&&(y-n.y)*p.h*p.scaleY<actorH*p.scale*.20).sort((a,b)=>Math.abs(x-a.x)-Math.abs(x-b.x)||b.y-a.y)[0]||null;const clicked=cityClickNPC?{x:cityClickNPC.x,y:cityClickNPC.y+.04}:{x,y};cityDest=cityWalkable(clicked.x,clicked.y)?clicked:nearestCityNode(clicked);cityRoute=cityDest?routeCity(cityPos,cityDest):[];canvas().focus({preventScroll:true});});
-window.eldoria52Scene={apply,toggle,interact,cue,setMotionMode,motionMode:()=>motionMode,setVolume,volume:channel=>volumes[channel],zoom:delta=>{zoom61=clamp(zoom61+delta,baseZoom,1);},view:()=>projection?{...projection}:null};
+window.eldoria52Scene={apply,toggle,interact,cue,setMotionMode,motionMode:()=>motionMode,setVolume,volume:channel=>volumes[channel],zoom:delta=>{zoom61=clamp(zoom61+delta,baseZoom,1);},view:()=>projection?{...projection}:null,setCityPeers,citySnapshot};
 })();
