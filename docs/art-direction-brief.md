@@ -5,10 +5,11 @@ Dark fantasy brutal, silhuetas agressivas, metal gasto e ossos. Referência tem�
 
 ## Técnico
 - Canvas nativo: **96×96** PNG com alpha
-- Lógica de desenho: **48×48** escalado NN ×2 (pixel art limpo, silhueta legível no inventário)
+- Equipamento: folhas de referência no estilo dos heróis → fatiadas → grade por tier (`tools/refazer-itens-qualidade-heroi.mjs`)
+- Fontes de gear: `assets/images/gear-source/`
+- Monstros/materiais/relíquias: `tools/gerar-sprites-1para1.mjs` (legado procedural); bosses via `tools/import-boss-sprites.mjs`
 - Filtro: `image-rendering: pixelated`
 - Contorno: `#0a0809` 1px lógico
-- Pipeline: `tools/gerar-sprites-1para1.mjs` (gear/monstros/materiais/relíquias); bosses via `tools/import-boss-sprites.mjs`
 
 ## Paleta base
 | Papel | Hex |
