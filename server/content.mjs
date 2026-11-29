@@ -128,7 +128,37 @@ export function recipe(slot,z,grades={}){const kind=['weapon','offhand','head','
 
 export const creatureCatalog=names.flatMap((row,z)=>[...row.map((name,index)=>({key:z+':'+index,name,z,index,boss:false})),{key:'boss:'+z,name:bossNames[z],z,index:4,boss:true}]);
 export function materialSale(key){if(typeof key!=='string')return 0;const m=/^(mob|mining|wood|herb):([0-9]):([0-4])$/.exec(key);if(m)return (+m[2]+1)*(m[1]==='mob'&&+m[2]<3?[2,5,12,35,95]:[3,7,17,45,120])[+m[3]];const b=/^boss:([0-9])$/.exec(key);return b?90*(+b[1]+1):0;}
+export const bestiaryMilestones=Object.freeze([1,50,250,1000,3000,7000]);
+export const bestiaryMilestoneGold=Object.freeze({50:20,250:60,1000:150,3000:300,7000:500});
 export function masteryBonus(n){return Math.min(.035,Math.floor((n||0)/1000)*.005);}
+export function masteryTier(n){return bestiaryMilestones.filter(g=> (n||0)>=g).length;}
+export function regionDominionBonus(s,z){return s.bestiaryDomains?.[z]?0.012:0;}
+export function atlasDominionBonus(s){return s.bestiaryAtlas?0.02:0;}
+export function regionDominionReward(z){return Object.freeze({gold:140*(z+1),potions:{hp1:2+Math.floor(z/2),mp1:2+Math.floor(z/2)}});}
+export function atlasDominionReward(){return Object.freeze({gold:2500,potions:{hp2:5,mp2:5,might:1}});}
+export function bestiaryView(s){
+  const catalog=creatureCatalog;
+  const known=catalog.filter(m=>(s.bestiary[m.key]||0)>0).length;
+  const regions=Array.from({length:10},(_,z)=>{
+    const creatures=catalog.filter(m=>m.z===z);
+    const registered=creatures.filter(m=>(s.bestiary[m.key]||0)>0).length;
+    const complete=registered===creatures.length;
+    const domain=!!s.bestiaryDomains?.[z];
+    const reward=regionDominionReward(z);
+    return {z,registered,total:creatures.length,complete,domain,reward,damageBonus:domain?1.2:0};
+  });
+  const domains=regions.filter(r=>r.domain).length;
+  const speciesBonus=catalog.reduce((sum,m)=>sum+masteryBonus(s.bestiary[m.key]),0);
+  return {
+    known,total:catalog.length,domains,domainCap:10,atlas:!!s.bestiaryAtlas,
+    speciesBonusPct:Math.round(speciesBonus*1000)/10,
+    dominionBonusPct:domains*1.2+(s.bestiaryAtlas?2:0),
+    milestones:bestiaryMilestones,
+    milestoneGold:bestiaryMilestoneGold,
+    regions,
+    atlasReward:atlasDominionReward()
+  };
+}
 
 export const professionResources={
  mining:['Minério de ferro','Minério de prata','Minério de obsidiana','Ferro pantanoso','Prata glacial','Ferro de ossário','Aço negro','Adamante rubro','Prata lunar','Obsidiana abissal'],

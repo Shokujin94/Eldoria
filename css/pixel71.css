@@ -107,3 +107,32 @@ body:not(.playing61) #chat71{display:none!important}
 .forge71-mat{display:flex;align-items:center;gap:8px}
 .forge71-mat img{width:32px;height:32px;image-rendering:pixelated;object-fit:contain}
 .sub71-card ul{margin:4px 0;padding-left:16px;color:var(--px-ash);font-size:12px}
+
+.bestiary71{display:grid;gap:8px;font-size:12px}
+.bestiary71-head{margin-bottom:0}
+.bestiary71-stats{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.bestiary71-layout{display:grid;grid-template-columns:148px minmax(0,1fr);gap:8px;min-height:0}
+.bestiary71-aside{display:grid;gap:4px;align-content:start;max-height:360px;overflow:auto;padding-right:2px}
+.bestiary71-zone{display:grid;grid-template-columns:36px minmax(0,1fr);gap:6px;align-items:center;padding:4px;border:1px solid #3a3030;background:#121018;text-align:left;border-radius:0;color:inherit}
+.bestiary71-zone img{width:36px;height:28px;object-fit:cover;image-rendering:pixelated}
+.bestiary71-zone b{display:block;font-size:11px;line-height:1.2;color:var(--px-bone)}
+.bestiary71-zone small{color:var(--px-ash);font-size:10px}
+.bestiary71-zone.sel{border-color:var(--px-brass);background:linear-gradient(135deg,#2a2218,#141018)}
+.bestiary71-zone.domain{box-shadow:inset 2px 0 #88c88f}
+.bestiary71-main{display:grid;gap:8px;min-width:0}
+.bestiary71-region{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:start}
+.bestiary71-region h4{margin:0;font:400 16px/1.2 "DM Serif Text",Georgia,serif;color:var(--px-brass)}
+.bestiary71-reward{min-width:132px;padding:6px 8px}
+.bestiary71-reward b{color:#efc36e}
+.bestiary71-grid{display:grid;grid-template-columns:1fr;gap:6px}
+.bestiary71-card{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px;border:1px solid #3a3030;background:#121018}
+.bestiary71-card.boss{border-color:#6a4a2a}
+.bestiary71-card.tracked{border-color:var(--px-brass)}
+.bestiary71-card.locked .bestiary71-art img.is-fog{filter:brightness(.25) contrast(1.1);opacity:.85}
+.bestiary71-art img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated}
+.bestiary71-name{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.bestiary71-name b{margin:0;color:var(--px-bone);font:400 13px/1.2 "DM Serif Text",Georgia,serif}
+.bestiary71-meta progress{width:100%;height:6px;accent-color:var(--px-brass)}
+.bestiary71-meta small{color:var(--px-ash);font-size:10px}
+.bestiary71-atlas{margin:0;font-size:11px}
+@media(max-width:640px){.bestiary71-layout{grid-template-columns:1fr}.bestiary71-aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:140px}}

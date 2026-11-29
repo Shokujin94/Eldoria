@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {schema,game,quote} from './game.mjs';
+import * as content from './content.mjs';
 test('returning voluntarily restores current maximum health from an active or paused hunt',()=>{
  const db=new DatabaseSync(':memory:');schema(db);
  const g=game(db,{clock:()=>100000,random:()=>.5});
@@ -687,3 +688,43 @@ test('rotation can be edited during hunts like talents, but not during gathering
 });
 
 test('extended titles grant a one-time server-side reward and export catalog and subclass view fields',()=>{const db=new DatabaseSync(':memory:');schema(db);const g=game(db,{clock:()=>100000});db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('x','x','test',0);const v0=g.create('x','Recompensa','necro').character;assert.equal(v0.subclassCards.length,3);assert(v0.subclassCards.every(c=>c.lore&&c.synergy&&c.bonusLines.length&&c.active.name&&c.path.oaths.length===6));assert(v0.titles.length>=18);assert(v0.professionState.mining.talents.speed.max===3);assert.throws(()=>g.action('x',{action:'title',key:'veteran'}));const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('x').data);s.level=30;s.deaths=25;s.prof.herb.level=15;db.prepare('UPDATE characters SET data=?,gold=0 WHERE account=?').run(JSON.stringify(s),'x');let c=g.action('x',{action:'title',key:'veteran'}).character;assert.equal(c.gold,400);assert.equal(c.potions.hp2,3);assert.equal(c.titles.find(t=>t.id==='veteran').claimed,true);g.action('x',{action:'title',key:'none'});c=g.action('x',{action:'title',key:'veteran'}).character;assert.equal(c.gold,400);c=g.action('x',{action:'title',key:'dew'}).character;assert.equal(c.materials['herb:0:0'],20);assert.equal(c.potions.hp1,5);c=g.action('x',{action:'title',key:'phoenix'}).character;assert.equal(c.potions.mp1,10);db.close();});
+
+
+test('bestiary dominion and milestones grant one-time rewards and export state',()=>{
+ assert.equal(content.masteryBonus(0),0);
+ assert.equal(content.masteryBonus(1000),.005);
+ assert.equal(content.masteryBonus(7000),.035);
+ assert.equal(content.regionDominionReward(0).gold,140);
+ assert.equal(content.regionDominionReward(3).gold,560);
+ assert.equal(content.atlasDominionReward().gold,2500);
+ const db=new DatabaseSync(':memory:');schema(db);const g=game(db,{clock:()=>100000});
+ db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('b','b','test',0);
+ const v=g.create('b','Bestiario','war').character;
+ assert.ok(v.bestiaryState);
+ assert.equal(v.bestiaryState.total,60);
+ assert.equal(v.bestiaryState.domains,0);
+ assert.deepEqual(v.bestiaryState.milestones,[1,50,250,1000,3000,7000]);
+ // Seed near milestone and complete region via forced victory settle
+ let now=300000;
+ const g2=game(db,{clock:()=>now,random:()=>0});
+ let s=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('b').data);
+ s.level=8;s.hp=5000;s.mana=500;s.bestiary={'0:0':49,'0:1':1,'0:2':1,'0:3':1,'0:4':1,'boss:0':1};
+ s.bestiaryClaims={};s.bestiaryDomains=Array(10).fill(false);s.bestiaryAtlas=false;
+ s.activity={mode:'hunt',z:0,wave:1,index:0,creatureKey:'0:0',enemy:{name:'Alvo',hp:1,atk:0,xp:2,gold:2},enemyHp:1,attackClock:{hero:0,enemy:9999},effects:{},heroEffects:{},control:0,positions:{hero:.25,enemy:.75,servant:.34},encounter:9,masteryBonus:0,affixes:[]};
+ db.prepare('UPDATE characters SET data=?,gold=0,level=8 WHERE account=?').run(JSON.stringify(s),'b');
+ now+=1000;
+ let c=g2.state('b').character;
+ assert.ok((c.bestiary['0:0']||0)>=50,'milestone kill');
+ assert.ok(c.gold>=20,'milestone gold');
+ assert.equal(c.bestiaryClaims['m:0:0:50'],true);
+ assert.equal(c.bestiaryState.regions[0].domain,true,'region dominion');
+ assert.equal(c.bestiaryState.domains,1);
+ assert.ok(c.gold>=160,'dominion gold included');
+ assert.ok((c.potions.hp1||0)>=2,'dominion potions');
+ // Dominion bonus applies on next encounter in zone
+ s=JSON.parse(db.prepare('SELECT data FROM characters WHERE account=?').get('b').data);
+ assert.equal(s.bestiaryDomains[0],true);
+ assert.equal(content.regionDominionBonus(s,0),.012);
+ assert.equal(content.atlasDominionBonus(s),0);
+ db.close();
+});
