@@ -27,7 +27,7 @@ const cityNPC=[
 ].map(n=>({...n,x:n.x/CITY_W,y:n.y/CITY_H}));
 const baseZoom=.55;
 const cityZoom=.46;
-let zoom61=baseZoom,state=null,previous=null,minionVisual=[],visual={hero:.32,enemy:.68,servant:.46},fx=[],combatQueue=[],heroAction=null,enemyAction=null,bossAction=null,heroStride=0,enemyStride=0,heroHitAt=-Infinity,flash=0,defeated=null,levelEffect=null,seen='',audio=null,sound=false,soundWanted=true,lastFrame=0,raf=0,trauma=0,shakeClock=0,hitStopUntil=0,hitStopToken=0,enemyPop=null,knockNudge=0,themeSource=null,sampleBuffers={},samplesLoading=null;
+let zoom61=baseZoom,state=null,previous=null,minionVisual=[],visual={hero:.32,enemy:.68,servant:.46},fx=[],combatQueue=[],heroAction=null,enemyAction=null,bossAction=null,heroStride=0,enemyStride=0,heroHitAt=-Infinity,flash=0,defeated=null,levelEffect=null,seen='',audio=null,sound=false,soundWanted=true,lastFrame=0,raf=0,trauma=0,shakeClock=0,hitStopUntil=0,hitStopToken=0,enemyPop=null,knockNudge=0;
 try{const savedSound=localStorage.getItem('nethar-audio-enabled');if(savedSound==='0')soundWanted=false;else if(savedSound==='1')soundWanted=true;}catch{}
 const statusLabels={bleed:'Sangramento',stun:'Atordoamento',slow:'Lentidão',expose:'Exposição',poison:'Veneno',burn:'Queimadura',freeze:'Congelamento',shock:'Choque'};
 const easeOutBack=k=>{const c1=1.70158,c3=c1+1,m=k-1;return 1+c3*m*m*m+c1*m*m;};
@@ -143,13 +143,6 @@ function draw(c,src,x,y,h,flip=false,bright=false,lean=0,stretch=1,outline=null)
 }c.drawImage(im,-w/2,-h,w,h);c.restore();}
 let audioMix,audioEffects,audioMusic,noiseSample,musicTimer,musicStep=0;
 const volumes={master:100,effects:100,music:65};
-const sampleUrls={
- war:'assets/audio/sword-slashfsh.wav',
- ranger:'assets/audio/arrow-basic.wav',
- cleric:'assets/audio/claric-basic.wav',
- necro:'assets/audio/necro-basic.wav',
- theme:'assets/audio/theme-frontpg.wav'
-};
 try{
  const saved=JSON.parse(localStorage.getItem('nethar-audio-mix')||'{}');
  for(const key of Object.keys(volumes))if(Number.isFinite(saved[key]))volumes[key]=clamp(saved[key],0,100);
@@ -167,32 +160,6 @@ function setVolume(channel,value){
  try{localStorage.setItem('nethar-audio-mix',JSON.stringify(volumes));}catch{}
 }
 function audioReady(){return sound&&audio?.state==='running'&&!document.hidden;}
-function loadSamples(){
- if(!audio||samplesLoading)return samplesLoading;
- samplesLoading=Promise.all(Object.entries(sampleUrls).map(async([key,url])=>{
-  if(sampleBuffers[key])return;
-  try{
-   const res=await fetch(url);
-   if(!res.ok)return;
-   sampleBuffers[key]=await audio.decodeAudioData(await res.arrayBuffer());
-  }catch{}
- })).finally(()=>{samplesLoading=null;});
- return samplesLoading;
-}
-function playSample(key,level=.32,rate=1,bus=audioEffects){
- if(!audioReady()||!sampleBuffers[key]||!bus)return false;
- const source=audio.createBufferSource(),gain=audio.createGain();
- source.buffer=sampleBuffers[key];
- source.playbackRate.value=rate*(.97+Math.random()*.06);
- gain.gain.value=level*(.88+Math.random()*.24);
- source.connect(gain).connect(bus);
- source.start();
- return true;
-}
-function stopTheme(){
- try{themeSource?.stop();}catch{}
- themeSource=null;
-}
 function note(at,start,end,level,duration,type='triangle',attack=.012,bus=audioEffects){
  const osc=audio.createOscillator(),gain=audio.createGain();
  osc.type=type;
@@ -241,15 +208,10 @@ function tone(kind,delay=0){
  if(!audioReady())return;
  const at=audio.currentTime+delay;
  if(kind==='hit'){
-  const cls=state?.cls,sample=cls==='war'||cls==='ranger'||cls==='cleric'||cls==='necro'?cls:null;
-  if(!(sample&&playSample(sample,cls==='war'?.28:.22,cls==='ranger'?1.05:1))){
-   texture(at,900,.12,.16);
-   note(at,118,42,.085,.22,'sine');
-   note(at+.013,1120,620,.023,.16);
-  }
+  texture(at,900,.12,.16);
+  note(at,118,42,.085,.22,'sine');
+  note(at+.013,1120,620,.023,.16);
  }else if(kind==='skill'||kind==='buff'){
-  const cls=state?.cls;
-  if(kind==='skill'&&(cls==='cleric'||cls==='necro')&&playSample(cls,.2,kind==='skill'?1.08:.95))return;
   texture(at,kind==='skill'?1800:650,.065,.33);
   note(at,kind==='skill'?180:260,kind==='skill'?390:520,.051,.39,'sine',.035);
   note(at+.075,588,441,.028,.43);
@@ -327,17 +289,6 @@ function cue(kind,delay=0){tone(kind,delay);}
 const musicChords=[[73.42,110,146.83,174.61],[58.27,87.31,116.54,146.83],[65.41,98,130.81,164.81],[55,82.41,110,138.59]];
 function playMusicBar(){
  if(!audioReady()||!state)return;
- if(sampleBuffers.theme){
-  if(themeSource)return;
-  themeSource=audio.createBufferSource();
-  themeSource.buffer=sampleBuffers.theme;
-  themeSource.loop=true;
-  const gain=audio.createGain();
-  gain.gain.value=.55;
-  themeSource.connect(gain).connect(audioMusic);
-  themeSource.start();
-  return;
- }
  const at=audio.currentTime+.04;
  const chord=musicChords[musicStep++%musicChords.length];
  chord.forEach((pitch,i)=>{
@@ -1345,7 +1296,6 @@ function startSound(){
    applyBusGains(audio.currentTime);
   }
   audioMix.gain.setTargetAtTime(.8,audio.currentTime,.02);
-  loadSamples()?.then(()=>{if(sound)playMusicBar();});
   audio.resume().then(()=>{if(sound)playMusicBar();}).catch(()=>{sound=false;syncSoundButton();});
   clearInterval(musicTimer);
   musicTimer=setInterval(playMusicBar,4000);
@@ -1356,7 +1306,6 @@ function stopSound(){
  sound=false;
  clearInterval(musicTimer);
  musicTimer=null;
- stopTheme();
  audioMix?.gain.setTargetAtTime(.0001,audio.currentTime,.02);
  syncSoundButton();
 }
