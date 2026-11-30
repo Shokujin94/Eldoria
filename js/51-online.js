@@ -45,6 +45,7 @@ let metaTab93='daily';
 const metaTabs93=[
  {id:'daily',label:'Diárias',ico:'☀',hint:'Objetivos UTC do dia'},
  {id:'contracts',label:'Contratos',ico:'🗺',hint:'Rotativos por região'},
+ {id:'social',label:'Social',ico:'⚑',hint:'Guilda e party'},
  {id:'season',label:'Temporada',ico:'☽',hint:'Marcos da Vigília'}
 ];
 function metaDailyPane93(c){
@@ -83,13 +84,17 @@ function metaContractsPane93(c){
   const prog=Math.min(q.need,q.prog||0),pct=Math.min(100,Math.floor(prog*100/Math.max(1,q.need)));
   const complete=prog>=q.need;
   const zoneTag=Number.isInteger(q.zone)?' · '+regions[q.zone]:'';
+  const goMode=q.kind==='gather'?'gather':q.kind==='boss'?'boss':'hunt';
+  const go=Number.isInteger(q.zone)&&!complete
+   ?'<button type="button" class="secondary meta93-go" data-open65="play" data-journey-mode="'+goMode+'" data-journey-zone="'+q.zone+'"'+(q.prof?' data-journey-prof="'+esc(q.prof)+'"':'')+'>Ir · '+esc(regions[q.zone])+'</button>'
+   :'';
   return '<article class="meta93-quest'+(complete?' is-done':'')+'">'+
    '<header><b>'+esc(q.label)+'</b><span class="px-mono">'+nf(prog)+'/'+nf(q.need)+'</span></header>'+
    '<progress max="'+q.need+'" value="'+prog+'" aria-label="'+esc(q.label)+'"></progress>'+
    '<p class="meta93-how">'+esc(q.how||'Complete o contrato na região indicada.')+'</p>'+
    (q.tip?'<p class="meta93-tip muted">'+esc(q.tip)+zoneTag+'</p>':'')+
    '<footer><em>'+pct+'%</em><strong class="tone-gold">+'+nf(q.reward)+' ◈</strong>'+
-   (q.season?'<small class="muted">+'+nf(q.season)+' XP temp.</small>':'')+'</footer></article>';
+   (q.season?'<small class="muted">+'+nf(q.season)+' XP temp.</small>':'')+go+'</footer></article>';
  }).join('');
  return '<section class="meta93-pane">'+
   '<header class="meta93-hero">'+
@@ -151,8 +156,10 @@ function meta93(){
   ?'<span class="px-chip">'+(d?.claimed?'Diárias ok':doneCount+'/3')+'</span>'
   :tab==='contracts'
   ?'<span class="px-chip">'+(co?.claimed?'Contratos ok':coDone+'/3')+'</span>'
+  :tab==='social'
+  ?'<span class="px-chip">'+(c.guild?'['+esc(c.guild.tag)+']':c.party?'Party':c.partyInvite?'Convite':'Solo')+'</span>'
   :'<span class="px-chip px-mono'+(ready?' is-ready':'')+'">'+nf(se?.xp||0)+' XP</span>';
- const body=tab==='season'?metaSeasonPane93(c):tab==='contracts'?metaContractsPane93(c):metaDailyPane93(c);
+ const body=tab==='season'?metaSeasonPane93(c):tab==='contracts'?metaContractsPane93(c):tab==='social'?socialPane93(c):metaDailyPane93(c);
  return hallShell75({
   id:'meta',
   meta:metaChip+hallMetaGold75(c),
@@ -174,7 +181,10 @@ function metaHudChip(c){
  }
  const ready=se?.milestones?.some(m=>m.ready);
  const season=se?'<button type="button" class="c22-meta'+(ready?' is-ready':'')+'" data-open65="meta" data-metatab93="season" title="Temporada · '+esc(se.name||'')+'">☽ '+nf(se.xp||0)+'</button>':'';
- return daily+contracts+season;
+ const social=c.guild||c.party||c.partyInvite
+  ?'<button type="button" class="c22-meta'+(c.partyInvite?' is-ready':'')+'" data-open65="meta" data-metatab93="social" title="Social · guilda e party">'+(c.guild?'['+esc(c.guild.tag)+']':c.party?'⚑ '+c.party.members.length:('⚑ convite'))+'</button>'
+  :'<button type="button" class="c22-meta" data-open65="meta" data-metatab93="social" title="Social · guilda e party">⚑</button>';
+ return daily+contracts+social+season;
 }
 function forgeNextGoal(c){
  if(!c)return null;
@@ -266,7 +276,7 @@ const regionHunt66=[
  {why:'Pó do eclipse · materiais raros de elite.',sig:'Pó do eclipse',event:'Arauto errante'},
  {why:'Fragmentos do Abismo · fim da escada de caça.',sig:'Fragmento do Abismo',event:'Fenda secreta'}
 ];
-function regionBrief(c,mode,z,level,needs){
+function regionBrief(c,mode,z,level,needs,active=false){
  const hunt=1+10*z,dung=1+10*z+4,boss=1+10*z+7;
  const g=c.gatherGates?.[z]??[1,8,18,28,38,48,58,68,78,88][z];
  const open=level>=needs;
@@ -285,7 +295,7 @@ function regionBrief(c,mode,z,level,needs){
  const whyBlock=mode==='hunt'||mode==='boss'||mode==='dungeon'
   ?'<aside class="atlas66-why"><b>Por que caçar aqui</b><p>'+esc(huntId.why)+'</p>'+
    '<ul><li><span>Assinatura</span><b>'+esc(huntId.sig)+'</b></li><li><span>Evento raro</span><b>'+esc(huntId.event)+'</b></li></ul>'+
-   (mode==='hunt'?'<button type="button" class="primary atlas66-cta" data-mode61="hunt" data-zone61="'+z+'" id="start61" '+(canHunt?'':'disabled')+'>Caçar · '+esc(huntId.sig)+'</button>':'')+
+   (mode==='hunt'?'<button type="button" class="primary atlas66-cta" data-start61="1" data-zone61="'+z+'" '+(canHunt?'':'disabled')+'>Caçar · '+esc(huntId.sig)+'</button>':'')+
    '</aside>'
   :'';
  return '<div class="atlas66-brief">'+chips.join('')+'<p class="muted">'+esc(tip)+'</p>'+whyBlock+'</div>';
@@ -939,7 +949,7 @@ function lootPool71(mode,z,difficulty=0,tower=false,floor=1){
  return '<div class="px-loot"><span>Equip. ~'+drop.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%</span>'+odds.map((p,i)=>'<span>'+esc(rar[i])+' '+p+'%</span>').join('')+'</div>';
 }
 function creatures66(c,z,boss=false){const art=window.eldoria52Art||{};return '<div class="atlas-monsters">'+(c.creatureCatalog||[]).filter(m=>m.z===z&&m.boss===boss).map(m=>{const src=boss?art.boss?.[z]:art.monsters?.[z]?.[m.index];return src?'<div class="px-monster"><img src="'+esc(src)+'" alt=""><small>'+esc(m.name)+'</small></div>':'';}).join('')+'</div>';}
-function atlas66(c,mode,z,level,needs,active){const prefix=mode==='boss'||mode==='dungeon'?'crypt':'zone',gate=j=>mode==='gather'?[1,8,18,28,38,48,58,68,78,88][j]:1+10*j+({hunt:0,dungeon:4,boss:7}[mode]||0),disabled=active||c.catchupSeconds||mode==='train'&&c.skill>=100||mode!=='train'&&level<needs;return '<div id="content-zones"><nav class="forge75-tabs hall77-inline-tabs" role="tablist" aria-label="Modos de atividade">'+[['hunt','Caçadas','⚔'],['dungeon','Dungeons','🕳'],['boss','Bosses','☠'],['gather','Coleta','⛏'],['train','Treino','✦']].map(([k,n,ico])=>'<button type="button" class="forge75-tab'+(mode===k?' is-on':'')+'" data-mode61="'+k+'" aria-pressed="'+(mode===k)+'"><span class="forge75-tab-ico" aria-hidden="true">'+ico+'</span><span class="forge75-tab-label">'+n+'</span></button>').join('')+'</nav>'+(mode==='gather'?'<div class="filter61">'+Object.entries(prof).map(([k,n])=>'<button type="button" data-prof61="'+k+'" aria-pressed="'+(journeyProf61===k)+'">'+n+'</button>').join('')+'</div>':'')+(mode==='train'?'<div class="activity-card"><h3>Treinamento em Vespera</h3>'+masteryProgress(c)+'<button id="start61" class="primary" '+(disabled?'disabled':'')+'>Iniciar treino</button></div>':'<div class="atlas10"><aside><div class="atlas-heading">MUNDO DE ELDORIA</div>'+regions.map((n,i)=>'<button class="atlas-select '+(z===i?'sel':'')+'" data-zone61="'+i+'" aria-pressed="'+(z===i)+'"><img src="assets/maps/'+prefix+i+'-mini.webp" alt=""><span><b>'+esc(n)+'</b><small>Nv. '+gate(i)+'+ · '+(level<gate(i)?'Bloqueado':'Disponível')+'</small></span></button>').join('')+'</aside><div class="atlas66-body"><div class="atlas-hero" data-atlas-map="'+prefix+z+'"><div><small>REGIÃO</small><h2>'+esc(regions[z])+'</h2><p>'+esc(original66.descs[z])+'</p></div></div>'+regionBrief(c,mode,z,level,needs)+'<div class="atlas-actions"><button class="primary" type="button" id="start61" '+(disabled?'disabled':'')+'>Iniciar '+(mode==='gather'?'coleta':mode==='hunt'?'caçada':mode==='boss'?'boss':'dungeon')+' · Nv. '+needs+'+</button></div>'+(mode==='gather'?'<p>Ofício: '+esc(prof[journeyProf61])+' · Nível '+level+'</p>':'<h3>Habitantes da região</h3>'+creatures66(c,z)+'<h3>Chefe</h3>'+creatures66(c,z,true)+'<h3>Loot pool · '+esc({hunt:'Caçada',dungeon:'Dungeon',boss:'Boss'}[mode]||mode)+'</h3>'+lootPool71(mode==='dungeon'?'dungeon':mode==='boss'?'boss':'hunt',z))+'</div></div>')+'</div>';}
+function atlas66(c,mode,z,level,needs,active){const prefix=mode==='boss'||mode==='dungeon'?'crypt':'zone',gate=j=>mode==='gather'?[1,8,18,28,38,48,58,68,78,88][j]:1+10*j+({hunt:0,dungeon:4,boss:7}[mode]||0),disabled=active||c.catchupSeconds||mode==='train'&&c.skill>=100||mode!=='train'&&level<needs;return '<div id="content-zones"><nav class="forge75-tabs hall77-inline-tabs" role="tablist" aria-label="Modos de atividade">'+[['hunt','Caçadas','⚔'],['dungeon','Dungeons','🕳'],['boss','Bosses','☠'],['gather','Coleta','⛏'],['train','Treino','✦']].map(([k,n,ico])=>'<button type="button" class="forge75-tab'+(mode===k?' is-on':'')+'" data-mode61="'+k+'" aria-pressed="'+(mode===k)+'"><span class="forge75-tab-ico" aria-hidden="true">'+ico+'</span><span class="forge75-tab-label">'+n+'</span></button>').join('')+'</nav>'+(mode==='gather'?'<div class="filter61">'+Object.entries(prof).map(([k,n])=>'<button type="button" data-prof61="'+k+'" aria-pressed="'+(journeyProf61===k)+'">'+n+'</button>').join('')+'</div>':'')+(mode==='train'?'<div class="activity-card"><h3>Treinamento em Vespera</h3>'+masteryProgress(c)+'<button id="start61" class="primary" '+(disabled?'disabled':'')+'>Iniciar treino</button></div>':'<div class="atlas10"><aside><div class="atlas-heading">MUNDO DE ELDORIA</div>'+regions.map((n,i)=>'<button class="atlas-select '+(z===i?'sel':'')+'" data-zone61="'+i+'" aria-pressed="'+(z===i)+'"><img src="assets/maps/'+prefix+i+'-mini.webp" alt=""><span><b>'+esc(n)+'</b><small>Nv. '+gate(i)+'+ · '+(level<gate(i)?'Bloqueado':'Disponível')+'</small></span></button>').join('')+'</aside><div class="atlas66-body"><div class="atlas-hero" data-atlas-map="'+prefix+z+'"><div><small>REGIÃO</small><h2>'+esc(regions[z])+'</h2><p>'+esc(original66.descs[z])+'</p></div></div>'+regionBrief(c,mode,z,level,needs,active)+'<div class="atlas-actions"><button class="primary" type="button" id="start61" '+(disabled?'disabled':'')+'>Iniciar '+(mode==='gather'?'coleta':mode==='hunt'?'caçada':mode==='boss'?'boss':'dungeon')+' · Nv. '+needs+'+</button></div>'+(mode==='gather'?'<p>Ofício: '+esc(prof[journeyProf61])+' · Nível '+level+'</p>':'<h3>Habitantes da região</h3>'+creatures66(c,z)+'<h3>Chefe</h3>'+creatures66(c,z,true)+'<h3>Loot pool · '+esc({hunt:'Caçada',dungeon:'Dungeon',boss:'Boss'}[mode]||mode)+'</h3>'+lootPool71(mode==='dungeon'?'dungeon':mode==='boss'?'boss':'hunt',z))+'</div></div>')+'</div>';}
 let bestiaryZone66=0,dungeonZone66=0,dungeonDiff66=0,dungeonTower66=false,gearSlot66='weapon',gearTab66='gear',bagTab66='equip',analyzerTab66='summary',profTab72='gather';
 function setEffectText(effect){
  const bonuses=[];
@@ -3636,20 +3646,24 @@ function dungeon65(){
 }
 function chronicles65(){const html=chronicles();return html.slice(html.indexOf('<h3>Eventos raros'));}
 function socialPane93(c){
- const g=c.guild,p=c.party;
+ const g=c.guild,p=c.party,inv=c.partyInvite;
  const guildBlock=g
   ?'<article class="meta93-quest"><header><b>['+esc(g.tag)+'] '+esc(g.name)+'</b><span class="px-mono">'+nf(g.members)+' membros</span></header>'+
-   (g.leader&&g.code?'<p class="meta93-tip muted">Código · <b class="px-mono">'+esc(g.code)+'</b></p>':'')+
+   (g.leader&&g.code?'<p class="meta93-tip muted">Código · <b class="px-mono">'+esc(g.code)+'</b> · compartilhe para convidar</p>':'')+
    '<button type="button" class="secondary" data-act="guildLeave" '+(c.activity?'disabled':'')+'>Sair da guilda</button></article>'
   :'<form id="guildCreate93" class="meta93-quest"><header><b>Criar guilda</b></header><label>Nome<input name="name" maxlength="24" required></label><label>Tag<input name="tag" maxlength="4" required pattern="[A-Za-z0-9]{2,4}" placeholder="ABCD"></label><button class="primary" '+(c.activity?'disabled':'')+'>Criar</button></form>'+
    '<form id="guildJoin93" class="meta93-quest"><header><b>Entrar com código</b></header><label>Código<input name="code" maxlength="6" required pattern="[A-Za-z0-9]{6}"></label><button class="secondary" '+(c.activity?'disabled':'')+'>Entrar</button></form>';
  const partyBlock=p
   ?'<article class="meta93-quest"><header><b>Party</b><span class="px-mono">'+p.members.length+'/3</span></header>'+
    '<ul>'+p.members.map(m=>'<li>'+esc(m.name)+(m.leader?' · líder':'')+'</li>').join('')+'</ul>'+
+   (p.youLeader&&(p.invites||[]).length?'<p class="meta93-tip muted">Convites enviados: '+p.invites.map(i=>esc(i.name)).join(', ')+'</p>':'')+
    (p.youLeader?'<form id="partyInvite93"><label>Convidar<input name="name" maxlength="24" required placeholder="nome"></label><button class="secondary" '+(c.activity||p.members.length>=3?'disabled':'')+'>Convidar</button></form>':'')+
    '<button type="button" class="secondary" data-act="partyLeave">Sair da party</button></article>'
-  :'<form id="partyInvite93" class="meta93-quest"><header><b>Party leve (DG/Boss)</b></header><p class="muted">2–3 heróis · split de XP/ouro no mesmo modo/região.</p><label>Convidar<input name="name" maxlength="24" required></label><button class="secondary" '+(c.activity?'disabled':'')+'>Criar / convidar</button></form>'+
-   '<button type="button" class="secondary" data-act="partyAccept" '+(c.activity?'disabled':'')+'>Aceitar convite</button>';
+  :'<form id="partyInvite93" class="meta93-quest"><header><b>Party leve (DG/Boss)</b></header><p class="muted">2–3 heróis · split de XP/ouro · persiste na atividade.</p><label>Convidar<input name="name" maxlength="24" required></label><button class="secondary" '+(c.activity?'disabled':'')+'>Criar / convidar</button></form>'+
+   (inv
+    ?'<article class="meta93-quest is-ready"><header><b>Convite pendente</b><span class="px-mono">'+nf(inv.seconds)+'s</span></header>'+
+     '<button type="button" class="primary" data-act="partyAccept" '+(c.activity?'disabled':'')+'>Aceitar convite</button></article>'
+    :'<p class="muted">Sem convite pendente.</p>');
  return '<section class="meta93-pane"><header class="meta93-hero"><span class="meta93-ico" aria-hidden="true">⚑</span><div><b>Social</b><small>Guilda cosmética · party DG/Boss</small></div></header>'+guildBlock+partyBlock+'</section>';
 }
 function city65(){return '<h3>Vespera</h3><div class="city65-grid">'+[['train','Treinamento'],['play','Regiões'],['craft','Forja'],['merchant','Mercador'],['sub','Subclasses'],['prof','Profissões'],['vault','Depósito'],['market','Mercado']].map(([id,n])=>{
@@ -4036,7 +4050,17 @@ async function cyclePotionGrade(kind){
  const current=c.autoPotion[kind+'Key']||potionHudKey(c,kind);
  await setPotionGrade(kind,grades[(Math.max(0,grades.indexOf(current))+1)%grades.length]);
 }
-$('journey61').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.mode61){journeyMode61=b.dataset.mode61;journeyZone61=0;}else if(b.dataset.zone61!==undefined)journeyZone61=Number(b.dataset.zone61);else if(b.dataset.prof61)journeyProf61=b.dataset.prof61;else if(b.id==='start61'){run(async()=>{rememberLastJourney(journeyMode61,journeyMode61==='train'?0:journeyZone61,journeyProf61);data=await request('/action','POST',{action:'start',mode:journeyMode61,zone:journeyMode61==='train'?0:journeyZone61,prof:journeyProf61});display();close65('play');status(data.character.lastEvent);});return;}journey61(data.character);};
+$('journey61').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.id==='start61'||b.dataset.start61!=null){
+  if(b.dataset.zone61!==undefined)journeyZone61=Number(b.dataset.zone61);
+  run(async()=>{rememberLastJourney(journeyMode61,journeyMode61==='train'?0:journeyZone61,journeyProf61);data=await request('/action','POST',{action:'start',mode:journeyMode61,zone:journeyMode61==='train'?0:journeyZone61,prof:journeyProf61});display();close65('play');status(data.character.lastEvent);});
+  return;
+ }
+ if(b.dataset.mode61){journeyMode61=b.dataset.mode61;journeyZone61=0;}
+ else if(b.dataset.zone61!==undefined)journeyZone61=Number(b.dataset.zone61);
+ else if(b.dataset.prof61)journeyProf61=b.dataset.prof61;
+ journey61(data.character);
+};
 let lastPotionCue=0;
 function flashOrb(kind){
  const orb=document.querySelector('#combatHUD22 .c22-orb.'+(kind==='mp'?'mp':'hp'));
@@ -4340,7 +4364,7 @@ $('windowLayer65').addEventListener('click',e=>{
   status('Fila de craft cancelada.');
   return;
  }
- if(busy)return;const win=e.target.closest('.floating65');if(!win)return;focus65(win.dataset.page);const pick=e.target.closest('[data-gearslot66],[data-geartab66],[data-bagtab66],[data-proftab72],[data-talenttab95],[data-dungeon-zone],[data-bestiary-zone],[data-analyzer66],[data-gearbag66]');if(pick){hide64();const d=pick.dataset;if(d.gearslot66)gearSlot66=d.gearslot66;if(d.geartab66)gearTab66=d.geartab66;if(d.bagtab66)bagTab66=d.bagtab66;if(d.proftab72)profTab72=d.proftab72;if(d.talenttab95)talentTab95=d.talenttab95;if(d.dungeonZone!==undefined){dungeonZone66=Number(d.dungeonZone);const maxDiff=Math.max(0,Math.min(4,Math.floor(Math.max(0,(data?.character?.level||1)-(5+10*dungeonZone66))/2)));if(dungeonDiff66>maxDiff)dungeonDiff66=maxDiff;}if(d.bestiaryZone!==undefined)bestiaryZone66=Number(d.bestiaryZone);if(d.analyzer66)analyzerTab66=d.analyzer66;if(d.gearbag66){bagTab66='equip';bagFilter61=d.gearbag66;selectedBag64=null;run(()=>renderPanel('bag'));return;}run(renderPanel);return;}const open=e.target.closest('[data-open65]');if(open){run(()=>renderPanel(open.dataset.open65));return;}const ui=e.target.closest('[data-ui65]');if(ui){const k=ui.dataset.ui65;if(k==='security')$('security54').click();else if(k==='logout'){run(logout71);return;}else{prefs65.clear();try{localStorage.removeItem('eldoria-online-layout-65');}catch{}for(const [id,w] of windows65)if(!w.hidden)fit65(id);}return;}const batchButton=e.target.closest('[data-merchant-batch]');if(batchButton&&!batchButton.disabled){
+ if(busy)return;const win=e.target.closest('.floating65');if(!win)return;focus65(win.dataset.page);const pick=e.target.closest('[data-gearslot66],[data-geartab66],[data-bagtab66],[data-proftab72],[data-talenttab95],[data-dungeon-zone],[data-bestiary-zone],[data-analyzer66],[data-gearbag66]');if(pick){hide64();const d=pick.dataset;if(d.gearslot66)gearSlot66=d.gearslot66;if(d.geartab66)gearTab66=d.geartab66;if(d.bagtab66)bagTab66=d.bagtab66;if(d.proftab72)profTab72=d.proftab72;if(d.talenttab95)talentTab95=d.talenttab95;if(d.dungeonZone!==undefined){dungeonZone66=Number(d.dungeonZone);const maxDiff=Math.max(0,Math.min(4,Math.floor(Math.max(0,(data?.character?.level||1)-(5+10*dungeonZone66))/2)));if(dungeonDiff66>maxDiff)dungeonDiff66=maxDiff;}if(d.bestiaryZone!==undefined)bestiaryZone66=Number(d.bestiaryZone);if(d.analyzer66)analyzerTab66=d.analyzer66;if(d.gearbag66){bagTab66='equip';bagFilter61=d.gearbag66;selectedBag64=null;run(()=>renderPanel('bag'));return;}run(renderPanel);return;}const open=e.target.closest('[data-open65]');if(open){if(open.dataset.journeyMode)journeyMode61=open.dataset.journeyMode;if(open.dataset.journeyZone!==undefined)journeyZone61=Number(open.dataset.journeyZone);if(open.dataset.journeyProf)journeyProf61=open.dataset.journeyProf;run(()=>renderPanel(open.dataset.open65));return;}const ui=e.target.closest('[data-ui65]');if(ui){const k=ui.dataset.ui65;if(k==='security')$('security54').click();else if(k==='logout'){run(logout71);return;}else{prefs65.clear();try{localStorage.removeItem('eldoria-online-layout-65');}catch{}for(const [id,w] of windows65)if(!w.hidden)fit65(id);}return;}const batchButton=e.target.closest('[data-merchant-batch]');if(batchButton&&!batchButton.disabled){
  const selected=merchantSelection(win),operation=batchButton.dataset.merchantBatch;
  const equipped=new Map(data.items.filter(i=>i.equipped).map(i=>[i.slot,i.power]));
  const valuable=selected.some(i=>i.rarity>=3||equipped.has(i.slot)&&i.power>equipped.get(i.slot));

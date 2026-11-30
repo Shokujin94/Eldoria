@@ -615,7 +615,8 @@ function drawActorNameplate(c,px,feetY,actorH,name,title,opts={}){
    c.restore();
   }else drawCombatLabel(c,px,titleY,sub,color,font);
  }
- drawCombatLabel(c,px,nameY,name,opts.nameColor||'#ede2c8',opts.nameFont||'600 12px system-ui');
+ const tag=typeof opts.guildTag==='string'&&opts.guildTag?('['+opts.guildTag+'] '):'';
+ drawCombatLabel(c,px,nameY,tag+name,opts.nameColor||'#ede2c8',opts.nameFont||'600 12px system-ui');
 }
 function drawCityNameplate(c,px,py,actorH,name,title,opts){
  drawActorNameplate(c,px,py,actorH,name,title,opts);
@@ -792,6 +793,7 @@ function setCityPeers(list){
  }).map(p=>({
   id:p.id,name:p.name,cls:p.cls,gender:p.gender==='f'?'f':'m',level:p.level||1,
   x:p.x,y:p.y,facingLeft:!!p.facingLeft,
+  guildTag:typeof p.guildTag==='string'&&p.guildTag.length?p.guildTag.slice(0,4):null,
   title:p.title&&typeof p.title.name==='string'?{name:p.title.name,rarity:Number(p.title.rarity)||0}:null
  }));
  for(const id of [...cityPeerVisual.keys()])if(!keep.has(id))cityPeerVisual.delete(id);
@@ -1128,7 +1130,7 @@ for(const src of heroFrames(peer.cls,peer.gender))image(src);
   }else{
    const walk=n.moving&&!motion.matches;
    draw(c,heroFrames(n.cls,n.gender)[walk?1+Math.floor(now/130)%2:0],px,py,actorH,!!n.facingLeft);
-   drawCityNameplate(c,px,py,actorH,n.name,n.title);
+   drawCityNameplate(c,px,py,actorH,n.name,n.title,{guildTag:n.self?(state?.guild?.tag||null):n.guildTag});
    const bubble=citySpeech.get(n.name);
    if(bubble){
     bubble.hasTitle=!!n.title;

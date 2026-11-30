@@ -89,7 +89,8 @@ const server=createServer(async(req,res)=>{const origin=req.headers.origin;res.s
   rate('presence:'+a.id,12,2000);
   const p=await body(req),row=db.prepare('SELECT name,cls,level,data FROM characters WHERE id=? AND account=?').get(cid,a.id);
   if(!row?.name)fail(409,'Selecione um personagem.');
-  if(p.leave===true){presence.leave(cid);g.partyDisconnect(cid);return reply(200,{players:presence.list(cid)});}
+  // leave da cidade visual ≠ sair da party (party persiste em DG/Boss/caça para split/rally).
+  if(p.leave===true){presence.leave(cid);return reply(200,{players:presence.list(cid)});}
   let activity=null,title=null,gender='m';
   try{const s=combat.normalize(JSON.parse(row.data));activity=s.activity;title=earnedTitle(s)||(s.seasonTitle?{name:s.seasonTitle,rarity:2,season:true}:null);gender=s.gender;}catch{fail(500,'Estado inválido.');}
   if(activity){presence.leave(cid);return reply(200,{players:[]});}

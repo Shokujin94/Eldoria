@@ -1043,8 +1043,18 @@ test('recipe discovery unlocks from materials and guild/party social',()=>{
  const joined=g.action(b.id,{action:'guildJoin',code:guild.guild.code}).character;
  assert.equal(joined.guild.tag,'VIG');
  g.action(a.id,{action:'partyInvite',name:'SocialB'});
+ const pending=g.state(b.id).character;
+ assert.ok(pending.partyInvite?.expires>0,'convite pendente exportado');
  const party=g.action(b.id,{action:'partyAccept'}).character;
  assert.ok(party.party?.members?.length>=2);
+ assert.equal(party.partyInvite,null);
+ // start de atividade não dissolve party (presence leave ≠ partyLeave)
+ g.action(a.id,{action:'start',mode:'hunt',zone:0});
+ assert.ok(g.state(a.id).character.party?.members?.length>=2);
+ assert.ok(g.state(b.id).character.party?.members?.length>=2);
+ g.partyDisconnect(a.id);
+ assert.equal(g.state(a.id).character.party,null);
+ assert.ok(g.state(b.id).character.party);
  const tower=g.ranking('tower',0,{bracket:'1-20'});
  assert.equal(tower.bracket,'1-20');
  assert.ok(Array.isArray(tower.brackets)&&tower.brackets.length===3);

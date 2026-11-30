@@ -171,6 +171,18 @@ export function partyLeave(characterId){
  return p.id;
 }
 
+/** Convite pendente para quem ainda não está em party. */
+export function partyInvitePending(characterName,now=Date.now()){
+ if(typeof characterName!=='string'||!characterName)return null;
+ for(const p of parties.values()){
+  const exp=p.invites.get(characterName);
+  if(exp&&exp>=now){
+   return {expires:exp,leaderId:p.leader,seconds:Math.max(0,Math.ceil((exp-now)/1000))};
+  }
+ }
+ return null;
+}
+
 export function partyMembersActive(leaderOrMemberId,sameActivityCheck){
  const p=partyOf(leaderOrMemberId);
  if(!p||p.members.size<2)return [];
