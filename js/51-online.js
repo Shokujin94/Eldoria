@@ -829,7 +829,7 @@ function lootPool71(mode,z,difficulty=0,tower=false,floor=1){
 }
 function creatures66(c,z,boss=false){return '<div class="atlas-monsters">'+c.creatureCatalog.filter(m=>m.z===z&&m.boss===boss).map(m=>'<div class="px-monster"><img src="'+esc(boss?window.eldoria52Art.boss[z]:window.eldoria52Art.monsters[z][m.index])+'" alt=""><small>'+esc(m.name)+'</small></div>').join('')+'</div>';}
 function atlas66(c,mode,z,level,needs,active){const prefix=mode==='boss'||mode==='dungeon'?'crypt':'zone',gate=j=>mode==='gather'?[1,8,18,28,38,48,58,68,78,88][j]:1+10*j+({hunt:0,dungeon:4,boss:7}[mode]||0),disabled=active||c.catchupSeconds||mode==='train'&&c.skill>=100||mode!=='train'&&level<needs;return '<div id="content-zones"><nav class="forge75-tabs hall77-inline-tabs" role="tablist" aria-label="Modos de atividade">'+[['hunt','Caçadas','⚔'],['dungeon','Dungeons','🕳'],['boss','Bosses','☠'],['gather','Coleta','⛏'],['train','Treino','✦']].map(([k,n,ico])=>'<button type="button" class="forge75-tab'+(mode===k?' is-on':'')+'" data-mode61="'+k+'" aria-pressed="'+(mode===k)+'"><span class="forge75-tab-ico" aria-hidden="true">'+ico+'</span><span class="forge75-tab-label">'+n+'</span></button>').join('')+'</nav>'+(mode==='gather'?'<div class="filter61">'+Object.entries(prof).map(([k,n])=>'<button type="button" data-prof61="'+k+'" aria-pressed="'+(journeyProf61===k)+'">'+n+'</button>').join('')+'</div>':'')+(mode==='train'?'<div class="activity-card"><h3>Treinamento em Vespera</h3>'+masteryProgress(c)+'<button id="start61" class="primary" '+(disabled?'disabled':'')+'>Iniciar treino</button></div>':'<div class="atlas10"><aside><div class="atlas-heading">MUNDO DE ELDORIA</div>'+regions.map((n,i)=>'<button class="atlas-select '+(z===i?'sel':'')+'" data-zone61="'+i+'" aria-pressed="'+(z===i)+'"><img src="assets/maps/'+prefix+i+'-mini.webp" alt=""><span><b>'+esc(n)+'</b><small>Nv. '+gate(i)+'+ · '+(level<gate(i)?'Bloqueado':'Disponível')+'</small></span></button>').join('')+'</aside><div class="atlas66-body"><div class="atlas-hero" data-atlas-map="'+prefix+z+'"><div><small>REGIÃO</small><h2>'+esc(regions[z])+'</h2><p>'+esc(original66.descs[z])+'</p></div></div>'+regionBrief(c,mode,z,level,needs)+'<div class="atlas-actions"><button class="primary" type="button" id="start61" '+(disabled?'disabled':'')+'>Iniciar '+(mode==='gather'?'coleta':mode==='hunt'?'caçada':mode==='boss'?'boss':'dungeon')+' · Nv. '+needs+'+</button></div>'+(mode==='gather'?'<p>Ofício: '+esc(prof[journeyProf61])+' · Nível '+level+'</p>':'<h3>Habitantes da região</h3>'+creatures66(c,z)+'<h3>Chefe</h3>'+creatures66(c,z,true)+'<h3>Loot pool · '+esc({hunt:'Caçada',dungeon:'Dungeon',boss:'Boss'}[mode]||mode)+'</h3>'+lootPool71(mode==='dungeon'?'dungeon':mode==='boss'?'boss':'hunt',z))+'</div></div>')+'</div>';}
-let bestiaryZone66=0,dungeonZone66=0,dungeonDiff66=0,dungeonTower66=false,gearSlot66='weapon',gearTab66='gear',bagTab66='equip',analyzerTab66='summary';
+let bestiaryZone66=0,dungeonZone66=0,dungeonDiff66=0,dungeonTower66=false,gearSlot66='weapon',gearTab66='gear',bagTab66='equip',analyzerTab66='summary',profTab72='gather';
 function setEffectText(effect){
  const bonuses=[];
  if(effect.hp)bonuses.push('+'+nf(effect.hp*100)+'% PV');
@@ -1215,7 +1215,39 @@ function enemyHTML(c){
   (a.lastCombo?'<p class="affix59">'+esc(a.lastCombo)+'</p>':'')+'</article>';
 }
 function play(){const c=data.character;return '<section><h2>Atividade</h2><p id="live-event">'+esc(c.lastEvent)+'</p><p id="live-activity">'+activityText(c)+'</p><div id="live-enemy">'+enemyHTML(c)+'</div><p id="live-cast">'+esc(c.lastCast||'')+'</p><form id="activity"><label>Atividade<select name="mode"><option value="hunt">Caçada</option><option value="dungeon">Dungeon</option><option value="boss">Boss</option><option value="gather">Coleta</option><option value="train">Treinamento (Vespera, região 1)</option></select></label><label>Profissão<select name="prof">'+options(prof)+'</select></label><label>Região<select name="zone">'+options(regions.map((x,i)=>x+' · Nv. '+(1+10*i)))+'</select></label><div class="row"><button>Iniciar</button><button type="button" data-act="stop">Parar</button></div></form></section>';}
-function professionProgress(){const c=data.character,names={mining:['Veio profundo','Lapidação'],wood:['Corte seletivo','Resinas antigas'],herb:['Colheita cuidadosa','Botânica ritual']};return '<div class="px-banner"><div><h3>Talentos, ferramentas e técnicas</h3><p>Invista pontos de ofício, aprimore a ferramenta e escolha uma especialização.</p></div></div>'+Object.entries(c.prof).map(([k,p])=>{const pts=c.professionState?.[k]?.free??(p.level-1-Object.values(p.talents).reduce((a,b)=>a+b,0)),btn=(a,id,name,disabled)=>'<button data-act="'+a+'" data-prof="'+k+'" data-id="'+id+'" '+(disabled||c.activity?'disabled':'')+'>'+name+'</button>';return '<details class="talentpath"><summary>'+esc(prof[k])+' · Nv. '+p.level+' · '+pts+' pontos</summary><p>Coleta a cada '+(6-(p.talents.speed||0))+' s · Ferramenta +'+p.tool+'/3</p>'+Object.entries(c.professionTalents).map(([id,n])=>'<article><b>'+esc(n.name)+' '+(p.talents[id]||0)+'/'+n.max+'</b><p>'+esc(n.desc)+'</p>'+btn('professionTalent',id,'Investir',pts<=0||p.level<n.level||(p.talents[id]||0)>=n.max)+'</article>').join('')+'<article><b>Ferramenta +'+p.tool+'/3</b><p>+8 p.p. de chance de recurso comum por grau. 100 ouro e 5 minérios comuns.</p>'+btn('professionTool','tool','Aprimorar',p.tool>=3||c.gold<100||(c.materials['mining:0:0']||0)<5)+'</article><article><b>Especialização · Nv.15/40</b><p>Rendimento adicional ou melhoria de raridades. Troca: '+(120+p.level*8)+' ouro.</p>'+['yield','quality'].map((id,i)=>btn('professionSpec',id,names[k][i]+(p.spec===id?' ✓':''),p.level<15||p.spec===id)).join('')+'</article><p>Chances: '+c.professionOdds[k].map((n,i)=>rar[i]+' '+n.toLocaleString('pt-BR',{maximumFractionDigits:2})+'%').join(' · ')+'</p></details>';}).join('');}
+function professionProgress(){
+ const c=data.character,names={mining:['Veio profundo','Lapidação'],wood:['Corte seletivo','Resinas antigas'],herb:['Colheita cuidadosa','Botânica ritual']};
+ const freeTotal=Object.keys(c.prof).reduce((sum,k)=>{
+  const p=c.prof[k],st=c.professionState?.[k];
+  return sum+(st?.free??(p.level-1-Object.values(p.talents).reduce((a,b)=>a+b,0)));
+ },0);
+ return '<div class="prof72-talents">'+
+  '<section class="forge75-block">'+
+   '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">✦</span>'+
+    '<div><b>Talentos de ofício</b><small>Pontos, ferramenta e especialização por profissão</small></div>'+
+    '<span class="px-chip'+(freeTotal>0?' is-free':'')+' px-mono" title="Pontos livres somados">'+nf(freeTotal)+' pts livres</span></header>'+
+   '<p class="muted">Invista pontos, aprimore a ferramenta e escolha uma especialização. Progresso autoritativo no servidor.</p>'+
+  '</section>'+
+  Object.entries(c.prof).map(([k,p])=>{
+   const pts=c.professionState?.[k]?.free??(p.level-1-Object.values(p.talents).reduce((a,b)=>a+b,0));
+   const btn=(a,id,name,disabled)=>'<button type="button" data-act="'+a+'" data-prof="'+k+'" data-id="'+id+'" '+(disabled||c.activity?'disabled':'')+'>'+name+'</button>';
+   return '<details class="talentpath"'+(pts>0?' open':'')+'>'+
+    '<summary><span class="talentpath-ico" aria-hidden="true">▸</span><span>'+esc(prof[k])+' · Nv. '+p.level+' · '+pts+' pontos</span></summary>'+
+    '<p>Coleta a cada '+(6-(p.talents.speed||0))+' s · Ferramenta +'+p.tool+'/3</p>'+
+    Object.entries(c.professionTalents).map(([id,n])=>
+     '<article><b>'+esc(n.name)+' '+(p.talents[id]||0)+'/'+n.max+'</b><p>'+esc(n.desc)+'</p>'+
+     btn('professionTalent',id,'Investir',pts<=0||p.level<n.level||(p.talents[id]||0)>=n.max)+'</article>'
+    ).join('')+
+    '<article><b>Ferramenta +'+p.tool+'/3</b><p>+8 p.p. de chance de recurso comum por grau. 100 ouro e 5 minérios comuns.</p>'+
+     btn('professionTool','tool','Aprimorar',p.tool>=3||c.gold<100||(c.materials['mining:0:0']||0)<5)+'</article>'+
+    '<article><b>Especialização · Nv.15/40</b><p>Rendimento adicional ou melhoria de raridades. Troca: '+(120+p.level*8)+' ouro.</p>'+
+     ['yield','quality'].map((id,i)=>btn('professionSpec',id,names[k][i]+(p.spec===id?' ✓':''),p.level<15||p.spec===id)).join('')+
+    '</article>'+
+    '<p>Chances: '+c.professionOdds[k].map((n,i)=>rar[i]+' '+n.toLocaleString('pt-BR',{maximumFractionDigits:2})+'%').join(' · ')+'</p>'+
+   '</details>';
+  }).join('')+
+ '</div>';
+}
 function grimoire(){const c=data.character;if(c.cls!=='necro')return '';return '<section class="forge75-block necro95-grimoire"><header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">☠</span><div><b>Grimório de invocações</b><small>Papéis com IA própria — escolha na cidade</small></div></header><p class="muted">Sentinela guarda, arqueiro mantém distância, arauto flanqueia e aplica lentidão.</p>'+Array.from({length:c.subclass===0?2:1},(_,i)=>'<article class="necro95-slot"><b>Invocação '+(i+1)+'</b><div class="necro95-roles">'+Object.entries(c.servantRoles).map(([k,r])=>'<button data-act="servantRole" data-id="'+k+'" data-index="'+i+'" title="'+esc(r.desc||r.name)+'" '+(c.activity||c.servantChoices[i]===k?'disabled':'')+'><b>'+esc(r.name)+'</b><small>'+esc(r.desc||'')+'</small></button>').join('')+'</div></article>').join('')+'</section>';}
 function oathsPanel(){
  const c=data.character;
@@ -2811,7 +2843,18 @@ function renderProfPanel(panel){
  const selected=new Map();
  for(const form of panel.querySelectorAll('#rare58,#brew59'))selected.set(form.id,new FormData(form));
  const selectedPotion=selected.get('brew59')?.get('key');
- panel.innerHTML=hallShell75({id:'prof',meta:hallMetaGold75(data.character),body:professions()+professionProgress()});
+ const tab=profTab72==='talents'?'talents':'gather';
+ panel.innerHTML=hallShell75({
+  id:'prof',
+  meta:hallMetaGold75(data.character),
+  tabs:[
+   {id:'gather',label:'Coleta',ico:'⛏',hint:'Expedição, escada e maestria'},
+   {id:'talents',label:'Talentos',ico:'✦',hint:'Pontos, ferramenta e especialização'}
+  ],
+  tab,
+  tabAttr:'data-proftab72',
+  body:tab==='talents'?professionProgress():professions()
+ });
  const brew=panel.querySelector('#brew59');
  if(brew){if(selectedPotion&&data.character.potionRecipes[selectedPotion])brew.elements.key.value=selectedPotion;updateBrewQuote(brew);}
  bindCraftForms(panel,selected);
