@@ -990,3 +990,28 @@ test('loot pity boosts drop chance and forces a drop after dry streak',()=>{
 test('pacing assert: minutes-to-level and hits-to-kill stay in band',async()=>{
  await import('../tools/pacing-assert.mjs');
 });
+
+
+test('tower weekly claim and ranking category',()=>{
+ const db=new DatabaseSync(':memory:');schema(db);
+ let now=Date.UTC(2026,10,30,12,0,0);
+ const g=game(db,{clock:()=>now,random:()=>.5});
+ db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('tw','tw','test',0);
+ g.create('tw','Torreiro','war');
+ const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('tw').data);
+ s.level=20;s.towerRecord=7;s.towerWeek={id:'2026-W49',best:7,claimed:false};
+ db.prepare('UPDATE characters SET data=?,level=20 WHERE id=?').run(JSON.stringify(s),'tw');
+ // keep week id matching clock
+ const view=g.state('tw').character;
+ s.towerWeek={id:view.towerWeek.id,best:7,claimed:false};
+ db.prepare('UPDATE characters SET data=? WHERE id=?').run(JSON.stringify(s),'tw');
+ const before=db.prepare('SELECT gold FROM characters WHERE id=?').get('tw').gold;
+ const claimed=g.action('tw',{action:'claimTowerWeek'}).character;
+ assert.equal(claimed.towerWeek.claimed,true);
+ assert.ok(claimed.gold>before);
+ assert.throws(()=>g.action('tw',{action:'claimTowerWeek'}));
+ const rank=g.ranking('tower',0,{selfName:'Torreiro'});
+ assert.equal(rank.category,'tower');
+ assert.ok(rank.rows.some(r=>r.name==='Torreiro'&&r.score>=7));
+ db.close();
+});

@@ -3166,3 +3166,14 @@ body.playing61 #buffbar11{
 .prof72-ladder li small{display:block;color:#a89878;font-size:10px}
 .vault89-bulk{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 0 .7rem}
 .vault89-bulk .secondary{min-height:32px}
+
+
+.atlas66-why{margin:.55rem 0 0;padding:.55rem .65rem;border:1px solid #5a4a38;border-radius:4px;background:#141218cc}
+.atlas66-why b{display:block;color:#e2c48a;font-size:11px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:.25rem}
+.atlas66-why p{margin:0 0 .4rem;color:#f0e2c0;font-size:13px}
+.atlas66-why ul{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.atlas66-why li{display:flex;justify-content:space-between;gap:.5rem;font-size:11px;color:#b9a88a}
+.atlas66-why li b{display:inline;text-transform:none;letter-spacing:0;color:#efe2c4;font-size:11px}
+.tower93-week{margin-top:.55rem;padding-top:.55rem;border-top:1px solid #5a4a38}
+.tower93-week header{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline;margin-bottom:.25rem}
+.tower93-week header b{color:#e2c48a}

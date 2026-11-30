@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),nf=n=>Number(n).toLocaleString('pt-BR');
-const voc={war:'Guerreiro',ranger:'Arqueiro',mage:'Mago',cleric:'Clérigo',necro:'Necromante'},prof={mining:'Mineração',wood:'Lenhador',herb:'Herbalismo'},rar=['Comum','Incomum','Raro','Épico','Lendário'],regions=['Clareira Morta','Ruínas de Valdren','Montes de Cinza','Brejo do Lamento','Geleiras de Nhal','Ossário de Marfim','Fortaleza da Vigília','Fenda Rubra','Domínio do Eclipse','Abismo de Nethar'],slots={weapon:'Arma',head:'Cabeça',armor:'Peitoral',offhand:'Mão secundária',hands:'Luvas',legs:'Calças',feet:'Botas',ring:'Anel',accessory:'Amuleto'},cats={level:'Nível',power:'Poder de combate',professions:'Profissões (soma)',mining:'Mineração',wood:'Lenhador',herb:'Herbalismo',craft:'Fabricação',collected:'Coletas totais',mined:'Minérios coletados',logged:'Madeiras coletadas',herbs:'Ervas coletadas'};
+const voc={war:'Guerreiro',ranger:'Arqueiro',mage:'Mago',cleric:'Clérigo',necro:'Necromante'},prof={mining:'Mineração',wood:'Lenhador',herb:'Herbalismo'},rar=['Comum','Incomum','Raro','Épico','Lendário'],regions=['Clareira Morta','Ruínas de Valdren','Montes de Cinza','Brejo do Lamento','Geleiras de Nhal','Ossário de Marfim','Fortaleza da Vigília','Fenda Rubra','Domínio do Eclipse','Abismo de Nethar'],slots={weapon:'Arma',head:'Cabeça',armor:'Peitoral',offhand:'Mão secundária',hands:'Luvas',legs:'Calças',feet:'Botas',ring:'Anel',accessory:'Amuleto'},cats={level:'Nível',power:'Poder de combate',tower:'Torre Infinita',professions:'Profissões (soma)',mining:'Mineração',wood:'Lenhador',herb:'Herbalismo',craft:'Fabricação',collected:'Coletas totais',mined:'Minérios coletados',logged:'Madeiras coletadas',herbs:'Ervas coletadas'};
 const api=String(window.ELDORIA_CONFIG.onlineApi||'').replace(/\/$/,'');let token='',data=null,page='play',busy=false,polling=null,category='level',rankPage=0,rankCls='',rankSelf=null,market=null;
 let presenceBusy=false,presenceInCity=false;
 let rosterSlots=[],selectedCharId=null,creating71=false;
@@ -207,6 +207,18 @@ function renderSessionGoals(c){
  }).join('');
  placeSessionGoals();
 }
+const regionHunt66=[
+ {why:'Lasca e XP rápidos para a primeira forja.',sig:'Lasca da Clareira',event:'Mercador errante'},
+ {why:'Ossadas e peças de Valdren para conjuntos iniciais.',sig:'Ossada de Valdren',event:'Baú maldito'},
+ {why:'Escória quente e XP médio com risco de queimadura.',sig:'Escória de Cinza',event:'Arauto errante'},
+ {why:'Lodo e veneno · materiais de alquimia do brejo.',sig:'Lodo do Brejo',event:'Fenda secreta'},
+ {why:'Estilhaços glaciais e loot frio de alta raridade.',sig:'Estilhaço glacial',event:'Altar esquecido'},
+ {why:'Osso de marfim e domínio do bestiário ósseo.',sig:'Osso de marfim',event:'Criatura rara'},
+ {why:'Placas de armadura e defesa de conjunto.',sig:'Placa de armadura rota',event:'Mercador errante'},
+ {why:'Escória rubra para forja avançada e runas.',sig:'Escória rubra',event:'Baú maldito'},
+ {why:'Pó do eclipse · materiais raros de elite.',sig:'Pó do eclipse',event:'Arauto errante'},
+ {why:'Fragmentos do Abismo · fim da escada de caça.',sig:'Fragmento do Abismo',event:'Fenda secreta'}
+];
 function regionBrief(c,mode,z,level,needs){
  const hunt=1+10*z,dung=1+10*z+4,boss=1+10*z+7;
  const g=c.gatherGates?.[z]??[1,8,18,28,38,48,58,68,78,88][z];
@@ -221,7 +233,12 @@ function regionBrief(c,mode,z,level,needs){
  if(mode==='gather')chips.push('<span class="px-chip">Ofício Nv. '+g+'</span>');
  const tip=nextMode?'Próximo desbloqueio de combate: '+nextMode[0]+' em Nv. '+nextMode[1]+'.'
   :(open?'Região liberada para este modo.':'Suba até Nv. '+needs+' para iniciar.');
- return '<div class="atlas66-brief">'+chips.join('')+'<p class="muted">'+esc(tip)+'</p></div>';
+ const huntId=regionHunt66[z]||regionHunt66[0];
+ const whyBlock=mode==='hunt'||mode==='boss'||mode==='dungeon'
+  ?'<aside class="atlas66-why"><b>Por que caçar aqui</b><p>'+esc(huntId.why)+'</p>'+
+   '<ul><li><span>Assinatura</span><b>'+esc(huntId.sig)+'</b></li><li><span>Evento raro</span><b>'+esc(huntId.event)+'</b></li></ul></aside>'
+  :'';
+ return '<div class="atlas66-brief">'+chips.join('')+'<p class="muted">'+esc(tip)+'</p>'+whyBlock+'</div>';
 }
 function bagFullToast(msg){
  let el=$('bagFull92');
@@ -3363,8 +3380,9 @@ function dungeon65(){
   return '<option value="'+i+'" '+(i===diff?'selected':'')+(locked?' disabled':'')+'>'+esc(n)+(locked?' · Nv. '+need+'+':'')+'</option>';
  }).join('');
  const modeLabel=tower?'Torre Infinita':'Dungeon';
+ const tw=c.towerWeek||{};
  const summary=tower
-  ?'<div><small>Modo</small><b>Torre Infinita</b></div><div><small>Recorde</small><b>Andar '+nf(c.towerRecord)+'</b></div><div><small>Marcos</small><b>A cada 5 andares</b></div>'
+  ?'<div><small>Modo</small><b>Torre Infinita</b></div><div><small>Recorde</small><b>Andar '+nf(c.towerRecord)+'</b></div><div><small>Semana</small><b>Andar '+nf(tw.best||0)+'</b></div>'
   :'<div><small>Entrada</small><b>Nv. '+gate+'+</b></div><div><small>Nível sugerido</small><b>'+suggested+'+</b></div><div><small>Inimigos</small><b>9 elites + chefe</b></div>';
  const preview='<div class="dungeon-preview71 px-card"><header><b>'+esc(difficultyNames71[diff])+(tower?' · Torre':'')+'</b><small>Balanceado ao Nv. '+c.level+' na região</small></header>'+
   '<div class="dungeon-preview71-grid">'+
@@ -3378,7 +3396,12 @@ function dungeon65(){
   (tower?'<p class="muted">Cada andar +9% PV e +5,5% ataque. Marcos a cada 5 andares concedem ouro e materiais. A derrota encerra a subida e registra o recorde.</p>':
    '<p class="muted">Dificuldade maior exige nível e entrega mais XP, ouro, raridade de loot e afixos nos elites.</p>')+
   '</div>';
- return '<div id="content-dungeon"><div class="dungeon11"><aside><div class="atlas-heading">EXPEDIÇÕES</div>'+original66.names.map((n,i)=>'<button class="atlas-select '+(i===z?'sel':'')+'" data-dungeon-zone="'+i+'" aria-pressed="'+(i===z)+'"><img src="assets/maps/crypt'+i+'-mini.webp" alt=""><span><b>'+esc(n)+'</b><small>Nv. '+(5+i*10)+'+</small></span></button>').join('')+'</aside><div class="atlas66-body"><div class="atlas-hero" data-atlas-map="crypt'+z+'"><div><small>'+esc(regions[z])+' · '+esc(modeLabel)+'</small><h2>'+esc(original66.names[z])+'</h2><p>'+esc(original66.descs[z])+'</p></div></div><div class="dungeon-summary11">'+summary+'</div><form id="expedition57"><input type="hidden" name="zone" value="'+z+'"><label>Dificuldade<select name="difficulty" data-dungeon-diff>'+diffOpts+'</select></label><label>Expedição<select name="tower" data-dungeon-tower><option value="false" '+(!tower?'selected':'')+'>Dungeon</option><option value="true" '+(tower?'selected':'')+'>Torre Infinita</option></select></label><button class="primary" '+(canEnter?'':'disabled')+'>'+(tower?'Subir a Torre':'Viajar à entrada')+'</button></form>'+preview+'<p id="dungeon-progress66" role="status">'+esc(c.activity?.z===z?dungeonProgress(c.activity):'')+'</p><h3>Loot pool · '+esc(difficultyNames71[diff])+'</h3>'+lootPool71('dungeon',z,diff,tower,1)+'<small>Chefe final · '+bossOdds.map((p,i)=>esc(rar[i])+' '+p+'%').join(' · ')+'</small>'+(tower?'<h3>Torre Infinita</h3><div class="dungeon-floor11 px-card"><b>Subida contínua</b><p>Quatro câmaras por andar (9 elites + chefe). Ao vencer o chefe, o andar sobe e o combate continua. Recorde pessoal: <b>'+nf(c.towerRecord)+'</b>. Marcos: andares 5, 10, 15, 20…</p></div>':'')+'<h3>Câmaras e inimigos</h3>'+original66.rooms[z].map((n,i)=>'<div class="dungeon-floor11 px-card"><b>'+(i+1)+' · '+esc(n)+'</b>'+creatures66(c,z)+'</div>').join('')+'<div class="dungeon-floor11 px-card"><b>Câmara final</b>'+creatures66(c,z,true)+'</div></div></div></div>';
+ return '<div id="content-dungeon"><div class="dungeon11"><aside><div class="atlas-heading">EXPEDIÇÕES</div>'+original66.names.map((n,i)=>'<button class="atlas-select '+(i===z?'sel':'')+'" data-dungeon-zone="'+i+'" aria-pressed="'+(i===z)+'"><img src="assets/maps/crypt'+i+'-mini.webp" alt=""><span><b>'+esc(n)+'</b><small>Nv. '+(5+i*10)+'+</small></span></button>').join('')+'</aside><div class="atlas66-body"><div class="atlas-hero" data-atlas-map="crypt'+z+'"><div><small>'+esc(regions[z])+' · '+esc(modeLabel)+'</small><h2>'+esc(original66.names[z])+'</h2><p>'+esc(original66.descs[z])+'</p></div></div><div class="dungeon-summary11">'+summary+'</div><form id="expedition57"><input type="hidden" name="zone" value="'+z+'"><label>Dificuldade<select name="difficulty" data-dungeon-diff>'+diffOpts+'</select></label><label>Expedição<select name="tower" data-dungeon-tower><option value="false" '+(!tower?'selected':'')+'>Dungeon</option><option value="true" '+(tower?'selected':'')+'>Torre Infinita</option></select></label><button class="primary" '+(canEnter?'':'disabled')+'>'+(tower?'Subir a Torre':'Viajar à entrada')+'</button></form>'+preview+'<p id="dungeon-progress66" role="status">'+esc(c.activity?.z===z?dungeonProgress(c.activity):'')+'</p><h3>Loot pool · '+esc(difficultyNames71[diff])+'</h3>'+lootPool71('dungeon',z,diff,tower,1)+'<small>Chefe final · '+bossOdds.map((p,i)=>esc(rar[i])+' '+p+'%').join(' · ')+'</small>'+(tower?'<h3>Torre Infinita</h3><div class="dungeon-floor11 px-card"><b>Subida contínua</b><p>Quatro câmaras por andar (9 elites + chefe). Ao vencer o chefe, o andar sobe e o combate continua. Recorde pessoal: <b>'+nf(c.towerRecord)+'</b>. Marcos: andares 5, 10, 15, 20…</p>'+
+  (function(){const tw=c.towerWeek||{};return '<div class="tower93-week"><header><b>Marco semanal</b><small>'+esc(tw.id||'—')+'</small></header>'+
+   '<p>Melhor andar da semana: <b class="px-mono">'+nf(tw.best||0)+'</b> · meta '+nf(tw.need||3)+'</p>'+
+   '<p class="muted">Recompensa: '+nf(tw.rewardGold||0)+' ◈ + '+nf(tw.rewardMats||0)+' mat. · +15 XP temporada</p>'+
+   '<button type="button" data-act="claimTowerWeek" '+(tw.ready&&!c.activity?'':'disabled')+'>'+(tw.claimed?'Resgatado':tw.ready?'Resgatar marco':'Alcance andar 3')+'</button></div>';})()+
+  '</div>':'')+'<h3>Câmaras e inimigos</h3>'+original66.rooms[z].map((n,i)=>'<div class="dungeon-floor11 px-card"><b>'+(i+1)+' · '+esc(n)+'</b>'+creatures66(c,z)+'</div>').join('')+'<div class="dungeon-floor11 px-card"><b>Câmara final</b>'+creatures66(c,z,true)+'</div></div></div></div>';
 }
 function chronicles65(){const html=chronicles();return html.slice(html.indexOf('<h3>Eventos raros'));}
 function city65(){return '<h3>Vespera</h3><div class="city65-grid">'+[['train','Treinamento'],['play','Regiões'],['craft','Forja'],['merchant','Mercador'],['sub','Subclasses'],['prof','Profissões'],['vault','Depósito'],['market','Mercado']].map(([id,n])=>{
