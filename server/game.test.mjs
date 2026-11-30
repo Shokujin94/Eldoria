@@ -886,5 +886,15 @@ test('QoL P1 dailies claim and death log',()=>{
   .run('share1','qol','Espada de Teste','weapon',0,1,2,'hunt',20,'{}');
  const shared=g.action('qol',{action:'shareItem',itemId:'share1'}).character;
  assert.match(shared.lastEvent,/compartilhado/i);
+ const afterDaily=g.state('qol').character;
+ assert.equal(afterDaily.season?.name,'Vigília I');
+ assert.ok(afterDaily.season.xp>=25);
+ const save2=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('qol').data);
+ save2.season={id:'vigilia-1',xp:50,claims:{}};
+ db.prepare('UPDATE characters SET data=? WHERE id=?').run(JSON.stringify(save2),'qol');
+ const gold2=db.prepare('SELECT gold FROM characters WHERE id=?').get('qol').gold;
+ const mile=g.action('qol',{action:'claimSeason',key:'s1'}).character;
+ assert.equal(mile.season.milestones.find(m=>m.id==='s1').claimed,true);
+ assert.equal(mile.gold,gold2+80);
  db.close();
 });
