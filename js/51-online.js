@@ -1006,28 +1006,33 @@ function potionHudChip(c,kind){
  const preferred=c.autoPotion[kind+'Key']||kind+'1';
  const key=potionHudKey(c,kind),count=c.potions[key]||0,preferredCount=c.potions[preferred]||0;
  const cd=c.potionCD[kind]||0,auto=c.autoPotion[kind],fullName=c.potionsCatalog?.[preferred]?.name||potionHudLabel(c,preferred,kind);
+ const stock=preferredCount||count;
  const grades=[1,2,3].map(n=>{
-  const id=kind+n,stock=c.potions[id]||0,on=preferred===id;
-  return '<button type="button" class="c22-grade'+(on?' is-on':'')+(stock?'':' is-empty')+'" data-potion-set="'+esc(id)+'" data-potion-kind="'+kind+'" title="'+esc((c.potionsCatalog?.[id]?.name||id)+' · ×'+nf(stock))+'" aria-pressed="'+on+'" aria-label="Grau '+n+' · '+nf(stock)+' em estoque">'+potionGradeMark(id)+'</button>';
+  const id=kind+n,gStock=c.potions[id]||0,on=preferred===id;
+  return '<button type="button" class="c22-grade'+(on?' is-on':'')+(gStock?'':' is-empty')+'" data-potion-set="'+esc(id)+'" data-potion-kind="'+kind+'" title="'+esc((c.potionsCatalog?.[id]?.name||id)+' · ×'+nf(gStock))+'" aria-pressed="'+on+'" aria-label="Grau '+n+' · '+nf(gStock)+' em estoque">'+potionGradeMark(id)+'</button>';
  }).join('');
- return '<span class="c22-potion-group">'+
-  '<button type="button" class="c22-potion c22-'+kind+(cd?' is-recharging':'')+(auto?' has-auto':'')+'" data-potion-tip="'+esc(key)+'" data-quick61="'+esc(key)+'" data-potion-kind="'+kind+'" title="'+esc(fullName+(auto?' · Auto '+auto+'%':'')+(key!==preferred?' · reserva '+potionGradeMark(key):'')+' · graus abaixo')+'" '+(!count||cd?'disabled':'')+'>'+
+ return '<span class="c22-potion-group c22-pot-slot">'+
+  '<button type="button" class="c22-potion c22-pot-icon c22-'+kind+(cd?' is-recharging':'')+(auto?' has-auto':'')+'" data-potion-tip="'+esc(key)+'" data-quick61="'+esc(key)+'" data-potion-kind="'+kind+'" title="'+esc(fullName+' · '+potionGradeMark(preferred)+(auto?' · Auto '+auto+'%':'')+(key!==preferred?' · reserva '+potionGradeMark(key):'')+' · graus abaixo')+'" aria-label="'+esc(fullName+' · ×'+stock+(auto?' · Auto '+auto+'%':''))+'" '+(!count||cd?'disabled':'')+'>'+
    potionIcon(preferred,{kind})+
-   '<span class="c22-potion-copy"><span class="c22-grade-badge" aria-hidden="true">'+potionGradeMark(preferred)+'</span>'+
-   (auto?' <small class="potion-auto">Auto '+auto+'%</small>':'')+
-   ' <b class="potion-count" aria-label="'+(preferredCount||count)+' em estoque">×'+nf(preferredCount||count)+'</b></span>'+
+   '<b class="potion-count" aria-hidden="true">'+nf(stock)+'</b>'+
+   (auto?'<small class="potion-auto" aria-hidden="true">A'+auto+'</small>':'')+
+   '<span class="c22-grade-badge" aria-hidden="true">'+potionGradeMark(preferred)+'</span>'+
    potionRecharge(c,kind)+
   '</button>'+
   '<span class="c22-grades" role="group" aria-label="Grau da poção de '+(kind==='hp'?'vida':'mana')+'">'+grades+'</span>'+
  '</span>';
 }
 function journey61(c){const mode=journeyMode61,z=journeyZone61,level=mode==='gather'?c.prof[journeyProf61].level:c.level,needs=mode==='gather'?c.gatherGates[z]:1+10*z+({hunt:0,dungeon:4,boss:7}[mode]||0),active=!!c.activity,paused=!!c.activity?.paused;document.body.classList.toggle('activity-paused',paused);const el=$('journey61'),signature=JSON.stringify([mode,z,journeyProf61,level,active,paused,c.catchupSeconds>0]);if(el.dataset.signature!==signature){el.dataset.signature=signature;el.innerHTML=atlas66(c,mode,z,level,needs,active);}const quick=$('quick61');const combatHUD=$('combatHUD22');if(combatHUD){combatHUD.classList.toggle('is-paused',paused);combatHUD.dataset.activityMode=c.activity?.mode||'';}const lastJ=lastJourneyPref();
- const resumeBtn=!active&&lastJ?'<button type="button" class="c22-act c22-resume" data-quick61="resumeLast" title="Retomar última atividade (L)" '+(c.catchupSeconds?'disabled':'')+'>↻ Retomar</button>':'';
+ const resumeBtn=!active&&lastJ?'<button type="button" class="c22-act c22-icon c22-resume" data-quick61="resumeLast" title="Retomar última atividade (L)" aria-label="Retomar última atividade" '+(c.catchupSeconds?'disabled':'')+'>↻</button>':'';
  const metaChip=metaHudChip(c);
- const metaRow=metaChip?'<div class="c22-meta-row" role="group" aria-label="Diárias e temporada">'+metaChip+'</div>':'';
- const quickMarkup=metaRow+(active?'<button type="button" class="c22-act c22-pause'+(paused?' is-paused':'')+'" data-quick61="'+(paused?'resumeActivity':'pauseActivity')+'" title="'+(paused?'Retomar atividade (P)':'Pausar atividade (P)')+'" aria-pressed="'+paused+'" '+(c.catchupSeconds?'disabled':'')+'>'+(paused?'▶ Retomar':'Ⅱ Pausar')+'</button>':'')+
+ const metaHost=$('c22-meta');
+ if(metaHost&&metaHost._html!==metaChip){metaHost.innerHTML=metaChip;metaHost._html=metaChip;metaHost.hidden=!metaChip;}
+ const ctrls=(active?'<button type="button" class="c22-act c22-icon c22-pause'+(paused?' is-paused':'')+'" data-quick61="'+(paused?'resumeActivity':'pauseActivity')+'" title="'+(paused?'Retomar atividade (P)':'Pausar atividade (P)')+'" aria-label="'+(paused?'Retomar atividade':'Pausar atividade')+'" aria-pressed="'+paused+'" '+(c.catchupSeconds?'disabled':'')+'>'+(paused?'▶':'Ⅱ')+'</button>':'')+
  resumeBtn+
- '<button type="button" class="c22-act c22-stop" data-quick61="stop" title="Retornar a Vespera" '+(!active||c.catchupSeconds?'disabled':'')+'>⚑ Vespera</button>'+['hp','mp'].map(kind=>potionHudChip(c,kind)).join('');if(previousQuickMarkup!==quickMarkup){previousQuickMarkup=quickMarkup;quick.innerHTML=quickMarkup;}
+ '<button type="button" class="c22-act c22-icon c22-stop" data-quick61="stop" title="Retornar a Vespera" aria-label="Retornar a Vespera" '+(!active||c.catchupSeconds?'disabled':'')+'>⚑</button>';
+ const quickMarkup='<span class="c22-ctrl-rail" role="group" aria-label="Controles de atividade">'+ctrls+'</span>'+
+ '<span class="c22-pot-rail" role="group" aria-label="Poções">'+['hp','mp'].map(kind=>potionHudChip(c,kind)).join('')+'</span>';
+ if(previousQuickMarkup!==quickMarkup){previousQuickMarkup=quickMarkup;quick.innerHTML=quickMarkup;}
 }
 const heroStatuses={bleed:['Sangramento','bleed'],poison:['Veneno','poison'],burn:['Queimadura','fire'],
  slow:['Lentidão','slow'],freeze:['Congelamento','ice'],stun:['Atordoamento','shock'],expose:['Exposição','dark'],shock:['Choque','shock']};
@@ -1060,7 +1065,14 @@ function dungeonProgress(a){
 function hud52(c){journey61(c);const a=c.activity,progress=document.getElementById("dungeon-progress66");if(progress)progress.textContent=a?.z===dungeonZone66?dungeonProgress(a):"";$('world52-location').textContent=a?.mode==='train'?'Vespera · Treinamento':a?regions[a.z]+(a.mode==='dungeon'?' · '+dungeonProgress(a):''):'Vespera · Cidade';for(const [id,val,max] of [['hp52',c.hp,c.stats.hp],['mp52',c.mana,c.stats.mana],['energy52',c.energy,100]]){$(id).max=Math.max(1,max);$(id).value=Math.max(0,val||0);$(id+'-text').textContent=nf(Math.floor(val||0))+' / '+nf(max);const liquid=$(id+'-liquid');if(liquid){const pct=100*Math.max(0,Math.min(1,(val||0)/Math.max(1,max)));liquid.style.setProperty('--fill',pct+'%');liquid.style.width=pct+'%';liquid.style.height='100%';liquid.classList.toggle('is-empty',pct<=0);}}const target=$('target60');target.hidden=!a?.enemy;const appearance=c.enemyAppearance,affixes=appearance?.affixes||[];
  target.classList.toggle('target-affixed',affixes.length>0);
  target.style.setProperty('--target-rarity',affixes.length?tooltipRarity[appearance.rarity]:'');
- if(a?.enemy){$('target60-name').textContent=appearance?.name||a.enemy.name;$('target60-effects').title=affixes.map(({name,bonus})=>name+': '+bonus).join('\n');$('target60-hp').max=a.enemy.hp;$('target60-hp').value=Math.max(0,a.enemyHp);$('target60-hp-text').textContent=nf(Math.ceil(a.enemyHp))+' / '+nf(a.enemy.hp)+' PV';$('target60-effects').textContent=[...affixes.map(affix=>affix.name),...Object.keys(a.effects||{}).map(k=>({bleed:'Sangramento',poison:'Veneno',burn:'Queimadura',slow:'Lentidão',freeze:'Congelamento',stun:'Atordoamento',expose:'Exposição',shock:'Choque'}[k]||k)),a.warning?'⚠ '+a.warning:null].filter(Boolean).join(' · ');}$('xp60').max=Math.max(1,c.xpNeed);$('xp60').value=Math.max(0,c.xp);$('xp60-text').textContent=nf(c.xp)+' / '+nf(c.xpNeed)+' XP';$('energy52-label').textContent=({war:'ÍMPETO',ranger:'FOCO',mage:'ÉTER',cleric:'DEVOÇÃO',necro:'ALMAS'})[c.cls];$('skill52').innerHTML=(c.rotation===null?c.talentTree.flatMap(p=>p.nodes).filter(n=>n.active&&n.rank):c.rotation.map(id=>c.talentTree.flatMap(p=>p.nodes).find(n=>n.id===id&&n.active&&n.rank)).filter(Boolean)).map(n=>'<span tabindex="0" class="skill52-slot c22-slot" data-hud-skill="'+esc(n.id)+'" aria-label="'+esc(n.name+' · '+talentText61(n))+'">'+abilityIcon(n)+'<small>'+((c.cooldowns[n.id]||0)>0?c.cooldowns[n.id]+' s':(c.mana<c.stats.mana*.35?n.skill.lowManaCost??n.skill.mana:n.skill.mana)+' PM')+'</small></span>').join('')||'<small>Aprenda habilidades nos talentos.</small>';}
+ if(a?.enemy){$('target60-name').textContent=appearance?.name||a.enemy.name;$('target60-effects').title=affixes.map(({name,bonus})=>name+': '+bonus).join('\n');$('target60-hp').max=a.enemy.hp;$('target60-hp').value=Math.max(0,a.enemyHp);$('target60-hp-text').textContent=nf(Math.ceil(a.enemyHp))+' / '+nf(a.enemy.hp)+' PV';$('target60-effects').textContent=[...affixes.map(affix=>affix.name),...Object.keys(a.effects||{}).map(k=>({bleed:'Sangramento',poison:'Veneno',burn:'Queimadura',slow:'Lentidão',freeze:'Congelamento',stun:'Atordoamento',expose:'Exposição',shock:'Choque'}[k]||k)),a.warning?'⚠ '+a.warning:null].filter(Boolean).join(' · ');}$('xp60').max=Math.max(1,c.xpNeed);$('xp60').value=Math.max(0,c.xp);$('xp60-text').textContent=nf(c.xp)+' / '+nf(c.xpNeed)+' XP';
+ const resName=({war:'ÍMPETO',ranger:'FOCO',mage:'ÉTER',cleric:'DEVOÇÃO',necro:'ALMAS'})[c.cls]||'RECURSO';
+ $('energy52-label').textContent=resName;
+ const resMark=$('c22-res-mark');
+ if(resMark){const glyph=({war:'⚔',ranger:'◎',mage:'✦',cleric:'✚',necro:'☠'})[c.cls]||'◆';resMark.textContent=glyph;resMark.title=resName;}
+ const castName=c.lastCast||'',skills=(c.rotation===null?c.talentTree.flatMap(p=>p.nodes).filter(n=>n.active&&n.rank):c.rotation.map(id=>c.talentTree.flatMap(p=>p.nodes).find(n=>n.id===id&&n.active&&n.rank)).filter(Boolean));
+ $('skill52').innerHTML=skills.map(n=>{const cd=c.cooldowns[n.id]||0,casting=!!castName&&castName===n.name,low=c.mana<c.stats.mana*.35,cost=low?n.skill.lowManaCost??n.skill.mana:n.skill.mana;return '<span tabindex="0" class="skill52-slot c22-slot'+(casting?' is-casting':'')+(cd?' is-cd':'')+(c.mana<cost?' dim':'')+'" data-hud-skill="'+esc(n.id)+'" aria-label="'+esc(n.name+' · '+talentText61(n)+(casting?' · em uso':''))+'">'+abilityIcon(n)+'<small>'+(cd?cd+' s':cost+' PM')+'</small></span>';}).join('')||'<small>Aprenda habilidades nos talentos.</small>';
+}
 $('sound52').onclick=()=>window.eldoria52Scene?.toggle();
 function activityText(c){if(c.activity?.mode==='train')return (c.activity.paused?'Pausado · ':'')+'Treinamento · maestria '+c.skill+'/100';return c.activity?(c.activity.paused?'Pausado':'Ativo')+' · '+esc(regions[c.activity.z])+(c.activity.mode==='dungeon'?' · '+dungeonProgress(c.activity):''):'Em Vespera';}
 function enemyHTML(c){
@@ -3573,11 +3585,16 @@ function signalPotion(kind){
 $('quick61').onclick=e=>{
  const grade=e.target.closest('[data-potion-set]');
  if(grade){e.preventDefault();window.eldoria52Scene?.cue?.('ui');run(()=>setPotionGrade(grade.dataset.potionKind,grade.dataset.potionSet));return;}
- const open=e.target.closest('[data-open65]');
- if(open){e.preventDefault();if(open.dataset.metatab93)metaTab93=open.dataset.metatab93;run(()=>toggleTab65(open.dataset.open65));return;}
  const b=e.target.closest('[data-quick61]');if(!b||b.disabled)return;run(async()=>{const k=b.dataset.quick61;if(k==='stop'){if(!await confirmReturnToCity(data.character))return;await runActivityAction('stop');return;}if(['pauseActivity','resumeActivity'].includes(k)){await runActivityAction(k);return;}if(k==='resumeLast'){const j=lastJourneyPref();if(!j||data.character.activity)return;rememberLastJourney(j.mode,j.zone,j.prof);data=await request('/action','POST',{action:'start',mode:j.mode,zone:j.mode==='train'?0:j.zone,prof:j.prof});display();status(data.character.lastEvent);return;}const kind=k.startsWith('mp')?'mp':'hp';data=await request('/action','POST',{action:'usePotion',key:k});display();signalPotion(kind);if(windows65.has('play')&&!windows65.get('play').hidden)await renderPanel('play',false);status(data.character.lastEvent);});
 };
 $('quick61').oncontextmenu=e=>{const b=e.target.closest('[data-potion-kind]');if(!b||e.target.closest('[data-potion-set]'))return;e.preventDefault();run(()=>cyclePotionGrade(b.dataset.potionKind));};
+$('combatHUD22')?.addEventListener('click',e=>{
+ const open=e.target.closest('#c22-meta [data-open65]');
+ if(!open)return;
+ e.preventDefault();
+ if(open.dataset.metatab93)metaTab93=open.dataset.metatab93;
+ run(()=>toggleTab65(open.dataset.open65));
+});
 $('skill52').onclick=e=>{if(!e.target.closest('.c22-slot,[data-hud-skill]'))return;run(async()=>{data=await request('/state');display();await renderPanel('rotation');});};
 $('zoomIn61').onclick=()=>window.eldoria52Scene.zoom(.15);$('zoomOut61').onclick=()=>window.eldoria52Scene.zoom(-.15);
 

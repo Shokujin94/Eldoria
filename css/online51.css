@@ -1366,6 +1366,7 @@ body.play14 #combatHUD22.c22-angular{
  --orb:auto;--slot:28px;--bar-h:16px;--crest:40px;--crest-gap:14px;--bar-min:min(300px,42vw);
  flex-direction:column;align-items:center;gap:4px;
  max-width:min(1120px, calc(100vw - 10px));
+ bottom:max(22px, calc(env(safe-area-inset-bottom, 0px) + 14px));
 }
 body.playing61 #combatHUD22.c22-angular .c22-rail,
 body.play14 #combatHUD22.c22-angular .c22-rail{
@@ -1508,12 +1509,13 @@ body.play14 #combatHUD22.c22-angular .c22-railbar .c22-read small{
 }
 body.playing61 #combatHUD22.c22-angular .c22-deck,
 body.play14 #combatHUD22.c22-angular .c22-deck{
- display:flex;flex-direction:column;align-items:center;gap:6px;
- width:100%;max-width:720px;
+ display:flex;flex-direction:column;align-items:center;gap:8px;
+ width:100%;max-width:520px;
 }
 body.playing61 #combatHUD22.c22-angular .c22-actions,
 body.play14 #combatHUD22.c22-angular .c22-actions{
- width:100%;max-width:720px;justify-content:center;gap:6px;align-items:flex-start;
+ width:100%;max-width:420px;justify-content:center;align-items:center;gap:8px;
+ flex-wrap:nowrap;
 }
 body.playing61 #combatHUD22.c22-angular .c22-skills.c22-auto,
 body.play14 #combatHUD22.c22-angular .c22-skills.c22-auto{
@@ -1537,8 +1539,8 @@ body.play14 #combatHUD22.c22-angular .c22-orb.is-flash{
 }
 body.playing61 #combatHUD22.c22-angular .c22-meta-row,
 body.play14 #combatHUD22.c22-angular .c22-meta-row{
- display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:100%;max-width:720px;
- order:-1;
+ display:flex;flex-wrap:wrap;justify-content:center;gap:5px;width:100%;max-width:280px;
+ order:0;margin:0;
 }
 body.playing61 #combatHUD22.c22-angular .c22-meta,
 body.play14 #combatHUD22.c22-angular .c22-meta{
@@ -1594,6 +1596,105 @@ body.play14 #combatHUD22.c22-angular .c22-potion .potion-count{
 }
 body.playing61 #combatHUD22.c22-angular .c22-grades,
 body.play14 #combatHUD22.c22-angular .c22-grades{gap:1px}
+
+/* 0.48.26 · alinhamento: meta → controles+poções → skills → recurso */
+body.playing61 #combatHUD22.c22-angular .c22-ctrl-rail,
+body.play14 #combatHUD22.c22-angular .c22-ctrl-rail{
+ display:inline-flex;align-items:center;gap:5px;flex:none;
+}
+body.playing61 #combatHUD22.c22-angular .c22-meta,
+body.play14 #combatHUD22.c22-angular .c22-meta{
+ font:700 9px/1.1 system-ui,sans-serif!important;
+ padding:3px 7px!important;border-radius:3px!important;
+ border:1px solid #6a543888!important;
+ background:linear-gradient(180deg,#241c18ee,#100e12f5)!important;
+ color:#e8dcc4!important;letter-spacing:.02em;
+ box-shadow:0 0 0 1px #050406,inset 0 1px #e6dcc814;
+}
+body.playing61 #combatHUD22.c22-angular .c22-meta.is-ready,
+body.play14 #combatHUD22.c22-angular .c22-meta.is-ready{
+ border-color:#e2bd7588!important;color:#f0d59c!important;
+ box-shadow:0 0 0 1px #050406,0 0 8px #e2bd7528;
+}
+body.playing61 #combatHUD22.c22-angular .c22-act.c22-icon,
+body.play14 #combatHUD22.c22-angular .c22-act.c22-icon{
+ min-width:28px!important;width:28px;height:28px;padding:0!important;
+ display:grid;place-items:center;font-size:13px!important;line-height:1;
+ border-radius:4px!important;max-width:none!important;
+}
+body.playing61 #combatHUD22.c22-angular .c22-ctrl-rail,
+body.play14 #combatHUD22.c22-angular .c22-ctrl-rail,
+body.playing61 #combatHUD22.c22-angular .c22-pot-rail,
+body.play14 #combatHUD22.c22-angular .c22-pot-rail{
+ display:inline-flex;align-items:flex-start;gap:5px;
+}
+body.playing61 #combatHUD22.c22-angular .c22-ctrl-rail,
+body.play14 #combatHUD22.c22-angular .c22-ctrl-rail{
+ align-items:center;
+}
+body.playing61 #combatHUD22.c22-angular .c22-pot-slot,
+body.play14 #combatHUD22.c22-angular .c22-pot-slot{
+ max-width:3.6em;min-width:2.8em;align-items:center;
+}
+body.playing61 #combatHUD22.c22-angular .c22-pot-icon,
+body.play14 #combatHUD22.c22-angular .c22-pot-icon{
+ position:relative;width:34px;height:34px;min-height:34px!important;
+ padding:2px!important;justify-content:center;align-items:center;
+}
+body.playing61 #combatHUD22.c22-angular .c22-pot-icon img,
+body.play14 #combatHUD22.c22-angular .c22-pot-icon img{
+ width:20px!important;height:20px!important;
+}
+body.playing61 #combatHUD22.c22-angular .c22-pot-icon .potion-count,
+body.play14 #combatHUD22.c22-angular .c22-pot-icon .potion-count{
+ position:absolute;right:1px;bottom:1px;z-index:2;
+ min-width:1.1em;padding:0 2px;border-radius:2px;
+ background:#0a080ce8;font:800 8px/1.1 system-ui,sans-serif!important;
+ color:#f0e2c8;text-shadow:0 1px 2px #000;
+}
+body.playing61 #combatHUD22.c22-angular .c22-pot-icon .c22-grade-badge,
+body.play14 #combatHUD22.c22-angular .c22-pot-icon .c22-grade-badge{
+ position:absolute;left:1px;top:1px;z-index:2;
+ font:800 7px/1 system-ui,sans-serif!important;color:#e2bd75;
+ text-shadow:0 1px 2px #000;
+}
+body.playing61 #combatHUD22.c22-angular .c22-pot-icon .potion-auto,
+body.play14 #combatHUD22.c22-angular .c22-pot-icon .potion-auto{
+ position:absolute;left:50%;top:-1px;transform:translateX(-50%);
+ z-index:2;font:700 6px/1 system-ui,sans-serif!important;
+ color:#9fd8a8;text-shadow:0 1px 2px #000;max-width:none!important;
+}
+body.playing61 #combatHUD22.c22-angular .c22-res-mark,
+body.play14 #combatHUD22.c22-angular .c22-res-mark{
+ flex:none;display:grid;place-items:center;
+ width:16px;height:16px;border-radius:3px;
+ font-size:10px;line-height:1;
+ background:linear-gradient(180deg,#2a2218,#120e0c);
+ border:1px solid #7a644488;color:#e2bd75;
+ box-shadow:inset 0 1px #e6dcc820,0 1px 2px #0008;
+}
+body.playing61 #combatHUD22.c22-angular .c22-energy,
+body.play14 #combatHUD22.c22-angular .c22-energy{
+ gap:6px;align-items:center;
+}
+body.playing61 #combatHUD22.c22-angular .c22-slot.is-casting,
+body.play14 #combatHUD22.c22-angular .c22-slot.is-casting{
+ border-color:#e2bd75!important;
+ box-shadow:0 0 0 1px #e2bd7566,0 0 10px #e2bd7533,inset 0 0 8px #e2bd7522!important;
+ animation:c22-cast-pulse 1.1s ease-in-out infinite!important;
+}
+body.playing61 #combatHUD22.c22-angular .c22-slot.is-cd,
+body.play14 #combatHUD22.c22-angular .c22-slot.is-cd{
+ opacity:.72;filter:saturate(.7);
+}
+@keyframes c22-cast-pulse{
+ 0%,100%{filter:brightness(1)}
+ 50%{filter:brightness(1.18)}
+}
+@media(prefers-reduced-motion:reduce){
+ body.playing61 #combatHUD22.c22-angular .c22-slot.is-casting,
+ body.play14 #combatHUD22.c22-angular .c22-slot.is-casting{animation:none!important}
+}
 @media(max-width:620px){
  body.playing61 #combatHUD22.c22-angular,
  body.play14 #combatHUD22.c22-angular{
