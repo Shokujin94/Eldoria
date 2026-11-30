@@ -44,6 +44,7 @@ function deathLogBlock(c){
 let metaTab93='daily';
 const metaTabs93=[
  {id:'daily',label:'Diárias',ico:'☀',hint:'Objetivos UTC do dia'},
+ {id:'contracts',label:'Contratos',ico:'🗺',hint:'Rotativos por região'},
  {id:'season',label:'Temporada',ico:'☽',hint:'Marcos da Vigília'}
 ];
 function metaDailyPane93(c){
@@ -71,6 +72,35 @@ function metaDailyPane93(c){
   '<div class="meta93-reward-box">'+
    '<div><b>Recompensa do pacote</b><small>'+nf(gold)+' ◈ de ouro · +'+nf(bonus)+' XP de temporada</small></div>'+
    '<button type="button" class="primary meta93-claim" data-act="claimDaily" '+(d.claimed||!done||c.activity?'disabled':'')+'>'+
+    (d.claimed?'Já resgatado hoje':done?'Resgatar · '+nf(gold)+' ◈':'Resgatar · '+nf(gold)+' ◈')+'</button></div></section>';
+}
+function metaContractsPane93(c){
+ const d=c.contracts;if(!d?.quests?.length)return '<p class="muted">Contratos indisponíveis.</p>';
+ const done=d.quests.every(q=>(q.prog||0)>=q.need);
+ const gold=d.totalGold??d.quests.reduce((n,q)=>n+(q.reward||0),0);
+ const bonus=d.seasonBonus||0;
+ const rows=d.quests.map(q=>{
+  const prog=Math.min(q.need,q.prog||0),pct=Math.min(100,Math.floor(prog*100/Math.max(1,q.need)));
+  const complete=prog>=q.need;
+  const zoneTag=Number.isInteger(q.zone)?' · '+regions[q.zone]:'';
+  return '<article class="meta93-quest'+(complete?' is-done':'')+'">'+
+   '<header><b>'+esc(q.label)+'</b><span class="px-mono">'+nf(prog)+'/'+nf(q.need)+'</span></header>'+
+   '<progress max="'+q.need+'" value="'+prog+'" aria-label="'+esc(q.label)+'"></progress>'+
+   '<p class="meta93-how">'+esc(q.how||'Complete o contrato na região indicada.')+'</p>'+
+   (q.tip?'<p class="meta93-tip muted">'+esc(q.tip)+zoneTag+'</p>':'')+
+   '<footer><em>'+pct+'%</em><strong class="tone-gold">+'+nf(q.reward)+' ◈</strong>'+
+   (q.season?'<small class="muted">+'+nf(q.season)+' XP temp.</small>':'')+'</footer></article>';
+ }).join('');
+ return '<section class="meta93-pane">'+
+  '<header class="meta93-hero">'+
+   '<span class="meta93-ico" aria-hidden="true">🗺</span>'+
+   '<div><b>Contratos regionais</b><small>Rotativos UTC · '+esc(d.day)+'</small></div>'+
+   '<span class="px-chip">'+(d.claimed?'Resgatado':done?'Pronto':'+'+nf(gold)+' ◈')+'</span></header>'+
+  '<p class="meta93-lead">Três contratos apontam regiões diferentes a cada dia. Motive a voltar a zonas além do drop habitual. Resgate concede ouro e <b>+'+nf(bonus)+' XP de temporada</b>.</p>'+
+  '<div class="meta93-quests">'+rows+'</div>'+
+  '<div class="meta93-reward-box">'+
+   '<div><b>Recompensa do pacote</b><small>'+nf(gold)+' ◈ · +'+nf(bonus)+' XP de temporada</small></div>'+
+   '<button type="button" class="primary meta93-claim" data-act="claimContracts" '+(d.claimed||!done||c.activity?'disabled':'')+'>'+
     (d.claimed?'Já resgatado hoje':done?'Resgatar · '+nf(gold)+' ◈':'Resgatar · '+nf(gold)+' ◈')+'</button></div></section>';
 }
 function metaSeasonPane93(c){
@@ -113,29 +143,38 @@ function meta93(){
  const c=data.character;
  const tab=metaTabs93.some(t=>t.id===metaTab93)?metaTab93:'daily';
  metaTab93=tab;
- const d=c.dailies,se=c.season;
+ const d=c.dailies,co=c.contracts,se=c.season;
  const doneCount=d?.quests?d.quests.filter(q=>(q.prog||0)>=q.need).length:0;
+ const coDone=co?.quests?co.quests.filter(q=>(q.prog||0)>=q.need).length:0;
  const ready=se?.milestones?.some(m=>m.ready);
  const metaChip=tab==='daily'
   ?'<span class="px-chip">'+(d?.claimed?'Diárias ok':doneCount+'/3')+'</span>'
+  :tab==='contracts'
+  ?'<span class="px-chip">'+(co?.claimed?'Contratos ok':coDone+'/3')+'</span>'
   :'<span class="px-chip px-mono'+(ready?' is-ready':'')+'">'+nf(se?.xp||0)+' XP</span>';
+ const body=tab==='season'?metaSeasonPane93(c):tab==='contracts'?metaContractsPane93(c):metaDailyPane93(c);
  return hallShell75({
   id:'meta',
   meta:metaChip+hallMetaGold75(c),
   tabs:metaTabs93,tab,tabAttr:'data-metatab93',
-  body:tab==='season'?metaSeasonPane93(c):metaDailyPane93(c)
+  body
  });
 }
 function metaHudChip(c){
- const d=c.dailies,se=c.season;
+ const d=c.dailies,co=c.contracts,se=c.season;
  let daily='';
  if(d?.quests?.length){
   const done=d.quests.filter(q=>(q.prog||0)>=q.need).length;
   daily='<button type="button" class="c22-meta'+(d.claimed?' is-done':done===3?' is-ready':'')+'" data-open65="meta" data-metatab93="daily" title="Diárias UTC">'+(d.claimed?'☀ Diárias ok':('☀ '+done+'/3'))+'</button>';
  }
+ let contracts='';
+ if(co?.quests?.length){
+  const done=co.quests.filter(q=>(q.prog||0)>=q.need).length;
+  contracts='<button type="button" class="c22-meta'+(co.claimed?' is-done':done===3?' is-ready':'')+'" data-open65="meta" data-metatab93="contracts" title="Contratos regionais">🗺 '+(co.claimed?'ok':done+'/3')+'</button>';
+ }
  const ready=se?.milestones?.some(m=>m.ready);
  const season=se?'<button type="button" class="c22-meta'+(ready?' is-ready':'')+'" data-open65="meta" data-metatab93="season" title="Temporada · '+esc(se.name||'')+'">☽ '+nf(se.xp||0)+'</button>':'';
- return daily+season;
+ return daily+contracts+season;
 }
 function forgeNextGoal(c){
  if(!c)return null;
@@ -166,6 +205,14 @@ function sessionGoals(c){
   if(open){
    const pct=Math.min(100,Math.floor((open.prog||0)*100/Math.max(1,open.need)));
    goals.push({label:open.label||'Diária',pct,done:(open.prog||0)>=open.need,open:'meta',tab:'daily'});
+  }
+ }
+ const co=c.contracts;
+ if(co?.quests&&!co.claimed&&goals.length<2){
+  const open=co.quests.find(q=>(q.prog||0)<q.need)||co.quests.find(q=>(q.prog||0)>=q.need);
+  if(open){
+   const pct=Math.min(100,Math.floor((open.prog||0)*100/Math.max(1,open.need)));
+   goals.push({label:open.label||'Contrato',pct,done:(open.prog||0)>=open.need,open:'meta',tab:'contracts'});
   }
  }
  const nxt=c.season?.next;
@@ -829,7 +876,7 @@ async function syncCityPresence(){
   window.eldoria52Scene?.setCityPeers?.(Array.isArray(j.players)?j.players:[]);
  }catch{}finally{presenceBusy=false;}
 }
-function display(){const c=data?.character;if(Array.isArray(data?.roster))applyRoster(data.roster,true);document.body.classList.toggle('playing61',!!c);document.body.classList.toggle('play14',!!c);const showHome=!token&&!gateLogin71();document.body.classList.toggle('home71',showHome);const home=$('home71');if(home)home.hidden=!showHome;const showRoster=!!token&&!c&&!creating71;const showCreate=!!token&&!c&&creating71;$('login').hidden=!!token||showHome;$('roster').hidden=!showRoster;$('create').hidden=!showCreate;$('game').hidden=!token||!c;$('logout').hidden=!token;$('security54').hidden=!token;const swap=$('swap71');if(swap)swap.hidden=!c;if(showRoster)renderRoster71();if(!c){leaveCityPresence();showDropNotice(null);gatherChoice={prof:'mining',zone:0};$('offlineReturn').hidden=true;const sg=$('sessionGoals93');if(sg){sg.hidden=true;sg.innerHTML='';}const dr=$('deathReturn93');if(dr)dr.hidden=true;const ob=$('onboard93');if(ob)ob.hidden=true;const vs=$('vocSig93');if(vs){vs.hidden=true;vs.innerHTML='';}editHud(false);closeAll65();selectedBag64=null;marketTab65='offers';gearSlot66='weapon';gearTab66='gear';bagTab66='equip';bestiaryZone66=0;dungeonZone66=0;dungeonDiff66=0;dungeonTower66=false;analyzerTab66='summary';vaultSearch='';window.eldoria52Scene?.apply(null);return;}window.eldoria52Scene?.apply(c);if(c.activity&&presenceInCity)leaveCityPresence();showOfflineReturn(c);showDeathReturn(c);onboarding93(c);showDropNotice(c);hud52(c);renderActiveEffects(c);applyHud();$('gold63').textContent=nf(c.gold)+' ◈ ouro';$('activity63').textContent=c.activity?.paused?'Atividade pausada':c.activity?'Em atividade':'Zona segura · Vespera';const _lvl=$('c22-level-num');if(_lvl)_lvl.textContent=String(c.level);else if($('character63'))$('character63').textContent='Nível '+c.level;const titleTxt=c.activeTitle?.name||'';const heroSrc=(window.eldoria52Art.heroFrames?.(c.cls,c.gender)||window.eldoria52Art.hero[c.cls])[0];$('hero').innerHTML='<div class="hero61-head"><div class="hero61-identity"><div class="hero61-portrait"><img src="'+esc(heroSrc)+'" alt=""></div><div class="hero61-meta"><small class="hero61-voc">'+esc(voc[c.cls])+'</small><h2>'+esc(c.name)+'</h2><span class="hero61-level">Nv. '+c.level+(titleTxt?' · '+esc(titleTxt):'')+'</span></div></div><div class="hero61-power" title="Poder de combate"><small>PODER</small><b>'+nf(c.power)+'</b></div></div>';const tracker=$('tracker56'),m=c.creatureCatalog?.find(x=>x.key===c.trackCreature),n=m?c.bestiary[m.key]||0:0,goal=[1,50,250,1000,5000,20000].find(x=>x>n)||20000;tracker.hidden=!m;if(m)tracker.innerHTML='<small>MAESTRIA DE CRIATURAS</small><b>'+esc(n?m.name:'Criatura não registrada')+'</b><progress max="'+goal+'" value="'+Math.min(n,goal)+'"></progress><small>'+nf(n)+' / '+nf(goal)+'</small>';const pending=$('catchup55');pending.hidden=!c.catchupSeconds;pending.textContent=c.catchupSeconds?'Sincronizando progresso offline: '+Math.ceil(c.catchupSeconds/60)+' min de atividade pendente. Aguarde a conclusão antes de realizar ações.':'';}
+function display(){const c=data?.character;if(Array.isArray(data?.roster))applyRoster(data.roster,true);document.body.classList.toggle('playing61',!!c);document.body.classList.toggle('play14',!!c);const showHome=!token&&!gateLogin71();document.body.classList.toggle('home71',showHome);const home=$('home71');if(home)home.hidden=!showHome;const showRoster=!!token&&!c&&!creating71;const showCreate=!!token&&!c&&creating71;$('login').hidden=!!token||showHome;$('roster').hidden=!showRoster;$('create').hidden=!showCreate;$('game').hidden=!token||!c;$('logout').hidden=!token;$('security54').hidden=!token;const swap=$('swap71');if(swap)swap.hidden=!c;if(showRoster)renderRoster71();if(!c){leaveCityPresence();showDropNotice(null);gatherChoice={prof:'mining',zone:0};$('offlineReturn').hidden=true;const sg=$('sessionGoals93');if(sg){sg.hidden=true;sg.innerHTML='';}const dr=$('deathReturn93');if(dr)dr.hidden=true;const ob=$('onboard93');if(ob)ob.hidden=true;const vs=$('vocSig93');if(vs){vs.hidden=true;vs.innerHTML='';}const dh=$('domainHud93');if(dh){dh.hidden=true;dh.textContent='';}editHud(false);closeAll65();selectedBag64=null;marketTab65='offers';gearSlot66='weapon';gearTab66='gear';bagTab66='equip';bestiaryZone66=0;dungeonZone66=0;dungeonDiff66=0;dungeonTower66=false;analyzerTab66='summary';vaultSearch='';window.eldoria52Scene?.apply(null);return;}window.eldoria52Scene?.apply(c);if(c.activity&&presenceInCity)leaveCityPresence();showOfflineReturn(c);showDeathReturn(c);onboarding93(c);showDropNotice(c);hud52(c);renderActiveEffects(c);applyHud();$('gold63').textContent=nf(c.gold)+' ◈ ouro';$('activity63').textContent=c.activity?.paused?'Atividade pausada':c.activity?'Em atividade':'Zona segura · Vespera';const _lvl=$('c22-level-num');if(_lvl)_lvl.textContent=String(c.level);else if($('character63'))$('character63').textContent='Nível '+c.level;const titleTxt=c.activeTitle?.name||'';const heroSrc=(window.eldoria52Art.heroFrames?.(c.cls,c.gender)||window.eldoria52Art.hero[c.cls])[0];$('hero').innerHTML='<div class="hero61-head"><div class="hero61-identity"><div class="hero61-portrait"><img src="'+esc(heroSrc)+'" alt=""></div><div class="hero61-meta"><small class="hero61-voc">'+esc(voc[c.cls])+'</small><h2>'+esc(c.name)+'</h2><span class="hero61-level">Nv. '+c.level+(titleTxt?' · '+esc(titleTxt):'')+'</span></div></div><div class="hero61-power" title="Poder de combate"><small>PODER</small><b>'+nf(c.power)+'</b></div></div>';const tracker=$('tracker56'),m=c.creatureCatalog?.find(x=>x.key===c.trackCreature),n=m?c.bestiary[m.key]||0:0,goal=[1,50,250,1000,5000,20000].find(x=>x>n)||20000;tracker.hidden=!m;if(m)tracker.innerHTML='<small>MAESTRIA DE CRIATURAS</small><b>'+esc(n?m.name:'Criatura não registrada')+'</b><progress max="'+goal+'" value="'+Math.min(n,goal)+'"></progress><small>'+nf(n)+' / '+nf(goal)+'</small>';const pending=$('catchup55');pending.hidden=!c.catchupSeconds;pending.textContent=c.catchupSeconds?'Sincronizando progresso offline: '+Math.ceil(c.catchupSeconds/60)+' min de atividade pendente. Aguarde a conclusão antes de realizar ações.':'';}
 const itemArt=i=>{const d=i.data||{},a=window.eldoria52Art;if(d.relic!=null)return a.relic[d.relic];const cl=d.vocation||data.character.cls;return a.gear[(cl==='necro'?'mage':cl)+':'+(i.tier||0)+':'+i.slot]?.src;};
 const itemIcon=i=>{const src=itemArt(i);return src?'<img class="gear61-icon" src="'+esc(src)+'" alt="" loading="lazy">':'';};
 const label=i=>(i.data?.relic!=null?'✦ ':i.data?.unique?'♛ ':i.data?.power||i.data?.perk?'◆ ':'')+esc(i.name)+(i.data?.upgrade?' +'+i.data.upgrade:'')+' · Nv. '+i.level+' · '+rar[i.rarity]+' · iLvl '+i.power;
@@ -1231,8 +1278,40 @@ function dungeonProgress(a){
  const room=a.wave===4?'Câmara do chefe':'Câmara '+a.wave+'/3 · '+(a.floorKills??0)+'/3 elites';
  return (a.tower?'Torre · andar '+a.floor+' · ':'')+diff+' · '+room;
 }
+function renderDomainHud(c){
+ const a=c.activity;
+ const host=document.querySelector('.loc-card93-body')||document.getElementById('world52-top');
+ if(!host)return;
+ let el=document.getElementById('domainHud93');
+ if(!el){
+  el=document.createElement('button');
+  el.type='button';
+  el.id='domainHud93';
+  el.className='domainHud93';
+  el.dataset.open65='bestiary';
+  host.append(el);
+ }
+ if(!a||!['hunt','dungeon','boss'].includes(a.mode)||!c.bestiaryState){el.hidden=true;el.textContent='';return;}
+ const region=c.bestiaryState.regions?.[a.z];
+ if(!region){el.hidden=true;return;}
+ const pct=Math.min(100,Math.floor((region.registered||0)*100/Math.max(1,region.total||6)));
+ const bonus=region.domain?(region.damageBonus||1.2):0;
+ const key=a.creatureKey||(a.mode==='boss'?'boss:'+a.z:(a.z+':'+((a.index??0))));
+ const kills=c.bestiary?.[key]||0;
+ const miles=c.bestiaryState.milestones||[1,50,250,1000,3000,7000];
+ const next=miles.find(m=>kills<m);
+ const tip=region.domain
+  ?('Domínio ativo · +'+bonus+'% dano nesta região'+(next?' · próximo marco da ficha: '+next+' abates ('+kills+' agora)':''))
+  :(pct+'% do domínio · '+region.registered+'/'+region.total+' fichas'+(next?' · próximo marco: '+next+' abates ('+kills+')':' · complete as fichas para +1,2% dano'));
+ el.hidden=false;
+ el.title=tip;
+ el.classList.toggle('is-domain',!!region.domain);
+ el.innerHTML=region.domain
+  ?('<b>Domínio</b><span>+'+bonus+'%</span>')
+  :('<b>Domínio</b><span>'+pct+'%</span><small>'+region.registered+'/'+region.total+'</small>');
+}
 function hud52(c){journey61(c);const a=c.activity,progress=document.getElementById("dungeon-progress66");if(progress)progress.textContent=a?.z===dungeonZone66?dungeonProgress(a):"";$('world52-location').textContent=a?.mode==='train'?'Vespera · Treinamento':a?regions[a.z]+(a.mode==='dungeon'?' · '+dungeonProgress(a):''):'Vespera · Cidade';
-{const locCard=document.querySelector('.loc-card93-body');if(locCard){let chip=document.getElementById('loc-title93');if(!chip){chip=document.createElement('small');chip.id='loc-title93';chip.className='loc-title93';locCard.append(chip);}const t=(!a&&c.activeTitle?.name)?c.activeTitle.name:'';chip.hidden=!t;chip.textContent=t;chip.title=t?'Título equipado':'';}}for(const [id,val,max] of [['hp52',c.hp,c.stats.hp],['mp52',c.mana,c.stats.mana],['energy52',c.energy,100]]){$(id).max=Math.max(1,max);$(id).value=Math.max(0,val||0);$(id+'-text').textContent=nf(Math.floor(val||0))+' / '+nf(max);const liquid=$(id+'-liquid');if(liquid){const pct=100*Math.max(0,Math.min(1,(val||0)/Math.max(1,max)));liquid.style.setProperty('--fill',pct+'%');liquid.style.width=pct+'%';liquid.style.height='100%';liquid.classList.toggle('is-empty',pct<=0);}}const target=$('target60');target.hidden=!a?.enemy;const appearance=c.enemyAppearance,affixes=appearance?.affixes||[];
+{const locCard=document.querySelector('.loc-card93-body');if(locCard){let chip=document.getElementById('loc-title93');if(!chip){chip=document.createElement('small');chip.id='loc-title93';chip.className='loc-title93';locCard.append(chip);}const t=(!a&&c.activeTitle?.name)?c.activeTitle.name:'';chip.hidden=!t;chip.textContent=t;chip.title=t?'Título equipado':'';}}renderDomainHud(c);for(const [id,val,max] of [['hp52',c.hp,c.stats.hp],['mp52',c.mana,c.stats.mana],['energy52',c.energy,100]]){$(id).max=Math.max(1,max);$(id).value=Math.max(0,val||0);$(id+'-text').textContent=nf(Math.floor(val||0))+' / '+nf(max);const liquid=$(id+'-liquid');if(liquid){const pct=100*Math.max(0,Math.min(1,(val||0)/Math.max(1,max)));liquid.style.setProperty('--fill',pct+'%');liquid.style.width=pct+'%';liquid.style.height='100%';liquid.classList.toggle('is-empty',pct<=0);}}const target=$('target60');target.hidden=!a?.enemy;const appearance=c.enemyAppearance,affixes=appearance?.affixes||[];
  target.classList.toggle('target-affixed',affixes.length>0);
  target.style.setProperty('--target-rarity',affixes.length?tooltipRarity[appearance.rarity]:'');
  if(a?.enemy){$('target60-name').textContent=appearance?.name||a.enemy.name;$('target60-effects').title=affixes.map(({name,bonus})=>name+': '+bonus).join('\n');$('target60-hp').max=a.enemy.hp;$('target60-hp').value=Math.max(0,a.enemyHp);$('target60-hp-text').textContent=nf(Math.ceil(a.enemyHp))+' / '+nf(a.enemy.hp)+' PV';$('target60-effects').textContent=[...affixes.map(affix=>affix.name),...Object.keys(a.effects||{}).map(k=>({bleed:'Sangramento',poison:'Veneno',burn:'Queimadura',slow:'Lentidão',freeze:'Congelamento',stun:'Atordoamento',expose:'Exposição',shock:'Choque'}[k]||k)),a.warning?'⚠ '+a.warning:null].filter(Boolean).join(' · ');}$('xp60').max=Math.max(1,c.xpNeed);$('xp60').value=Math.max(0,c.xp);$('xp60-text').textContent=nf(c.xp)+' / '+nf(c.xpNeed)+' XP';
@@ -1596,7 +1675,48 @@ function updateBrewQuote(form){
  form.querySelector('[data-brew-quote]').textContent=total+' Ervas em estoque: '+nf(herbs)+'. '+limit;
 }
 function combatDetails(){const c=data.character;return '<section><h3>Combate avançado</h3><button data-act="defensive" data-enabled="'+(!c.defensive)+'">Recuo defensivo '+(c.defensive?'ligado':'desligado')+'</button><p>Evita habilidade especial de chefe quando abaixo de 30% PV.</p><h4>Resistências efetivas</h4><p>'+Object.entries(c.stats.advanced.resist).map(([k,n])=>esc(elementNames[k]||k)+' '+Math.round(n*1000)/10+'%').join(' · ')+'</p><h4>Afixos</h4>'+Object.values(c.affixCatalog).map(([n,d])=>'<p><b>'+esc(n)+'</b> · '+esc(d)+'</p>').join('')+'<p>Combos: fogo + veneno; físico + congelamento; arcano + shock; sangramento + exposição.</p><p>Coleção registrada: '+Object.keys(c.collection).length+' categorias de equipamentos e relíquias.</p></section>';}
-function chronicles(){const c=data.character,points=Math.max(0,Math.floor(Math.sqrt(c.legacyXP/100))-Object.values(c.legacy).reduce((a,b)=>a+b,0));return '<h2>Crônicas</h2><h3>Torre Infinita</h3><p>Recorde: andar '+nf(c.towerRecord)+'</p><form id="expedition57"><label>Região<select name="zone">'+options(regions)+'</select></label><label>Dificuldade<select name="difficulty">'+options(['Normal','Sombria','Pesadelo','Abissal','Anátema'])+'</select></label><label>Expedição<select name="tower"><option value="false">Dungeon</option><option value="true">Torre Infinita</option></select></label><button '+(c.activity?'disabled':'')+'>Iniciar expedição</button></form><h3>Eventos raros</h3>'+ (c.rareEvent?'<p><strong>'+esc(c.rareEventName??'Evento raro')+'</strong> · '+esc(regions[c.rareEvent.z])+'</p><button data-act="resolveEvent">Resolver evento</button>':'<p>Eventos raros aparecem durante caçadas, com 0,3% de chance por vitória.</p>')+'<h3>Legado · nível 100</h3><p>'+nf(c.legacyXP)+' XP de legado · '+points+' pontos disponíveis</p>'+[['power','Poder','+0,6% de dano'],['survive','Sobrevivência','+0,6% de PV e +0,4 p.p. de resistências'],['fortune','Fortuna','+0,5% de ouro por vitória'],['craft','Ofícios','+0,5% de XP de especialização']].map(([k,n,bonus])=>'<article class="item"><span>'+n+' '+(c.legacy[k]||0)+'/20 · '+bonus+' por ponto</span><button data-act="legacy" data-id="'+k+'" '+(c.level<100||!points||c.activity||(c.legacy[k]||0)>=20?'disabled':'')+'>Investir</button></article>').join('');}
+function legacyPane93(c){
+ const st=c.legacyState||{};
+ const points=st.available??Math.max(0,Math.floor(Math.sqrt((c.legacyXP||0)/100))-Object.values(c.legacy||{}).reduce((a,b)=>a+b,0));
+ const budget=st.budget??Math.floor(Math.sqrt((c.legacyXP||0)/100));
+ const spent=st.spent??Object.values(c.legacy||{}).reduce((a,b)=>a+b,0);
+ const axes=st.axes||[
+  {key:'power',label:'Poder',per:'+0,6% dano',rank:c.legacy?.power||0,max:20,totalPct:((c.legacy?.power||0)*.6)},
+  {key:'survive',label:'Sobrevivência',per:'+0,6% PV · +0,4 p.p. resist',rank:c.legacy?.survive||0,max:20,totalPct:((c.legacy?.survive||0)*.6)},
+  {key:'fortune',label:'Fortuna',per:'+0,5% ouro por vitória',rank:c.legacy?.fortune||0,max:20,totalPct:((c.legacy?.fortune||0)*.5)},
+  {key:'craft',label:'Ofícios',per:'+0,5% XP de especialização',rank:c.legacy?.craft||0,max:20,totalPct:((c.legacy?.craft||0)*.5)}
+ ];
+ const unlocked=st.unlocked??c.level>=100;
+ const rows=axes.map(ax=>{
+  const rank=ax.rank||0,max=ax.max||20,pct=Math.min(100,Math.floor(rank*100/max));
+  return '<article class="legacy93-axis'+(rank>=max?' is-full':'')+'">'+
+   '<header><b>'+esc(ax.label)+'</b><span class="px-mono">'+rank+'/'+max+'</span></header>'+
+   '<progress max="'+max+'" value="'+rank+'" aria-label="'+esc(ax.label)+'"></progress>'+
+   '<p class="meta93-how">'+esc(ax.per)+' · agora <b>+'+esc(String(ax.totalPct??0))+'%</b> '+esc(ax.unit||'')+'</p>'+
+   '<footer><em>'+pct+'% do teto</em>'+
+   '<button type="button" data-act="legacy" data-id="'+esc(ax.key)+'" '+(!unlocked||!points||c.activity||rank>=max?'disabled':'')+'>Investir</button></footer></article>';
+ }).join('');
+ return '<section class="legacy93-pane meta93-pane">'+
+  '<header class="meta93-hero"><span class="meta93-ico" aria-hidden="true">✧</span>'+
+  '<div><b>Legado · pós-100</b><small>Rebirth idle · eixos com teto 20</small></div>'+
+  '<span class="px-chip px-mono">'+nf(c.legacyXP||0)+' XP</span></header>'+
+  '<p class="meta93-lead">'+(unlocked
+   ?'Orçamento <b class="px-mono">'+nf(spent)+'/'+nf(budget)+'</b> · <b class="px-mono">'+nf(points)+'</b> ponto(s) livres. Cada eixo para em 20; poder estimado por eixo abaixo.'
+   :'Desbloqueia no nível 100. Continue caçando para acumular XP de legado.')+'</p>'+
+  '<div class="legacy93-axes">'+rows+'</div></section>';
+}
+function chronicles(){
+ const c=data.character;
+ const tw=c.towerWeek;
+ const towerWeekHtml=tw?'<aside class="meta93-next'+(tw.ready?' is-ready':'')+'"><b>Marco semanal · '+esc(tw.id)+'</b><small>Melhor andar '+nf(tw.best)+' / '+nf(tw.need)+
+  (tw.claimed?' · resgatado':tw.ready?' · pronto':'' )+'</small>'+
+  (tw.ready&&!tw.claimed?'<button type="button" class="secondary" data-act="claimTowerWeek" '+(c.activity?'disabled':'')+'>Resgatar · '+nf(tw.rewardGold)+' ◈</button>':'')+
+  '</aside>':'';
+ return '<h2>Crônicas</h2><h3>Torre Infinita</h3><p>Recorde: andar '+nf(c.towerRecord)+'</p>'+towerWeekHtml+
+  '<form id="expedition57"><label>Região<select name="zone">'+options(regions)+'</select></label><label>Dificuldade<select name="difficulty">'+options(['Normal','Sombria','Pesadelo','Abissal','Anátema'])+'</select></label><label>Expedição<select name="tower"><option value="false">Dungeon</option><option value="true">Torre Infinita</option></select></label><button '+(c.activity?'disabled':'')+'>Iniciar expedição</button></form>'+
+  '<h3>Eventos raros</h3>'+(c.rareEvent?'<p><strong>'+esc(c.rareEventName??'Evento raro')+'</strong> · '+esc(regions[c.rareEvent.z])+'</p><button data-act="resolveEvent">Resolver evento</button>':'<p>Eventos raros aparecem durante caçadas, com 0,3% de chance por vitória.</p>')+
+  legacyPane93(c);
+}
 let bagFilter61=(()=>{const p=readQolPrefs().bagFilter;return p==='all'||Object.hasOwn(slots,p)?p:'all';})(),characterTab61='sheet',talentPath61=0,talentSelected61=null,talentFilter61='all',journeyMode61='hunt',journeyZone61=0,journeyProf61='mining';
 let selectedBag64=null;
 function bagCompareBlock(item,current){

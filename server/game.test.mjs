@@ -991,6 +991,53 @@ test('pacing assert: minutes-to-level and hits-to-kill stay in band',async()=>{
  await import('../tools/pacing-assert.mjs');
 });
 
+test('regional contracts rotate daily and claim with season XP',()=>{
+ const db=new DatabaseSync(':memory:');schema(db);let now=1_700_000_000_000;
+ const g=game(db,{clock:()=>now,random:()=>.5});
+ db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('ctr','ctr','test',0);
+ g.create('ctr','Contratado','war');
+ const st=g.state('ctr').character;
+ assert.ok(st.contracts?.quests?.length===3);
+ assert.equal(st.contracts.claimed,false);
+ assert.ok(st.contracts.quests.every(q=>q.how&&q.reward>0&&Number.isInteger(q.zone)));
+ assert.equal(new Set(st.contracts.quests.map(q=>q.kind)).size,3);
+ assert.throws(()=>g.action('ctr',{action:'claimContracts'}));
+ const goldBefore=db.prepare('SELECT gold FROM characters WHERE id=?').get('ctr').gold;
+ const seasonBefore=st.season.xp;
+ const save=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('ctr').data);
+ save.contracts.quests.forEach(q=>{q.prog=q.need;});
+ db.prepare('UPDATE characters SET data=? WHERE id=?').run(JSON.stringify(save),'ctr');
+ const claimed=g.action('ctr',{action:'claimContracts'}).character;
+ assert.equal(claimed.contracts.claimed,true);
+ assert.equal(claimed.gold,goldBefore+st.contracts.totalGold);
+ assert.ok(claimed.season.xp>=seasonBefore+st.contracts.seasonBonus);
+ assert.throws(()=>g.action('ctr',{action:'claimContracts'}));
+ const leg=claimed.legacyState;
+ assert.ok(leg);
+ assert.equal(leg.axisCap,20);
+ assert.equal(leg.axes.length,4);
+ assert.equal(leg.unlocked,false);
+ db.close();
+});
+
+test('legacy view exposes caps and invest respects axis ceiling',()=>{
+ const db=new DatabaseSync(':memory:');schema(db);
+ const g=game(db,{clock:()=>1_700_000_000_000,random:()=>.5});
+ db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('leg','leg','test',0);
+ g.create('leg','Veterano','war');
+ const save=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('leg').data);
+ Object.assign(save,{level:100,legacyXP:160000,legacy:{power:19,survive:0,fortune:0,craft:0}});
+ db.prepare('UPDATE characters SET data=?,level=100 WHERE id=?').run(JSON.stringify(save),'leg');
+ const view=g.state('leg').character;
+ assert.equal(view.legacyState.unlocked,true);
+ assert.ok(view.legacyState.available>=1);
+ assert.equal(view.legacyState.axes.find(a=>a.key==='power').rank,19);
+ const next=g.action('leg',{action:'legacy',key:'power'}).character;
+ assert.equal(next.legacy.power,20);
+ assert.throws(()=>g.action('leg',{action:'legacy',key:'power'}));
+ db.close();
+});
+
 
 test('tower weekly claim and ranking category',()=>{
  const db=new DatabaseSync(':memory:');schema(db);

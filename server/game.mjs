@@ -286,6 +286,81 @@ function bumpDaily(s,now,id,n=1){
  const q=d.quests.find(x=>x.id===id);
  if(q)q.prog=Math.min(q.need,(q.prog||0)+Math.max(0,n|0));
 }
+function hashDay(day){
+ let h=2166136261;
+ for(let i=0;i<day.length;i++){h^=day.charCodeAt(i);h=Math.imul(h,16777619);}
+ return h>>>0;
+}
+function contractTemplates(day){
+ const h=hashDay(day);
+ let zHunt=h%10,zGather=(h>>>4)%10,zBoss=(h>>>8)%10;
+ if(zGather===zHunt)zGather=(zGather+3)%10;
+ if(zBoss===zHunt||zBoss===zGather)zBoss=(zBoss+5)%10;
+ const profsPool=['herb','mining','wood'];
+ const prof=profsPool[h%3];
+ const profLabel={herb:'ervas',mining:'minérios',wood:'madeiras'}[prof];
+ return [
+  {id:'hunt',kind:'hunt',zone:zHunt,need:12,reward:55,season:12,
+   label:'Vitórias em '+regions[zHunt],
+   how:'Vença 12 encontros de caçada em '+regions[zHunt]+'. Dungeon e chefe não contam.',
+   tip:'Atlas · caçada · '+regions[zHunt]+' (Nv. '+(1+10*zHunt)+')'},
+  {id:'gather',kind:'gather',zone:zGather,prof,need:18,reward:45,season:10,
+   label:'Coleta de '+profLabel+' · '+regions[zGather],
+   how:'Colete 18 '+profLabel+' em '+regions[zGather]+'. Qualquer raridade soma.',
+   tip:'Ofícios · '+({herb:'Herbalismo',mining:'Mineração',wood:'Lenhador'}[prof])+' · '+regions[zGather]},
+  {id:'boss',kind:'boss',zone:zBoss,need:1,reward:70,season:15,
+   label:'Chefe de '+regions[zBoss],
+   how:'Derrote o chefe regional de '+regions[zBoss]+' uma vez hoje.',
+   tip:'Atlas · chefe · '+regions[zBoss]+' (Nv. '+(1+10*zBoss+7)+')'}
+ ];
+}
+function ensureContracts(s,now){
+ const day=utcDayKey(now);
+ if(s.contracts?.day===day&&Array.isArray(s.contracts.quests)&&s.contracts.quests.length===3)return s.contracts;
+ s.contracts={day,claimed:false,quests:contractTemplates(day).map(q=>({id:q.id,kind:q.kind,zone:q.zone,prof:q.prof||null,need:q.need,prog:0,reward:q.reward,season:q.season}))};
+ return s.contracts;
+}
+function contractsView(s,now){
+ const d=ensureContracts(s,now),tpl=Object.fromEntries(contractTemplates(d.day).map(q=>[q.id,q]));
+ const gold=d.quests.reduce((n,q)=>n+(q.reward||0),0);
+ const season=d.quests.reduce((n,q)=>n+(q.season||0),0);
+ return {
+  day:d.day,claimed:!!d.claimed,totalGold:gold,seasonBonus:season,
+  quests:d.quests.map(q=>{
+   const cat=tpl[q.id]||{};
+   return {id:q.id,kind:q.kind||cat.kind,zone:q.zone??cat.zone,prof:q.prof??cat.prof??null,
+    label:cat.label||q.id,need:q.need,prog:q.prog||0,reward:q.reward||0,season:q.season||0,
+    how:cat.how||'',tip:cat.tip||''};
+  })
+ };
+}
+function bumpContract(s,now,kind,zone,prof=null,n=1){
+ const d=ensureContracts(s,now);
+ if(d.claimed)return;
+ for(const q of d.quests){
+  if(q.kind!==kind||(q.zone|0)!==(zone|0))continue;
+  if(kind==='gather'&&q.prof&&prof&&q.prof!==prof)continue;
+  q.prog=Math.min(q.need,(q.prog||0)+Math.max(0,n|0));
+ }
+}
+const LEGACY_AXES=Object.freeze([
+ {key:'power',label:'Poder',per:'+0,6% dano',unit:'dano',rate:0.6,capPct:12},
+ {key:'survive',label:'Sobrevivência',per:'+0,6% PV · +0,4 p.p. resist',unit:'PV',rate:0.6,capPct:12},
+ {key:'fortune',label:'Fortuna',per:'+0,5% ouro por vitória',unit:'ouro',rate:0.5,capPct:10},
+ {key:'craft',label:'Ofícios',per:'+0,5% XP de especialização',unit:'XP ofício',rate:0.5,capPct:10}
+]);
+const LEGACY_AXIS_CAP=20;
+function legacyView(s){
+ const xp=s.legacyXP|0;
+ const budget=Math.floor(Math.sqrt(xp/100));
+ const spent=Object.values(s.legacy||{}).reduce((a,b)=>a+(b|0),0);
+ const available=Math.max(0,budget-spent);
+ const axes=LEGACY_AXES.map(ax=>{
+  const rank=s.legacy?.[ax.key]|0;
+  return {...ax,rank,max:LEGACY_AXIS_CAP,full:rank>=LEGACY_AXIS_CAP,totalPct:Math.round(rank*ax.rate*10)/10};
+ });
+ return {xp,budget,spent,available,axisCap:LEGACY_AXIS_CAP,unlocked:(s.level|0)>=100,axes};
+}
 function deathAdvice(s,a){
  const tips=[],z=a?.z??0,mode=a?.mode||'hunt';
  const pots=['hp1','hp2','hp3'].reduce((n,k)=>n+(s.potions?.[k]||0),0);
@@ -328,7 +403,8 @@ const seasonSources=Object.freeze([
  {label:'Vitória em dungeon',xp:'+2'},
  {label:'Chefe abatido',xp:'+5'},
  {label:'Craft raro / épico+',xp:'+3 / +8'},
- {label:'Resgatar diárias',xp:'+25'}
+ {label:'Resgatar diárias',xp:'+25'},
+ {label:'Resgatar contratos regionais',xp:'+pacote (≈37)'}
 ]);
 function seasonRewardText(m){
  const parts=[];
@@ -592,7 +668,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
  if(a.mode==='trial'){s.subclass=a.trial;s.activity=null;delete s.clsForTrial;combat.clear(s);finishAnalysis(s,'Ascensão');autoSell(id,s);s.hp=stats(id,r,s).hp;s.lastEvent='Ascensão conquistada · '+combat.subclassNames(r.cls)[s.subclass];return;}
   e.gold+=Math.floor(e.gold*Math.min(.10,(s.legacy.fortune||0)*.005));
   const xpGain=Math.max(1,Math.round(e.xp*rewardMult)),goldGain=Math.max(0,Math.round(e.gold*rewardMult));
-  s.kills++;if(a.mode==='hunt')bumpDaily(s,clock(),'hunt');bumpSeason(s,boss?5:a.mode==='hunt'?1:2);if(s.analyzer){s.analyzer.kills++;s.analyzer.xp+=xpGain;s.analyzer.gold+=goldGain;if(s.analyzer.enemies)s.analyzer.enemies[e.name]=(s.analyzer.enemies[e.name]||0)+1;}const key=boss?'boss:'+a.z:a.z+':'+a.index;s.bestiary[key]=Math.min(MAX,(s.bestiary[key]||0)+1);const bestiaryNotes=applyBestiaryProgress(id,s,key,a.z);if(s.level>=100)s.legacyXP=Math.min(MAX,s.legacyXP+Math.max(1,Math.floor(xpGain/10)));const levelUp=earnXP(s,xpGain);credit(id,goldGain);s.skill??=1;s.skillXp??=0;s.skillXp+=boss?5:2;while(s.skill<100&&s.skillXp>=content.skillXpNeed(s.skill)){s.skillXp-=content.skillXpNeed(s.skill);s.skill++;}if(s.skill===100)s.skillXp=0;
+  s.kills++;if(a.mode==='hunt'){bumpDaily(s,clock(),'hunt');bumpContract(s,clock(),'hunt',a.z);}if(boss)bumpContract(s,clock(),'boss',a.z);bumpSeason(s,boss?5:a.mode==='hunt'?1:2);if(s.analyzer){s.analyzer.kills++;s.analyzer.xp+=xpGain;s.analyzer.gold+=goldGain;if(s.analyzer.enemies)s.analyzer.enemies[e.name]=(s.analyzer.enemies[e.name]||0)+1;}const key=boss?'boss:'+a.z:a.z+':'+a.index;s.bestiary[key]=Math.min(MAX,(s.bestiary[key]||0)+1);const bestiaryNotes=applyBestiaryProgress(id,s,key,a.z);if(s.level>=100)s.legacyXP=Math.min(MAX,s.legacyXP+Math.max(1,Math.floor(xpGain/10)));const levelUp=earnXP(s,xpGain);credit(id,goldGain);s.skill??=1;s.skillXp??=0;s.skillXp+=boss?5:2;while(s.skill<100&&s.skillXp>=content.skillXpNeed(s.skill)){s.skillXp-=content.skillXpNeed(s.skill);s.skill++;}if(s.skill===100)s.skillXp=0;
   if(a.mode==='hunt'&&!s.rareEvent&&random()<.003)s.rareEvent={z:a.z,k:Math.floor(random()*content.rareEvents.length)};if(boss){recordCombatMaterial(s,'boss:'+a.z);if(!s.recipes[a.z]&&random()<.08)s.recipes[a.z]=true;}else if(random()<.8)recordCombatMaterial(s,'mob:'+a.z+':'+content.rollOdds(content.materialOdds[a.index],random));if(a.mode==='dungeon'&&a.wave===4&&random()<.11){const key=equipment.runeDrop(a.z,random);s.runeStock[key]=(s.runeStock[key]||0)+1;if(s.analyzer?.runeDrops){s.analyzer.runeDrops[key]=(s.analyzer.runeDrops[key]||0)+1;s.analyzer.itemValue+=equipment.runes[key].price;}s.lastRune={key,seq:(s.lastRune?.seq||0)+1};queueLoot(s,{kind:'rune',key,rarity:equipment.runes[key].rarity});}
   const source=a.mode==='dungeon'?'dungeon':boss?a.mode:'hunt';
   const expedition=a.mode==='dungeon'?content.expeditionMods(a.difficulty||0,a.tower?a.floor||1:1,!!a.tower):null;
@@ -712,7 +788,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
    }
    const awayMs=offlineSummary?(offlineSummary.seconds+simulated)*1000:0;
    const rewardMult=offline?content.offlineRewardMult(awayMs):1;
-   if(mode==='gather'){const p=s.prof[prof],roll=content.gatherRoll(p,random),rar=roll.rarity;const amt=Math.max(rewardMult>=1?roll.amount:0,Math.round(roll.amount*rewardMult)),common=rewardMult>=1?roll.common:Math.round((roll.common||0)*rewardMult);if(amt)mat(s,prof+':'+z+':'+rar,amt);if(common)mat(s,prof+':'+z+':0',common);const node=p.total%18,amount=amt+common;p.total+=amount;s.lastGather={kind:prof,zone:z,rarity:rar,total:p.total,node,amount};const gxp=Math.max(rewardMult>=1?1:0,Math.round(craft.gatherXP(p.level,z)*rewardMult));p.xp+=gxp;const bonus=Math.min(.10,(s.legacy.craft||0)*.005);if(p.level<100&&bonus>0&&random()<bonus*rewardMult)p.xp++;while(p.level<100&&p.xp>=content.professionXpNeed(p)){p.xp-=content.professionXpNeed(p);p.level++;}if(p.level===100)p.xp=0;bumpDaily(s,clock(),'gather',amount);s.lastEvent='+'+amount+' recurso(s) · '+profs[prof];}
+   if(mode==='gather'){const p=s.prof[prof],roll=content.gatherRoll(p,random),rar=roll.rarity;const amt=Math.max(rewardMult>=1?roll.amount:0,Math.round(roll.amount*rewardMult)),common=rewardMult>=1?roll.common:Math.round((roll.common||0)*rewardMult);if(amt)mat(s,prof+':'+z+':'+rar,amt);if(common)mat(s,prof+':'+z+':0',common);const node=p.total%18,amount=amt+common;p.total+=amount;s.lastGather={kind:prof,zone:z,rarity:rar,total:p.total,node,amount};const gxp=Math.max(rewardMult>=1?1:0,Math.round(craft.gatherXP(p.level,z)*rewardMult));p.xp+=gxp;const bonus=Math.min(.10,(s.legacy.craft||0)*.005);if(p.level<100&&bonus>0&&random()<bonus*rewardMult)p.xp++;while(p.level<100&&p.xp>=content.professionXpNeed(p)){p.xp-=content.professionXpNeed(p);p.level++;}if(p.level===100)p.xp=0;bumpDaily(s,clock(),'gather',amount);bumpContract(s,clock(),'gather',z,prof,amount);s.lastEvent='+'+amount+' recurso(s) · '+profs[prof];}
    else if(mode==='train'){if(s.skill<100){s.skillXp++;if(s.skillXp>=content.skillXpNeed(s.skill)){s.skillXp-=content.skillXpNeed(s.skill);s.skill++;}}if(s.skill>=100){s.skillXp=0;s.activity=null;s.hp=stats(id,r,s).hp;s.lastEvent='Maestria de combate dominada.';}else s.lastEvent='Treinamento · maestria '+s.skill;}else combatTick(id,r,s,{rewardMult});
    if(mode==='gather'||mode==='train')combat.elapsePotionCooldowns(s,interval/1000);
    combat.elapseElixirs(s,interval/1000);
@@ -729,7 +805,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
   return {interval:interval/1000,remaining:Math.max(0,interval-elapsed)/1000};
  }
  function pending(s){return !!s.activity&&!s.activity.paused&&clock()-s.last>= (s.activity.mode==='gather'?content.professionInterval(s.prof[s.activity.prof]):1000);}
- function view(id,compact=false){const r=row(id);if(!r)return {character:null};const s=combat.normalize(JSON.parse(r.data));ensureSeason(s);const day=utcDayKey(clock());if(s.dailies?.day!==day){ensureDailies(s,clock());persist(id,s);}else ensureDailies(s,clock());const refs=compact?null:presetRefs(s);return {character:{id:r.id,slot:r.slot,name:r.name,cls:r.cls,gold:r.gold,power:r.power,...s,enemyAppearance:combat.enemyAppearance(s.activity),gatherXpNeed:Object.fromEntries(Object.entries(s.prof).map(([kind,p])=>[kind,content.professionXpNeed(p)])),gatherCycle:s.activity?.mode==='gather'?gatherCycle(s):null,catchupSeconds:pending(s)?Math.floor(Math.max(0,clock()-s.last)/1000):0,offlinePolicy:content.offlinePolicy(),freeAttrs:freeAttrs(s),freeTalents:combat.freeTalents(s),activeTitle:earnedTitle(s)||(s.seasonTitle?{name:s.seasonTitle,season:true}:null),vocationIdentity:combat.vocationIdentity[r.cls]||null,dailies:dailiesView(s,clock()),season:seasonView(s),towerWeek:towerWeekView(s,clock()),rareEventName:content.rareEvents[s.rareEvent?.k]??null,...(compact?{}:{titles:titleCatalogView(s),potionsCatalog:combat.consumables,potionRecipes:combat.potionRecipes,runeCatalog:equipment.runes,relicCatalog:equipment.relics,powerCatalog:content.powerCatalog,perkCatalog:content.perkCatalog,creatureCatalog:content.creatureCatalog,bestiaryState:content.bestiaryView(s),affixCatalog:combat.affixCatalog,servantRoles:combat.servantRoles,oathCatalog:combat.oathCatalog(r.cls,s),gatherGates:gates,gatherXP:Object.fromEntries(Object.entries(s.prof).map(([kind,p])=>[kind,gates.map((_,zone)=>craft.gatherXP(p.level,zone))])),professionResources:content.professionResources,materialResources:content.materialResources,professionTalents:content.professionTalents,professionOdds:Object.fromEntries(Object.entries(s.prof).map(([k,p])=>[k,content.professionOdds(p)])),materialQuotes:Object.fromEntries(Object.keys(s.materials).map(k=>[k,content.materialSale(k)])),talentTree:combat.catalog(r.cls,s),subclasses:combat.subclassNames(r.cls),subclassCards:subclassCards(r.cls,s.subclass),professionState:professionState(s),statsWithoutGear:stats(id,r,s,[])}),trialReady:combat.eligibleTrial(s),craftXpNeed:craft.need(s.craft.level),xpNeed:content.xpNeed(s.level),skillXpNeed:content.skillXpNeed(s.skill),stats:stats(id,r,s)},...(compact?{}:{merchantSales:(s.merchant?.sales||[]).flatMap(sale=>{
+ function view(id,compact=false){const r=row(id);if(!r)return {character:null};const s=combat.normalize(JSON.parse(r.data));ensureSeason(s);const day=utcDayKey(clock());const dayFlip=s.dailies?.day!==day||s.contracts?.day!==day;ensureDailies(s,clock());ensureContracts(s,clock());if(dayFlip)persist(id,s);const refs=compact?null:presetRefs(s);return {character:{id:r.id,slot:r.slot,name:r.name,cls:r.cls,gold:r.gold,power:r.power,...s,enemyAppearance:combat.enemyAppearance(s.activity),gatherXpNeed:Object.fromEntries(Object.entries(s.prof).map(([kind,p])=>[kind,content.professionXpNeed(p)])),gatherCycle:s.activity?.mode==='gather'?gatherCycle(s):null,catchupSeconds:pending(s)?Math.floor(Math.max(0,clock()-s.last)/1000):0,offlinePolicy:content.offlinePolicy(),freeAttrs:freeAttrs(s),freeTalents:combat.freeTalents(s),activeTitle:earnedTitle(s)||(s.seasonTitle?{name:s.seasonTitle,season:true}:null),vocationIdentity:combat.vocationIdentity[r.cls]||null,dailies:dailiesView(s,clock()),contracts:contractsView(s,clock()),legacyState:legacyView(s),season:seasonView(s),towerWeek:towerWeekView(s,clock()),rareEventName:content.rareEvents[s.rareEvent?.k]??null,...(compact?{}:{titles:titleCatalogView(s),potionsCatalog:combat.consumables,potionRecipes:combat.potionRecipes,runeCatalog:equipment.runes,relicCatalog:equipment.relics,powerCatalog:content.powerCatalog,perkCatalog:content.perkCatalog,creatureCatalog:content.creatureCatalog,bestiaryState:content.bestiaryView(s),affixCatalog:combat.affixCatalog,servantRoles:combat.servantRoles,oathCatalog:combat.oathCatalog(r.cls,s),gatherGates:gates,gatherXP:Object.fromEntries(Object.entries(s.prof).map(([kind,p])=>[kind,gates.map((_,zone)=>craft.gatherXP(p.level,zone))])),professionResources:content.professionResources,materialResources:content.materialResources,professionTalents:content.professionTalents,professionOdds:Object.fromEntries(Object.entries(s.prof).map(([k,p])=>[k,content.professionOdds(p)])),materialQuotes:Object.fromEntries(Object.keys(s.materials).map(k=>[k,content.materialSale(k)])),talentTree:combat.catalog(r.cls,s),subclasses:combat.subclassNames(r.cls),subclassCards:subclassCards(r.cls,s.subclass),professionState:professionState(s),statsWithoutGear:stats(id,r,s,[])}),trialReady:combat.eligibleTrial(s),craftXpNeed:craft.need(s.craft.level),xpNeed:content.xpNeed(s.level),skillXpNeed:content.skillXpNeed(s.skill),stats:stats(id,r,s)},...(compact?{}:{merchantSales:(s.merchant?.sales||[]).flatMap(sale=>{
   const item=db.prepare('SELECT * FROM items WHERE id=? AND owner=? AND spent=1 AND escrow=0').get(sale.id,id);
   return item?[{...item,data:equipment.itemData({...item,data:JSON.parse(item.data)}),npcValue:sale.price}]:[];
  }),vault:vault(id).map(({owner,...i})=>({...i,craftBaseAvailable:craftBaseAvailable(i,r.cls,refs),data:equipment.itemData(i),upgradeQuote:equipment.upgradeQuote(i),refineQuote:equipment.refineQuote(i),advancedQuotes:Object.fromEntries(['enchant','corrupt','awaken','addSocket','reroll'].map(k=>[k,equipment.advancedQuote(i,k)]))})),items:items(id).map(({owner,...i})=>({...i,craftBaseAvailable:craftBaseAvailable(i,r.cls,refs),merchantSaleAvailable:merchantEligible(i,refs),merchantRestriction:merchantRestriction(i,refs),data:equipment.itemData(i),npcValue:equipment.npcValue(i),upgradeQuote:equipment.upgradeQuote(i),refineQuote:equipment.refineQuote(i),advancedQuotes:Object.fromEntries(['enchant','corrupt','awaken','addSocket','reroll'].map(k=>[k,equipment.advancedQuote(i,k)]))}))})};}
@@ -775,6 +851,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
   else if(a==='claimTowerWeek'){if(s.activity)fail('Volte à cidade.');const tw=ensureTowerWeek(s,clock());if(tw.claimed)fail('Marco semanal já resgatado.');if((tw.best|0)<3)fail('Alcance o andar 3 da Torre nesta semana.');const reward=towerWeekReward(tw.best);tw.claimed=true;credit(id,reward.gold);mat(s,'mob:0:0',reward.mats);bumpSeason(s,15);s.lastEvent='Torre · marco semanal · andar '+tw.best+' · +'+reward.gold+' ◈ +'+reward.mats+' mat.';}
   else if(a==='claimSeason'){if(s.activity)fail('Volte à cidade.');const se=ensureSeason(s);const m=seasonMilestones.find(x=>x.id===p.key);if(!m)fail('Marco inválido.');if(se.claims[m.id])fail('Marco já resgatado.');if(se.xp<m.need)fail('XP de temporada insuficiente.');se.claims[m.id]=true;credit(id,m.gold);for(const [k,n] of Object.entries(m.potions||{}))s.potions[k]=Math.min(999,(s.potions[k]||0)+n);for(const [k,n] of Object.entries(m.materials||{}))mat(s,k,n);if(m.badge){se.badges??={};se.badges[m.id]=m.badge;s.seasonTitle=m.badge;}s.lastEvent='Temporada · '+m.label+' · '+seasonRewardText(m);}
   else if(a==='claimDaily'){if(s.activity)fail('Volte à cidade.');const d=ensureDailies(s,clock());if(d.claimed)fail('Diárias já resgatadas.');if(d.quests.some(q=>(q.prog||0)<q.need))fail('Complete os três objetivos diários.');const gold=d.quests.reduce((n,q)=>n+(q.reward||0),0);credit(id,gold);d.claimed=true;bumpSeason(s,25);s.lastEvent='Diárias resgatadas · +'+gold+' ◈';}
+  else if(a==='claimContracts'){if(s.activity)fail('Volte à cidade.');const d=ensureContracts(s,clock());if(d.claimed)fail('Contratos já resgatados.');if(d.quests.some(q=>(q.prog||0)<q.need))fail('Complete os três contratos regionais.');const gold=d.quests.reduce((n,q)=>n+(q.reward||0),0);const season=d.quests.reduce((n,q)=>n+(q.season||0),0);credit(id,gold);d.claimed=true;bumpSeason(s,season);s.lastEvent='Contratos resgatados · +'+gold+' ◈ · +'+season+' XP temporada';}
   else if(a==='shareItem'){const i=items(id).find(x=>x.id===p.itemId&&!x.starter);if(!i)fail('Item indisponível.');const who=row(id);announce(db,()=>chat.pushLoot(who.name,chatItemPreview(i,{source:i.source||'hunt'}),chatAuthor(who)));s.lastEvent='Item compartilhado no chat de loot.';}
   else if(a==='lootRules'){if(s.activity||!integer(p.protect,0,5)||!integer(p.sell,-1,4)||!integer(p.notify,0,5)||p.sell>=p.protect)fail('Regras de loot inválidas. A venda deve ficar abaixo da proteção.');s.loot={protect:p.protect,sell:p.sell,notify:p.notify};}
   else if(['presetSave','presetLoad','presetDelete'].includes(a)){if(s.activity||!integer(p.index,1,3))fail('Perfil indisponível.');if(a==='presetSave'){s.presets[p.index]={level:s.level,subclass:s.subclass,attrs:{...s.attrs},talents:{...s.talents},equipment:Object.fromEntries(equippedItems(id).map(i=>[i.slot,i.id])),rotation:s.rotation,conditions:s.rotationConditions,autoPotion:{...s.autoPotion}};}else if(a==='presetDelete'){delete s.presets[p.index];}else{const q=s.presets[p.index];if(!q||q.subclass!==s.subclass)fail('Perfil incompatível com a subclasse.');const all=items(id),eq=Object.entries(q.equipment).map(([slot,uid])=>all.find(i=>i.id===uid&&i.slot===slot&&!i.escrow&&i.level<=s.level&&(!i.data.vocation||i.data.vocation===r.cls)));if(eq.some(i=>!i))fail('Retire os equipamentos do depósito antes de restaurar.');if(Object.values(q.attrs).some(n=>!Number.isInteger(n)||n<0)||Object.values(q.attrs).reduce((a,b)=>a+b,0)>freeAttrs({...s,attrs:{}})||Object.values(q.talents).reduce((a,b)=>a+b,0)>s.level-1)fail('Pontos incompatíveis.');const nodes=combat.tree(r.cls,s).flatMap(x=>x.nodes);if(Object.entries(q.talents).some(([id,n])=>{const t=nodes.find(x=>x.id===id);return !t||!integer(n,1,t.max)||s.level<t.level||t.req.some(k=>(q.talents[k]||0)<Math.min(2,nodes.find(x=>x.id===k)?.max||2));}))fail('Talentos incompatíveis.');const ac=Object.keys(s.attrs).some(k=>s.attrs[k]!==q.attrs[k]),tc=JSON.stringify(s.talents)!==JSON.stringify(q.talents);if(ac||tc)debit(id,(ac?100+25*(s.level-1):0)+(tc?100+50*s.level+25*Object.values(s.talents).reduce((a,b)=>a+b,0):0));s.attrs={...q.attrs};s.talents={...q.talents};s.rotation=q.rotation;s.rotationConditions=q.conditions;s.autoPotion={...q.autoPotion};s.cursor=0;combat.clear(s);db.prepare('UPDATE items SET equipped=0 WHERE owner=? AND equipped=1').run(id);for(const i of eq)db.prepare('UPDATE items SET equipped=1 WHERE id=? AND owner=? AND escrow=0 AND spent=0').run(i.id,id);const st=stats(id,r,s);s.hp=Math.min(s.hp,st.hp);s.mana=Math.min(s.mana,st.mana);s.lastEvent='Perfil restaurado.';}}
@@ -787,7 +864,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
    s.skinRank++;
    s.lastEvent='Esfolamento · grau '+s.skinRank+'/6.';
   }
-  else if(a==='legacy'){if(s.activity||s.level<100||!['power','survive','fortune','craft'].includes(p.key))fail('Legado bloqueado.');const spent=Object.values(s.legacy).reduce((a,b)=>a+b,0);if(spent>=Math.floor(Math.sqrt(s.legacyXP/100))||(s.legacy[p.key]||0)>=20)fail('Sem pontos de legado.');s.legacy[p.key]=(s.legacy[p.key]||0)+1;}
+  else if(a==='legacy'){if(s.activity||s.level<100||!['power','survive','fortune','craft'].includes(p.key))fail('Legado bloqueado.');const spent=Object.values(s.legacy).reduce((a,b)=>a+b,0);if(spent>=Math.floor(Math.sqrt(s.legacyXP/100))||(s.legacy[p.key]||0)>=LEGACY_AXIS_CAP)fail('Sem pontos de legado.');s.legacy[p.key]=(s.legacy[p.key]||0)+1;}
   else if(a==='resolveEvent'){const ev=s.rareEvent;if(!ev)fail('Nenhum evento pendente.');if(ev.k===1||ev.k===4){credit(id,12*(ev.z+1));s.hp=stats(id,r,s).hp;}else if(ev.k===0)credit(id,5*(ev.z+1));else mat(s,'mob:'+ev.z+':1',2);s.rareEvent=null;s.lastEvent=(content.rareEvents[ev.k]??'Evento raro')+' · evento resolvido.';}
   else if(a==='trackCreature'){if(p.key!==null&&!content.creatureCatalog.some(k=>k.key===p.key))fail('Criatura inválida.');s.trackCreature=p.key;}
   else if(a==='rotation'){if(s.activity&&!['hunt','dungeon','boss'].includes(s.activity.mode))fail('Volte à cidade ou pause coleta/treino.');const ids=p.ids,learned=new Set(combat.learnedSkills(r.cls,s).map(k=>k.id));if(ids!==null&&(!Array.isArray(ids)||ids.length>6||new Set(ids).size!==ids.length||ids.some(k=>typeof k!=='string'||!learned.has(k))))fail('Rotação inválida.');const conditions=p.conditions??{};if(!conditions||typeof conditions!=='object'||Array.isArray(conditions)||Object.entries(conditions).some(([k,v])=>!(ids||[]).includes(k)||!['always','hp','mp','execute','boss','control'].includes(v)))fail('Condições inválidas.');s.rotation=ids;s.rotationConditions=conditions;s.cursor=0;}

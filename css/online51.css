@@ -2609,9 +2609,24 @@ body:not(.playing61) .create71-submit{width:100%;margin-top:8px}
 .meta93-ico{font-size:1.15rem;line-height:1;opacity:.9}
 .meta93-lead{margin:0;font-size:.84rem;line-height:1.35;opacity:.88}
 .meta93-lead b{color:#e2bd75;font-weight:600}
-.meta93-quests,.meta93-miles{display:grid;gap:.55rem}
-.meta93-quest,.meta93-mile{display:grid;gap:.28rem;padding:.55rem .65rem;border:1px solid color-mix(in srgb,var(--line,#5a5040) 70%,transparent);border-radius:8px;background:color-mix(in srgb,#1a1512 90%,transparent)}
-.meta93-quest.is-done{border-color:color-mix(in srgb,#73b88d 45%,transparent)}
+.meta93-quests,.meta93-miles,.legacy93-axes{display:grid;gap:.55rem}
+.meta93-quest,.meta93-mile,.legacy93-axis{display:grid;gap:.28rem;padding:.55rem .65rem;border:1px solid color-mix(in srgb,var(--line,#5a5040) 70%,transparent);border-radius:8px;background:color-mix(in srgb,#1a1512 90%,transparent)}
+.meta93-quest.is-done,.legacy93-axis.is-full{border-color:color-mix(in srgb,#73b88d 45%,transparent)}
+.legacy93-axis header{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline}
+.legacy93-axis progress{width:100%;height:.5rem;accent-color:#c9a45c}
+.legacy93-axis footer{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .55rem;justify-content:space-between}
+.legacy93-axis footer em{font-style:normal;font-size:.76rem;opacity:.75}
+.domainHud93{
+ appearance:none;display:inline-flex;align-items:center;gap:6px;margin-top:4px;
+ padding:3px 8px;border:1px solid color-mix(in srgb,#6b5a42 65%,transparent);
+ border-radius:6px;background:color-mix(in srgb,#16131a 88%,transparent);
+ color:#e8dcc4;font:inherit;font-size:.72rem;cursor:pointer;max-width:100%
+}
+.domainHud93 b{font-weight:600;color:#f0e2c0}
+.domainHud93 span{font-variant-numeric:tabular-nums;color:#e2bd75}
+.domainHud93 small{opacity:.75}
+.domainHud93.is-domain{border-color:color-mix(in srgb,#73b88d 50%,transparent);color:#cfe8d4}
+.domainHud93[hidden]{display:none!important}
 .meta93-mile.is-ready{border-color:color-mix(in srgb,#e2bd75 50%,transparent)}
 .meta93-mile.is-claimed{opacity:.72}
 .meta93-quest header,.meta93-mile header{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline}
