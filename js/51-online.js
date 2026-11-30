@@ -1043,16 +1043,16 @@ function potionHudChip(c,kind){
 function journey61(c){const mode=journeyMode61,z=journeyZone61,level=mode==='gather'?c.prof[journeyProf61].level:c.level,needs=mode==='gather'?c.gatherGates[z]:1+10*z+({hunt:0,dungeon:4,boss:7}[mode]||0),active=!!c.activity,paused=!!c.activity?.paused;document.body.classList.toggle('activity-paused',paused);const el=$('journey61'),signature=JSON.stringify([mode,z,journeyProf61,level,active,paused,c.catchupSeconds>0]);if(el.dataset.signature!==signature){el.dataset.signature=signature;el.innerHTML=atlas66(c,mode,z,level,needs,active);}const quick=$('quick61');const combatHUD=$('combatHUD22');if(combatHUD){combatHUD.classList.toggle('is-paused',paused);combatHUD.dataset.activityMode=c.activity?.mode||'';}const lastJ=lastJourneyPref();
  const icoPause='<span class="c22-glyph c22-glyph-pause" aria-hidden="true"></span>';
  const icoPlay='<span class="c22-glyph c22-glyph-play" aria-hidden="true"></span>';
- const icoFlag='<span class="c22-glyph c22-glyph-flag" aria-hidden="true"></span>';
  const icoResume='<span class="c22-glyph c22-glyph-resume" aria-hidden="true"></span>';
  const resumeBtn=!active&&lastJ?'<button type="button" class="c22-act c22-icon c22-resume" data-quick61="resumeLast" title="Retomar última atividade (L)" aria-label="Retomar última atividade" '+(c.catchupSeconds?'disabled':'')+'>'+icoResume+'</button>':'';
  const metaChip=metaHudChip(c);
  const metaHost=$('c22-meta');
  if(metaHost&&metaHost._html!==metaChip){metaHost.innerHTML=metaChip;metaHost._html=metaChip;metaHost.hidden=!metaChip;}
+ const ret=$('loc-return93');
+ if(ret){ret.hidden=!active;ret.disabled=!!c.catchupSeconds||!active;ret.classList.toggle('is-active',active&&!c.catchupSeconds);}
  const ctrls=(active?'<button type="button" class="c22-act c22-icon c22-pause'+(paused?' is-paused':'')+'" data-quick61="'+(paused?'resumeActivity':'pauseActivity')+'" title="'+(paused?'Retomar atividade (P)':'Pausar atividade (P)')+'" aria-label="'+(paused?'Retomar atividade':'Pausar atividade')+'" aria-pressed="'+paused+'" '+(c.catchupSeconds?'disabled':'')+'>'+(paused?icoPlay:icoPause)+'</button>':'')+
- resumeBtn+
- '<button type="button" class="c22-act c22-icon c22-stop" data-quick61="stop" title="Retornar a Vespera" aria-label="Retornar a Vespera" '+(!active||c.catchupSeconds?'disabled':'')+'>'+icoFlag+'</button>';
- const quickMarkup='<span class="c22-ctrl-rail" role="group" aria-label="Controles de atividade">'+ctrls+'</span>'+
+ resumeBtn;
+ const quickMarkup=(ctrls?'<span class="c22-ctrl-rail" role="group" aria-label="Controles de atividade">'+ctrls+'</span>':'')+
  '<span class="c22-pot-rail" role="group" aria-label="Poções">'+['hp','mp'].map(kind=>potionHudChip(c,kind)).join('')+'</span>';
  if(previousQuickMarkup!==quickMarkup){previousQuickMarkup=quickMarkup;quick.innerHTML=quickMarkup;}
 }
@@ -3610,6 +3610,11 @@ $('quick61').onclick=e=>{
  const b=e.target.closest('[data-quick61]');if(!b||b.disabled)return;run(async()=>{const k=b.dataset.quick61;if(k==='stop'){if(!await confirmReturnToCity(data.character))return;await runActivityAction('stop');return;}if(['pauseActivity','resumeActivity'].includes(k)){await runActivityAction(k);return;}if(k==='resumeLast'){const j=lastJourneyPref();if(!j||data.character.activity)return;rememberLastJourney(j.mode,j.zone,j.prof);data=await request('/action','POST',{action:'start',mode:j.mode,zone:j.mode==='train'?0:j.zone,prof:j.prof});display();status(data.character.lastEvent);return;}const kind=k.startsWith('mp')?'mp':'hp';data=await request('/action','POST',{action:'usePotion',key:k});display();signalPotion(kind);if(windows65.has('play')&&!windows65.get('play').hidden)await renderPanel('play',false);status(data.character.lastEvent);});
 };
 $('quick61').oncontextmenu=e=>{const b=e.target.closest('[data-potion-kind]');if(!b||e.target.closest('[data-potion-set]'))return;e.preventDefault();run(()=>cyclePotionGrade(b.dataset.potionKind));};
+$('loc-return93')?.addEventListener('click',e=>{
+ e.preventDefault();
+ const b=e.currentTarget;if(b.disabled||b.hidden)return;
+ run(async()=>{if(!await confirmReturnToCity(data.character))return;await runActivityAction('stop');});
+});
 $('combatHUD22')?.addEventListener('click',e=>{
  const open=e.target.closest('#c22-meta [data-open65]');
  if(!open)return;
