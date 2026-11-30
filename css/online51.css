@@ -3012,3 +3012,63 @@ body.play14 #combatHUD22.c22-angular .c22-meta-row{max-width:260px;gap:4px}
  content:"";position:absolute;left:5px;top:2px;width:0;height:0;border-style:solid;
  border-width:4px 0 4px 8px;border-color:transparent transparent transparent #d4a85a
 }
+
+/* === 0.48.32 ACTION BAR: pots right of Ímpeto, tighter HUD === */
+body.playing61 #combatHUD22.c22-angular,
+body.play14 #combatHUD22.c22-angular{
+ gap:2px;
+ bottom:max(4px, env(safe-area-inset-bottom, 0px));
+}
+body.playing61 #combatHUD22.c22-angular .c22-rail,
+body.play14 #combatHUD22.c22-angular .c22-rail{gap:2px}
+body.playing61 #combatHUD22.c22-angular .c22-deck,
+body.play14 #combatHUD22.c22-angular .c22-deck{
+ gap:3px;max-width:min(560px,96vw);width:100%;
+}
+body.playing61 #combatHUD22.c22-angular .c22-actionbar,
+body.play14 #combatHUD22.c22-angular .c22-actionbar{
+ display:flex;align-items:flex-end;justify-content:center;gap:8px;
+ width:100%;max-width:560px;
+}
+body.playing61 #combatHUD22.c22-angular .c22-actionbar .c22-energy,
+body.play14 #combatHUD22.c22-angular .c22-actionbar .c22-energy{
+ flex:1 1 auto;min-width:0;max-width:none;width:auto;margin:0;
+}
+body.playing61 #combatHUD22.c22-angular .c22-actionbar .c22-actions,
+body.play14 #combatHUD22.c22-angular .c22-actionbar .c22-actions{
+ flex:0 0 auto;width:auto;max-width:none;margin:0;padding:0;
+ align-items:flex-end;justify-content:flex-end;gap:0;
+}
+body.playing61 #combatHUD22.c22-angular .c22-actionbar .c22-pot-rail,
+body.play14 #combatHUD22.c22-angular .c22-actionbar .c22-pot-rail{
+ padding:4px 5px;gap:5px;align-items:flex-end;
+}
+body.playing61 #combatHUD22.c22-angular .c22-skills.c22-auto,
+body.play14 #combatHUD22.c22-angular .c22-skills.c22-auto{
+ max-width:100%;margin:0;
+}
+body.playing61 #combatHUD22.c22-angular .c22-meta-row,
+body.play14 #combatHUD22.c22-angular .c22-meta-row{
+ margin:0;max-width:280px;gap:3px;
+}
+body.playing61 #combatHUD22.c22-angular .c22-ctrl-rail,
+body.play14 #combatHUD22.c22-angular .c22-ctrl-rail{display:none!important}
+
+/* Buffs next to the bottom HUD, not floating mid-screen */
+body.playing61 #buffbar11{
+ left:50%;right:auto;top:auto;
+ transform:translateX(-50%);
+ bottom:max(118px, calc(env(safe-area-inset-bottom, 0px) + 108px));
+ max-width:min(520px,90vw);
+ justify-content:center;
+}
+@media(max-width:620px){
+ body.playing61 #combatHUD22.c22-angular .c22-actionbar,
+ body.play14 #combatHUD22.c22-angular .c22-actionbar{gap:5px;max-width:100%}
+ body.playing61 #combatHUD22.c22-angular .c22-actionbar .c22-pot-rail,
+ body.play14 #combatHUD22.c22-angular .c22-actionbar .c22-pot-rail{padding:3px 4px;gap:4px}
+ body.playing61 #buffbar11{
+  bottom:max(132px, calc(env(safe-area-inset-bottom, 0px) + 120px));
+  left:50%;transform:translateX(-50%);max-width:92vw;
+ }
+}
