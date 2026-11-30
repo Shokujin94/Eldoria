@@ -96,6 +96,7 @@ function metaSeasonPane93(c){
    (nxt.ready
     ?'<small>XP suficiente — resgate abaixo.</small>'
     :'<small>Faltam <b class="px-mono">'+nf(nxt.remain)+'</b> XP · ~'+nf(huntEta)+' caçadas ou ~'+nf(dailyEta)+' pacote(s) de diárias</small>')+
+   (nxt.rewardText?'<p class="meta93-next-prize">'+esc(nxt.rewardText)+'</p>':'')+
    '</aside>'
   :'<aside class="meta93-next is-done"><b>Temporada completa</b><small>Todos os marcos da Vigília I foram resgatados.</small></aside>';
  return '<section class="meta93-pane">'+
@@ -551,8 +552,23 @@ function showDeathReturn(c){
  });
  el.hidden=false;
 }
+function renderVocSig(c){
+ let el=$('vocSig93');
+ if(!el){
+  el=document.createElement('aside');
+  el.id='vocSig93';
+  el.className='vocSig93';
+  el.hidden=true;
+  el.setAttribute('aria-label','Assinatura da vocação');
+  ($('world52')||document.body).append(el);
+ }
+ const idn=c?.vocationIdentity;
+ if(!c||!idn?.fantasy){el.hidden=true;el.innerHTML='';return;}
+ el.hidden=false;
+ el.innerHTML='<b>'+esc(idn.role||voc[c.cls])+'</b><span>'+esc(idn.tips?.[0]||idn.fantasy)+'</span>';
+}
 function onboarding93(c){
- if(!c||c.activity||c.level>8||readQolPrefs().onboardDone)return;
+ if(!c||c.activity||c.level>12||readQolPrefs().onboardDone)return;
  let el=$('onboard93');
  if(!el){
   el=document.createElement('aside');
@@ -566,14 +582,14 @@ function onboarding93(c){
  const crafted=((c.craft?.success||0)+(c.craft?.fail||0))>0;
  const dailyProg=(c.dailies?.quests||[]).some(q=>(q.prog||0)>0)||!!c.dailies?.claimed;
  const steps=[
-  {id:'hunt',done:(c.kills||0)>0,label:'Vença 1 caçada',act:'play'},
-  {id:'gather',done:gathered,label:'Colete 1 recurso',act:'prof'},
-  {id:'forge',done:crafted,label:'Tente a forja',act:'craft'},
-  {id:'daily',done:dailyProg,label:'Abra as diárias (J)',act:'meta'}
+  {id:'hunt',done:(c.kills||0)>0,label:'Vença sua 1ª caçada',act:'play'},
+  {id:'gather',done:gathered,label:'Colete 1 recurso na região',act:'prof'},
+  {id:'forge',done:crafted,label:'Fabricar na Forja',act:'craft'},
+  {id:'daily',done:dailyProg,label:'Abrir diárias / temporada',act:'meta'}
  ];
  if(steps.every(s=>s.done)){writeQolPrefs({onboardDone:true});el.hidden=true;return;}
  const done=steps.filter(s=>s.done).length;
- el.innerHTML='<header><b>Primeiros passos</b><small>'+done+'/4</small><button type="button" class="secondary" data-onboard-skip aria-label="Dispensar">×</button></header>'+
+ el.innerHTML='<header><b>Primeiros passos · 10 min</b><small>'+done+'/4</small><button type="button" class="secondary" data-onboard-skip aria-label="Dispensar">×</button></header>'+
   '<ol>'+steps.map(s=>'<li class="'+(s.done?'is-done':'')+'"><span aria-hidden="true">'+(s.done?'✓':'○')+'</span>'+
   (s.done?'<span>'+esc(s.label)+'</span>':'<button type="button" data-onboard-go="'+esc(s.act)+'">'+esc(s.label)+'</button>')+'</li>').join('')+'</ol>';
  el.querySelector('[data-onboard-skip]').onclick=()=>{writeQolPrefs({onboardDone:true});el.hidden=true;};
@@ -745,7 +761,7 @@ async function syncCityPresence(){
   window.eldoria52Scene?.setCityPeers?.(Array.isArray(j.players)?j.players:[]);
  }catch{}finally{presenceBusy=false;}
 }
-function display(){const c=data?.character;if(Array.isArray(data?.roster))applyRoster(data.roster,true);document.body.classList.toggle('playing61',!!c);document.body.classList.toggle('play14',!!c);const showHome=!token&&!gateLogin71();document.body.classList.toggle('home71',showHome);const home=$('home71');if(home)home.hidden=!showHome;const showRoster=!!token&&!c&&!creating71;const showCreate=!!token&&!c&&creating71;$('login').hidden=!!token||showHome;$('roster').hidden=!showRoster;$('create').hidden=!showCreate;$('game').hidden=!token||!c;$('logout').hidden=!token;$('security54').hidden=!token;const swap=$('swap71');if(swap)swap.hidden=!c;if(showRoster)renderRoster71();if(!c){leaveCityPresence();showDropNotice(null);gatherChoice={prof:'mining',zone:0};$('offlineReturn').hidden=true;const sg=$('sessionGoals93');if(sg){sg.hidden=true;sg.innerHTML='';}const dr=$('deathReturn93');if(dr)dr.hidden=true;const ob=$('onboard93');if(ob)ob.hidden=true;editHud(false);closeAll65();selectedBag64=null;marketTab65='offers';gearSlot66='weapon';gearTab66='gear';bagTab66='equip';bestiaryZone66=0;dungeonZone66=0;dungeonDiff66=0;dungeonTower66=false;analyzerTab66='summary';vaultSearch='';window.eldoria52Scene?.apply(null);return;}window.eldoria52Scene?.apply(c);if(c.activity&&presenceInCity)leaveCityPresence();showOfflineReturn(c);showDeathReturn(c);onboarding93(c);showDropNotice(c);hud52(c);renderActiveEffects(c);applyHud();$('gold63').textContent=nf(c.gold)+' ◈ ouro';$('activity63').textContent=c.activity?.paused?'Atividade pausada':c.activity?'Em atividade':'Zona segura · Vespera';const _lvl=$('c22-level-num');if(_lvl)_lvl.textContent=String(c.level);else if($('character63'))$('character63').textContent='Nível '+c.level;const titleTxt=c.activeTitle?.name||'';const heroSrc=(window.eldoria52Art.heroFrames?.(c.cls,c.gender)||window.eldoria52Art.hero[c.cls])[0];$('hero').innerHTML='<div class="hero61-head"><div class="hero61-identity"><div class="hero61-portrait"><img src="'+esc(heroSrc)+'" alt=""></div><div class="hero61-meta"><small class="hero61-voc">'+esc(voc[c.cls])+'</small><h2>'+esc(c.name)+'</h2><span class="hero61-level">Nv. '+c.level+(titleTxt?' · '+esc(titleTxt):'')+'</span></div></div><div class="hero61-power" title="Poder de combate"><small>PODER</small><b>'+nf(c.power)+'</b></div></div>';const tracker=$('tracker56'),m=c.creatureCatalog?.find(x=>x.key===c.trackCreature),n=m?c.bestiary[m.key]||0:0,goal=[1,50,250,1000,5000,20000].find(x=>x>n)||20000;tracker.hidden=!m;if(m)tracker.innerHTML='<small>MAESTRIA DE CRIATURAS</small><b>'+esc(n?m.name:'Criatura não registrada')+'</b><progress max="'+goal+'" value="'+Math.min(n,goal)+'"></progress><small>'+nf(n)+' / '+nf(goal)+'</small>';const pending=$('catchup55');pending.hidden=!c.catchupSeconds;pending.textContent=c.catchupSeconds?'Sincronizando progresso offline: '+Math.ceil(c.catchupSeconds/60)+' min de atividade pendente. Aguarde a conclusão antes de realizar ações.':'';}
+function display(){const c=data?.character;if(Array.isArray(data?.roster))applyRoster(data.roster,true);document.body.classList.toggle('playing61',!!c);document.body.classList.toggle('play14',!!c);const showHome=!token&&!gateLogin71();document.body.classList.toggle('home71',showHome);const home=$('home71');if(home)home.hidden=!showHome;const showRoster=!!token&&!c&&!creating71;const showCreate=!!token&&!c&&creating71;$('login').hidden=!!token||showHome;$('roster').hidden=!showRoster;$('create').hidden=!showCreate;$('game').hidden=!token||!c;$('logout').hidden=!token;$('security54').hidden=!token;const swap=$('swap71');if(swap)swap.hidden=!c;if(showRoster)renderRoster71();if(!c){leaveCityPresence();showDropNotice(null);gatherChoice={prof:'mining',zone:0};$('offlineReturn').hidden=true;const sg=$('sessionGoals93');if(sg){sg.hidden=true;sg.innerHTML='';}const dr=$('deathReturn93');if(dr)dr.hidden=true;const ob=$('onboard93');if(ob)ob.hidden=true;const vs=$('vocSig93');if(vs){vs.hidden=true;vs.innerHTML='';}editHud(false);closeAll65();selectedBag64=null;marketTab65='offers';gearSlot66='weapon';gearTab66='gear';bagTab66='equip';bestiaryZone66=0;dungeonZone66=0;dungeonDiff66=0;dungeonTower66=false;analyzerTab66='summary';vaultSearch='';window.eldoria52Scene?.apply(null);return;}window.eldoria52Scene?.apply(c);if(c.activity&&presenceInCity)leaveCityPresence();showOfflineReturn(c);showDeathReturn(c);onboarding93(c);showDropNotice(c);hud52(c);renderActiveEffects(c);applyHud();$('gold63').textContent=nf(c.gold)+' ◈ ouro';$('activity63').textContent=c.activity?.paused?'Atividade pausada':c.activity?'Em atividade':'Zona segura · Vespera';const _lvl=$('c22-level-num');if(_lvl)_lvl.textContent=String(c.level);else if($('character63'))$('character63').textContent='Nível '+c.level;const titleTxt=c.activeTitle?.name||'';const heroSrc=(window.eldoria52Art.heroFrames?.(c.cls,c.gender)||window.eldoria52Art.hero[c.cls])[0];$('hero').innerHTML='<div class="hero61-head"><div class="hero61-identity"><div class="hero61-portrait"><img src="'+esc(heroSrc)+'" alt=""></div><div class="hero61-meta"><small class="hero61-voc">'+esc(voc[c.cls])+'</small><h2>'+esc(c.name)+'</h2><span class="hero61-level">Nv. '+c.level+(titleTxt?' · '+esc(titleTxt):'')+'</span></div></div><div class="hero61-power" title="Poder de combate"><small>PODER</small><b>'+nf(c.power)+'</b></div></div>';const tracker=$('tracker56'),m=c.creatureCatalog?.find(x=>x.key===c.trackCreature),n=m?c.bestiary[m.key]||0:0,goal=[1,50,250,1000,5000,20000].find(x=>x>n)||20000;tracker.hidden=!m;if(m)tracker.innerHTML='<small>MAESTRIA DE CRIATURAS</small><b>'+esc(n?m.name:'Criatura não registrada')+'</b><progress max="'+goal+'" value="'+Math.min(n,goal)+'"></progress><small>'+nf(n)+' / '+nf(goal)+'</small>';const pending=$('catchup55');pending.hidden=!c.catchupSeconds;pending.textContent=c.catchupSeconds?'Sincronizando progresso offline: '+Math.ceil(c.catchupSeconds/60)+' min de atividade pendente. Aguarde a conclusão antes de realizar ações.':'';}
 const itemArt=i=>{const d=i.data||{},a=window.eldoria52Art;if(d.relic!=null)return a.relic[d.relic];const cl=d.vocation||data.character.cls;return a.gear[(cl==='necro'?'mage':cl)+':'+(i.tier||0)+':'+i.slot]?.src;};
 const itemIcon=i=>{const src=itemArt(i);return src?'<img class="gear61-icon" src="'+esc(src)+'" alt="" loading="lazy">':'';};
 const label=i=>(i.data?.relic!=null?'✦ ':i.data?.unique?'♛ ':i.data?.power||i.data?.perk?'◆ ':'')+esc(i.name)+(i.data?.upgrade?' +'+i.data.upgrade:'')+' · Nv. '+i.level+' · '+rar[i.rarity]+' · iLvl '+i.power;
@@ -3002,7 +3018,14 @@ function sheet65(c){
    '<strong class="px-mono">'+nf(Math.round(n))+'</strong>'+
    '<span class="sheet-attr-hint">'+esc(attributeTags[k][0])+(attributeTags[k][1]?' · '+esc(attributeTags[k][1]):'')+'</span></article>';
  }).join('');
- return '<section class="vocation-sheet" data-vocation-theme="'+esc(c.cls)+'">'+portrait+
+ const idn=c.vocationIdentity||{};
+ const sigBlock=idn.fantasy||idn.role
+  ?'<section class="sheet-sig forge75-block"><header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">✦</span><div><b>Assinatura · '+esc(voc[c.cls])+'</b><small>'+esc(idn.role||'Papel')+(idn.attrs?' · '+esc(idn.attrs):'')+'</small></div></header>'+
+   '<p class="sheet-sig-fantasy">'+esc(idn.fantasy||'')+'</p>'+
+   ((idn.tips||[]).length?'<ul class="sheet-sig-tips">'+(idn.tips||[]).slice(0,2).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
+   '</section>'
+  :'';
+ return '<section class="vocation-sheet" data-vocation-theme="'+esc(c.cls)+'">'+portrait+sigBlock+
   (attributes?'<header class="sheet-section-head"><h3>Atributos</h3><span class="px-chip'+(free?' sheet-free-chip':'')+'" title="Pontos livres">'+(free?nf(free)+' livres':'Sem pontos')+'</span></header><div class="sheet-attr-grid">'+attributes+'</div>':'')+
   '<header class="sheet-section-head"><h3>Combate</h3></header>'+
   '<div class="stats65 sheet-stats-core">'+stats.slice(0,4).map((stat,index)=>statCell(stat,index)).join('')+'</div>'+

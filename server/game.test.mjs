@@ -916,10 +916,13 @@ test('QoL P1 dailies claim and death log',()=>{
  db.prepare('UPDATE characters SET data=? WHERE id=?').run(JSON.stringify(save3),'qol');
  const mile3=g.action('qol',{action:'claimSeason',key:'s3'}).character;
  assert.equal(mile3.season.badges?.s3,'Vigilante Temperado');
+ assert.equal(mile3.seasonTitle,'Vigilante Temperado');
+ assert.equal(mile3.activeTitle?.name,'Vigilante Temperado');
  assert.match(mile3.lastEvent,/Vigilante Temperado|Insígnia/i);
  // s1 claimed · s2 still open (and ready at 350 XP) — next aponta o primeiro não resgatado.
  assert.equal(mile3.season.next?.id,'s2');
  assert.equal(mile3.season.next?.ready,true);
+ assert.ok(mile3.season.next?.rewardText);
  db.close();
 });
 

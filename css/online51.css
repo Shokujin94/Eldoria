@@ -3102,3 +3102,17 @@ body.playing61 #buffbar11{
   left:50%;transform:translateX(-50%);max-width:92vw;
  }
 }
+
+
+.sheet-sig{margin:10px 0 12px;padding:10px 12px}
+.sheet-sig-fantasy{margin:4px 0 6px;color:#f0e2c0;font:400 14px "DM Serif Display",Georgia,serif}
+.sheet-sig-tips{margin:0;padding-left:18px;display:grid;gap:4px;color:#b9a88a;font-size:12px}
+.meta93-next-prize{margin:6px 0 0;font-size:12px;color:#e2c48a}
+#vocSig93.vocSig93{
+ position:absolute;left:10px;bottom:92px;z-index:6;max-width:min(240px,42vw);
+ display:grid;gap:2px;padding:6px 8px;border:1px solid #5a4a38;border-radius:4px;
+ background:#141218cc;pointer-events:none
+}
+#vocSig93.vocSig93 b{font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:#e2c48a}
+#vocSig93.vocSig93 span{font-size:11px;color:#d8cbb0;line-height:1.25}
+@media(max-width:620px){#vocSig93.vocSig93{bottom:118px;left:6px;max-width:48vw}}
