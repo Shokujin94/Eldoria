@@ -1940,6 +1940,22 @@ body.play14 #heroStack93 #hero{
   width:min(188px,48vw);max-width:48vw;
  }
  #sessionGoals93.session93{padding:6px}
+ body.hud-fight93 #heroStack93{
+  width:min(148px,40vw);max-width:40vw;
+ }
+ body.hud-fight93 #sessionGoals93{display:none!important}
+ body.hud-fight93 .domainHud93{
+  padding:2px 6px;font-size:.66rem;max-width:9.5rem;
+ }
+ body.hud-fight93 .domainHud93 small{display:none}
+ body.playing61 #combatHUD22.c22-angular .c22-meta-row,
+ body.play14 #combatHUD22.c22-angular .c22-meta-row{
+  max-width:min(240px,72vw);gap:2px;flex-wrap:wrap;justify-content:center;
+ }
+ body.playing61 #combatHUD22.c22-angular .c22-meta,
+ body.play14 #combatHUD22.c22-angular .c22-meta{
+  font-size:.68rem;padding:.18rem .36rem;
+ }
 }
 .rank71-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin-bottom:.65rem}
 .rank71-self{display:grid;gap:.25rem;margin:0 0 .65rem;padding:.55rem .7rem;border:1px solid color-mix(in srgb,#c9a45c 40%,transparent);border-radius:8px;background:color-mix(in srgb,#1c1814 90%,#c9a45c)}

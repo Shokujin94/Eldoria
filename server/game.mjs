@@ -706,16 +706,16 @@ function applyRotationModePreset(s,mode){
  let packSplash=0;if(a.pack&&a.packHp>0&&enemy0>a.enemyHp){packSplash=Math.min(a.packHp,Math.max(1,Math.round((enemy0-a.enemyHp)*.28)));a.packHp-=packSplash;}if(a.pack&&a.packHp>0&&s.hp>0&&a.enemyHp>0&&a.turn%3===0){const chip=Math.max(1,Math.round(a.pack.atk*(.7+random()*.35)));s.hp=Math.max(0,s.hp-chip);}/* PACK_SPLASH */
  const dealt=Math.max(0,enemy0-a.enemyHp),received=Math.max(0,h0-s.hp);
  const acted=a.hitSeq!==hit0,heroHit=acted&&a.lastHit>0,support=acted?a.lastSupportCast:null;
- if(dealt||received||support||enemyShot||heroShot||enemyImpact||enemyMelee||dodged||partyAssist){
+ if(dealt||received||support||enemyShot||heroShot||enemyImpact||enemyMelee||dodged||partyAssist||packSplash){
   s.lastCombat={seq:(s.lastCombat?.seq||0)+1,encounter:a.encounter,mode:a.mode,zone:a.z,
    dealt,received,heroHit,heroLanded:!!heroImpact,heroImpact,heroShot,support,enemyShot,enemyImpact,enemyMelee,dodged,
    critical:heroHit&&a.lastCritical,energyProc:acted&&!!a.lastEnergyProc,haste:acted&&!!a.lastHaste,
    statuses:acted&&a.lastStatusesApplied?.length?[...new Set(a.lastStatusesApplied)]:null,
    combo:acted?a.lastComboHit||null:null,
    element:heroHit?a.lastAttackElement:null,skill:heroHit?a.lastAttackSkill:null,
-   minion:a.lastMinionHit||0,partyAssist,partyAura,energy:s.energy|0,positions:{...a.positions}};
+   minion:a.lastMinionHit||0,partyAssist,partyAura,packSplash,energy:s.energy|0,positions:{...a.positions}};
   a.lastMinionHit=0;
-  s.recentCombat=[...(s.recentCombat||[]).slice(-3),s.lastCombat];
+  s.recentCombat=[...(s.recentCombat||[]).slice(-5),s.lastCombat];
  }
  if(s.analyzer){
   s.analyzer.seconds++;s.analyzer.damage+=dealt;s.analyzer.received+=received;s.analyzer.procs+=s.energyProcs-proc0;
@@ -737,6 +737,10 @@ function applyRotationModePreset(s,mode){
  /* PACK_PROMOTE */
  if(a.pack&&(a.packHp|0)>0){
   const fallen=e,mate=a.pack,fallXp=fallen.xp|0,fallGold=fallen.gold|0;
+  const fallenIndex=a.index,fallenEncounter=a.encounter;
+  const finalHit=s.lastCombat?.encounter===fallenEncounter&&dealt>0?s.lastCombat:null;
+  s.lastDefeat={encounter:fallenEncounter,mode:a.mode,zone:a.z,index:fallenIndex,boss:false,packPromote:true,
+   positions:{...a.positions,...(heroImpact&&{enemy:heroImpact.x,enemyY:heroImpact.y})},finalHit};
   s.kills++;bumpDaily(s,clock(),'kills');if(a.mode==='hunt'){bumpDaily(s,clock(),'hunt');bumpContract(s,clock(),'hunt',a.z);if(a.forceElite||a.huntHeavy)bumpDaily(s,clock(),'elite');}bumpSeason(s,1);if(s.analyzer){s.analyzer.kills++;s.analyzer.xp+=fallXp;s.analyzer.gold+=fallGold;if(s.analyzer.enemies)s.analyzer.enemies[fallen.name]=(s.analyzer.enemies[fallen.name]||0)+1;}
   const fallenKey=a.z+':'+a.index;s.bestiary[fallenKey]=Math.min(MAX,(s.bestiary[fallenKey]||0)+1);applyBestiaryProgress(id,s,fallenKey,a.z);
   earnXP(s,fallXp);credit(id,fallGold);
@@ -744,6 +748,8 @@ function applyRotationModePreset(s,mode){
   delete a.pack;delete a.packHp;delete a.packIndex;
   a.effects={};a.control=0;a.phase=0;a.bossClock=0;delete a.warning;delete a.warningLeft;delete a.telegraph;delete a.mechanicEvent;
   a.positions={hero:a.positions?.hero??.25,enemy:.75,servant:a.positions?.servant??.34};
+  a.encounter=(s.encounterSeq=(s.encounterSeq||0)+1);
+  a.attackClock={hero:Math.min(a.attackClock?.hero||0,.35),enemy:0};
   s.lastEvent=fallen.name+' caiu · matilha restante · '+mate.name+' · +'+fallXp+' XP · +'+fallGold+' ◈';
   return;
  }

@@ -435,6 +435,12 @@ function showCombat(event,cls,now,currentEncounter){
   popup('Party +'+Math.ceil(event.partyAssist),'#d4c07a',now+50,p.enemy??.68,(p.enemyY??.84)-.08,true,{scale:.88});
   tone('ui',.05);
  }
+ if(event.packSplash>0){
+  const sx=(p.enemy??.68)+.08,sy=(p.enemyY??.84)-.02;
+  popup('Salpico '+Math.ceil(event.packSplash),'#e0a060',now+80,sx,sy,true,{scale:.86});
+  burstSparks(sx,sy,'#e08a4c',now+80,6);
+  tone('ui',.04);
+ }
  if(event.energyProc)tone('buff',.02);
  if(dodged){
   popup('Esquiva!','#9fd7c2',now,p.hero,p.heroY??.84,true,{scale:1.05});
@@ -553,10 +559,11 @@ function combatGlyph(c,shape,r,t){
 }
 const titleColors=['#b9bec6','#88c88f','#7aaff0','#c29ae5','#efc36e'];
 const PET_VISUAL={
- umbral_moth:{glyph:'🦋',color:'#9b7dff',orbit:18,bob:5},
- ash_hound:{glyph:'🐺',color:'#e08a4c',orbit:14,bob:3},
- vigil_wisp:{glyph:'✦',color:'#efc36e',orbit:16,bob:6}
+ umbral_moth:{glyph:'🦋',color:'#9b7dff',orbit:18,bob:5,sprite:'assets/images/pets/umbral-moth.svg',scale:.42},
+ ash_hound:{glyph:'🐺',color:'#e08a4c',orbit:14,bob:3,sprite:'assets/images/pets/ash-hound.svg',scale:.46},
+ vigil_wisp:{glyph:'✦',color:'#efc36e',orbit:16,bob:6,sprite:'assets/images/pets/vigil-wisp.svg',scale:.4}
 };
+for(const pet of Object.values(PET_VISUAL))if(pet.sprite)image(pet.sprite);
 const AURA_VISUAL={
  penumbra:{color:'#c9a45c',radius:.55,pulse:1},
  ember_ring:{color:'#e07a3a',radius:.62,pulse:1.2},
@@ -591,20 +598,30 @@ function drawHeroAura(c,px,feetY,actorH,auraId,now){
 function drawHeroPet(c,px,feetY,actorH,petId,facingLeft,now){
  const pet=PET_VISUAL[petId];if(!pet)return;
  const side=facingLeft?-1:1;
+ const bob=motion.matches?0:Math.sin(now/380+pet.bob);
  const ox=side*(actorH*.42+pet.orbit*(.5+.5*Math.sin(now/520)));
- const oy=-actorH*(.55+.08*Math.sin(now/380+pet.bob));
+ const oy=-actorH*(.55+.08*bob);
  const x=px+ox,y=feetY+oy;
+ const size=Math.max(18,actorH*(pet.scale||.42));
  c.save();
  if(!motion.matches){
-  c.shadowColor=pet.color;c.shadowBlur=8;
-  c.globalAlpha=.35;
+  c.shadowColor=pet.color;c.shadowBlur=10;
+  c.globalAlpha=.32;
   c.fillStyle=pet.color;
-  c.beginPath();c.ellipse(x,y+6,7,3.5,0,0,Math.PI*2);c.fill();
+  c.beginPath();c.ellipse(x,y+size*.28,size*.28,size*.12,0,0,Math.PI*2);c.fill();
  }
  c.globalAlpha=1;
- c.font=(Math.max(12,Math.round(actorH*.28)))+'px Georgia,serif';
- c.textAlign='center';c.textBaseline='middle';
- c.fillText(pet.glyph,x,y);
+ const im=pet.sprite?image(pet.sprite):null;
+ if(im?.complete&&im.naturalWidth){
+  c.translate(x,y);
+  if(facingLeft)c.scale(-1,1);
+  c.drawImage(im,-size/2,-size*.78,size,size);
+ }else{
+  c.font=(Math.max(12,Math.round(actorH*.28)))+'px Georgia,serif';
+  c.textAlign='center';c.textBaseline='middle';
+  c.fillStyle=pet.color;
+  c.fillText(pet.glyph,x,y);
+ }
  c.restore();
 }
 // Arte 0.48.8+: monstros miram à direita; bosses solos miram à esquerda.
@@ -1025,18 +1042,21 @@ if(previous){const event=s.lastCombat;
  }
  if(defeated&&event?.encounter===defeated.next&&event.seq!==previous.lastCombat?.seq)defeated=null;
  const fallen=s.lastDefeat;
+ const packPromote=!!fallen?.packPromote;
  if(!motion.matches&&a?.enemy&&fallen&&s.kills===previous.kills+1&&fallen.encounter===old?.encounter
-    &&fallen.encounter!==a.encounter&&fallen.mode===a.mode&&fallen.zone===a.z&&event?.encounter!==a.encounter){
+    &&(fallen.encounter!==a.encounter||packPromote)&&fallen.mode===a.mode&&fallen.zone===a.z
+    &&(event?.encounter!==a.encounter||packPromote)){
   const side=Math.sign((fallen.positions.enemy??.68)-(fallen.positions.hero??.32))||1;
   defeated={
    next:a.encounter,at:now,boss:fallen.boss,index:fallen.index,positions:fallen.positions,
-   finalSeq:fallen.finalHit?.seq,side,duration:fallen.boss?1480:1120
+   finalSeq:fallen.finalHit?.seq,side,duration:fallen.boss?1480:(packPromote?820:1120)
   };
   tone(fallen.boss?'boss':'defeat');
-  combatFeel(fallen.boss?'large':'medium',now,side);
+  combatFeel(fallen.boss?'large':packPromote?'small':'medium',now,side);
   if(fallen.boss&&!motion.matches){addTrauma(.22);hitStop(now,120);}
-  burstSparks(fallen.positions.enemy,fallen.positions.enemyY??.84,fallen.boss?'#f4cf79':'#e8c98c',now,fallen.boss?28:14);
-  popup(fallen.boss?'Chefe abatido':'Derrotado','#f0d59c',now,fallen.positions.enemy,(fallen.positions.enemyY??.84)-.06,true,{scale:fallen.boss?1.28:1.15});
+  else if(packPromote&&!motion.matches)addTrauma(.12);
+  burstSparks(fallen.positions.enemy,fallen.positions.enemyY??.84,fallen.boss?'#f4cf79':'#e8c98c',now,fallen.boss?28:packPromote?10:14);
+  popup(fallen.boss?'Chefe abatido':packPromote?'Matilha · 1º abate':'Derrotado','#f0d59c',now,fallen.positions.enemy,(fallen.positions.enemyY??.84)-.06,true,{scale:fallen.boss?1.28:packPromote?1.05:1.15});
  }
  if(a?.enemy&&event&&event.seq!==previous.lastCombat?.seq){
   const current=(s.recentCombat||[event]).filter(hit=>hit.seq>(previous.lastCombat?.seq||0)&&hit.mode===a.mode&&hit.zone===a.z&&
