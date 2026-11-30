@@ -25,18 +25,21 @@ export function ensureGuildSchema(db){
   tag TEXT UNIQUE NOT NULL,
   code TEXT UNIQUE NOT NULL,
   leader TEXT NOT NULL,
-  created INTEGER NOT NULL
+  created INTEGER NOT NULL,
+  motd TEXT NOT NULL DEFAULT ''
  );
  CREATE TABLE IF NOT EXISTS guild_members(
   character_id TEXT PRIMARY KEY,
   guild_id TEXT NOT NULL REFERENCES guilds(id) ON DELETE CASCADE,
   joined INTEGER NOT NULL
  );`);
+ try{db.exec(`ALTER TABLE guilds ADD COLUMN motd TEXT NOT NULL DEFAULT ''`);}catch{/* already present */}
 }
 
 const TAG_RE=/^[A-Z0-9]{2,4}$/;
 const NAME_RE=/^[A-Za-zÀ-ÿ0-9][A-Za-zÀ-ÿ0-9 '._-]{1,23}$/;
 const CODE_RE=/^[A-Z0-9]{6}$/;
+const MOTD_MAX=120;
 
 function makeCode(){
  const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -45,22 +48,54 @@ function makeCode(){
  return out;
 }
 
-export function guildView(db,characterId){
- const row=db.prepare('SELECT g.id,g.name,g.tag,g.code,g.leader,g.created FROM guild_members m JOIN guilds g ON g.id=m.guild_id WHERE m.character_id=?').get(characterId);
+function sanitizeMotd(raw){
+ const text=String(raw??'').replace(/\s+/g,' ').trim();
+ if(text.length>MOTD_MAX)return null;
+ return text;
+}
+
+function guildStats(roster){
+ const levels=roster.map(m=>m.level|0);
+ const powers=roster.map(m=>m.power|0);
+ const vocations={};
+ for(const m of roster)vocations[m.cls]=(vocations[m.cls]|0)+1;
+ const n=roster.length||1;
+ return {
+  avgLevel:Math.round(levels.reduce((a,b)=>a+b,0)/n),
+  powerSum:powers.reduce((a,b)=>a+b,0),
+  vocations
+ };
+}
+
+export function guildView(db,characterId,{onlineIds=null}={}){
+ const row=db.prepare('SELECT g.id,g.name,g.tag,g.code,g.leader,g.created,g.motd FROM guild_members m JOIN guilds g ON g.id=m.guild_id WHERE m.character_id=?').get(characterId);
  if(!row)return null;
- const roster=db.prepare(`SELECT c.id,c.name,c.cls,c.level,c.power,m.joined
+ const rosterRows=db.prepare(`SELECT c.id,c.name,c.cls,c.level,c.power,m.joined
   FROM guild_members m JOIN characters c ON c.id=m.character_id
   WHERE m.guild_id=?
   ORDER BY CASE WHEN c.id=? THEN 0 ELSE 1 END, m.joined ASC`).all(row.id,row.leader);
+ const online=onlineIds instanceof Set?onlineIds:null;
+ const roster=rosterRows.map(m=>({
+  id:m.id,name:m.name,cls:m.cls,level:m.level,power:m.power,
+  leader:m.id===row.leader,you:m.id===characterId,joined:m.joined,
+  online:online?online.has(m.id):false
+ }));
+ const you=roster.find(m=>m.you);
+ const leader=roster.find(m=>m.leader);
+ const stats=guildStats(roster);
+ const ageDays=Math.max(0,Math.floor((Date.now()-(row.created|0))/86_400_000));
  return {
   id:row.id,name:row.name,tag:row.tag,members:roster.length,cap:40,created:row.created,
+  ageDays,motd:row.motd||'',
   leader:row.leader===characterId,
   leaderId:row.leader,
+  leaderName:leader?.name||null,
+  youJoined:you?.joined||null,
   code:row.leader===characterId?row.code:undefined,
-  roster:roster.map(m=>({
-   id:m.id,name:m.name,cls:m.cls,level:m.level,power:m.power,
-   leader:m.id===row.leader,you:m.id===characterId,joined:m.joined
-  }))
+  avgLevel:stats.avgLevel,
+  powerSum:stats.powerSum,
+  vocations:stats.vocations,
+  roster
  };
 }
 
@@ -75,7 +110,7 @@ export function guildCreate(db,characterId,name,tag,now,fail){
  let code=makeCode();
  for(let i=0;i<8&&db.prepare('SELECT 1 FROM guilds WHERE code=?').get(code);i++)code=makeCode();
  const id=randomUUID();
- db.prepare('INSERT INTO guilds(id,name,tag,code,leader,created) VALUES(?,?,?,?,?,?)').run(id,cleanName,cleanTag,code,characterId,now);
+ db.prepare('INSERT INTO guilds(id,name,tag,code,leader,created,motd) VALUES(?,?,?,?,?,?,?)').run(id,cleanName,cleanTag,code,characterId,now,'');
  db.prepare('INSERT INTO guild_members(character_id,guild_id,joined) VALUES(?,?,?)').run(characterId,id,now);
  return guildView(db,characterId);
 }
@@ -107,6 +142,40 @@ export function guildLeave(db,characterId,fail){
  return null;
 }
 
+export function guildKick(db,leaderId,targetId,fail){
+ if(!targetId||targetId===leaderId)fail('Alvo inválido.');
+ const lead=db.prepare('SELECT guild_id FROM guild_members WHERE character_id=?').get(leaderId);
+ if(!lead)fail('Fora de guilda.');
+ const g=db.prepare('SELECT leader FROM guilds WHERE id=?').get(lead.guild_id);
+ if(g?.leader!==leaderId)fail('Só o líder expulsa.');
+ const target=db.prepare('SELECT guild_id FROM guild_members WHERE character_id=?').get(targetId);
+ if(!target||target.guild_id!==lead.guild_id)fail('Membro não encontrado.');
+ db.prepare('DELETE FROM guild_members WHERE character_id=?').run(targetId);
+ return guildView(db,leaderId);
+}
+
+export function guildRegenCode(db,leaderId,fail){
+ const lead=db.prepare('SELECT guild_id FROM guild_members WHERE character_id=?').get(leaderId);
+ if(!lead)fail('Fora de guilda.');
+ const g=db.prepare('SELECT leader FROM guilds WHERE id=?').get(lead.guild_id);
+ if(g?.leader!==leaderId)fail('Só o líder regenera o código.');
+ let code=makeCode();
+ for(let i=0;i<8&&db.prepare('SELECT 1 FROM guilds WHERE code=?').get(code);i++)code=makeCode();
+ db.prepare('UPDATE guilds SET code=? WHERE id=?').run(code,lead.guild_id);
+ return guildView(db,leaderId);
+}
+
+export function guildSetMotd(db,leaderId,motd,fail){
+ const lead=db.prepare('SELECT guild_id FROM guild_members WHERE character_id=?').get(leaderId);
+ if(!lead)fail('Fora de guilda.');
+ const g=db.prepare('SELECT leader FROM guilds WHERE id=?').get(lead.guild_id);
+ if(g?.leader!==leaderId)fail('Só o líder edita o MotD.');
+ const clean=sanitizeMotd(motd);
+ if(clean===null)fail('MotD inválido (até '+MOTD_MAX+' caracteres).');
+ db.prepare('UPDATE guilds SET motd=? WHERE id=?').run(clean,lead.guild_id);
+ return guildView(db,leaderId);
+}
+
 /** Party leve: mapa em memória por processo. */
 const parties=new Map(); // partyId -> {id,leader,members:Set,invites:Map name->expires}
 const byMember=new Map(); // characterId -> partyId
@@ -119,7 +188,7 @@ export function partyOf(characterId){
  return p;
 }
 
-export function partyView(characterId,nameOf){
+export function partyView(characterId,nameOf,rowOf=null){
  const p=partyOf(characterId);
  if(!p)return null;
  const now=Date.now();
@@ -128,7 +197,18 @@ export function partyView(characterId,nameOf){
   leader:p.leader,
   youLeader:p.leader===characterId,
   cap:3,
-  members:[...p.members].map(id=>({id,name:nameOf(id)||id,leader:id===p.leader,you:id===characterId})),
+  members:[...p.members].map(id=>{
+   const row=typeof rowOf==='function'?rowOf(id):null;
+   return {
+    id,
+    name:row?.name||(typeof nameOf==='function'?nameOf(id):null)||id,
+    cls:row?.cls||null,
+    level:row?.level??null,
+    power:row?.power??null,
+    leader:id===p.leader,
+    you:id===characterId
+   };
+  }),
   invites:[...p.invites.entries()].filter(([,exp])=>exp>now).map(([name,exp])=>({
    name,expires:exp,seconds:Math.max(0,Math.ceil((exp-now)/1000))
   }))
@@ -166,6 +246,26 @@ export function partyAccept(characterId,characterName,now,fail){
  found.members.add(characterId);
  byMember.set(characterId,found.id);
  return partyView(characterId,()=>null);
+}
+
+export function partyDecline(characterName){
+ if(typeof characterName!=='string'||!characterName)return false;
+ let hit=false;
+ for(const p of parties.values()){
+  if(p.invites.delete(characterName))hit=true;
+ }
+ return hit;
+}
+
+export function partyKick(leaderId,targetId,fail){
+ const p=partyOf(leaderId);
+ if(!p)fail('Fora de party.');
+ if(p.leader!==leaderId)fail('Só o líder remove.');
+ if(!targetId||targetId===leaderId)fail('Alvo inválido.');
+ if(!p.members.has(targetId))fail('Membro não encontrado.');
+ p.members.delete(targetId);
+ byMember.delete(targetId);
+ return partyView(leaderId,()=>null);
 }
 
 export function partyLeave(characterId){

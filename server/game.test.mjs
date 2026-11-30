@@ -1117,6 +1117,13 @@ test('recipe discovery unlocks from materials and guild/party social',()=>{
  assert.equal(joined.guild.tag,'VIG');
  assert.equal(joined.guild.members,2);
  assert.ok(joined.guild.roster.some(m=>m.name==='SocialB'&&m.you));
+ assert.equal(joined.guild.avgLevel>=1,true);
+ assert.ok(joined.guild.powerSum>=0);
+ const motd=g.action(a.id,{action:'guildSetMotd',text:'Vigília à meia-noite'}).character;
+ assert.equal(motd.guild.motd,'Vigília à meia-noite');
+ const oldCode=motd.guild.code;
+ const regen=g.action(a.id,{action:'guildRegenCode'}).character;
+ assert.ok(regen.guild.code&&regen.guild.code!==oldCode);
  g.action(a.id,{action:'partyInvite',name:'SocialB'});
  const pending=g.state(b.id).character;
  assert.ok(pending.partyInvite?.expires>0,'convite pendente exportado');
@@ -1125,6 +1132,7 @@ test('recipe discovery unlocks from materials and guild/party social',()=>{
  assert.ok(party.party?.members?.length>=2);
  assert.equal(party.party.cap,3);
  assert.equal(party.partyInvite,null);
+ assert.ok(party.party.members.every(m=>m.cls&&m.level>=1));
  // start de atividade não dissolve party (presence leave ≠ partyLeave)
  g.action(a.id,{action:'start',mode:'hunt',zone:0});
  assert.ok(g.state(a.id).character.party?.members?.length>=2);

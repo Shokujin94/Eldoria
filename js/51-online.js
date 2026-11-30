@@ -2885,7 +2885,7 @@ const hallBlurbs65={
  log:'Eventos recentes',
  chronicles:'Eventos raros do mundo',
  ranking:'Comparativo de poder',
- guild:'Tag no nameplate e chat · código de convite',
+ guild:'Bandeira, MotD, roster e gestão do líder',
  party:'Grupo leve 2–3 · split em DG e Boss',
  settings:'Interface, som e atalhos'
 };
@@ -3819,100 +3819,153 @@ function dungeon65(){
   '</div>':'')+'<h3>Câmaras e inimigos</h3>'+original66.rooms[z].map((n,i)=>'<div class="dungeon-floor11 px-card"><b>'+(i+1)+' · '+esc(n)+'</b>'+creatures66(c,z)+'</div>').join('')+'<div class="dungeon-floor11 px-card"><b>Câmara final</b>'+creatures66(c,z,true)+'</div></div></div></div>';
 }
 function chronicles65(){const html=chronicles();return html.slice(html.indexOf('<h3>Eventos raros'));}
-function socialMemberCard94(m,{empty=false,label='Vago'}={}){
+let guildTab94='hall';
+const guildTabs94=[
+ {id:'hall',label:'Salão',ico:'🏛',hint:'Bandeira e MotD'},
+ {id:'roster',label:'Membros',ico:'▣',hint:'Roster e presença'},
+ {id:'manage',label:'Gestão',ico:'⚙',hint:'Convites e liderança'}
+];
+function socialMemberCard94(m,{empty=false,label='Vago',kickAct=null,canKick=false}={}){
  if(empty)return '<article class="social94-member is-empty" aria-hidden="true"><span class="social94-avatar">·</span><div><b>'+esc(label)+'</b><small>Aguardando herói</small></div></article>';
  const role=m.leader?'Líder':(m.you?'Você':'Membro');
  const cls=voc[m.cls]||m.cls||'—';
- return '<article class="social94-member'+(m.leader?' is-leader':'')+(m.you?' is-you':'')+'">'+
-  '<span class="social94-avatar" aria-hidden="true">'+(m.leader?'♛':'⚔')+'</span>'+
+ const live=m.online?'<span class="social94-dot is-on" title="Na cidade" aria-label="Online"></span>':'';
+ const kick=canKick&&kickAct&&!m.leader&&!m.you
+  ?'<button type="button" class="secondary social94-kick" data-act="'+esc(kickAct)+'" data-id="'+esc(m.id)+'" title="Remover">✕</button>'
+  :'';
+ return '<article class="social94-member'+(m.leader?' is-leader':'')+(m.you?' is-you':'')+(m.online?' is-online':'')+'">'+
+  '<span class="social94-avatar" aria-hidden="true">'+(m.leader?'♛':'⚔')+live+'</span>'+
   '<div><b>'+esc(m.name)+(m.you?' · você':'')+'</b><small>'+esc(role)+' · '+esc(cls)+(m.level!=null?' · Nv. '+nf(m.level):'')+(m.power!=null?' · Poder '+nf(m.power):'')+'</small></div>'+
-  (m.leader?'<span class="px-chip">Líder</span>':'')+
+  (m.leader?'<span class="px-chip">Líder</span>':kick||'')+
  '</article>';
+}
+function guildVocChips94(g){
+ const map=g?.vocations||{};
+ const order=['war','ranger','mage','cleric','necro'];
+ return order.filter(k=>map[k]).map(k=>'<span class="px-chip">'+esc(voc[k]||k)+' · '+nf(map[k])+'</span>').join('')||'<span class="px-chip muted">Sem roster</span>';
 }
 function guildPane93(c){
  const g=c.guild,busy=!!c.activity;
  const cap=g?.cap||40,count=g?.members??0;
  const role=g?(g.leader?'Fundador / líder':'Membro'):'Sem guilda';
- const hero='<section class="forge75-block social94-hero">'+
+ const tab=guildTabs94.some(t=>t.id===guildTab94)?guildTab94:(g?'hall':'hall');
+ guildTab94=g?tab:'hall';
+ const hero='<section class="forge75-block social94-hero'+(g?' is-guild':'')+'">'+
+  '<div class="social94-banner" aria-hidden="true"><span class="social94-banner-tag">'+(g?'['+esc(g.tag)+']':'🏛')+'</span></div>'+
   '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">'+(g?'['+esc(g.tag)+']':'🏛')+'</span>'+
-   '<div><b>'+(g?esc(g.name):'Salão da Guilda')+'</b><small>'+(g?'Tag cosmética · identidade social':'Crie ou entre com código · sem baú compartilhado')+'</small></div></header>'+
+   '<div><b>'+(g?esc(g.name):'Salão da Guilda')+'</b><small>'+(g?(g.leaderName?'Liderada por '+esc(g.leaderName)+' · ':'')+'identidade social · sem baú'):'Crie ou entre com código · economia individual')+'</small></div></header>'+
   '<p class="social94-lead">'+(g
-   ?'Sua tag aparece no nameplate da cidade e no chat mundial. A guilda é cosmética: sem buffs, sem ouro compartilhado e sem depósito coletivo no v1.'
-   :'Funde uma bandeira para Nethar ou entre com o código de um líder. A tag marca presença e chat — a economia continua individual.')+'</p>'+
+   ?'Tag no nameplate da cidade e no chat mundial. Sem buffs nem ouro compartilhado — a guilda é bandeira e companhia.'
+   :'Funde uma bandeira ou entre com o código do líder. A tag marca presença; o progresso continua só seu.')+'</p>'+
+  (g?.motd?'<blockquote class="social94-motd"><b>MotD</b><p>'+esc(g.motd)+'</p></blockquote>':'')+
   '<div class="social94-summary">'+
    '<div class="social94-stat"><b class="px-mono">'+(g?'['+esc(g.tag)+']':'—')+'</b><small>Tag</small></div>'+
    '<div class="social94-stat"><b class="px-mono">'+nf(count)+'/'+nf(cap)+'</b><small>Membros</small></div>'+
    '<div class="social94-stat"><b>'+esc(role)+'</b><small>Seu papel</small></div>'+
+   (g?'<div class="social94-stat"><b class="px-mono">'+nf(g.avgLevel||0)+'</b><small>Nv. médio</small></div>'+
+    '<div class="social94-stat tone-gold"><b class="px-mono">'+nf(g.powerSum||0)+'</b><small>Poder somado</small></div>'+
+    '<div class="social94-stat"><b class="px-mono">'+nf(g.ageDays||0)+'d</b><small>Idade</small></div>':'')+
   '</div>'+
-  (busy?'<p class="meta93-tip muted">Volte a Vespera para criar, entrar ou sair de uma guilda.</p>':'')+
+  (g?'<div class="social94-vocs">'+guildVocChips94(g)+'</div>':'')+
+  (busy?'<p class="meta93-tip muted">Volte a Vespera para criar, entrar, gerir ou sair.</p>':'')+
  '</section>';
- if(g){
-  const roster=(g.roster||[]).map(m=>socialMemberCard94(m)).join('')||'<p class="muted">Nenhum membro listado.</p>';
-  const invite=g.leader&&g.code
-   ?'<section class="forge75-block">'+
-     '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">✉</span>'+
-      '<div><b>Código de convite</b><small>Só o líder vê · 6 caracteres</small></div></header>'+
-     '<div class="social94-code-row">'+
-      '<code class="social94-code px-mono" aria-label="Código da guilda">'+esc(g.code)+'</code>'+
-      '<button type="button" class="secondary" data-copy65="'+esc(g.code)+'">Copiar</button>'+
-     '</div>'+
-     '<p class="forge75-guide-note">Compartilhe o código fora do jogo. Quem entrar usa a janela Guilda → Entrar com código.</p>'+
-    '</section>'
-   :'<section class="forge75-block"><header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">✉</span><div><b>Convites</b><small>Peça o código ao líder</small></div></header><p class="muted">Apenas o líder da guilda visualiza e distribui o código de entrada.</p></section>';
+ if(!g){
   return '<div class="social94">'+hero+
-   '<section class="forge75-block">'+
-    '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">1</span>'+
-     '<div><b>Membros</b><small>'+nf(count)+' de '+nf(cap)+' · líder no topo</small></div></header>'+
-    '<div class="social94-roster">'+roster+'</div>'+
-   '</section>'+invite+
-   '<aside class="meta93-sources social94-rules"><b>Regras da guilda</b><ul>'+
+   '<div class="social94-cols">'+
+    '<section class="forge75-block">'+
+     '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">1</span>'+
+      '<div><b>Fundar guilda</b><small>Nome único · tag 2–4</small></div></header>'+
+     '<form id="guildCreate93" class="social94-form">'+
+      '<label class="forge72-field"><span>Nome</span><input name="name" maxlength="24" required placeholder="Vigilantes de Nethar"></label>'+
+      '<label class="forge72-field"><span>Tag</span><input name="tag" maxlength="4" required pattern="[A-Za-z0-9]{2,4}" placeholder="NV" title="2 a 4 letras ou números"></label>'+
+      '<button class="primary forge72-cta" '+(busy?'disabled':'')+'>Fundar guilda</button>'+
+     '</form>'+
+     '<p class="forge75-guide-note">Você vira líder, define MotD e distribui o código.</p>'+
+    '</section>'+
+    '<section class="forge75-block">'+
+     '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">2</span>'+
+      '<div><b>Entrar com código</b><small>6 caracteres do líder</small></div></header>'+
+     '<form id="guildJoin93" class="social94-form">'+
+      '<label class="forge72-field"><span>Código</span><input name="code" maxlength="6" required pattern="[A-Za-z0-9]{6}" placeholder="ABC123" style="text-transform:uppercase" autocomplete="off"></label>'+
+      '<button class="secondary" '+(busy?'disabled':'')+'>Entrar na guilda</button>'+
+     '</form>'+
+    '</section>'+
+   '</div>'+
+   '<aside class="meta93-sources social94-rules"><b>O que a guilda faz</b><ul>'+
+    '<li><span>Tag / nameplate / chat</span><b>Sim</b></li>'+
+    '<li><span>MotD e roster</span><b>Sim</b></li>'+
+    '<li><span>Buffs / baú / ouro</span><b>Não</b></li>'+
+    '<li><span>Capacidade</span><b>40</b></li>'+
+   '</ul></aside></div>';
+ }
+ const rosterSorted=[...(g.roster||[])].sort((a,b)=>(b.leader-a.leader)||(b.online-a.online)||String(a.name).localeCompare(String(b.name),'pt'));
+ const roster=rosterSorted.map(m=>socialMemberCard94(m,{kickAct:'guildKick',canKick:!!g.leader&&!busy})).join('')||'<p class="muted">Nenhum membro listado.</p>';
+ const hallBody=
+  '<section class="forge75-block">'+
+   '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">✦</span>'+
+    '<div><b>Presença da Vigília</b><small>Identidade cosmético · sem economia compartilhada</small></div></header>'+
+   '<div class="social94-actions-row">'+
+    '<button type="button" class="secondary" data-open65="party">Abrir Party</button>'+
+    '<button type="button" class="secondary" data-open65="city">Voltar à cidade</button>'+
+   '</div>'+
+   '<aside class="meta93-sources social94-rules"><b>Regras</b><ul>'+
     '<li><span>Tag no nameplate e chat</span><b>Sim</b></li>'+
-    '<li><span>Buffs / baú / ouro compartilhado</span><b>Não</b></li>'+
-    '<li><span>Limite de membros</span><b>'+nf(cap)+'</b></li>'+
-    '<li><span>Alterar enquanto em atividade</span><b>Bloqueado</b></li>'+
+    '<li><span>Kick / MotD / código</span><b>Líder</b></li>'+
+    '<li><span>Alterar em atividade</span><b>Bloqueado</b></li>'+
    '</ul></aside>'+
+  '</section>';
+ const rosterBody=
+  '<section class="forge75-block">'+
+   '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">▣</span>'+
+    '<div><b>Roster</b><small>'+nf(count)+'/'+nf(cap)+' · online na cidade marcado</small></div></header>'+
+   '<div class="social94-roster">'+roster+'</div>'+
+  '</section>';
+ const manageBody=g.leader
+  ?'<section class="forge75-block">'+
+    '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">✉</span>'+
+     '<div><b>Código de convite</b><small>Só você vê · 6 caracteres</small></div></header>'+
+    '<div class="social94-code-row">'+
+     '<code class="social94-code px-mono" aria-label="Código da guilda">'+esc(g.code||'')+'</code>'+
+     '<button type="button" class="secondary" data-copy65="'+esc(g.code||'')+'">Copiar</button>'+
+     '<button type="button" class="secondary" data-act="guildRegenCode" '+(busy?'disabled':'')+'>Novo código</button>'+
+    '</div>'+
+    '<p class="forge75-guide-note">Regenerar invalida o código anterior imediatamente.</p>'+
+   '</section>'+
+   '<section class="forge75-block">'+
+    '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">📜</span>'+
+     '<div><b>Mensagem do dia</b><small>Até 120 caracteres · visível a todos</small></div></header>'+
+    '<form id="guildMotd93" class="social94-form">'+
+     '<label class="forge72-field"><span>MotD</span><input name="text" maxlength="120" value="'+esc(g.motd||'')+'" placeholder="Assembleia na praça ao anoitecer" '+(busy?'disabled':'')+'></label>'+
+     '<button class="secondary" '+(busy?'disabled':'')+'>Salvar MotD</button>'+
+    '</form>'+
+   '</section>'+
    '<section class="forge75-block social94-actions">'+
     '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">⚠</span>'+
-     '<div><b>Sair da guilda</b><small>'+(g.leader?'A liderança passa ao membro mais antigo':'Remove a tag da sua presença')+'</small></div></header>'+
+     '<div><b>Sair / transferir</b><small>A liderança passa ao membro mais antigo</small></div></header>'+
     '<button type="button" class="secondary" data-act="guildLeave" '+(busy?'disabled':'')+'>Sair da guilda</button>'+
-   '</section></div>';
- }
- return '<div class="social94">'+hero+
-  '<div class="social94-cols">'+
-   '<section class="forge75-block">'+
-    '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">1</span>'+
-     '<div><b>Criar guilda</b><small>Nome único · tag 2–4</small></div></header>'+
-    '<form id="guildCreate93" class="social94-form">'+
-     '<label class="forge72-field"><span>Nome</span><input name="name" maxlength="24" required placeholder="Vigilantes de Nethar"></label>'+
-     '<label class="forge72-field"><span>Tag</span><input name="tag" maxlength="4" required pattern="[A-Za-z0-9]{2,4}" placeholder="NV" title="2 a 4 letras ou números"></label>'+
-     '<button class="primary" '+(busy?'disabled':'')+'>Fundar guilda</button>'+
-    '</form>'+
-    '<p class="forge75-guide-note">Você vira líder e recebe o código de convite.</p>'+
+   '</section>'
+  :'<section class="forge75-block">'+
+    '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">✉</span>'+
+     '<div><b>Convites</b><small>Peça o código ao líder</small></div></header>'+
+    '<p class="muted">Somente o líder vê o código, regenera convites e edita o MotD. Expulsões também são exclusivas do líder.</p>'+
    '</section>'+
-   '<section class="forge75-block">'+
-    '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">2</span>'+
-     '<div><b>Entrar com código</b><small>6 caracteres do líder</small></div></header>'+
-    '<form id="guildJoin93" class="social94-form">'+
-     '<label class="forge72-field"><span>Código</span><input name="code" maxlength="6" required pattern="[A-Za-z0-9]{6}" placeholder="ABC123" style="text-transform:uppercase"></label>'+
-     '<button class="secondary" '+(busy?'disabled':'')+'>Entrar na guilda</button>'+
-    '</form>'+
-   '</section>'+
-  '</div>'+
-  '<aside class="meta93-sources social94-rules"><b>O que a guilda faz</b><ul>'+
-   '<li><span>Identidade visual</span><b>Tag</b></li>'+
-   '<li><span>Economia / progresso</span><b>Individual</b></li>'+
-   '<li><span>Capacidade</span><b>40 membros</b></li>'+
-  '</ul></aside></div>';
+   '<section class="forge75-block social94-actions">'+
+    '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">⚠</span>'+
+     '<div><b>Sair da guilda</b><small>Remove a tag da sua presença</small></div></header>'+
+    '<button type="button" class="secondary" data-act="guildLeave" '+(busy?'disabled':'')+'>Sair da guilda</button>'+
+   '</section>';
+ const body=guildTab94==='roster'?rosterBody:guildTab94==='manage'?manageBody:hallBody;
+ return '<div class="social94">'+hero+body+'</div>';
 }
 function partyPane93(c){
  const p=c.party,inv=c.partyInvite,busy=!!c.activity;
  const cap=p?.cap||3,size=p?.members?.length||0;
- const hero='<section class="forge75-block social94-hero">'+
+ const hero='<section class="forge75-block social94-hero is-party">'+
   '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">⚑</span>'+
    '<div><b>'+(p?'Party ativa':'Party leve')+'</b><small>Dungeon · Boss · Torre · split autoritativo</small></div></header>'+
   '<p class="social94-lead">'+(p
    ?'Membros ociosos elegíveis entram juntos quando o líder abre dungeon ou chefe (instâncias separadas). XP e ouro do split vêm do servidor.'
-   :'Monte 2–3 heróis para expedições. Convide pelo nome exato do personagem. A party sobrevive à caçada e dissolve ao sair da conta ou trocar de herói.')+'</p>'+
+   :'Monte 2–3 heróis para expedições. Convide pelo nome exato. A party sobrevive à caçada e dissolve ao sair da conta ou trocar de herói.')+'</p>'+
   '<div class="social94-summary">'+
    '<div class="social94-stat"><b class="px-mono">'+nf(size)+'/'+nf(cap)+'</b><small>Heróis</small></div>'+
    '<div class="social94-stat"><b>'+(p?(p.youLeader?'Líder':'Membro'):(inv?'Convite':'Solo'))+'</b><small>Seu estado</small></div>'+
@@ -3920,7 +3973,7 @@ function partyPane93(c){
   '</div></section>';
  if(p){
   const slots=[];
-  for(let i=0;i<cap;i++)slots.push(p.members[i]?socialMemberCard94(p.members[i]):socialMemberCard94(null,{empty:true,label:'Slot '+(i+1)}));
+  for(let i=0;i<cap;i++)slots.push(p.members[i]?socialMemberCard94(p.members[i],{kickAct:'partyKick',canKick:!!p.youLeader&&!busy}):socialMemberCard94(null,{empty:true,label:'Slot '+(i+1)}));
   const invites=(p.invites||[]).length
    ?'<p class="meta93-tip">Convites abertos · '+p.invites.map(i=>esc(i.name)+(i.seconds!=null?' <span class="px-mono">'+nf(i.seconds)+'s</span>':'')).join(' · ')+'</p>'
    :'';
@@ -3933,7 +3986,7 @@ function partyPane93(c){
   return '<div class="social94">'+hero+
    '<section class="forge75-block">'+
     '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">1</span>'+
-     '<div><b>Formação</b><small>'+nf(size)+' de '+nf(cap)+' · vagas em tempo real</small></div></header>'+
+     '<div><b>Formação</b><small>'+nf(size)+' de '+nf(cap)+' · líder pode remover</small></div></header>'+
     '<div class="social94-roster">'+slots.join('')+'</div>'+invites+
    '</section>'+
    '<section class="forge75-block">'+
@@ -3947,6 +4000,7 @@ function partyPane93(c){
     '<div class="social94-actions-row">'+
      '<button type="button" class="secondary" data-open65="dungeon">Abrir Dungeons</button>'+
      '<button type="button" class="secondary" data-open65="boss">Abrir Bosses</button>'+
+     '<button type="button" class="secondary" data-open65="guild">Abrir Guilda</button>'+
      '<button type="button" class="secondary" data-act="partyLeave">Sair da party</button>'+
     '</div>'+
     '<p class="forge75-guide-note">Sair da conta ou trocar personagem também encerra sua vaga na party.</p>'+
@@ -3963,7 +4017,10 @@ function partyPane93(c){
     '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">✦</span>'+
      '<div><b>Convite pendente</b><small>'+(inv.leaderName?'De '+esc(inv.leaderName)+' · ':'')+'expira em <span class="px-mono">'+nf(inv.seconds)+'s</span></small></div></header>'+
     '<p class="social94-lead">Aceite em Vespera para entrar na formação ('+nf(inv.size||1)+'/'+nf(inv.cap||3)+').</p>'+
-    '<button type="button" class="primary" data-act="partyAccept" '+(busy?'disabled':'')+'>Aceitar convite</button>'+
+    '<div class="social94-actions-row">'+
+     '<button type="button" class="primary" data-act="partyAccept" '+(busy?'disabled':'')+'>Aceitar</button>'+
+     '<button type="button" class="secondary" data-act="partyDecline" '+(busy?'disabled':'')+'>Recusar</button>'+
+    '</div>'+
    '</section>'
   :'<section class="forge75-block"><header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">✦</span><div><b>Convites recebidos</b><small>Nenhum no momento</small></div></header><p class="muted">Quando alguém te convidar, o chip ⚑ da HUD acende e o aceite aparece aqui.</p></section>';
  return '<div class="social94">'+hero+
@@ -4058,10 +4115,15 @@ else if(id==='meta')panel.innerHTML=meta93();
 else if(id==='pets')panel.innerHTML=petsPanel93();
 else if(id==='guild'){
  const g=data.character.guild;
+ if(!g)guildTab94='hall';
+ else if(!guildTabs94.some(t=>t.id===guildTab94))guildTab94='hall';
  panel.innerHTML=hallShell75({
   id:'guild',
-  blurb:g?'Tag cosmética · roster e código de convite':'Crie ou entre · identidade social sem economia compartilhada',
+  blurb:g?'Bandeira · MotD · roster · gestão do líder':'Crie ou entre · identidade social sem economia compartilhada',
   meta:(g?'<span class="px-chip px-mono">['+esc(g.tag)+'] · '+nf(g.members)+'/'+nf(g.cap||40)+'</span>':'<span class="px-chip">Sem guilda</span>')+hallMetaGold75(data.character),
+  tabs:g?guildTabs94:[],
+  tab:guildTab94,
+  tabAttr:'data-guildtab94',
   body:guildPane93(data.character)
  });
 }
@@ -4545,7 +4607,7 @@ $('windowLayer65').addEventListener('submit',e=>{e.preventDefault();if(busy)retu
  data=await request('/action','POST',{action:merchantTrade,key:f.get('key'),count:Number(f.get('count'))});status(data.character.lastEvent);
  }else if(potion){
  data=await request('/action','POST',{action:'buyPotion',key:potion,count:Number(f.get('count'))});status(data.character.lastEvent);
- }else if(id==='listing'){await request('/market','POST',{action:'list',itemId:f.get('itemId'),price:Number(f.get('price'))});data=await request('/state');marketTab65='mine';status('Item reservado para venda.');}else if(id==='guildCreate93'){data=await request('/action','POST',{action:'guildCreate',name:f.get('name'),tag:f.get('tag')});status(data.character.lastEvent);}else if(id==='guildJoin93'){data=await request('/action','POST',{action:'guildJoin',code:f.get('code')});status(data.character.lastEvent);}else if(id==='partyInvite93'){data=await request('/action','POST',{action:'partyInvite',name:f.get('name')});status(data.character.lastEvent);}else if(id==='brew59'){data=await request('/action','POST',{action:'brew',key:f.get('key'),count:Number(f.get('count'))});status(data.character.lastEvent);}else if(id==='loot58'){data=await request('/action','POST',{action:'lootRules',protect:Number(f.get('protect')),sell:Number(f.get('sell')),notify:Number(f.get('notify'))});status('Filtros salvos.');}else if(id==='rare58'||id==='forge'){enqueueCraftJobs(craftJobsFromForm(e.target));return;}else if(id==='expedition57'){dungeonDiff66=Number(f.get('difficulty'))||0;dungeonTower66=f.get('tower')==='true';data=await request('/action','POST',{action:'start',mode:'dungeon',zone:Number(f.get('zone')),difficulty:dungeonDiff66,tower:dungeonTower66});status(data.character.lastEvent||'Expedição iniciada.');}else if(id==='rotation56'){const ids=Array.from({length:6},(_,i)=>f.get('slot'+i)).filter(Boolean),conditions=Object.fromEntries(Array.from({length:6},(_,i)=>[f.get('slot'+i),f.get('cond'+i)]).filter(([k])=>k));data=await request('/action','POST',{action:'rotation',ids:f.get('mode')==='auto'?null:ids,conditions:f.get('mode')==='auto'?{}:conditions});status('Rotação atualizada.');}else if(id==='sellMaterial56'||id==='buyRune56'){data=await request('/action','POST',{action:id==='sellMaterial56'?'sellMaterial':'buyRune',key:f.get('key'),count:Number(f.get('count'))});status(data.character.lastEvent);}else if(id==='auto-hp'||id==='auto-mp'){data=await request('/action','POST',{action:'autoPotion',key:f.get('key'),threshold:f.has('enabled')?Number(f.get('threshold')):0,potion:f.get('potion'),fallback:f.has('fallback')});status('Automação atualizada.');}else if(id==='potions'||id==='auto52'){data=await request('/action','POST',id==='potions'?{action:'buyPotion',key:f.get('key'),count:Number(f.get('count'))}:{action:'autoPotion',key:f.get('key'),threshold:Number(f.get('threshold'))});status('Configuração atualizada.');}else{const p=Object.fromEntries(f);p.zone=Number(p.zone);if(id==='gatherTravel')p.mode='gather';data=await request('/action','POST',{...p,action:'start'});status(data.character.lastEvent);}display();await refresh65();});});
+ }else if(id==='listing'){await request('/market','POST',{action:'list',itemId:f.get('itemId'),price:Number(f.get('price'))});data=await request('/state');marketTab65='mine';status('Item reservado para venda.');}else if(id==='guildCreate93'){data=await request('/action','POST',{action:'guildCreate',name:f.get('name'),tag:f.get('tag')});guildTab94='manage';status(data.character.lastEvent);}else if(id==='guildJoin93'){data=await request('/action','POST',{action:'guildJoin',code:f.get('code')});guildTab94='hall';status(data.character.lastEvent);}else if(id==='guildMotd93'){data=await request('/action','POST',{action:'guildSetMotd',text:f.get('text')});status(data.character.lastEvent);}else if(id==='partyInvite93'){data=await request('/action','POST',{action:'partyInvite',name:f.get('name')});status(data.character.lastEvent);}else if(id==='brew59'){data=await request('/action','POST',{action:'brew',key:f.get('key'),count:Number(f.get('count'))});status(data.character.lastEvent);}else if(id==='loot58'){data=await request('/action','POST',{action:'lootRules',protect:Number(f.get('protect')),sell:Number(f.get('sell')),notify:Number(f.get('notify'))});status('Filtros salvos.');}else if(id==='rare58'||id==='forge'){enqueueCraftJobs(craftJobsFromForm(e.target));return;}else if(id==='expedition57'){dungeonDiff66=Number(f.get('difficulty'))||0;dungeonTower66=f.get('tower')==='true';data=await request('/action','POST',{action:'start',mode:'dungeon',zone:Number(f.get('zone')),difficulty:dungeonDiff66,tower:dungeonTower66});status(data.character.lastEvent||'Expedição iniciada.');}else if(id==='rotation56'){const ids=Array.from({length:6},(_,i)=>f.get('slot'+i)).filter(Boolean),conditions=Object.fromEntries(Array.from({length:6},(_,i)=>[f.get('slot'+i),f.get('cond'+i)]).filter(([k])=>k));data=await request('/action','POST',{action:'rotation',ids:f.get('mode')==='auto'?null:ids,conditions:f.get('mode')==='auto'?{}:conditions});status('Rotação atualizada.');}else if(id==='sellMaterial56'||id==='buyRune56'){data=await request('/action','POST',{action:id==='sellMaterial56'?'sellMaterial':'buyRune',key:f.get('key'),count:Number(f.get('count'))});status(data.character.lastEvent);}else if(id==='auto-hp'||id==='auto-mp'){data=await request('/action','POST',{action:'autoPotion',key:f.get('key'),threshold:f.has('enabled')?Number(f.get('threshold')):0,potion:f.get('potion'),fallback:f.has('fallback')});status('Automação atualizada.');}else if(id==='potions'||id==='auto52'){data=await request('/action','POST',id==='potions'?{action:'buyPotion',key:f.get('key'),count:Number(f.get('count'))}:{action:'autoPotion',key:f.get('key'),threshold:Number(f.get('threshold'))});status('Configuração atualizada.');}else{const p=Object.fromEntries(f);p.zone=Number(p.zone);if(id==='gatherTravel')p.mode='gather';data=await request('/action','POST',{...p,action:'start'});status(data.character.lastEvent);}display();await refresh65();});});
 function showSalvageReceipt(win){
  const c=data.character,receipt=c.lastSalvage;
  if(!receipt||win.hidden)return;
@@ -4729,11 +4791,11 @@ $('windowLayer65').addEventListener('click',e=>{
  const form=marketPick.closest('form'),select=form.elements.itemId;select.value=marketPick.dataset.marketPick;
  const item=market?.items?.find(x=>x.id===select.value);if(item&&form.elements.price&&!form.elements.price.value)form.elements.price.value=String(item.fairHint||Math.max(2,Math.round((item.npcValue||0)*2)));
  select.dispatchEvent(new Event('input',{bubbles:true}));return;
- }const m=e.target.closest('[data-market65]');if(m){marketTab65=m.dataset.market65;run(renderPanel);return;}const achievePick=e.target.closest('[data-achieve82]');if(achievePick){achieveTab82=achievePick.dataset.achieve82;hide64();run(()=>renderPanel('achieve'));return;}const metaPick=e.target.closest('[data-metatab93]');if(metaPick){metaTab93=metaPick.dataset.metatab93;hide64();run(()=>renderPanel('meta'));return;}
+ }const m=e.target.closest('[data-market65]');if(m){marketTab65=m.dataset.market65;run(renderPanel);return;}const achievePick=e.target.closest('[data-achieve82]');if(achievePick){achieveTab82=achievePick.dataset.achieve82;hide64();run(()=>renderPanel('achieve'));return;}const metaPick=e.target.closest('[data-metatab93]');if(metaPick){metaTab93=metaPick.dataset.metatab93;hide64();run(()=>renderPanel('meta'));return;}const guildPick=e.target.closest('[data-guildtab94]');if(guildPick){guildTab94=guildPick.dataset.guildtab94;hide64();run(()=>renderPanel('guild'));return;}
  const deathAct=e.target.closest('[data-death-act]');if(deathAct){hide64();run(()=>runRecoveryAct(deathAct));return;}
  const tab=e.target.closest('[data-bag64],[data-character61],[data-filter61],[data-path61],[data-node62],[data-tfilter62],[data-jump62],[data-tal96-tab]');if(tab){hide64();if(tab.dataset.bag64){e.preventDefault();selectedBag64=selectedBag64===tab.dataset.bag64?null:tab.dataset.bag64;}if(tab.dataset.character61)characterTab61=tab.dataset.character61;if(tab.dataset.filter61){bagFilter61=tab.dataset.filter61;writeQolPrefs({bagFilter:bagFilter61});}if(tab.dataset.tal96Tab){talentTab95=tab.dataset.tal96Tab;if(talentTab95==='actives')talentFilter61='active';}if(tab.dataset.path61!==undefined){talentPath61=Number(tab.dataset.path61);talentSelected61=null;talentFilter61='all';talentTab95='tree';}if(tab.dataset.node62){talentSelected61=tab.dataset.node62;const pathIdx=data.character?.talentTree?.findIndex(p=>p.nodes.some(n=>n.id===tab.dataset.node62));if(pathIdx>=0)talentPath61=pathIdx;}if(tab.dataset.tfilter62)talentFilter61=tab.dataset.tfilter62;if(tab.dataset.jump62){const i=data.character.talentTree.findIndex(p=>p.nodes.some(n=>n.id===tab.dataset.jump62));if(i>=0){talentPath61=i;talentSelected61=tab.dataset.jump62;talentFilter61='all';talentTab95='tree';}}run(()=>renderPanel(page,false));return;}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;run(async()=>{const a=b.dataset.act;if(a==='prev'||a==='next'){rankPage=Math.max(0,rankPage+(a==='next'?1:-1));await renderPanel();return;}
   if(a==='rank-jump'&&rankSelf?.rank){rankPage=Math.max(0,Math.floor((rankSelf.rank-1)/50));await renderPanel();return;}if(a==='buy'||a==='cancel'){if(a==='buy'&&!await confirmGame('Comprar por '+nf(+b.dataset.price)+' ouro?'))return;await request('/market','POST',{action:a,id:b.dataset.id,price:+b.dataset.price});data=await request('/state');}else {if(['presetSave','presetLoad','presetDelete'].includes(a)&&!await confirmGame(a==='presetLoad'?'Restaurar perfil? Mudanças de atributos ou talentos têm custo de reset.':a==='presetDelete'?'Excluir perfil salvo?':'Salvar ou substituir perfil?'))return;if(['sellItem','salvage','resetAttrs'].includes(a)&&!await confirmGame(a==='resetAttrs'?'Gastar ouro para redistribuir atributos?':a==='sellItem'?'Vender o equipamento? A recompra fica disponível até fechar a mercadora.':'Esta ação consome o equipamento permanentemente. Confirmar?'))return;if(a==='corrupt'&&!await confirmGame('Corrupção é irreversível e pode não conceder bônus. Continuar?'))return;if(a==='removeRune'&&!await confirmGame('Destruir esta runa permanentemente?'))return;
-  if(a==='subclassRespec'&&!await confirmGame('Trocar de caminho? Juramentos serão reiniciados.'+(data.character.subclassRespecFree>0?' (troca gratuita)':' · custo '+nf(data.character.subclassRespecCost||0)+' ◈')))return;if(a==='resetAnalyzer'&&data.character.analyzer?.seconds&&!await confirmGame('Arquivar os resultados atuais e iniciar uma nova medição?'))return;if(a==='stop'&&!await confirmReturnToCity(data.character))return;if(a==='resetTalents'){const c=data.character,n=Object.values(c.talents).reduce((a,b)=>a+b,0),cost=100+50*c.level+25*n;if(!await confirmGame('Recuperar '+n+' pontos por '+nf(cost)+' ouro? Saldo após reset: '+nf(c.gold-cost)+' ouro.'))return;}data=await request('/action','POST',{action:a,itemId:b.dataset.id,merchantId,key:a==='trackCreature'&&data.character.trackCreature===b.dataset.id?null:b.dataset.id,points:b.dataset.points61?Number(b.dataset.points61):undefined,locked:b.dataset.locked==='true',enabled:b.dataset.enabled==='true',prof:b.dataset.prof,choice:Number(b.dataset.choice),index:Number(b.dataset.index??b.dataset.id),form:b.dataset.form,rune:b.dataset.rune,element:b.closest('article')?.querySelector('[data-element53]')?.value,confirm:['corrupt','sellItem','salvage'].includes(a)});}if(a==='equip'||a==='unequip'){selectedBag64=null;hide64();}if(['claimDaily','claimContracts','claimSeason','claimTowerWeek','title','equipPet','equipAura'].includes(a))pulseClaimFeel(b);display();await refresh65();if(a==='salvage')showSalvageReceipt(win);});});
+  if(a==='subclassRespec'&&!await confirmGame('Trocar de caminho? Juramentos serão reiniciados.'+(data.character.subclassRespecFree>0?' (troca gratuita)':' · custo '+nf(data.character.subclassRespecCost||0)+' ◈')))return;if(a==='resetAnalyzer'&&data.character.analyzer?.seconds&&!await confirmGame('Arquivar os resultados atuais e iniciar uma nova medição?'))return;if(a==='stop'&&!await confirmReturnToCity(data.character))return;if(a==='guildLeave'&&!await confirmGame(data.character.guild?.leader?'Sair e transferir a liderança ao membro mais antigo?':'Sair da guilda e remover a tag?'))return;if(a==='guildKick'&&!await confirmGame('Expulsar este membro da guilda?'))return;if(a==='guildRegenCode'&&!await confirmGame('Gerar novo código? O anterior deixa de funcionar.'))return;if(a==='partyKick'&&!await confirmGame('Remover este herói da party?'))return;if(a==='resetTalents'){const c=data.character,n=Object.values(c.talents).reduce((a,b)=>a+b,0),cost=100+50*c.level+25*n;if(!await confirmGame('Recuperar '+n+' pontos por '+nf(cost)+' ouro? Saldo após reset: '+nf(c.gold-cost)+' ouro.'))return;}data=await request('/action','POST',{action:a,itemId:b.dataset.id,merchantId,key:a==='trackCreature'&&data.character.trackCreature===b.dataset.id?null:b.dataset.id,points:b.dataset.points61?Number(b.dataset.points61):undefined,locked:b.dataset.locked==='true',enabled:b.dataset.enabled==='true',prof:b.dataset.prof,choice:Number(b.dataset.choice),index:Number(b.dataset.index??b.dataset.id),form:b.dataset.form,rune:b.dataset.rune,element:b.closest('article')?.querySelector('[data-element53]')?.value,confirm:['corrupt','sellItem','salvage'].includes(a)});}if(a==='equip'||a==='unequip'){selectedBag64=null;hide64();}if(['claimDaily','claimContracts','claimSeason','claimTowerWeek','title','equipPet','equipAura','guildRegenCode','guildCreate'].includes(a))pulseClaimFeel(b);display();await refresh65();if(a==='salvage')showSalvageReceipt(win);});});
 $('windowLayer65').addEventListener('change',e=>{
  if(e.target.matches('[data-dungeon-diff],[data-dungeon-tower]')){
   if(e.target.matches('[data-dungeon-diff]'))dungeonDiff66=Number(e.target.value)||0;
