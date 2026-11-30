@@ -13,11 +13,26 @@ window.eldoria52Art.relic={"0":"assets/images/530e7f717290b341b033.png","1":"ass
 const minerals=['#9da6a7','#c4d4e4','#a48ac2','#9bb5a1','#b7e1f4','#b9b2a1','#c6b19a','#ec9b64','#b79bd7','#df92b5'];
 const timber=['#64865c','#5e8a88','#a27552','#6d8960','#89adb1','#949779','#a5a17a','#aa694d','#9680ad','#795b86'];
 const herbs=['#c3dc97','#bca5e6','#edb079','#87d3a1','#b6e5fa','#d8cfb1','#d4bd83','#f0a17f','#c8a4ef','#ed9bba'];
+window.eldoria52Art._matImg=window.eldoria52Art._matImg||new Map();
+window.eldoria52Art.materialSrc=function(kind,z){return this.materials?.[kind+':'+z]||null;};
+window.eldoria52Art.materialImage=function(kind,z){
+ const src=this.materialSrc(kind,z);if(!src)return null;
+ let im=this._matImg.get(src);if(!im){im=new Image();im.decoding='async';im.src=src;this._matImg.set(src,im);}
+ return im;
+};
 window.eldoria52Art.drawGatherNode=function(c,x,y,kind,z,i,scale){
  const n=scale*(1+(i%3)*.06);
+ const im=this.materialImage(kind,z);
  c.save();try{
- c.translate(Math.round(x),Math.round(y));c.scale(n,n);
- c.fillStyle='#0b11169c';c.beginPath();c.ellipse(0,0,kind==='wood'?24:19,6,0,0,Math.PI*2);c.fill();
+ c.translate(Math.round(x),Math.round(y));
+ c.fillStyle='#0b11169c';c.beginPath();c.ellipse(0,0,(kind==='wood'?28:22)*n,7*n,0,0,Math.PI*2);c.fill();
+ if(im?.complete&&im.naturalWidth){
+  const h=Math.max(42,72*n),w=h*im.naturalWidth/im.naturalHeight;
+  c.imageSmoothingEnabled=false;
+  c.drawImage(im,-w/2,-h,w,h);
+  return;
+ }
+ c.scale(n,n);
  const poly=(color,points)=>{c.fillStyle=color;c.beginPath();points.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fill();};
  if(kind==='mining'){
  const hue=minerals[z];poly('#232a2d',[[-22,-3],[-19,-17],[-8,-28],[10,-26],[20,-15],[23,-3],[9,2],[-9,2]]);
