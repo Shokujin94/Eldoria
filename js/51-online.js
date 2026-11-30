@@ -768,6 +768,50 @@ async function leaveCityPresence(){
  if(!token||!api)return;
  try{await fetch(api+'/presence',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({leave:true}),signal:AbortSignal.timeout(4000)});}catch{}
 }
+const CITY_EMOTE_UI=[{id:'wave',glyph:'◎',label:'Acenar'},{id:'bow',glyph:'⤵',label:'Reverência'},{id:'cheer',glyph:'✦',label:'Brado'},{id:'think',glyph:'…',label:'Pensar'}];
+let cityEmoteBusy=false,cityEmoteCdUntil=0;
+function ensureCityEmoteDock(){
+ let dock=$('cityEmoteDock93');
+ if(dock)return dock;
+ const host=$('world52');
+ if(!host)return null;
+ dock=document.createElement('div');
+ dock.id='cityEmoteDock93';
+ dock.className='city-emote93';
+ dock.setAttribute('role','group');
+ dock.setAttribute('aria-label','Gestos na cidade');
+ dock.hidden=true;
+ dock.innerHTML=CITY_EMOTE_UI.map(e=>'<button type="button" class="city-emote93-btn" data-city-emote="'+e.id+'" title="'+e.label+'" aria-label="'+e.label+'"><span aria-hidden="true">'+e.glyph+'</span><small>'+e.label+'</small></button>').join('');
+ host.append(dock);
+ dock.addEventListener('click',ev=>{
+  const btn=ev.target.closest('[data-city-emote]');
+  if(!btn||btn.disabled)return;
+  sendCityEmote(btn.dataset.cityEmote);
+ });
+ return dock;
+}
+function refreshCityEmoteDock(c){
+ const dock=ensureCityEmoteDock();
+ if(!dock)return;
+ const inCity=!!c&&!c.activity;
+ dock.hidden=!inCity;
+ const locked=cityEmoteBusy||performance.now()<cityEmoteCdUntil;
+ for(const btn of dock.querySelectorAll('[data-city-emote]'))btn.disabled=locked;
+}
+async function sendCityEmote(key){
+ if(cityEmoteBusy||!token||!api||!data?.character||data.character.activity)return;
+ if(performance.now()<cityEmoteCdUntil)return;
+ const snap=window.eldoria52Scene?.citySnapshot?.();
+ if(!snap)return;
+ cityEmoteBusy=true;cityEmoteCdUntil=performance.now()+1600;
+ refreshCityEmoteDock(data.character);
+ window.eldoria52Scene?.showCityEmote?.(data.character.name,key);
+ try{
+  const r=await fetch(api+'/presence',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({x:snap.x,y:snap.y,facingLeft:!!snap.facingLeft,emote:key}),signal:AbortSignal.timeout(5000)});
+  const j=await r.json().catch(()=>({}));
+  if(r.ok)window.eldoria52Scene?.setCityPeers?.(Array.isArray(j.players)?j.players:[]);
+ }catch{}finally{cityEmoteBusy=false;refreshCityEmoteDock(data.character);}
+}
 async function syncCityPresence(){
  if(presenceBusy||!token||!api)return;
  if(document.hidden){if(presenceInCity)await leaveCityPresence();return;}
@@ -1187,7 +1231,8 @@ function dungeonProgress(a){
  const room=a.wave===4?'Câmara do chefe':'Câmara '+a.wave+'/3 · '+(a.floorKills??0)+'/3 elites';
  return (a.tower?'Torre · andar '+a.floor+' · ':'')+diff+' · '+room;
 }
-function hud52(c){journey61(c);const a=c.activity,progress=document.getElementById("dungeon-progress66");if(progress)progress.textContent=a?.z===dungeonZone66?dungeonProgress(a):"";$('world52-location').textContent=a?.mode==='train'?'Vespera · Treinamento':a?regions[a.z]+(a.mode==='dungeon'?' · '+dungeonProgress(a):''):'Vespera · Cidade';for(const [id,val,max] of [['hp52',c.hp,c.stats.hp],['mp52',c.mana,c.stats.mana],['energy52',c.energy,100]]){$(id).max=Math.max(1,max);$(id).value=Math.max(0,val||0);$(id+'-text').textContent=nf(Math.floor(val||0))+' / '+nf(max);const liquid=$(id+'-liquid');if(liquid){const pct=100*Math.max(0,Math.min(1,(val||0)/Math.max(1,max)));liquid.style.setProperty('--fill',pct+'%');liquid.style.width=pct+'%';liquid.style.height='100%';liquid.classList.toggle('is-empty',pct<=0);}}const target=$('target60');target.hidden=!a?.enemy;const appearance=c.enemyAppearance,affixes=appearance?.affixes||[];
+function hud52(c){journey61(c);const a=c.activity,progress=document.getElementById("dungeon-progress66");if(progress)progress.textContent=a?.z===dungeonZone66?dungeonProgress(a):"";$('world52-location').textContent=a?.mode==='train'?'Vespera · Treinamento':a?regions[a.z]+(a.mode==='dungeon'?' · '+dungeonProgress(a):''):'Vespera · Cidade';
+{const locCard=document.querySelector('.loc-card93-body');if(locCard){let chip=document.getElementById('loc-title93');if(!chip){chip=document.createElement('small');chip.id='loc-title93';chip.className='loc-title93';locCard.append(chip);}const t=(!a&&c.activeTitle?.name)?c.activeTitle.name:'';chip.hidden=!t;chip.textContent=t;chip.title=t?'Título equipado':'';}}for(const [id,val,max] of [['hp52',c.hp,c.stats.hp],['mp52',c.mana,c.stats.mana],['energy52',c.energy,100]]){$(id).max=Math.max(1,max);$(id).value=Math.max(0,val||0);$(id+'-text').textContent=nf(Math.floor(val||0))+' / '+nf(max);const liquid=$(id+'-liquid');if(liquid){const pct=100*Math.max(0,Math.min(1,(val||0)/Math.max(1,max)));liquid.style.setProperty('--fill',pct+'%');liquid.style.width=pct+'%';liquid.style.height='100%';liquid.classList.toggle('is-empty',pct<=0);}}const target=$('target60');target.hidden=!a?.enemy;const appearance=c.enemyAppearance,affixes=appearance?.affixes||[];
  target.classList.toggle('target-affixed',affixes.length>0);
  target.style.setProperty('--target-rarity',affixes.length?tooltipRarity[appearance.rarity]:'');
  if(a?.enemy){$('target60-name').textContent=appearance?.name||a.enemy.name;$('target60-effects').title=affixes.map(({name,bonus})=>name+': '+bonus).join('\n');$('target60-hp').max=a.enemy.hp;$('target60-hp').value=Math.max(0,a.enemyHp);$('target60-hp-text').textContent=nf(Math.ceil(a.enemyHp))+' / '+nf(a.enemy.hp)+' PV';$('target60-effects').textContent=[...affixes.map(affix=>affix.name),...Object.keys(a.effects||{}).map(k=>({bleed:'Sangramento',poison:'Veneno',burn:'Queimadura',slow:'Lentidão',freeze:'Congelamento',stun:'Atordoamento',expose:'Exposição',shock:'Choque'}[k]||k)),a.warning?'⚠ '+a.warning:null].filter(Boolean).join(' · ');}$('xp60').max=Math.max(1,c.xpNeed);$('xp60').value=Math.max(0,c.xp);$('xp60-text').textContent=nf(c.xp)+' / '+nf(c.xpNeed)+' XP';

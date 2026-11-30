@@ -91,10 +91,13 @@ const server=createServer(async(req,res)=>{const origin=req.headers.origin;res.s
   if(!row?.name)fail(409,'Selecione um personagem.');
   if(p.leave===true){presence.leave(cid);return reply(200,{players:presence.list(cid)});}
   let activity=null,title=null,gender='m';
-  try{const s=combat.normalize(JSON.parse(row.data));activity=s.activity;title=earnedTitle(s);gender=s.gender;}catch{fail(500,'Estado inválido.');}
+  try{const s=combat.normalize(JSON.parse(row.data));activity=s.activity;title=earnedTitle(s)||(s.seasonTitle?{name:s.seasonTitle,rarity:2,season:true}:null);gender=s.gender;}catch{fail(500,'Estado inválido.');}
   if(activity){presence.leave(cid);return reply(200,{players:[]});}
   const self=presence.upsert(cid,{name:row.name,cls:row.cls,level:row.level,gender,title:title?{name:title.name,rarity:title.rarity}:null},{x:p.x,y:p.y,facingLeft:p.facingLeft===true});
   if(!self)fail(400,'Posição inválida.');
+  if(typeof p.emote==='string'){
+   if(!presence.emote(cid,p.emote))fail(400,'Emote inválido.');
+  }
   return reply(200,{players:presence.list(cid)});
  }
  if(path==='/chat'&&method==='GET'){const since=url.searchParams.get('since')??'0';if(!/^\d{1,15}$/.test(since))fail(400,'Parâmetro since inválido.');return reply(200,chat.list(Number(since)));}

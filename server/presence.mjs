@@ -2,6 +2,8 @@
 const vocations=new Set(['war','ranger','mage','cleric','necro']);
 export const STALE_MS=8000;
 export const SPEECH_MS=5200;
+export const EMOTE_MS=2800;
+export const CITY_EMOTES=Object.freeze({wave:{glyph:'◎',text:'Acena'},bow:{glyph:'⤵',text:'Reverência'},cheer:{glyph:'✦',text:'Brado!'},think:{glyph:'…',text:'Hmm'}});
 export const MAX_PLAYERS=80;
 const peers=new Map();
 
@@ -11,6 +13,11 @@ const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 function liveSpeech(entry,now=Date.now()){
  if(!entry?.speech||now-entry.speech.at>SPEECH_MS)return null;
  return {text:entry.speech.text,id:entry.speech.id,at:entry.speech.at};
+}
+
+function liveEmote(entry,now=Date.now()){
+ if(!entry?.emote||now-entry.emote.at>EMOTE_MS)return null;
+ return {key:entry.emote.key,at:entry.emote.at};
 }
 
 function publicView(entry,now=Date.now()){
@@ -30,6 +37,8 @@ function publicView(entry,now=Date.now()){
  }
  const speech=liveSpeech(entry,now);
  if(speech)out.speech=speech;
+ const emote=liveEmote(entry,now);
+ if(emote)out.emote=emote;
  return out;
 }
 
@@ -69,6 +78,8 @@ export function upsert(accountId,meta,pos){
  }
  const keep=liveSpeech(prev,now);
  if(keep)entry.speech={text:keep.text,id:keep.id,at:keep.at};
+ const keepEmote=liveEmote(prev,now);
+ if(keepEmote)entry.emote={key:keepEmote.key,at:keepEmote.at};
  peers.set(accountId,entry);
  if(peers.size>MAX_PLAYERS){
   const oldest=[...peers.values()].sort((a,b)=>a.at-b.at);
@@ -81,6 +92,15 @@ export function upsert(accountId,meta,pos){
 }
 
 // Anexa fala recente ao peer da cidade (cosmético; texto já sanitizado pelo chat).
+export function emote(accountId,key){
+ if(typeof accountId!=='string'||!accountId)return false;
+ const entry=peers.get(accountId);
+ if(!entry)return false;
+ if(typeof key!=='string'||!Object.hasOwn(CITY_EMOTES,key))return false;
+ entry.emote={key,at:Date.now()};
+ return true;
+}
+
 export function say(accountId,text,msgId){
  if(typeof accountId!=='string'||!accountId)return false;
  const entry=peers.get(accountId);

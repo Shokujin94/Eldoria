@@ -118,3 +118,18 @@ test('presence title comes from earned server title while in city',()=>{
  const entry=presence.upsert('t',{name:view.name,cls:view.cls,level:view.level,title:{name:view.activeTitle.name,rarity:view.activeTitle.rarity}},{x:.3,y:.4});
  assert.deepEqual(entry.title,{name:'O Sobrevivente',rarity:0});
 });
+
+test('presence emote is cosmetic and expires from public view',()=>{
+ presence.reset();
+ const self=presence.upsert('e',{name:'Echo',cls:'mage',level:3,title:{name:'Brado',rarity:1}},{x:.2,y:.3});
+ assert.ok(self);
+ assert.equal(presence.emote('e','wave'),true);
+ assert.equal(presence.emote('e','nope'),false);
+ const seen=presence.list('other');
+ assert.equal(seen.length,1);
+ assert.equal(seen[0].emote.key,'wave');
+ assert.ok(Number.isFinite(seen[0].emote.at));
+ const entryAge=presence.list(null,Date.now()+presence.EMOTE_MS+50);
+ assert.equal(entryAge[0]?.emote,undefined);
+ presence.reset();
+});

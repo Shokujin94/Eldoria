@@ -13,8 +13,10 @@ function setMotionMode(mode){
 const CITY_W=1100,CITY_H=600;
 const citySpawn={x:550/CITY_W,y:320/CITY_H};
 let cityPos={...citySpawn},cityFacingLeft=false,cityDest=null,cityNear=null,cityClickNPC=null,cityRoute=[],cityKeys=new Set(),lastCityFrame=0,projection=null,huntCamera=null;
-let cityPeers=[],cityPeerVisual=new Map(),citySpeech=new Map();
+let cityPeers=[],cityPeerVisual=new Map(),citySpeech=new Map(),cityEmote=new Map();
 const SPEECH_LIFE_MS=4800,SPEECH_MAX_LINES=3,SPEECH_MAX_CHARS=120;
+const CITY_EMOTE_LIFE_MS=2600;
+const CITY_EMOTE_CATALOG={wave:{glyph:'◎',text:'Acena'},bow:{glyph:'⤵',text:'Reverência'},cheer:{glyph:'✦',text:'Brado!'},think:{glyph:'…',text:'Hmm'}};
 const cityNPC=[
  {x:120,y:205,name:'Bram',role:'Ferreiro',mode:'forge'},
  {x:290,y:200,name:'Mira',role:'Mercadora',mode:'merchant'},
@@ -592,7 +594,15 @@ function drawActorNameplate(c,px,feetY,actorH,name,title,opts={}){
  if(sub){
   const color=title?titleColors[title.rarity]||titleColors[0]:opts.subtitleColor||'#c3a36d';
   const font=title?'italic 600 11px Georgia':opts.subtitleFont||'600 10px system-ui';
-  drawCombatLabel(c,px,nameY-nameplateOffset(14),sub,color,font);
+  const titleY=nameY-nameplateOffset(14);
+  const rarity=Number(title?.rarity)||0;
+  if(title&&rarity>=2&&!motion.matches){
+   c.save();
+   c.shadowColor=color;
+   c.shadowBlur=rarity>=4?10:rarity>=3?7:4;
+   drawCombatLabel(c,px,titleY,sub,color,font);
+   c.restore();
+  }else drawCombatLabel(c,px,titleY,sub,color,font);
  }
  drawCombatLabel(c,px,nameY,name,opts.nameColor||'#ede2c8',opts.nameFont||'600 12px system-ui');
 }
@@ -675,10 +685,62 @@ function drawCitySpeechBubble(c,px,feetY,actorH,bubble,now){
  c.restore();
  return true;
 }
+function drawCityEmote(c,px,feetY,actorH,emote,now){
+ if(!emote?.key||!projection)return false;
+ const cat=CITY_EMOTE_CATALOG[emote.key];
+ if(!cat)return false;
+ const age=now-emote.at;
+ if(age>=CITY_EMOTE_LIFE_MS)return false;
+ const top=actorSpriteTop(feetY,actorH);
+ const baseY=top-nameplateOffset(emote.hasTitle?48:34);
+ let alpha=1,scale=1;
+ const fadeIn=age<140,fadeOut=age>CITY_EMOTE_LIFE_MS-500;
+ if(fadeIn){const t=age/140;scale=.55+.45*easeOutBack(Math.min(1,t));alpha=Math.min(1,t*1.5);}
+ else if(fadeOut)alpha=Math.max(0,(CITY_EMOTE_LIFE_MS-age)/500);
+ if(alpha<=0.02)return !fadeOut;
+ c.save();
+ c.translate(px,baseY);
+ c.scale(1/projection.scale,1/projection.scaleY);
+ c.globalAlpha*=alpha;
+ c.translate(0,-18*(scale));
+ c.scale(scale,scale);
+ c.fillStyle='#1a141cf5';
+ c.strokeStyle='#d7b775cc';
+ c.lineWidth=1.4;
+ const label=cat.glyph+' '+cat.text;
+ c.font='700 12px system-ui,Segoe UI,sans-serif';
+ const w=Math.max(36,c.measureText(label).width+16),h=22,r=8;
+ c.beginPath();
+ c.moveTo(-w/2+r,-h);c.lineTo(w/2-r,-h);c.quadraticCurveTo(w/2,-h,w/2,-h+r);
+ c.lineTo(w/2,-r);c.quadraticCurveTo(w/2,0,w/2-r,0);
+ c.lineTo(5,0);c.lineTo(0,5);c.lineTo(-5,0);
+ c.lineTo(-w/2+r,0);c.quadraticCurveTo(-w/2,0,-w/2,-r);
+ c.lineTo(-w/2,-h+r);c.quadraticCurveTo(-w/2,-h,-w/2+r,-h);c.closePath();
+ c.fill();c.stroke();
+ c.fillStyle='#f4ead4';
+ c.textAlign='center';c.textBaseline='middle';
+ c.fillText(label,0,-h/2);
+ c.restore();
+ return true;
+}
 function pruneCitySpeech(now=performance.now()){
  for(const [name,bubble] of citySpeech){
   if(!bubble||now-bubble.at>=SPEECH_LIFE_MS)citySpeech.delete(name);
  }
+}
+function showCityEmote(name,key,serverAt){
+ if(!state||state.activity)return false;
+ const who=String(name||'').trim();
+ if(!who||!CITY_EMOTE_CATALOG[key])return false;
+ const isSelf=state.name===who;
+ const peer=cityPeers.find(p=>p.name===who);
+ if(!isSelf&&!peer)return false;
+ const stamp=Number.isFinite(Number(serverAt))?Number(serverAt):null;
+ const cur=cityEmote.get(who);
+ // Mesmo gesto do servidor: não reinicia o timer local a cada poll.
+ if(stamp!=null&&cur&&cur.key===key&&cur.serverAt===stamp)return true;
+ cityEmote.set(who,{key,at:performance.now(),serverAt:stamp,hasTitle:!!(isSelf?state.activeTitle:peer?.title)});
+ return true;
 }
 function showCitySpeech(name,text,speechId){
  if(!state||state.activity)return false;
@@ -711,6 +773,9 @@ function setCityPeers(list){
   }
   if(p.speech&&typeof p.speech.text==='string'&&Number.isFinite(p.speech.id)){
    speeches.push({name:p.name,text:p.speech.text,id:p.speech.id});
+  }
+  if(p.emote&&typeof p.emote.key==='string'){
+   showCityEmote(p.name,p.emote.key,p.emote.at);
   }
   return true;
  }).map(p=>({
@@ -865,7 +930,7 @@ function drawGatherProgress(c,px,py,actorH,progress,kind){
  c.fillStyle='#fff4';c.fillRect(x,y+barH-fill,barW,Math.min(3,fill));
  c.restore();
 }
-function apply(s){if(!s){cityKeys.clear();cityNear=null;cityDest=null;cityRoute=[];cityClickNPC=null;projection=null;huntCamera=null;gatherHero=null;lastGatherFrame=0;gatherCycleSync=null;gatherStandSide=null;gatherStandNode=-1;seen='';cityPos={...citySpawn};cityFacingLeft=false;cityPeers=[];cityPeerVisual.clear();citySpeech.clear();zoom61=cityZoom;state=previous=null;fx=[];combatQueue=[];heroAction=null;enemyAction=null;bossAction=null;heroStride=enemyStride=0;heroHitAt=-Infinity;defeated=null;levelEffect=null;minionVisual=[];trauma=0;shakeClock=0;hitStopUntil=0;enemyPop=null;knockNudge=0;if(raf)cancelAnimationFrame(raf);raf=0;return;}if(!state||state.cls!==s.cls||state.gender!==s.gender)for(const src of heroFrames(s.cls,s.gender))image(src);const now=performance.now(),a=s.activity,old=previous?.activity,oldRare=previous?.rareEvent,key=a?a.mode+':'+a.z+':'+(a.prof||''):'city';if(a){cityPeers=[];cityPeerVisual.clear();citySpeech.clear();}if(key!==seen||a?.encounter!==old?.encounter){const areaChanged=key!==seen;seen=key;fx=[];combatQueue=[];heroAction=null;enemyAction=null;bossAction=null;enemyStride=0;heroHitAt=-Infinity;
+function apply(s){if(!s){cityKeys.clear();cityNear=null;cityDest=null;cityRoute=[];cityClickNPC=null;projection=null;huntCamera=null;gatherHero=null;lastGatherFrame=0;gatherCycleSync=null;gatherStandSide=null;gatherStandNode=-1;seen='';cityPos={...citySpawn};cityFacingLeft=false;cityPeers=[];cityPeerVisual.clear();citySpeech.clear();cityEmote.clear();zoom61=cityZoom;state=previous=null;fx=[];combatQueue=[];heroAction=null;enemyAction=null;bossAction=null;heroStride=enemyStride=0;heroHitAt=-Infinity;defeated=null;levelEffect=null;minionVisual=[];trauma=0;shakeClock=0;hitStopUntil=0;enemyPop=null;knockNudge=0;if(raf)cancelAnimationFrame(raf);raf=0;return;}if(!state||state.cls!==s.cls||state.gender!==s.gender)for(const src of heroFrames(s.cls,s.gender))image(src);const now=performance.now(),a=s.activity,old=previous?.activity,oldRare=previous?.rareEvent,key=a?a.mode+':'+a.z+':'+(a.prof||''):'city';if(a){cityPeers=[];cityPeerVisual.clear();citySpeech.clear();cityEmote.clear();}if(key!==seen||a?.encounter!==old?.encounter){const areaChanged=key!==seen;seen=key;fx=[];combatQueue=[];heroAction=null;enemyAction=null;bossAction=null;enemyStride=0;heroHitAt=-Infinity;
  const keepHero=!areaChanged&&!motion.matches&&a?.enemy&&old?.enemy;
  if(!keepHero)heroStride=0;
  visual={
@@ -1057,6 +1122,11 @@ for(const src of heroFrames(peer.cls,peer.gender))image(src);
    if(bubble){
     bubble.hasTitle=!!n.title;
     if(!drawCitySpeechBubble(c,px,py,actorH,bubble,now))citySpeech.delete(n.name);
+   }
+   const emo=cityEmote.get(n.name);
+   if(emo){
+    emo.hasTitle=!!n.title;
+    if(!drawCityEmote(c,px,py,actorH,emo,now))cityEmote.delete(n.name);
    }
   }
  }
@@ -1287,5 +1357,5 @@ function unlockSound(){
 queueMicrotask(syncSoundButton);
 function interact(){if(!state||state.activity||!cityNear)return;window.eldoria61CityService?.(cityNear.mode);}
 const blocked=()=>!state||state.activity||document.querySelector('dialog[open]')||document.querySelector('#window53.floating53:not([hidden])');document.addEventListener('keydown',e=>{if(blocked()||e.target.closest?.('input,select,textarea,button,[contenteditable]'))return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){e.preventDefault();cityKeys.add(k);}else if(k==='e'){e.preventDefault();interact();}});document.addEventListener('keyup',e=>cityKeys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>cityKeys.clear());document.addEventListener('visibilitychange',()=>{cityKeys.clear();if(document.hidden)levelEffect=null;});canvas()?.addEventListener('click',e=>{if(blocked()||!projection)return;const r=canvas().getBoundingClientRect(),p=projection,x=((e.clientX-r.left)/r.width*p.w-p.ox)/(p.w*p.scale),y=((e.clientY-r.top)/r.height*p.h-p.oy)/(p.h*p.scaleY),actorH=cityActorHeight(p.w,p.h);cityClickNPC=cityNPC.filter(n=>Math.abs((x-n.x)*p.w)<actorH*.32&&(y-n.y)*p.h*p.scaleY>=-actorH*p.scale&&(y-n.y)*p.h*p.scaleY<actorH*p.scale*.20).sort((a,b)=>Math.abs(x-a.x)-Math.abs(x-b.x)||b.y-a.y)[0]||null;const clicked=cityClickNPC?{x:cityClickNPC.x,y:cityClickNPC.y+.04}:{x,y};cityDest=cityWalkable(clicked.x,clicked.y)?clicked:nearestCityNode(clicked);cityRoute=cityDest?routeCity(cityPos,cityDest):[];canvas().focus({preventScroll:true});});
-window.eldoria52Scene={apply,toggle,interact,cue,setMotionMode,motionMode:()=>motionMode,setVolume,volume:channel=>volumes[channel],zoom:delta=>{zoom61=clamp(zoom61+delta,cityZoom,1);},view:()=>projection?{...projection}:null,setCityPeers,citySnapshot,showCitySpeech};
+window.eldoria52Scene={apply,toggle,interact,cue,setMotionMode,motionMode:()=>motionMode,setVolume,volume:channel=>volumes[channel],zoom:delta=>{zoom61=clamp(zoom61+delta,cityZoom,1);},view:()=>projection?{...projection}:null,setCityPeers,citySnapshot,showCitySpeech,showCityEmote,cityEmotes:()=>CITY_EMOTE_CATALOG};
 })();
