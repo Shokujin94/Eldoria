@@ -41,7 +41,7 @@ const b=branches.map(([name,ids,ps],i)=>{const list=ids.split(' '),out=[];for(le
 trees33[cl]={base:b,sub:subs33[cl].map((ps,i)=>{const a=ASC12[cl][i],nodes=ps.map(([name,type,value,desc],j)=>{const id=`t33_${cl}_sub${i}_${j}`;passive33[id]={type,value,cl,sub:i};return {id,name,level:[16,28,42,60,82][j],max:3,desc:desc+' por graduação.',req:j===0?[]:j===1?[`t33_${cl}_sub${i}_0`]:j===2?['asc2']:j===3?[`t33_${cl}_sub${i}_1`,`t33_${cl}_sub${i}_2`]:[`t33_${cl}_sub${i}_3`]};});nodes.push({id:'asc2',name:a[11],active:true,max:3,level:18,req:[`t33_${cl}_sub${i}_0`]});return {name:a[0],nodes:nodes.sort((a,b)=>a.level-b.level)};})};
 }
 
-export function normalize(s){s.craft??={level:1,xp:0,success:0,fail:0};s.craft.failStreak??=0;s.servantChoices??=['bone','bone'];s.minions??=[];s.defensive??=false;s.skinXP??=0;s.skinRank??=0;s.tradeXP??={smith:0,alch:0,enchant:0,jewel:0};s.collection??={};s.recipes??={};s.presets??={};s.loot??={protect:3,sell:-1,notify:3};s.loot.dry??=0;s.loot.rareDry??=0;s.loot.powerDry??=0;s.levelMilestones??={};s.subclassRespecFree??=0;s.history??=[];s.analyzer??=null;s.oaths??={};s.energyProfile??='auto';s.energyProcs??=0;for(const p of Object.values(s.prof||{})){p.talents??={};p.tool??=0;p.spec??=null;}s.towerRecord??=0;s.towerWeek??={id:'',best:0,claimed:false};s.legacyXP??=0;s.legacy??={power:0,survive:0};s.rareEvent??=null;s.rotationConditions??={};s.bestiary??={};s.bestiaryClaims??={};s.bestiaryDomains??=Array(10).fill(false);s.bestiaryAtlas??=false;s.trackCreature??=null;s.rotation??=null;s.runeStock??={};s.potions??={};s.potionCD??={hp:0,mp:0};s.autoPotion??={hp:0,mp:0};s.elixirs??={};s.title??=null;s.titleClaims??={};s.forms??={};s.talents??={};s.subclass??=null;s.cooldowns??={};s.buffs??={};s.guard??=0;s.energy??=0;s.servant??=0;s.casts??={};s.mana??=30;s.cursor??=0;s.zoneDungeons??=Array(10).fill(0);s.zoneBosses??=Array(10).fill(0);s.craft??={level:1,xp:0,success:0,fail:0};s.craft.failStreak??=0;s.gender=s.gender==='f'?'f':'m';s.deathLog??=[];s.dailies??=null;s.season??={id:'vigilia-1',xp:0,claims:{}};s.seasonTitle??=null;return s;}
+export function normalize(s){s.craft??={level:1,xp:0,success:0,fail:0};s.craft.failStreak??=0;s.servantChoices??=['bone','bone'];s.minions??=[];s.defensive??=false;s.skinXP??=0;s.skinRank??=0;s.tradeXP??={smith:0,alch:0,enchant:0,jewel:0};s.collection??={};s.recipes??={};s.presets??={};s.loot??={protect:3,sell:-1,notify:3};s.loot.dry??=0;s.loot.rareDry??=0;s.loot.powerDry??=0;s.huntStreak??=0;s.levelMilestones??={};s.subclassRespecFree??=0;s.history??=[];s.analyzer??=null;s.oaths??={};s.energyProfile??='auto';s.energyProcs??=0;for(const p of Object.values(s.prof||{})){p.talents??={};p.tool??=0;p.spec??=null;}s.towerRecord??=0;s.towerWeek??={id:'',best:0,claimed:false};s.legacyXP??=0;s.legacy??={power:0,survive:0};s.rareEvent??=null;s.rotationConditions??={};s.bestiary??={};s.bestiaryClaims??={};s.bestiaryDomains??=Array(10).fill(false);s.bestiaryAtlas??=false;s.trackCreature??=null;s.rotation??=null;s.runeStock??={};s.potions??={};s.potionCD??={hp:0,mp:0};s.autoPotion??={hp:0,mp:0};s.elixirs??={};s.title??=null;s.titleClaims??={};s.forms??={};s.talents??={};s.subclass??=null;s.cooldowns??={};s.buffs??={};s.guard??=0;s.energy??=0;s.servant??=0;s.casts??={};s.mana??=30;s.cursor??=0;s.zoneDungeons??=Array(10).fill(0);s.zoneBosses??=Array(10).fill(0);s.craft??={level:1,xp:0,success:0,fail:0};s.craft.failStreak??=0;s.gender=s.gender==='f'?'f':'m';s.deathLog??=[];s.dailies??=null;s.season??={id:'vigilia-1',xp:0,claims:{}};s.seasonTitle??=null;return s;}
 export function tree(cl,s){return [...trees33[cl].base,...(s.subclass===null||s.subclass===undefined?[]:[trees33[cl].sub[s.subclass]])];}
 export const freeTalents=s=>Math.max(0,s.level-1-sum(s.talents||{}));
 export function canLearn(cl,s,id){const all=tree(cl,s).flatMap(p=>p.nodes),n=all.find(x=>x.id===id);return !!(n&&freeTalents(s)>0&&s.level>=n.level&&(s.talents[id]||0)<n.max&&n.req.every(k=>(s.talents[k]||0)>=Math.min(2,all.find(x=>x.id===k)?.max||2)));}
@@ -401,7 +401,54 @@ function relicSkillDamage(s,st,a,damage){
  return extra?Math.max(1,Math.round(extra)):0;
 }
 export function learnedSkills(cl,s,maxMana){return tree(cl,s).flatMap(p=>p.nodes).filter(n=>n.active&&(s.talents[n.id]||0)>0).map(n=>skill(cl,s,n.id,maxMana)).filter(Boolean);}
-export function turn(cl,s,st,a,random,boss,deferRanged=false){const has=k=>!!a.effects[k],all=learnedSkills(cl,s,st.mana),learned=s.rotation===null?all:s.rotation.map(id=>all.find(k=>k.id===id)).filter(Boolean);if(a.heroEffects?.stun||a.heroEffects?.freeze)return 0;if(a.positions&&combatGap(a.positions)>heroReach[cl])return 0;let cast=s.rotation===null?learned.find(k=>k.buff13&&!s.buffs[k.id]&&!s.cooldowns[k.id]&&s.mana>=k.mana):null;if(!cast&&learned.length){for(let i=0;i<learned.length;i++){const j=s.rotation===null?(s.cursor+i)%learned.length:i,k=learned[j],cond=s.rotationConditions?.[k.id]||'always';if(s.rotation!==null&&(cond==='hp'&&s.hp/st.hp>=.5||cond==='mp'&&s.mana/st.mana>=.35||cond==='execute'&&a.enemyHp/a.enemy.hp>=.3||cond==='boss'&&!boss&&!a.affixes?.length||cond==='control'&&(has('stun')||has('freeze'))))continue;if((!k.buff13||s.rotation!==null&&!s.buffs[k.id])&&!s.cooldowns[k.id]&&s.mana>=k.mana){cast=k;s.cursor=(j+1)%learned.length;break;}}}
+export const rotationCondCatalog=Object.freeze({
+ always:'Sempre',hp:'PV abaixo de 50%',mp:'Mana abaixo de 35%',execute:'Alvo abaixo de 30%',
+ boss:'Chefes e inimigos com afixo',control:'Sem controle ativo',
+ dot:'Alvo com DoT',expose:'Alvo exposto',energy:'Energia ≥ 80%',setup:'Alvo com status',safe:'PV acima de 70%'
+});
+/** Returns true when the skill should be skipped for this condition. */
+export function rotationCondBlocks(cond,s,st,a,boss,has){
+ if(!cond||cond==='always')return false;
+ if(cond==='hp')return s.hp/st.hp>=.5;
+ if(cond==='mp')return s.mana/st.mana>=.35;
+ if(cond==='execute')return a.enemyHp/a.enemy.hp>=.3;
+ if(cond==='boss')return !boss&&!a.affixes?.length;
+ if(cond==='control')return has('stun')||has('freeze');
+ if(cond==='dot')return !(has('bleed')||has('poison')||has('burn'));
+ if(cond==='expose')return !has('expose');
+ if(cond==='energy')return (s.energy||0)<80;
+ if(cond==='setup')return !Object.keys(a.effects||{}).length;
+ if(cond==='safe')return s.hp/st.hp<.7;
+ return false;
+}
+function pickRotationCast(cl,s,st,a,boss,{mutate=true}={}){
+ const has=k=>!!a.effects[k],all=learnedSkills(cl,s,st.mana);
+ const learned=s.rotation===null?all:s.rotation.map(id=>all.find(k=>k.id===id)).filter(Boolean);
+ if(a.heroEffects?.stun||a.heroEffects?.freeze)return null;
+ if(a.positions&&combatGap(a.positions)>heroReach[cl])return null;
+ let cast=s.rotation===null?learned.find(k=>k.buff13&&!s.buffs[k.id]&&!s.cooldowns[k.id]&&s.mana>=k.mana):null;
+ if(!cast&&learned.length){
+  for(let i=0;i<learned.length;i++){
+   const j=s.rotation===null?(s.cursor+i)%learned.length:i,k=learned[j];
+   const cond=s.rotationConditions?.[k.id]||'always';
+   if(s.rotation!==null&&rotationCondBlocks(cond,s,st,a,boss,has))continue;
+   if((!k.buff13||s.rotation!==null&&!s.buffs[k.id])&&!s.cooldowns[k.id]&&s.mana>=k.mana){
+    cast=k;
+    if(mutate)s.cursor=(j+1)%learned.length;
+    break;
+   }
+  }
+ }
+ return cast;
+}
+/** Dry-run of the next skill the idle rotation would cast (no mana/CD mutation). */
+export function peekNextCast(cl,s,st,a,boss){
+ if(!a?.enemy)return null;
+ const cast=pickRotationCast(cl,s,st,a,boss,{mutate:false});
+ return cast?{id:cast.id,name:cast.name,mana:cast.mana,cond:s.rotationConditions?.[cast.id]||'always'}:null;
+}
+export function turn(cl,s,st,a,random,boss,deferRanged=false){
+ const cast=pickRotationCast(cl,s,st,a,boss,{mutate:true});
  if(cast){s.mana-=cast.mana;s.cooldowns[cast.id]=cast.cd;s.casts[cast.id]=(s.casts[cast.id]||0)+1;s.lastCast=cast.name;}
  if(deferRanged&&cl!=='war'&&!cast?.buff13){
   const element=heroAttackElement(cl,cast);
@@ -626,7 +673,7 @@ export function enemyAppearance(activity){
  return {name:activity.enemy.name+(names?' '+names:''),rarity,affixes};
 }
 
-export function encounterTraits(a,random){a.affixes=[];a.phase=0;a.bossClock=0;a.warning=null;a.heroEffects={};a.lastCombo=null;delete a.lastComboElement;a.comboSeq=0;let n=0;if(a.mode==='dungeon'&&a.wave!==4){const floor=a.tower?Math.max(1,a.floor||1):1;n=Math.min(4,Math.max(0,(a.difficulty||0)-1)+(a.tower?Math.min(2,Math.floor((floor-1)/5)):0));}else if(a.mode==='hunt'&&random()<.065)n=random()<.16?2:1;const keys=Object.keys(af);while(n--&&keys.length){
+export function encounterTraits(a,random){a.affixes=[];a.phase=0;a.bossClock=0;a.warning=null;a.heroEffects={};a.lastCombo=null;delete a.lastComboElement;a.comboSeq=0;let n=0;if(a.mode==='dungeon'&&a.wave!==4){const floor=a.tower?Math.max(1,a.floor||1):1;n=Math.min(4,Math.max(0,(a.difficulty||0)-1)+(a.tower?Math.min(2,Math.floor((floor-1)/5)):0));}else if(a.mode==='hunt'){if(a.forceElite)n=Math.min(2,Math.max(1,a.forceElite|0));else if(random()<.065)n=random()<.16?2:1;}const keys=Object.keys(af);while(n--&&keys.length){
  const total=keys.reduce((sum,key)=>sum+5-affixGrades[key],0);
  let roll=random()*total;
  const index=keys.findIndex(key=>(roll-=5-affixGrades[key])<0);
@@ -657,7 +704,33 @@ export function combo(a,element,damage){
 }
 function incoming(s,st,a,n,boss,random,element){let d=n*damageByStatus(a.effects,a.heroEffects)*(trait(a,'rage')?1+.35*(1-a.enemyHp/a.enemy.hp):1)*(trait(a,'exec')&&s.hp/st.hp<.35?1.25:1)*(boss?1+(a.phase||0)*.055:1)*(1-(st.advanced?.resist?.[element]||0));const sentinel=(s.minions||[]).find(m=>m.role==='sentinel'&&!m.guard&&Math.abs(m.x-(a.positions?.hero??.25))<=.35);if(sentinel){d*=.88;sentinel.guard=4;}d=Math.max(1,Math.round(d));damageHero(s,d);if(trait(a,'vamp'))a.enemyHp=Math.min(a.enemy.hp,a.enemyHp+Math.ceil(d*.2));if(s.hp>0){if(trait(a,'venom'))heroEffect(a,'poison',d,st.tenacity);if(trait(a,'profane')&&random()<.2)heroEffect(a,'expose',d,st.tenacity);}return d;}
 function noteBossMechanic(a,kind,name,element){a.mechanicEvent={seq:(a.mechanicEvent?.seq||0)+1,kind,name,element};}
-export function bossMechanic(s,st,a,random,cl){if(a.mode==='trial'||a.enemyHp<=0||s.hp<=0)return;const r=a.enemyHp/a.enemy.hp;a.phase=Math.max(a.phase||0,r<=.10?3:r<=.35?2:r<=.70?1:0);a.bossClock=(a.bossClock||0)+1;if(a.warning){a.warning=null;if(s.defensive&&s.hp/st.hp<=.30){a.lastMechanic='Recuo defensivo';noteBossMechanic(a,'retreat',a.lastMechanic);return;}const [name,k]=mechanics[a.z],element=affinities[a.z],resist=st.advanced?.resist?.[element]||0;const n=Math.max(1,Math.round(a.enemy.atk*.45*(1-resist)));incoming(s,st,a,defensiveSynergy(arenaIncomingDamage(n,cl,s,a,true),cl,s,a),true,random,element);if(s.hp>0)heroEffect(a,k,n,st.tenacity);a.lastMechanic=name;noteBossMechanic(a,'impact',name,element);}else if(a.bossClock%Math.max(4,9-a.phase)===0){a.warning=mechanics[a.z][0];noteBossMechanic(a,'warning',a.warning,affinities[a.z]);}}
+export function bossBeat(a){
+ const phase=a.phase||0,[baseName,baseStatus]=mechanics[a.z],element=affinities[a.z];
+ if(phase<=0)return {name:baseName,status:baseStatus,element,atkMult:.45,kind:'signature'};
+ if(phase===1)return {name:baseName+' · Pressão',status:baseStatus,element,atkMult:.52,kind:'pressure'};
+ if(phase===2)return {name:'Devastação',status:'stun',element,atkMult:.62,kind:'cleave'};
+ return {name:baseName+' · Anátema',status:baseStatus,element,atkMult:.72,kind:'enrage'};
+}
+export function bossMechanic(s,st,a,random,cl){
+ if(a.mode==='trial'||a.enemyHp<=0||s.hp<=0)return;
+ const r=a.enemyHp/a.enemy.hp;
+ a.phase=Math.max(a.phase||0,r<=.10?3:r<=.35?2:r<=.70?1:0);
+ a.bossClock=(a.bossClock||0)+1;
+ const beat=bossBeat(a);
+ if(a.warning){
+  a.warning=null;
+  if(s.defensive&&s.hp/st.hp<=.30){a.lastMechanic='Recuo defensivo';noteBossMechanic(a,'retreat',a.lastMechanic);return;}
+  const resist=st.advanced?.resist?.[beat.element]||0;
+  const n=Math.max(1,Math.round(a.enemy.atk*beat.atkMult*(1-resist)));
+  incoming(s,st,a,defensiveSynergy(arenaIncomingDamage(n,cl,s,a,true),cl,s,a),true,random,beat.element);
+  if(s.hp>0)heroEffect(a,beat.status,n,st.tenacity);
+  a.lastMechanic=beat.name;
+  noteBossMechanic(a,'impact',beat.name,beat.element);
+ }else if(a.bossClock%Math.max(3,8-a.phase)===0){
+  a.warning=beat.name;
+  noteBossMechanic(a,'warning',a.warning,beat.element);
+ }
+}
 
 export const servantRoles={
  bone:{name:'Servo original',reach:.16,mult:1,speed:1.18,stance:'melee',desc:'Avança e golpeia de perto; prioriza o alvo ferido.'},

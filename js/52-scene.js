@@ -419,6 +419,11 @@ function showCombat(event,cls,now,currentEncounter){
   popup('+'+Math.ceil(minion),'#b7d4c2',now+30,mx,my,true,{scale:.9});
   burstSparks(mx,my,'#9fc9b0',now+30,5);
  }
+ if(event.partyAssist>0){
+  popup('Party +'+Math.ceil(event.partyAssist),'#d4c07a',now+50,p.enemy??.68,(p.enemyY??.84)-.08,true,{scale:.88});
+  tone('ui',.05);
+ }
+ if(event.energyProc)tone('buff',.02);
  if(dodged){
   popup('Esquiva!','#9fd7c2',now,p.hero,p.heroY??.84,true,{scale:1.05});
   tone('ui');addTrauma(.1);

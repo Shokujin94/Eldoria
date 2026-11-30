@@ -2919,6 +2919,21 @@ body.play14 #combatHUD22.c22-angular .c22-energy-shine{
  position:absolute;inset:0;pointer-events:none;
  background:linear-gradient(180deg,#ffffff22,transparent 40%,transparent 70%,#0004)
 }
+body.playing61 #combatHUD22.c22-angular .c22-energy.is-ready,
+body.play14 #combatHUD22.c22-angular .c22-energy.is-ready{
+ border-color:color-mix(in srgb,#e2bd75 65%,transparent);
+ box-shadow:0 0 10px #e2bd7540
+}
+body.playing61 #combatHUD22.c22-angular .c22-energy.is-ready .c22-energy-fill,
+body.play14 #combatHUD22.c22-angular .c22-energy.is-ready .c22-energy-fill{
+ filter:saturate(1.25) brightness(1.08)
+}
+body.playing61 #combatHUD22.c22-angular .c22-next-cast,
+body.play14 #combatHUD22.c22-angular .c22-next-cast{
+ display:block;font:600 10px/1.2 system-ui;color:#d8c6a4;opacity:.9;letter-spacing:.02em;margin:0 0 2px
+}
+.rot78-next{margin:.55rem 0 0;font:500 12px/1.35 system-ui;color:#d8c6a4}
+.rot78-next b{color:#f0d59c}
 body.playing61 #combatHUD22.c22-angular #energy52.sr61,
 body.play14 #combatHUD22.c22-angular #energy52.sr61{
  position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important

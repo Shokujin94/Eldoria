@@ -21,7 +21,7 @@ test('potion grades keep heal, cooldown and shop price ladders with craft saving
 
 test('movement approaches target without overlap; slowed enemy and servant',()=>{const s=c.normalize({level:2,servant:10}),a={positions:{hero:.25,enemy:.75,servant:.34},effects:{slow:{left:3}}};const st={move:0};c.move('necro',s,st,a,false);assert(a.positions.hero>.25);assert(a.positions.enemy<.75);assert(a.positions.servant>.34);for(let i=0;i<20;i++)c.move('necro',s,st,a,false);assert(a.positions.enemy-a.positions.hero>=.1199);assert(a.positions.enemy-a.positions.servant<=.16);});
 
-test('affixes, elemental combo and boss warnings follow server rules',()=>{const a={mode:'dungeon',difficulty:4,wave:1,z:0,enemy:{hp:100,atk:20,xp:10,gold:10}};c.encounterTraits(a,()=>.5);assert.equal(a.affixes.length,3);assert.equal(new Set(a.affixes).size,3);a.effects={poison:{left:4}};assert.equal(c.combo(a,'fire',100),30);assert.equal(a.lastComboElement,'fire');assert.equal(a.effects.poison,undefined);assert.equal(c.enemyResistance({mode:'hunt',z:0,affixes:['armor','ghost']},'physical',false),.60);const b={mode:'boss',z:0,enemy:{hp:100,atk:20},enemyHp:30,bossClock:6};const s=c.normalize({hp:25,defensive:true});const st={hp:100,reduction:0};c.bossMechanic(s,st,b,()=>.5);assert.equal(b.phase,2);assert.equal(b.warning,'Raízes');c.bossMechanic(s,st,b,()=>.5);assert.equal(s.hp,25);assert.equal(b.lastMechanic,'Recuo defensivo');assert.equal(b.mechanicEvent.kind,'retreat');s.defensive=false;b.warning='Raízes';c.bossMechanic(s,st,b,()=>.5);assert(s.hp<25);assert(b.heroEffects.slow);assert.equal(b.mechanicEvent.kind,'impact');assert.equal(b.mechanicEvent.element,'poison');});
+test('affixes, elemental combo and boss warnings follow server rules',()=>{const a={mode:'dungeon',difficulty:4,wave:1,z:0,enemy:{hp:100,atk:20,xp:10,gold:10}};c.encounterTraits(a,()=>.5);assert.equal(a.affixes.length,3);assert.equal(new Set(a.affixes).size,3);a.effects={poison:{left:4}};assert.equal(c.combo(a,'fire',100),30);assert.equal(a.lastComboElement,'fire');assert.equal(a.effects.poison,undefined);assert.equal(c.enemyResistance({mode:'hunt',z:0,affixes:['armor','ghost']},'physical',false),.60);const b={mode:'boss',z:0,enemy:{hp:100,atk:20},enemyHp:30,bossClock:5};const s=c.normalize({hp:25,defensive:true});const st={hp:100,reduction:0};c.bossMechanic(s,st,b,()=>.5);assert.equal(b.phase,2);assert.equal(b.warning,'Devastação');c.bossMechanic(s,st,b,()=>.5);assert.equal(s.hp,25);assert.equal(b.lastMechanic,'Recuo defensivo');assert.equal(b.mechanicEvent.kind,'retreat');s.defensive=false;b.warning='Devastação';c.bossMechanic(s,st,b,()=>.5);assert(s.hp<25);assert(b.heroEffects.stun);assert.equal(b.mechanicEvent.kind,'impact');assert.equal(b.mechanicEvent.element,'poison');assert.equal(c.bossBeat(b).kind,'cleave');});
 test('rarer affixes scale rewards and difficulty within a cap',()=>{
  assert.equal(c.affixStrength([]),0);
  assert.ok(c.affixStrength(['profane'])>c.affixStrength(['armor']));
@@ -488,4 +488,41 @@ test('energy proc, haste and applied statuses are flagged on the attack',()=>{
  assert.equal(a.lastHaste,true);
  assert(a.lastStatusesApplied.includes('bleed'));
  assert.equal(s.energyProcs,1);
+});
+
+test('rich rotation conditions gate casts and peekNextCast stays dry',()=>{
+ const st={hp:100,mana:100,damage:20,crit:0,critMult:1.6,haste:0,special:1.5,heal:0};
+ const base=()=>({z:0,turn:2,enemy:{hp:1000,atk:4},enemyHp:1000,effects:{}});
+ // DoT condition blocks the skill (basic still lands) until bleed/poison/burn is present.
+ {
+  const s=c.normalize({level:20,hp:100,mana:100,talents:{x:1},rotation:['x'],rotationConditions:{x:'dot'},cursor:0});
+  const a=base();
+  c.turn('war',s,st,a,()=>.5,false);
+  assert.equal(s.casts.x||0,0);
+  assert.equal(a.lastAttackSkill,null);
+  a.effects={bleed:{left:2}};
+  c.turn('war',s,st,a,()=>.5,false);
+  assert.equal(s.casts.x,1);
+  assert.equal(a.lastAttackSkill,'Corte devastador');
+ }
+ // Energy condition and dry peek.
+ {
+  const s=c.normalize({level:20,hp:100,mana:100,talents:{x:1},energy:40,rotation:['x'],rotationConditions:{x:'energy'},cursor:0});
+  const a=base();
+  assert.equal(c.peekNextCast('war',s,st,a,false),null);
+  s.energy=90;
+  const peek=c.peekNextCast('war',s,st,a,false);
+  assert.equal(peek?.id,'x');
+  assert.equal(s.mana,100);
+  assert.equal(s.energy,90);
+ }
+ assert.ok(c.rotationCondCatalog.dot);
+ assert.equal(c.bossBeat({z:1,phase:0}).kind,'signature');
+ assert.equal(c.bossBeat({z:1,phase:3}).kind,'enrage');
+});
+
+test('hunt forceElite seeds affixes',()=>{
+ const a={mode:'hunt',z:0,forceElite:2,enemy:{hp:10,atk:1}};
+ c.encounterTraits(a,()=>.5);
+ assert.equal(a.affixes.length,2);
 });

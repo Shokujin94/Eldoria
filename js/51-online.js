@@ -1211,6 +1211,7 @@ function analyzer66(){
    card('Poções achadas',a?.potionsFound===undefined?'—':fmt(a.potionsFound),'green44')+
   '</div>'+
   '<p class="an44-note an71-foot">Duração '+time(a?.seconds||0)+(a?.offlineSeconds?' · Offline '+time(a.offlineSeconds):'')+(a?.kills?' · '+fmt((a.seconds||0)/Math.max(1,a.kills))+' s/abate':'')+'</p>';
+ const hits=a?.hits||0,critRate=hits?Math.round((a.crits||0)*100/hits):null,castRate=hits?Math.round((a.casts||0)*100/hits):null;
  const combat=
   '<div class="an44-grid an71-grid">'+
    card('DPS',a?.seconds?fmt(analyzerDamage(a)/sec):'—','red44')+
@@ -1221,6 +1222,12 @@ function analyzer66(){
    card('Tempo/abate',a?.kills?fmt(a.seconds/a.kills)+' s':'—','xp44')+
    card('Derrotas',a?.deaths===undefined?'—':fmt(a.deaths),'red44')+
    card('Procs',fmt(a?.procs),'blue44')+
+   card('Crítico',critRate==null?'—':critRate+'%','red44','Acertos críticos / hits')+
+   card('Skills',castRate==null?'—':castRate+'%','blue44','Habilidades / hits')+
+   card('Combos',a?.combos===undefined?'—':fmt(a.combos),'xp44')+
+   card('Status aplicados',a?.statusApps===undefined?'—':fmt(a.statusApps),'green44')+
+   card('Energia cheia',a?.energyReady===undefined?'—':fmt(a.energyReady)+' t','blue44','Ticks com recurso em 100')+
+   card('Party assist',a?.partyAssist===undefined?'—':fmt(a.partyAssist),'gold44')+
   '</div>'+analyzerDamageSources(a)+analyzerEnemies(a);
  return '<div id="content-analyzer" class="analyzer71">'+
   '<header class="an44-header an71-head"><div><small>ANALYZER · '+esc(modeLabel)+'</small><h2>'+esc(a?regions[a.z]:'Vespera')+'</h2>'+
@@ -1349,7 +1356,8 @@ function renderDomainHud(c){
   :('<b>Domínio</b><span>'+pct+'%</span><small>'+region.registered+'/'+region.total+'</small>');
 }
 function hud52(c){journey61(c);const a=c.activity,progress=document.getElementById("dungeon-progress66");if(progress)progress.textContent=a?.z===dungeonZone66?dungeonProgress(a):"";$('world52-location').textContent=a?.mode==='train'?'Vespera · Treinamento':a?regions[a.z]+(a.mode==='dungeon'?' · '+dungeonProgress(a):''):'Vespera · Cidade';
-{const locCard=document.querySelector('.loc-card93-body');if(locCard){let chip=document.getElementById('loc-title93');if(!chip){chip=document.createElement('small');chip.id='loc-title93';chip.className='loc-title93';locCard.append(chip);}const t=(!a&&c.activeTitle?.name)?c.activeTitle.name:'';chip.hidden=!t;chip.textContent=t;chip.title=t?'Título equipado':'';}}renderDomainHud(c);for(const [id,val,max] of [['hp52',c.hp,c.stats.hp],['mp52',c.mana,c.stats.mana],['energy52',c.energy,100]]){$(id).max=Math.max(1,max);$(id).value=Math.max(0,val||0);$(id+'-text').textContent=nf(Math.floor(val||0))+' / '+nf(max);const liquid=$(id+'-liquid');if(liquid){const pct=100*Math.max(0,Math.min(1,(val||0)/Math.max(1,max)));liquid.style.setProperty('--fill',pct+'%');liquid.style.width=pct+'%';liquid.style.height='100%';liquid.classList.toggle('is-empty',pct<=0);}}const target=$('target60');target.hidden=!a?.enemy;const appearance=c.enemyAppearance,affixes=appearance?.affixes||[];
+{const locCard=document.querySelector('.loc-card93-body');if(locCard){let chip=document.getElementById('loc-title93');if(!chip){chip=document.createElement('small');chip.id='loc-title93';chip.className='loc-title93';locCard.append(chip);}const t=(!a&&c.activeTitle?.name)?c.activeTitle.name:'';chip.hidden=!t;chip.textContent=t;chip.title=t?'Título equipado':'';}}renderDomainHud(c);for(const [id,val,max] of [['hp52',c.hp,c.stats.hp],['mp52',c.mana,c.stats.mana],['energy52',c.energy,100]]){$(id).max=Math.max(1,max);$(id).value=Math.max(0,val||0);$(id+'-text').textContent=nf(Math.floor(val||0))+' / '+nf(max);const liquid=$(id+'-liquid');if(liquid){const pct=100*Math.max(0,Math.min(1,(val||0)/Math.max(1,max)));liquid.style.setProperty('--fill',pct+'%');liquid.style.width=pct+'%';liquid.style.height='100%';liquid.classList.toggle('is-empty',pct<=0);}if(id==='energy52'){const wrap=document.querySelector('.c22-energy');if(wrap){const ready=(val||0)>=100;wrap.classList.toggle('is-ready',ready);wrap.title=ready?'Recurso pronto · próximo acerto pode fortalecer':'Recurso de vocação';}}}
+ const nextCast=c.nextCast;let nextEl=document.getElementById('c22-next-cast');const deck=document.querySelector('.c22-deck');if(deck){if(!nextEl){nextEl=document.createElement('small');nextEl.id='c22-next-cast';nextEl.className='c22-next-cast';deck.prepend(nextEl);}if(a&&nextCast){nextEl.hidden=false;nextEl.textContent='Próx. · '+nextCast.name;}else nextEl.hidden=true;}const target=$('target60');target.hidden=!a?.enemy;const appearance=c.enemyAppearance,affixes=appearance?.affixes||[];
  target.classList.toggle('target-affixed',affixes.length>0);
  target.style.setProperty('--target-rarity',affixes.length?tooltipRarity[appearance.rarity]:'');
  if(a?.enemy){$('target60-name').textContent=appearance?.name||a.enemy.name;$('target60-effects').title=affixes.map(({name,bonus})=>name+': '+bonus).join('\n');$('target60-hp').max=a.enemy.hp;$('target60-hp').value=Math.max(0,a.enemyHp);$('target60-hp-text').textContent=nf(Math.ceil(a.enemyHp))+' / '+nf(a.enemy.hp)+' PV';$('target60-effects').textContent=[...affixes.map(affix=>affix.name),...Object.keys(a.effects||{}).map(k=>({bleed:'Sangramento',poison:'Veneno',burn:'Queimadura',slow:'Lentidão',freeze:'Congelamento',stun:'Atordoamento',expose:'Exposição',shock:'Choque'}[k]||k)),a.warning?'⚠ '+a.warning:null].filter(Boolean).join(' · ');}$('xp60').max=Math.max(1,c.xpNeed);$('xp60').value=Math.max(0,c.xp);$('xp60-text').textContent=nf(c.xp)+' / '+nf(c.xpNeed)+' XP';
@@ -2049,8 +2057,9 @@ function rotation(){
  const lookup=new Map(learned.map(n=>[n.id,n]));
  const editable=canEditRotation(c);
  const custom=c.rotation!==null;
- const condOpts={always:'Sempre',hp:'PV abaixo de 50%',mp:'Mana abaixo de 35%',execute:'Alvo abaixo de 30%',boss:'Chefes e inimigos com afixo',control:'Sem controle ativo'};
- const condMeta={always:['◎','neutral'],hp:['❤','hp'],mp:['✦','mp'],execute:['☠','exec'],boss:['♛','boss'],control:['⛓','ctrl']};
+ const condOpts=c.rotationCondCatalog||{always:'Sempre',hp:'PV abaixo de 50%',mp:'Mana abaixo de 35%',execute:'Alvo abaixo de 30%',boss:'Chefes e inimigos com afixo',control:'Sem controle ativo',dot:'Alvo com DoT',expose:'Alvo exposto',energy:'Energia ≥ 80%',setup:'Alvo com status',safe:'PV acima de 70%'};
+ const condMeta={always:['◎','neutral'],hp:['❤','hp'],mp:['✦','mp'],execute:['☠','exec'],boss:['♛','boss'],control:['⛓','ctrl'],dot:['☣','dot'],expose:['◈','expose'],energy:['⚡','energy'],setup:['⛓','setup'],safe:['✚','safe']};
+ const next=c.nextCast;
  const slotHtml=i=>{
   const id=c.rotation?.[i]||'';
   const node=lookup.get(id);
@@ -2089,6 +2098,7 @@ function rotation(){
      '<span><b>Personalizada</b><small>Até 6 prioridades com condições</small></span></button>'+
    '</div>'+
    '<div class="rot78-preview" aria-label="Prévia da rotação">'+preview+'</div>'+
+   (next?'<p class="rot78-next"><b>Próximo cast</b> · '+esc(next.name)+(next.cond&&next.cond!=='always'?' · '+esc(condOpts[next.cond]||next.cond):'')+' · '+nf(next.mana)+' PM</p>':'')+
   '</section>'+
   '<form id="rotation56" class="rot78-form'+(custom?' is-custom':' is-auto')+(editable?'':' is-locked')+'">'+
    '<input type="hidden" name="mode" value="'+(custom?'custom':'auto')+'" data-rot78-mode-input>'+
@@ -2111,8 +2121,8 @@ function bindRotation78(panel){
  const c=data.character;
  const accent=(themes64[c.cls]||{}).accent||'#d7b775';
  const learned=new Map(c.talentTree.flatMap(p=>p.nodes).filter(n=>n.active&&n.rank).map(n=>[n.id,n]));
- const condOpts={always:'Sempre',hp:'PV abaixo de 50%',mp:'Mana abaixo de 35%',execute:'Alvo abaixo de 30%',boss:'Chefes e inimigos com afixo',control:'Sem controle ativo'};
- const condMeta={always:['◎','neutral'],hp:['❤','hp'],mp:['✦','mp'],execute:['☠','exec'],boss:['♛','boss'],control:['⛓','ctrl']};
+ const condOpts=c.rotationCondCatalog||{always:'Sempre',hp:'PV abaixo de 50%',mp:'Mana abaixo de 35%',execute:'Alvo abaixo de 30%',boss:'Chefes e inimigos com afixo',control:'Sem controle ativo',dot:'Alvo com DoT',expose:'Alvo exposto',energy:'Energia ≥ 80%',setup:'Alvo com status',safe:'PV acima de 70%'};
+ const condMeta={always:['◎','neutral'],hp:['❤','hp'],mp:['✦','mp'],execute:['☠','exec'],boss:['♛','boss'],control:['⛓','ctrl'],dot:['☣','dot'],expose:['◈','expose'],energy:['⚡','energy'],setup:['⛓','setup'],safe:['✚','safe']};
  const setMode=mode=>{
   const input=form.querySelector('[data-rot78-mode-input]');
   if(input)input.value=mode;
