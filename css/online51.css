@@ -1399,10 +1399,16 @@ body.play14 #combatHUD22.c22-angular .c22-railbar.hp{
 }
 body.playing61 #combatHUD22.c22-angular .c22-railbar .c22-glass,
 body.play14 #combatHUD22.c22-angular .c22-railbar .c22-glass{
- width:100%;height:100%;border-radius:1px!important;border:1px solid #08060a!important;
+ position:relative;width:100%;height:100%;border-radius:1px!important;border:1px solid #08060a!important;
  overflow:hidden;display:grid;place-items:center;isolation:isolate;
  background:#0a080c!important;box-shadow:inset 0 0 10px #000a!important;
 }
+body.playing61 #combatHUD22.c22-angular .c22-railbar .c22-liquid:before,
+body.play14 #combatHUD22.c22-angular .c22-railbar .c22-liquid:before,
+body.playing61 #combatHUD22.c22-angular .c22-railbar .c22-liquid:after,
+body.play14 #combatHUD22.c22-angular .c22-railbar .c22-liquid:after,
+body.playing61 #combatHUD22.c22-angular .c22-railbar .c22-glass:after,
+body.play14 #combatHUD22.c22-angular .c22-railbar .c22-glass:after{display:none!important}
 body.playing61 #combatHUD22.c22-angular .c22-railbar .c22-liquid,
 body.play14 #combatHUD22.c22-angular .c22-railbar .c22-liquid{
  position:absolute;left:0;top:0;bottom:0;right:auto;
