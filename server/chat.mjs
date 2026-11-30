@@ -20,6 +20,7 @@ function authorMeta(author){
  if(vocations.has(author.cls))out.cls=author.cls;
  if(int(author.level,1,100))out.level=author.level;
  if(int(author.power,0,Number.MAX_SAFE_INTEGER))out.power=author.power;
+ if(typeof author.guildTag==='string'&&/^[A-Z0-9]{2,4}$/.test(author.guildTag))out.guildTag=author.guildTag;
  return out;
 }
 function sanitizeMods(mods){

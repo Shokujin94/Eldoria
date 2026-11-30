@@ -146,7 +146,6 @@ const volumes={master:100,effects:100,music:65};
 const sampleUrls={
  war:'assets/audio/sword-slashfsh.wav',
  ranger:'assets/audio/arrow-basic.wav',
- mage:'assets/audio/mage-basic.wav',
  cleric:'assets/audio/claric-basic.wav',
  necro:'assets/audio/necro-basic.wav',
  theme:'assets/audio/theme-frontpg.wav'
@@ -242,8 +241,8 @@ function tone(kind,delay=0){
  if(!audioReady())return;
  const at=audio.currentTime+delay;
  if(kind==='hit'){
-  const cls=state?.cls,sample=cls==='war'||cls==='ranger'||cls==='mage'||cls==='cleric'||cls==='necro'?cls:null;
-  if(!(sample&&playSample(sample,cls==='war'?.28:cls==='mage'?.2:.22,cls==='ranger'?1.05:cls==='mage'?1.08:1))){
+  const cls=state?.cls,sample=cls==='war'||cls==='ranger'||cls==='cleric'||cls==='necro'?cls:null;
+  if(!(sample&&playSample(sample,cls==='war'?.28:.22,cls==='ranger'?1.05:1))){
    texture(at,900,.12,.16);
    note(at,118,42,.085,.22,'sine');
    note(at+.013,1120,620,.023,.16);

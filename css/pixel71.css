@@ -291,6 +291,7 @@ svg.attribute-glyph{width:16px;height:16px;max-width:16px;max-height:16px;flex:n
 .chat71-body{overflow:auto;min-height:120px;max-height:240px;padding:6px;display:grid;gap:4px;align-content:start}
 .chat71-msg{padding:4px 6px;border:1px solid #2a2228;background:#120e14}
 .chat71-time{color:#8a8490;margin-right:6px;font-variant-numeric:tabular-nums;font-size:10px}
+.chat71-tag{margin-right:4px;opacity:.88;font-weight:700;letter-spacing:.04em;color:var(--px-brass,#d7b775)}
 .chat71-name{margin-right:6px;cursor:help;text-decoration:underline dotted transparent}
 .chat71-name:hover,.chat71-name:focus{text-decoration-color:currentColor}
 .chat71-item{color:#efc36e;text-decoration:underline dotted;cursor:help}

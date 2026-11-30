@@ -170,8 +170,9 @@ function whoPayload(m){
 
 function nameLabel(m){
  const color=vocAccent[m.cls]||'var(--px-brass)';
+ const tag=m.guildTag?'<span class="chat71-tag">['+esc(m.guildTag)+']</span> ':'';
  return '<time class="chat71-time" datetime="'+esc(new Date(m.at||Date.now()).toISOString())+'">'+fmtTime(m.at)+'</time>'+
-  '<b class="chat71-name" style="color:'+color+'" tabindex="0" data-chat-who="'+whoPayload(m)+'">'+esc(m.name)+'</b>';
+  tag+'<b class="chat71-name" style="color:'+color+'" tabindex="0" data-chat-who="'+whoPayload(m)+'">'+esc(m.name)+'</b>';
 }
 
 function itemLabel(p){

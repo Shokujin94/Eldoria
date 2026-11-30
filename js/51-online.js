@@ -45,7 +45,6 @@ let metaTab93='daily';
 const metaTabs93=[
  {id:'daily',label:'Diárias',ico:'☀',hint:'Objetivos UTC do dia'},
  {id:'contracts',label:'Contratos',ico:'🗺',hint:'Rotativos por região'},
- {id:'social',label:'Social',ico:'⚑',hint:'Guilda e party'},
  {id:'season',label:'Temporada',ico:'☽',hint:'Marcos da Vigília'}
 ];
 function metaDailyPane93(c){
@@ -156,10 +155,8 @@ function meta93(){
   ?'<span class="px-chip">'+(d?.claimed?'Diárias ok':doneCount+'/3')+'</span>'
   :tab==='contracts'
   ?'<span class="px-chip">'+(co?.claimed?'Contratos ok':coDone+'/3')+'</span>'
-  :tab==='social'
-  ?'<span class="px-chip">'+(c.guild?'['+esc(c.guild.tag)+']':c.party?'Party':c.partyInvite?'Convite':'Solo')+'</span>'
   :'<span class="px-chip px-mono'+(ready?' is-ready':'')+'">'+nf(se?.xp||0)+' XP</span>';
- const body=tab==='season'?metaSeasonPane93(c):tab==='contracts'?metaContractsPane93(c):tab==='social'?socialPane93(c):metaDailyPane93(c);
+ const body=tab==='season'?metaSeasonPane93(c):tab==='contracts'?metaContractsPane93(c):metaDailyPane93(c);
  return hallShell75({
   id:'meta',
   meta:metaChip+hallMetaGold75(c),
@@ -181,10 +178,13 @@ function metaHudChip(c){
  }
  const ready=se?.milestones?.some(m=>m.ready);
  const season=se?'<button type="button" class="c22-meta'+(ready?' is-ready':'')+'" data-open65="meta" data-metatab93="season" title="Temporada · '+esc(se.name||'')+'">☽ '+nf(se.xp||0)+'</button>':'';
- const social=c.guild||c.party||c.partyInvite
-  ?'<button type="button" class="c22-meta'+(c.partyInvite?' is-ready':'')+'" data-open65="meta" data-metatab93="social" title="Social · guilda e party">'+(c.guild?'['+esc(c.guild.tag)+']':c.party?'⚑ '+c.party.members.length:('⚑ convite'))+'</button>'
-  :'<button type="button" class="c22-meta" data-open65="meta" data-metatab93="social" title="Social · guilda e party">⚑</button>';
- return daily+contracts+social+season;
+ const guild=c.guild
+  ?'<button type="button" class="c22-meta" data-open65="guild" title="Guilda">['+esc(c.guild.tag)+']</button>'
+  :'<button type="button" class="c22-meta" data-open65="guild" title="Guilda">Guilda</button>';
+ const party=c.party||c.partyInvite
+  ?'<button type="button" class="c22-meta'+(c.partyInvite?' is-ready':'')+'" data-open65="party" title="Party">'+(c.party?'⚑ '+c.party.members.length:'⚑ convite')+'</button>'
+  :'<button type="button" class="c22-meta" data-open65="party" title="Party">⚑</button>';
+ return daily+contracts+guild+party+season;
 }
 function forgeNextGoal(c){
  if(!c)return null;
@@ -449,6 +449,8 @@ const defs65={
  log:['log','Registro',480,420],
  chronicles:['chronicles','Crônicas',660,560],
  ranking:['ranking','Ranking',660,560],
+ guild:['ranking','Guilda',660,560],
+ party:['sub','Party',560,480],
  settings:['settings','Configurações',660,560]
 };
 const windows65=new Map(),prefs65=new Map();let z65=20;
@@ -457,7 +459,7 @@ const keys65={
  bag:'i',character:'c',talent:'t',play:'r',bestiary:'b',dungeon:'g',analyzer:'y',
  sub:'h',achieve:'k',meta:'j',rotation:'x',cons:'q',
  prof:'o',craft:'f',merchant:'n',vault:'u',market:'m',
- log:'l',chronicles:'z',ranking:'v',settings:',',
+ log:'l',chronicles:'z',ranking:'v',guild:'8',party:'9',settings:',',
  hunt:'1',boss:'2',train:'3',city:'4'
 };
 const keyLabel65=k=>String(k).length===1?String(k).toUpperCase():String(k);
@@ -471,7 +473,7 @@ try{
   prefs65.set(id,{x:pref.x,y:pref.y});
  }
 }catch{}
-const groups65=[['Progresso','progress',['sub','achieve','meta','rotation','cons']],['Oficina','workshop',['prof','craft','merchant','vault','market']],['Conta','manage',['log','chronicles','ranking','settings','security','logout']]];
+const groups65=[['Progresso','progress',['sub','achieve','meta','rotation','cons']],['Oficina','workshop',['prof','craft','merchant','vault','market']],['Conta','manage',['guild','party','log','chronicles','ranking','settings','security','logout']]];
 function nav65(id,direct=false){
  const d=defs65[id]||({security:['lock','Segurança'],logout:['logout','Sair']})[id];
  const key=keys65[id],label=key?keyLabel65(key):'';
@@ -524,7 +526,11 @@ function close65(id){const w=windows65.get(id);if(!w||w.hidden)return;hide64();r
 function closeAll65(){for(const id of windows65.keys())close65(id);menus65();}
 async function logout71(){
  if(!await confirmGame('Deseja encerrar a sessão e voltar à página inicial?',{title:'Sair da conta',cancel:'Continuar',confirm:'Sair'}))return;
- try{await leaveCityPresence();await request('/auth/logout','POST');}
+ try{
+  if(data?.character?.party)await request('/action','POST',{action:'partyLeave'}).catch(()=>{});
+  await leaveCityPresence();
+  await request('/auth/logout','POST');
+ }
  finally{clearSession();page='play';window.eldoriaChat71?.resetSession?.();applyRememberedLogin();display();window.scrollTo({top:0,behavior:'smooth'});status('Sessão encerrada.');}
 }
 async function toggleTab65(id){
@@ -2717,13 +2723,15 @@ const hallBlurbs65={
  log:'Eventos recentes',
  chronicles:'Eventos raros do mundo',
  ranking:'Comparativo de poder',
+ guild:'Tag cosmética e código de convite',
+ party:'Grupo leve para dungeon e chefe',
  settings:'Interface, som e atalhos'
 };
 const hallKickers65={
  craft:'Oficina de Vespera',prof:'Oficina de Vespera',merchant:'Praça de Vespera',vault:'Praça de Vespera',market:'Praça de Vespera',
  play:'Atlas de Nethar',dungeon:'Atlas de Nethar',bestiary:'Atlas de Nethar',hunt:'Atlas de Nethar',boss:'Atlas de Nethar',
  character:'Herói de Nethar',bag:'Herói de Nethar',talent:'Herói de Nethar',sub:'Herói de Nethar',achieve:'Herói de Nethar',meta:'Herói de Nethar',
- cons:'Herói de Nethar',rotation:'Herói de Nethar',city:'Vespera',train:'Vespera',
+ cons:'Herói de Nethar',rotation:'Herói de Nethar',city:'Vespera',train:'Vespera',guild:'Vespera',party:'Vespera',
  analyzer:'Campo de batalha',log:'Arquivo',chronicles:'Arquivo',ranking:'Arquivo',settings:'Conta'
 };
 function hallTabs75(tabs,active,attr='data-hall-tab'){
@@ -3645,31 +3653,37 @@ function dungeon65(){
   '</div>':'')+'<h3>Câmaras e inimigos</h3>'+original66.rooms[z].map((n,i)=>'<div class="dungeon-floor11 px-card"><b>'+(i+1)+' · '+esc(n)+'</b>'+creatures66(c,z)+'</div>').join('')+'<div class="dungeon-floor11 px-card"><b>Câmara final</b>'+creatures66(c,z,true)+'</div></div></div></div>';
 }
 function chronicles65(){const html=chronicles();return html.slice(html.indexOf('<h3>Eventos raros'));}
-function socialPane93(c){
- const g=c.guild,p=c.party,inv=c.partyInvite;
- const guildBlock=g
+function guildPane93(c){
+ const g=c.guild;
+ const body=g
   ?'<article class="meta93-quest"><header><b>['+esc(g.tag)+'] '+esc(g.name)+'</b><span class="px-mono">'+nf(g.members)+' membros</span></header>'+
    (g.leader&&g.code?'<p class="meta93-tip muted">Código · <b class="px-mono">'+esc(g.code)+'</b> · compartilhe para convidar</p>':'')+
+   '<p class="muted">Tag cosmética no nameplate e no chat. Sem buffs de combate.</p>'+
    '<button type="button" class="secondary" data-act="guildLeave" '+(c.activity?'disabled':'')+'>Sair da guilda</button></article>'
-  :'<form id="guildCreate93" class="meta93-quest"><header><b>Criar guilda</b></header><label>Nome<input name="name" maxlength="24" required></label><label>Tag<input name="tag" maxlength="4" required pattern="[A-Za-z0-9]{2,4}" placeholder="ABCD"></label><button class="primary" '+(c.activity?'disabled':'')+'>Criar</button></form>'+
+  :'<form id="guildCreate93" class="meta93-quest"><header><b>Criar guilda</b></header><p class="muted">Nome + tag 2–4 letras/números. Tag aparece no nameplate e no chat.</p><label>Nome<input name="name" maxlength="24" required></label><label>Tag<input name="tag" maxlength="4" required pattern="[A-Za-z0-9]{2,4}" placeholder="ABCD"></label><button class="primary" '+(c.activity?'disabled':'')+'>Criar</button></form>'+
    '<form id="guildJoin93" class="meta93-quest"><header><b>Entrar com código</b></header><label>Código<input name="code" maxlength="6" required pattern="[A-Za-z0-9]{6}"></label><button class="secondary" '+(c.activity?'disabled':'')+'>Entrar</button></form>';
- const partyBlock=p
+ return '<section class="meta93-pane"><header class="meta93-hero"><span class="meta93-ico" aria-hidden="true">🏛</span><div><b>Guilda</b><small>Cosmética · tag e código</small></div></header>'+body+'</section>';
+}
+function partyPane93(c){
+ const p=c.party,inv=c.partyInvite;
+ const body=p
   ?'<article class="meta93-quest"><header><b>Party</b><span class="px-mono">'+p.members.length+'/3</span></header>'+
    '<ul>'+p.members.map(m=>'<li>'+esc(m.name)+(m.leader?' · líder':'')+'</li>').join('')+'</ul>'+
    (p.youLeader&&(p.invites||[]).length?'<p class="meta93-tip muted">Convites enviados: '+p.invites.map(i=>esc(i.name)).join(', ')+'</p>':'')+
    (p.youLeader?'<form id="partyInvite93"><label>Convidar<input name="name" maxlength="24" required placeholder="nome"></label><button class="secondary" '+(c.activity||p.members.length>=3?'disabled':'')+'>Convidar</button></form>':'')+
+   '<p class="muted">Split de XP/ouro em DG/Boss · sai ao trocar personagem ou encerrar sessão.</p>'+
    '<button type="button" class="secondary" data-act="partyLeave">Sair da party</button></article>'
   :'<form id="partyInvite93" class="meta93-quest"><header><b>Party leve (DG/Boss)</b></header><p class="muted">2–3 heróis · split de XP/ouro · persiste na atividade.</p><label>Convidar<input name="name" maxlength="24" required></label><button class="secondary" '+(c.activity?'disabled':'')+'>Criar / convidar</button></form>'+
    (inv
     ?'<article class="meta93-quest is-ready"><header><b>Convite pendente</b><span class="px-mono">'+nf(inv.seconds)+'s</span></header>'+
      '<button type="button" class="primary" data-act="partyAccept" '+(c.activity?'disabled':'')+'>Aceitar convite</button></article>'
     :'<p class="muted">Sem convite pendente.</p>');
- return '<section class="meta93-pane"><header class="meta93-hero"><span class="meta93-ico" aria-hidden="true">⚑</span><div><b>Social</b><small>Guilda cosmética · party DG/Boss</small></div></header>'+guildBlock+partyBlock+'</section>';
+ return '<section class="meta93-pane"><header class="meta93-hero"><span class="meta93-ico" aria-hidden="true">⚑</span><div><b>Party</b><small>DG/Boss · 2–3 heróis</small></div></header>'+body+'</section>';
 }
-function city65(){return '<h3>Vespera</h3><div class="city65-grid">'+[['train','Treinamento'],['play','Regiões'],['craft','Forja'],['merchant','Mercador'],['sub','Subclasses'],['prof','Profissões'],['vault','Depósito'],['market','Mercado']].map(([id,n])=>{
+function city65(){return '<h3>Vespera</h3><div class="city65-grid">'+[['train','Treinamento'],['play','Regiões'],['craft','Forja'],['merchant','Mercador'],['guild','Guilda'],['party','Party'],['sub','Subclasses'],['prof','Profissões'],['vault','Depósito'],['market','Mercado']].map(([id,n])=>{
  const key=keys65[id];
  return '<button type="button" class="secondary hall76-city" data-open65="'+id+'">'+emblem63(defs65[id][0])+'<span>'+esc(n)+'</span>'+(key?'<kbd class="navkey65" aria-hidden="true">'+esc(keyLabel65(key))+'</kbd>':'')+'</button>';
-}).join('')+'</div>'+socialPane93(data.character)+'<button data-act="stop" '+(!data.character.activity?'disabled':'')+'>Retornar a Vespera</button>';}
+}).join('')+'</div><button data-act="stop" '+(!data.character.activity?'disabled':'')+'>Retornar a Vespera</button>';}
 function settings65(){
  const animation=window.eldoria52Scene?.motionMode()||'system';
  const audioControls=[['master','Volume geral'],['music','Trilha ambiente'],['effects','Efeitos e stingers']].map(([channel,label])=>{
@@ -3739,6 +3753,8 @@ else if(['hunt','boss','train'].includes(id))panel.innerHTML=wrapStageHall75(id,
 else if(id==='sub')panel.innerHTML=wrapStageHall75('sub',sub65(),{meta:hallMetaGold75(data.character)});
 else if(id==='achieve')panel.innerHTML=achieve67();
 else if(id==='meta')panel.innerHTML=meta93();
+else if(id==='guild')panel.innerHTML=hallShell75({id:'guild',meta:hallMetaGold75(data.character),body:guildPane93(data.character)});
+else if(id==='party')panel.innerHTML=hallShell75({id:'party',meta:(data.character.partyInvite?'<span class="px-chip is-ready">Convite</span>':'')+hallMetaGold75(data.character),body:partyPane93(data.character)});
 else if(id==='cons')panel.innerHTML=cons65();
 else if(id==='rotation'){panel.innerHTML=rotation();bindRotation78(panel);}
 else if(id==='merchant'){
@@ -4012,7 +4028,10 @@ $('roster71-delete')?.addEventListener('click',()=>{
 });
 $('create71-back')?.addEventListener('click',()=>{creating71=false;display();});
 $('swap71')?.addEventListener('click',()=>run(async()=>{
- try{await leaveCityPresence();}catch{}
+ try{
+  if(data?.character?.party)await request('/action','POST',{action:'partyLeave'}).catch(()=>{});
+  await leaveCityPresence();
+ }catch{}
  const r=await request('/character/deselect','POST');
  creating71=false;selectedCharId=null;data={character:null,roster:r.roster||[]};closeAll65();page='play';window.eldoriaChat71?.resetSession?.();display();status('Escolha um personagem.');
 }));

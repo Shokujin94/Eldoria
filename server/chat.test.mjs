@@ -6,16 +6,18 @@ import {schema,game} from './game.mjs';
 
 test('world chat sanitizes text and rejects empty messages', () => {
   chat.reset();
-  const m = chat.pushWorld('Alda', '  oi\u0000\n\tmundo\u202e  ' + 'x'.repeat(300), {cls:'war',level:12,power:140});
+  const m = chat.pushWorld('Alda', '  oi\u0000\n\tmundo\u202e  ' + 'x'.repeat(300), {cls:'war',level:12,power:140,guildTag:'NV'});
   assert.equal(m.channel, 'world');
   assert.equal(m.name, 'Alda');
   assert.equal(m.cls, 'war');
   assert.equal(m.level, 12);
   assert.equal(m.power, 140);
+  assert.equal(m.guildTag, 'NV');
   assert.ok(!/[\u0000-\u001f\u202e]/.test(m.text));
   assert.ok(m.text.startsWith('oi mundo') && m.text.length === 160);
   assert.equal(chat.pushWorld('Alda', ' \n\u0000 '), null);
   assert.equal(chat.pushWorld('Alda', 42), null);
+  assert.equal(chat.pushWorld('Alda', 'oi', {guildTag:'no'}).guildTag, undefined);
 });
 
 test('ring buffers cap at 80 per channel and list(sinceId) is incremental', () => {
