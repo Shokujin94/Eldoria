@@ -5,7 +5,7 @@ import {randomBytes,randomUUID,scrypt as derive,timingSafeEqual,createHash} from
 import {promisify} from 'node:util';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {schema,game,Fault,earnedTitle} from './game.mjs';
+import {schema,game,Fault,earnedTitle,seasonTitleActive} from './game.mjs';
 import * as chat from './chat.mjs';
 import * as presence from './presence.mjs';
 import * as combat from './combat.mjs';
@@ -92,10 +92,11 @@ const server=createServer(async(req,res)=>{const origin=req.headers.origin;res.s
   // leave da cidade visual ≠ sair da party (party persiste em DG/Boss/caça para split/rally).
   if(p.leave===true){presence.leave(cid);return reply(200,{players:presence.list(cid)});}
   let activity=null,title=null,gender='m';
-  try{const s=combat.normalize(JSON.parse(row.data));activity=s.activity;title=earnedTitle(s)||(s.seasonTitle?{name:s.seasonTitle,rarity:2,season:true}:null);gender=s.gender;}catch{fail(500,'Estado inválido.');}
+  let petId=null,auraId=null;
+  try{const s=combat.normalize(JSON.parse(row.data));activity=s.activity;title=earnedTitle(s)||seasonTitleActive(s);gender=s.gender;petId=s.pet||null;auraId=s.aura||null;}catch{fail(500,'Estado inválido.');}
   if(activity){presence.leave(cid);return reply(200,{players:[]});}
   const guild=g.guildOf(cid);
-  const self=presence.upsert(cid,{name:row.name,cls:row.cls,level:row.level,gender,title:title?{name:title.name,rarity:title.rarity}:null,guildTag:guild?.tag||null,guildName:guild?.name||null},{x:p.x,y:p.y,facingLeft:p.facingLeft===true});
+  const self=presence.upsert(cid,{name:row.name,cls:row.cls,level:row.level,gender,title:title?{name:title.name,rarity:title.rarity??2,fx:title.fx||null,color:title.color||null,season:!!title.season}:null,pet:petId,aura:auraId,guildTag:guild?.tag||null,guildName:guild?.name||null},{x:p.x,y:p.y,facingLeft:p.facingLeft===true});
   if(!self)fail(400,'Posição inválida.');
   if(typeof p.emote==='string'){
    if(!presence.emote(cid,p.emote))fail(400,'Emote inválido.');

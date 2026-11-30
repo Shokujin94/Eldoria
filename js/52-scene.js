@@ -552,6 +552,61 @@ function combatGlyph(c,shape,r,t){
  }
 }
 const titleColors=['#b9bec6','#88c88f','#7aaff0','#c29ae5','#efc36e'];
+const PET_VISUAL={
+ umbral_moth:{glyph:'🦋',color:'#9b7dff',orbit:18,bob:5},
+ ash_hound:{glyph:'🐺',color:'#e08a4c',orbit:14,bob:3},
+ vigil_wisp:{glyph:'✦',color:'#efc36e',orbit:16,bob:6}
+};
+const AURA_VISUAL={
+ penumbra:{color:'#c9a45c',radius:.55,pulse:1},
+ ember_ring:{color:'#e07a3a',radius:.62,pulse:1.2},
+ eclipse_veil:{color:'#7aaff0',radius:.68,pulse:.9},
+ vigil_crown:{color:'#efc36e',radius:.72,pulse:1.35}
+};
+function drawHeroAura(c,px,feetY,actorH,auraId,now){
+ const aura=AURA_VISUAL[auraId];if(!aura||motion.matches)return;
+ const top=actorSpriteTop(feetY,actorH);
+ const midY=(top+feetY)*.5;
+ const t=now/900;
+ const r=actorH*aura.radius*(1+.04*Math.sin(t*aura.pulse));
+ c.save();
+ c.globalAlpha=.28+.1*Math.sin(t*1.4);
+ const g=c.createRadialGradient(px,midY,r*.15,px,midY,r);
+ g.addColorStop(0,aura.color+'99');
+ g.addColorStop(.55,aura.color+'33');
+ g.addColorStop(1,aura.color+'00');
+ c.fillStyle=g;
+ c.beginPath();c.ellipse(px,midY,r*.72,r,0,0,Math.PI*2);c.fill();
+ if(auraId==='ember_ring'||auraId==='vigil_crown'){
+  c.globalAlpha=.45;
+  for(let i=0;i<5;i++){
+   const a=(t*.8+i/5)*Math.PI*2;
+   const ox=Math.cos(a)*r*.55,oy=Math.sin(a)*r*.35;
+   c.fillStyle=aura.color;
+   c.beginPath();c.arc(px+ox,midY+oy,1.6+((i+now/400)%2),0,Math.PI*2);c.fill();
+  }
+ }
+ c.restore();
+}
+function drawHeroPet(c,px,feetY,actorH,petId,facingLeft,now){
+ const pet=PET_VISUAL[petId];if(!pet)return;
+ const side=facingLeft?-1:1;
+ const ox=side*(actorH*.42+pet.orbit*(.5+.5*Math.sin(now/520)));
+ const oy=-actorH*(.55+.08*Math.sin(now/380+pet.bob));
+ const x=px+ox,y=feetY+oy;
+ c.save();
+ if(!motion.matches){
+  c.shadowColor=pet.color;c.shadowBlur=8;
+  c.globalAlpha=.35;
+  c.fillStyle=pet.color;
+  c.beginPath();c.ellipse(x,y+6,7,3.5,0,0,Math.PI*2);c.fill();
+ }
+ c.globalAlpha=1;
+ c.font=(Math.max(12,Math.round(actorH*.28)))+'px Georgia,serif';
+ c.textAlign='center';c.textBaseline='middle';
+ c.fillText(pet.glyph,x,y);
+ c.restore();
+}
 // Arte 0.48.8+: monstros miram à direita; bosses solos miram à esquerda.
 // faceRight recebe enemyOnLeft do combate (herói à esq. → inimigo deve olhar p/ esq. → flip).
 const leftFacingMonsters=[[],[],[],[],[],[],[],[],[],[]];
@@ -582,15 +637,17 @@ function drawActorNameplate(c,px,feetY,actorH,name,title,opts={}){
  const nameY=top-nameplateOffset(opts.gap??7)-(opts.lift?nameplateOffset(opts.lift):0);
  const sub=title?.name||opts.subtitle||null;
  if(sub){
-  const color=title?titleColors[title.rarity]||titleColors[0]:opts.subtitleColor||'#c3a36d';
+  const color=title?.color||(title?titleColors[title.rarity]||titleColors[0]:opts.subtitleColor||'#c3a36d');
   const font=title?'italic 600 11px Georgia':opts.subtitleFont||'600 10px system-ui';
   const titleY=nameY-nameplateOffset(14);
   const rarity=Number(title?.rarity)||0;
-  if(title&&rarity>=2&&!motion.matches){
+  const fancy=title&&(rarity>=2||title.fx||title.season)&&!motion.matches;
+  if(fancy){
    c.save();
    c.shadowColor=color;
-   c.shadowBlur=rarity>=4?10:rarity>=3?7:4;
-   drawCombatLabel(c,px,titleY,sub,color,font);
+   c.shadowBlur=rarity>=4||title.fx==='crown'?12:rarity>=3||title.fx?8:5;
+   const mark=title.fx==='crown'||title.fx==='eclipse';
+   drawCombatLabel(c,px,titleY,(mark?'✧ ':'')+sub+(mark?' ✧':''),color,font);
    c.restore();
   }else drawCombatLabel(c,px,titleY,sub,color,font);
  }
@@ -773,7 +830,9 @@ function setCityPeers(list){
   id:p.id,name:p.name,cls:p.cls,gender:p.gender==='f'?'f':'m',level:p.level||1,
   x:p.x,y:p.y,facingLeft:!!p.facingLeft,
   guildTag:typeof p.guildTag==='string'&&p.guildTag.length?p.guildTag.slice(0,4):null,
-  title:p.title&&typeof p.title.name==='string'?{name:p.title.name,rarity:Number(p.title.rarity)||0}:null
+  pet:typeof p.pet==='string'?p.pet:null,
+  aura:typeof p.aura==='string'?p.aura:null,
+  title:p.title&&typeof p.title.name==='string'?{name:p.title.name,rarity:Number(p.title.rarity)||0,fx:p.title.fx||null,color:p.title.color||null,season:!!p.title.season}:null
  }));
  for(const id of [...cityPeerVisual.keys()])if(!keep.has(id))cityPeerVisual.delete(id);
  for(const s of speeches)showCitySpeech(s.name,s.text,s.id);
@@ -1111,7 +1170,7 @@ if(!a){const dt=Math.min(.06,Math.max(0,(now-lastCityFrame)/1000));lastCityFrame
 for(const src of heroFrames(peer.cls,peer.gender))image(src);
   }
  pruneCitySpeech(now);
- const actors=cityNPC.map(n=>({...n,npc:true})).concat([{...cityPos,cls:s.cls,gender:s.gender,npc:false,self:true,name:s.name,title:s.activeTitle||null,facingLeft:cityFacingLeft,moving:!!distance}]).concat(peerActors).sort((a,b)=>a.y-b.y);
+ const actors=cityNPC.map(n=>({...n,npc:true})).concat([{...cityPos,cls:s.cls,gender:s.gender,npc:false,self:true,name:s.name,title:s.activeTitle||null,pet:s.pet||null,aura:s.aura||null,facingLeft:cityFacingLeft,moving:!!distance}]).concat(peerActors).sort((a,b)=>a.y-b.y);
  for(const n of actors){
   const px=n.x*w,py=n.y*h;
   shadow(px,py,actorH);
@@ -1120,7 +1179,9 @@ for(const src of heroFrames(peer.cls,peer.gender))image(src);
    drawCityNameplate(c,px,py,actorH,n.name,null,{subtitle:n.role,nameColor:'#f0d59c',subtitleColor:'#c3a36d'});
   }else{
    const walk=n.moving&&!motion.matches;
+   if(n.aura)drawHeroAura(c,px,py,actorH,n.aura,now);
    draw(c,heroFrames(n.cls,n.gender)[walk?1+Math.floor(now/130)%2:0],px,py,actorH,!!n.facingLeft);
+   if(n.pet)drawHeroPet(c,px,py,actorH,n.pet,!!n.facingLeft,now);
    drawCityNameplate(c,px,py,actorH,n.name,n.title,{guildTag:n.self?(state?.guild?.tag||null):n.guildTag});
    const bubble=citySpeech.get(n.name);
    if(bubble){
@@ -1166,7 +1227,9 @@ if(a.mode!=='gather'){
  const heroDrawX=x+dx-pushSide*meleePush*.45;
  const enemyDrawPush=pushSide*meleePush*.55;
  shadow(heroDrawX,heroY+dy,hh);
+ if(s.aura)drawHeroAura(c,heroDrawX,heroY+dy,hh,s.aura,now);
  draw(c,heroFrames(s.cls,s.gender)[sprite],heroDrawX,heroY+dy-lift,hh,facing,!motion.matches&&now>=heroHitAt&&now-heroHitAt<130,angle+walk*.035,stretch+breathing*.009*(1-heroGait));
+ if(s.pet)drawHeroPet(c,heroDrawX,heroY+dy,hh,s.pet,facing,now);
  drawConditions(c,a.heroEffects,heroDrawX,heroY+dy,hh,now);
  if(a.enemy){
   drawCombatHealth(c,heroDrawX,heroY+dy,s.hp/s.stats.hp,'#83ac75');

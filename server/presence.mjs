@@ -34,7 +34,12 @@ function publicView(entry,now=Date.now()){
  };
  if(entry.titleName){
   out.title={name:entry.titleName,rarity:entry.titleRarity};
+  if(entry.titleFx)out.title.fx=entry.titleFx;
+  if(entry.titleColor)out.title.color=entry.titleColor;
+  if(entry.titleSeason)out.title.season=true;
  }
+ if(entry.pet)out.pet=entry.pet;
+ if(entry.aura)out.aura=entry.aura;
  if(entry.guildTag)out.guildTag=entry.guildTag;
  if(entry.guildName)out.guildName=entry.guildName;
  const speech=liveSpeech(entry,now);
@@ -68,6 +73,11 @@ export function upsert(accountId,meta,pos){
   facingLeft:pos?.facingLeft===true,
   titleName:null,
   titleRarity:0,
+  titleFx:null,
+  titleColor:null,
+  titleSeason:false,
+  pet:null,
+  aura:null,
   guildTag:null,
   guildName:null,
   at:now
@@ -78,8 +88,13 @@ export function upsert(accountId,meta,pos){
   if(titleName&&Number.isInteger(rarity)&&rarity>=0&&rarity<=4){
    entry.titleName=titleName;
    entry.titleRarity=rarity;
+   if(typeof meta.title.fx==='string')entry.titleFx=meta.title.fx.slice(0,16);
+   if(typeof meta.title.color==='string'&&/^#[0-9a-fA-F]{6}$/.test(meta.title.color))entry.titleColor=meta.title.color;
+   entry.titleSeason=!!meta.title.season;
   }
  }
+ if(typeof meta.pet==='string'&&/^[a-z0-9_]{2,24}$/.test(meta.pet))entry.pet=meta.pet;
+ if(typeof meta.aura==='string'&&/^[a-z0-9_]{2,24}$/.test(meta.aura))entry.aura=meta.aura;
  if(typeof meta.guildTag==='string'&&/^[A-Z0-9]{2,4}$/.test(meta.guildTag)){
   entry.guildTag=meta.guildTag;
   if(typeof meta.guildName==='string')entry.guildName=meta.guildName.trim().slice(0,24)||null;

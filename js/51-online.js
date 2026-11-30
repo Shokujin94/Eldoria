@@ -47,74 +47,108 @@ const metaTabs93=[
  {id:'contracts',label:'Contratos',ico:'🗺',hint:'Rotativos por região'},
  {id:'season',label:'Temporada',ico:'☽',hint:'Marcos da Vigília'}
 ];
+function metaRing93(pct,label){
+ const p=Math.max(0,Math.min(100,pct|0));
+ return '<div class="meta93-ring" style="--p:'+p+'" role="img" aria-label="'+esc(label)+' '+p+'%"><span>'+p+'%</span></div>';
+}
 function metaDailyPane93(c){
  const d=c.dailies;if(!d?.quests?.length)return '<p class="muted">Diárias indisponíveis.</p>';
- const done=d.quests.every(q=>(q.prog||0)>=q.need);
+ const total=d.count||d.quests.length;
+ const doneCount=d.done??d.quests.filter(q=>(q.prog||0)>=q.need).length;
+ const done=doneCount>=total;
  const gold=d.totalGold??d.quests.reduce((n,q)=>n+(q.reward||0),0);
- const bonus=d.seasonBonus||25;
+ const bonus=d.seasonBonus||40;
+ const packPct=Math.floor(doneCount*100/Math.max(1,total));
  const rows=d.quests.map(q=>{
   const prog=Math.min(q.need,q.prog||0),pct=Math.min(100,Math.floor(prog*100/Math.max(1,q.need)));
   const complete=prog>=q.need;
-  return '<article class="meta93-quest'+(complete?' is-done':'')+'">'+
-   '<header><b>'+esc(q.label)+'</b><span class="px-mono">'+nf(prog)+'/'+nf(q.need)+'</span></header>'+
-   '<progress max="'+q.need+'" value="'+prog+'" aria-label="'+esc(q.label)+'"></progress>'+
+  return '<article class="meta93-quest'+(complete?' is-done':'')+(complete?' meta93-spark':'')+'">'+
+   '<header><span class="meta93-qico" aria-hidden="true">'+(q.ico||'☀')+'</span><b>'+esc(q.label)+'</b><span class="px-mono">'+nf(prog)+'/'+nf(q.need)+'</span></header>'+
+   '<div class="meta93-bar"><i style="width:'+pct+'%"></i></div>'+
    '<p class="meta93-how">'+esc(q.how||'Complete o objetivo no jogo.')+'</p>'+
    (q.tip?'<p class="meta93-tip muted">'+esc(q.tip)+'</p>':'')+
    '<footer><em>'+pct+'%</em><strong class="tone-gold">+'+nf(q.reward)+' ◈</strong></footer></article>';
  }).join('');
- return '<section class="meta93-pane">'+
-  '<header class="meta93-hero">'+
-   '<span class="meta93-ico" aria-hidden="true">☀</span>'+
-   '<div><b>Diárias</b><small>Reinicia em UTC · '+esc(d.day)+'</small></div>'+
+ return '<section class="meta93-pane meta93-pane-daily">'+
+  '<header class="meta93-hero meta93-hero-glow">'+
+   '<span class="meta93-ico meta93-ico-pulse" aria-hidden="true">☀</span>'+
+   '<div><b>Diárias</b><small>Reinicia em UTC · '+esc(d.day)+' · '+doneCount+'/'+total+'</small></div>'+
+   metaRing93(packPct,'Pacote diário')+
    '<span class="px-chip">'+(d.claimed?'Resgatado':done?'Pronto':'+'+nf(gold)+' ◈')+'</span></header>'+
-  '<p class="meta93-lead">Três metas leves por dia. Resgate único concede o ouro de todas e <b>+'+nf(bonus)+' XP de temporada</b>. Complete as três para liberar o botão.</p>'+
+  '<p class="meta93-lead">Cinco metas rotativas por dia (sorteio UTC). Resgate único concede o ouro de todas, <b>3 fragmentos</b> e <b>+'+nf(bonus)+' XP de temporada</b>.</p>'+
   '<div class="meta93-quests">'+rows+'</div>'+
-  '<div class="meta93-reward-box">'+
-   '<div><b>Recompensa do pacote</b><small>'+nf(gold)+' ◈ de ouro · +'+nf(bonus)+' XP de temporada</small></div>'+
+  '<div class="meta93-reward-box'+(done&&!d.claimed?' is-ready':'')+'">'+
+   '<div><b>Recompensa do pacote</b><small>'+nf(gold)+' ◈ · 3 fragmentos · +'+nf(bonus)+' XP temp.</small></div>'+
    '<button type="button" class="primary meta93-claim" data-act="claimDaily" '+(d.claimed||!done||c.activity?'disabled':'')+'>'+
-    (d.claimed?'Já resgatado hoje':done?'Resgatar · '+nf(gold)+' ◈':'Resgatar · '+nf(gold)+' ◈')+'</button></div></section>';
+    (d.claimed?'Já resgatado hoje':done?'Resgatar · '+nf(gold)+' ◈':'Complete '+total+' metas')+'</button></div></section>';
 }
 function metaContractsPane93(c){
  const d=c.contracts;if(!d?.quests?.length)return '<p class="muted">Contratos indisponíveis.</p>';
- const done=d.quests.every(q=>(q.prog||0)>=q.need);
+ const total=d.count||d.quests.length;
+ const doneCount=d.done??d.quests.filter(q=>(q.prog||0)>=q.need).length;
+ const done=doneCount>=total;
  const gold=d.totalGold??d.quests.reduce((n,q)=>n+(q.reward||0),0);
  const bonus=d.seasonBonus||0;
+ const packPct=Math.floor(doneCount*100/Math.max(1,total));
  const rows=d.quests.map(q=>{
   const prog=Math.min(q.need,q.prog||0),pct=Math.min(100,Math.floor(prog*100/Math.max(1,q.need)));
   const complete=prog>=q.need;
-  const zoneTag=Number.isInteger(q.zone)?' · '+regions[q.zone]:'';
-  const goMode=q.kind==='gather'?'gather':q.kind==='boss'?'boss':'hunt';
+  const goMode=q.kind==='gather'?'gather':q.kind==='boss'?'boss':q.kind==='dungeon'?'dungeon':'hunt';
   const go=Number.isInteger(q.zone)&&!complete
    ?'<button type="button" class="secondary meta93-go" data-open65="play" data-journey-mode="'+goMode+'" data-journey-zone="'+q.zone+'"'+(q.prof?' data-journey-prof="'+esc(q.prof)+'"':'')+'>Ir · '+esc(regions[q.zone])+'</button>'
    :'';
   return '<article class="meta93-quest'+(complete?' is-done':'')+'">'+
-   '<header><b>'+esc(q.label)+'</b><span class="px-mono">'+nf(prog)+'/'+nf(q.need)+'</span></header>'+
-   '<progress max="'+q.need+'" value="'+prog+'" aria-label="'+esc(q.label)+'"></progress>'+
+   '<header><span class="meta93-kind">'+esc({hunt:'Caça',gather:'Coleta',boss:'Chefe',dungeon:'Dungeon'}[q.kind]||q.kind||'')+'</span><b>'+esc(q.label)+'</b><span class="px-mono">'+nf(prog)+'/'+nf(q.need)+'</span></header>'+
+   '<div class="meta93-bar"><i style="width:'+pct+'%"></i></div>'+
    '<p class="meta93-how">'+esc(q.how||'Complete o contrato na região indicada.')+'</p>'+
-   (q.tip?'<p class="meta93-tip muted">'+esc(q.tip)+zoneTag+'</p>':'')+
+   (q.tip?'<p class="meta93-tip muted">'+esc(q.tip)+'</p>':'')+
    '<footer><em>'+pct+'%</em><strong class="tone-gold">+'+nf(q.reward)+' ◈</strong>'+
    (q.season?'<small class="muted">+'+nf(q.season)+' XP temp.</small>':'')+go+'</footer></article>';
  }).join('');
- return '<section class="meta93-pane">'+
-  '<header class="meta93-hero">'+
+ return '<section class="meta93-pane meta93-pane-contracts">'+
+  '<header class="meta93-hero meta93-hero-glow">'+
    '<span class="meta93-ico" aria-hidden="true">🗺</span>'+
-   '<div><b>Contratos regionais</b><small>Rotativos UTC · '+esc(d.day)+'</small></div>'+
+   '<div><b>Contratos regionais</b><small>Rotativos UTC · '+esc(d.day)+' · '+doneCount+'/'+total+'</small></div>'+
+   metaRing93(packPct,'Contratos')+
    '<span class="px-chip">'+(d.claimed?'Resgatado':done?'Pronto':'+'+nf(gold)+' ◈')+'</span></header>'+
-  '<p class="meta93-lead">Três contratos apontam regiões diferentes a cada dia. Motive a voltar a zonas além do drop habitual. Resgate concede ouro e <b>+'+nf(bonus)+' XP de temporada</b>.</p>'+
+  '<p class="meta93-lead">Quatro contratos apontam regiões diferentes a cada dia — caça, coleta, chefe e dungeon. Resgate concede ouro, materiais e <b>+'+nf(bonus)+' XP de temporada</b>.</p>'+
   '<div class="meta93-quests">'+rows+'</div>'+
-  '<div class="meta93-reward-box">'+
-   '<div><b>Recompensa do pacote</b><small>'+nf(gold)+' ◈ · +'+nf(bonus)+' XP de temporada</small></div>'+
+  '<div class="meta93-reward-box'+(done&&!d.claimed?' is-ready':'')+'">'+
+   '<div><b>Recompensa do pacote</b><small>'+nf(gold)+' ◈ · 2 materiais · +'+nf(bonus)+' XP temp.</small></div>'+
    '<button type="button" class="primary meta93-claim" data-act="claimContracts" '+(d.claimed||!done||c.activity?'disabled':'')+'>'+
-    (d.claimed?'Já resgatado hoje':done?'Resgatar · '+nf(gold)+' ◈':'Resgatar · '+nf(gold)+' ◈')+'</button></div></section>';
+    (d.claimed?'Já resgatado hoje':done?'Resgatar · '+nf(gold)+' ◈':'Complete '+total+' contratos')+'</button></div></section>';
+}
+function metaCosmetics93(c){
+ const pets=c.petState?.owned||[];
+ const auras=c.auraState?.owned||[];
+ if(!pets.length&&!auras.length)return '';
+ const petCards=pets.map(p=>'<button type="button" class="meta93-cosmetic'+(p.equipped?' is-on':'')+'" data-act="equipPet" data-id="'+(p.equipped?'none':esc(p.id))+'" '+(c.activity?'disabled':'')+'>'+
+  '<span class="meta93-pet-glyph" style="--pet:'+esc(p.color||'#c9a45c')+'" aria-hidden="true">'+esc(p.glyph||'✦')+'</span>'+
+  '<b>'+esc(p.name)+'</b><small>'+esc(p.buffText||'')+'</small>'+
+  '<em>'+(p.equipped?'Recolher':'Equipar')+'</em></button>').join('');
+ const auraCards=auras.map(a=>'<button type="button" class="meta93-cosmetic'+(a.equipped?' is-on':'')+'" data-act="equipAura" data-id="'+(a.equipped?'none':esc(a.id))+'" '+(c.activity?'disabled':'')+'>'+
+  '<span class="meta93-aura-swatch" style="--aura:'+esc(a.color||'#c9a45c')+'" aria-hidden="true"></span>'+
+  '<b>'+esc(a.name)+'</b><small>'+esc(a.blurb||'')+'</small>'+
+  '<em>'+(a.equipped?'Remover':'Equipar')+'</em></button>').join('');
+ return '<aside class="meta93-cosmetics"><b>Coleção da Vigília</b>'+
+  (pets.length?'<div class="meta93-cosmetic-row"><small>Pets</small><div class="meta93-cosmetic-grid">'+petCards+'</div></div>':'')+
+  (auras.length?'<div class="meta93-cosmetic-row"><small>Auras</small><div class="meta93-cosmetic-grid">'+auraCards+'</div></div>':'')+
+  '</aside>';
 }
 function metaSeasonPane93(c){
  const se=c.season;if(!se?.milestones)return '<p class="muted">Temporada indisponível.</p>';
+ const track=(se.track||se.milestones).map((m,i)=>{
+  const cls=m.claimed?'is-claimed':m.ready?'is-ready':'';
+  return '<li class="'+cls+'" title="'+esc(m.label)+'"><i></i><span>'+(i+1)+'</span></li>';
+ }).join('');
  const rows=se.milestones.map(m=>{
   const cur=Math.min(se.xp||0,m.need),pct=Math.min(100,Math.floor((se.xp||0)*100/Math.max(1,m.need)));
-  return '<article class="meta93-mile'+(m.claimed?' is-claimed':m.ready?' is-ready':'')+'">'+
+  const tags=[m.badge?'Título':'',m.petName?'Pet · '+m.petName:'',m.auraName?'Aura · '+m.auraName:''].filter(Boolean);
+  return '<article class="meta93-mile'+(m.claimed?' is-claimed':m.ready?' is-ready':'')+(m.tier==='premium'?' is-premium':'')+'">'+
    '<header><b>'+esc(m.label)+'</b><span class="px-mono">'+nf(cur)+'/'+nf(m.need)+' XP</span></header>'+
-   '<progress max="'+m.need+'" value="'+cur+'" aria-label="'+esc(m.label)+'"></progress>'+
+   '<div class="meta93-bar meta93-bar-gold"><i style="width:'+pct+'%"></i></div>'+
    '<p class="meta93-how">'+esc(m.how||'')+'</p>'+
+   (tags.length?'<p class="meta93-tags">'+tags.map(t=>'<span>'+esc(t)+'</span>').join('')+'</p>':'')+
    (m.tip?'<p class="meta93-tip muted">'+esc(m.tip)+'</p>':'')+
    '<footer><em>'+pct+'%</em><span class="meta93-prize tone-gold">'+esc(m.rewardText||('+'+nf(m.gold)+' ◈'))+'</span>'+
    '<button type="button" class="secondary" data-act="claimSeason" data-id="'+esc(m.id)+'" '+(m.ready&&!c.activity?'':'disabled')+'>'+
@@ -123,23 +157,26 @@ function metaSeasonPane93(c){
  const sources=(se.sources||[]).map(s=>'<li><span>'+esc(s.label)+'</span><b class="px-mono">'+esc(s.xp)+'</b></li>').join('');
  const badges=Object.values(se.badges||{});
  const nxt=se.next;
- const huntEta=nxt&&nxt.remain>0?Math.ceil(nxt.remain/1):0;
- const dailyEta=nxt&&nxt.remain>0?Math.ceil(nxt.remain/25):0;
+ const seasonBonus=c.dailies?.seasonBonus||40;
+ const dailyEta=nxt&&nxt.remain>0?Math.ceil(nxt.remain/Math.max(1,seasonBonus)):0;
  const nextCard=nxt
-  ?'<aside class="meta93-next'+(nxt.ready?' is-ready':'')+'"><b>'+(nxt.ready?'Pronto para resgate':'Próximo marco')+' · '+esc(nxt.label)+'</b>'+
+  ?'<aside class="meta93-next'+(nxt.ready?' is-ready meta93-spark':'')+'"><b>'+(nxt.ready?'Pronto para resgate':'Próximo marco')+' · '+esc(nxt.label)+'</b>'+
    (nxt.ready
     ?'<small>XP suficiente — resgate abaixo.</small>'
-    :'<small>Faltam <b class="px-mono">'+nf(nxt.remain)+'</b> XP · ~'+nf(huntEta)+' caçadas ou ~'+nf(dailyEta)+' pacote(s) de diárias</small>')+
+    :'<small>Faltam <b class="px-mono">'+nf(nxt.remain)+'</b> XP · ~'+nf(nxt.remain)+' caçadas ou ~'+nf(dailyEta)+' pacote(s) de diárias</small>')+
    (nxt.rewardText?'<p class="meta93-next-prize">'+esc(nxt.rewardText)+'</p>':'')+
    '</aside>'
   :'<aside class="meta93-next is-done"><b>Temporada completa</b><small>Todos os marcos da Vigília I foram resgatados.</small></aside>';
- return '<section class="meta93-pane">'+
-  '<header class="meta93-hero">'+
-   '<span class="meta93-ico" aria-hidden="true">☽</span>'+
+ return '<section class="meta93-pane meta93-pane-season">'+
+  '<header class="meta93-hero meta93-hero-glow meta93-hero-season">'+
+   '<span class="meta93-ico meta93-ico-pulse" aria-hidden="true">☽</span>'+
    '<div><b>Temporada · '+esc(se.name||'Vigília I')+'</b><small>'+esc(se.blurb||'XP de temporada · sem FOMO diário')+'</small></div>'+
+   metaRing93(se.pct||0,'Progresso da temporada')+
    '<span class="px-chip px-mono">'+nf(se.xp||0)+' XP</span></header>'+
+  '<ol class="meta93-track" aria-label="Trilha da temporada">'+track+'</ol>'+
   nextCard+
-  (badges.length?'<p class="meta93-badges">Insígnias · '+badges.map(b=>esc(b)).join(' · ')+'</p>':'')+
+  metaCosmetics93(c)+
+  (badges.length?'<p class="meta93-badges">Títulos · '+badges.map(b=>'<span class="meta93-badge-pill">'+esc(b)+'</span>').join(' ')+'</p>':'')+
   (sources?'<aside class="meta93-sources"><b>Como ganhar XP</b><ul>'+sources+'</ul></aside>':'')+
   '<div class="meta93-miles">'+rows+'</div></section>';
 }
@@ -148,13 +185,15 @@ function meta93(){
  const tab=metaTabs93.some(t=>t.id===metaTab93)?metaTab93:'daily';
  metaTab93=tab;
  const d=c.dailies,co=c.contracts,se=c.season;
- const doneCount=d?.quests?d.quests.filter(q=>(q.prog||0)>=q.need).length:0;
- const coDone=co?.quests?co.quests.filter(q=>(q.prog||0)>=q.need).length:0;
+ const doneCount=d?.done??(d?.quests?d.quests.filter(q=>(q.prog||0)>=q.need).length:0);
+ const dTotal=d?.count||d?.quests?.length||0;
+ const coDone=co?.done??(co?.quests?co.quests.filter(q=>(q.prog||0)>=q.need).length:0);
+ const coTotal=co?.count||co?.quests?.length||0;
  const ready=se?.milestones?.some(m=>m.ready);
  const metaChip=tab==='daily'
-  ?'<span class="px-chip">'+(d?.claimed?'Diárias ok':doneCount+'/3')+'</span>'
+  ?'<span class="px-chip">'+(d?.claimed?'Diárias ok':doneCount+'/'+dTotal)+'</span>'
   :tab==='contracts'
-  ?'<span class="px-chip">'+(co?.claimed?'Contratos ok':coDone+'/3')+'</span>'
+  ?'<span class="px-chip">'+(co?.claimed?'Contratos ok':coDone+'/'+coTotal)+'</span>'
   :'<span class="px-chip px-mono'+(ready?' is-ready':'')+'">'+nf(se?.xp||0)+' XP</span>';
  const body=tab==='season'?metaSeasonPane93(c):tab==='contracts'?metaContractsPane93(c):metaDailyPane93(c);
  return hallShell75({
@@ -168,13 +207,15 @@ function metaHudChip(c){
  const d=c.dailies,co=c.contracts,se=c.season;
  let daily='';
  if(d?.quests?.length){
-  const done=d.quests.filter(q=>(q.prog||0)>=q.need).length;
-  daily='<button type="button" class="c22-meta'+(d.claimed?' is-done':done===3?' is-ready':'')+'" data-open65="meta" data-metatab93="daily" title="Diárias UTC">'+(d.claimed?'☀ Diárias ok':('☀ '+done+'/3'))+'</button>';
+  const total=d.count||d.quests.length;
+  const done=d.done??d.quests.filter(q=>(q.prog||0)>=q.need).length;
+  daily='<button type="button" class="c22-meta'+(d.claimed?' is-done':done>=total?' is-ready':'')+'" data-open65="meta" data-metatab93="daily" title="Diárias UTC">'+(d.claimed?'☀ Diárias ok':('☀ '+done+'/'+total))+'</button>';
  }
  let contracts='';
  if(co?.quests?.length){
-  const done=co.quests.filter(q=>(q.prog||0)>=q.need).length;
-  contracts='<button type="button" class="c22-meta'+(co.claimed?' is-done':done===3?' is-ready':'')+'" data-open65="meta" data-metatab93="contracts" title="Contratos regionais">🗺 '+(co.claimed?'ok':done+'/3')+'</button>';
+  const total=co.count||co.quests.length;
+  const done=co.done??co.quests.filter(q=>(q.prog||0)>=q.need).length;
+  contracts='<button type="button" class="c22-meta'+(co.claimed?' is-done':done>=total?' is-ready':'')+'" data-open65="meta" data-metatab93="contracts" title="Contratos regionais">🗺 '+(co.claimed?'ok':done+'/'+total)+'</button>';
  }
  const ready=se?.milestones?.some(m=>m.ready);
  const season=se?'<button type="button" class="c22-meta'+(ready?' is-ready':'')+'" data-open65="meta" data-metatab93="season" title="Temporada · '+esc(se.name||'')+'">☽ '+nf(se.xp||0)+'</button>':'';
@@ -869,7 +910,7 @@ function pulseClaimFeel(sel){
  const el=typeof sel==='string'?document.querySelector(sel):sel;
  if(!el)return;
  const act=el.dataset?.act||'';
- const kind=act==='title'||act==='claimSeason'?'title':'claim';
+ const kind=act==='title'||act==='claimSeason'||act==='equipPet'||act==='equipAura'?'title':'claim';
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(!reduced){
   el.classList.remove('feel-claim-pop');
@@ -2742,7 +2783,7 @@ const hallBlurbs65={
  talent:'Caminhos, sinergias e maestria da vocação',
  sub:'Caminhos após a Ascensão',
  achieve:'Títulos e marcos da jornada',
- meta:'Diárias UTC e temporada Vigília',
+ meta:'Diárias, contratos, temporada, pets e auras',
  play:'Caça, coleta, dungeon e treino',
  bestiary:'Espécies, domínio e atlas',
  hunt:'Enfrente monstros da região',
