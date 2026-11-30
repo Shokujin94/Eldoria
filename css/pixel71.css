@@ -413,12 +413,14 @@ body.forge-stage-open .floating65:not(.floating65-stage){
 .floating65-stage .forge75-hall{gap:14px}
 .floating65-stage .forge75-top{padding-bottom:12px;gap:14px 22px}
 .floating65-stage .forge75-tabs{
- flex:0 0 auto;height:auto;max-height:none;align-items:center;align-content:center
+ flex:0 0 auto;align-items:center;align-content:center;
+ min-height:calc(var(--tab-h,42px) + var(--tab-pad,6px) * 2)
 }
 .floating65-stage .forge75-tab{
- flex:0 0 auto;align-self:center;
- width:7.75rem;min-width:7.75rem;max-width:7.75rem;
- height:42px;min-height:42px;max-height:42px
+ flex:0 0 var(--tab-w,7.75rem);align-self:center;
+ width:var(--tab-w,7.75rem);min-width:var(--tab-w,7.75rem);max-width:var(--tab-w,7.75rem);
+ height:var(--tab-h,42px);min-height:var(--tab-h,42px);max-height:var(--tab-h,42px);
+ transform:none!important
 }
 .floating65-stage .forge75-scroll{
  align-items:stretch;padding:4px 4px 18px;
@@ -434,9 +436,21 @@ body.forge-stage-open .floating65:not(.floating65-stage){
 .floating65-stage .px-card,
 .floating65-stage .px-banner{padding:12px 14px}
 
-/* —— Ajustes por janela: menos compressão —— */
+/* —— Inventário: abas travadas; conteúdo não alarga o layout —— */
+#win-bag .forge75-tabs{
+ flex-wrap:nowrap;overflow:hidden;
+ width:calc(var(--tab-w,7.75rem) * 3 + var(--tab-gap,6px) * 2 + var(--tab-pad,6px) * 2);
+ height:calc(var(--tab-h,42px) + var(--tab-pad,6px) * 2);
+ min-height:calc(var(--tab-h,42px) + var(--tab-pad,6px) * 2);
+ max-height:calc(var(--tab-h,42px) + var(--tab-pad,6px) * 2);
+ min-width:0;max-width:100%
+}
+#win-bag.floating65-stage .forge75-scroll{scrollbar-gutter:stable;overflow-x:hidden}
+#win-bag.floating65-stage .hall77-body{
+ width:100%;max-width:min(960px,100%);margin:0 auto;min-width:0;box-sizing:border-box
+}
 #win-bag.floating65-stage .bag71,
-#win-bag.floating65-stage .bag71-stock{gap:14px}
+#win-bag.floating65-stage .bag71-stock{gap:14px;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 #win-bag.floating65-stage .bag71-equipped{padding:12px 14px}
 #win-bag.floating65-stage .bag71-paper{
  grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px
@@ -457,14 +471,21 @@ body.forge-stage-open .floating65:not(.floating65-stage){
  height:96px!important;min-height:96px!important;max-height:none!important;padding:6px!important
 }
 #win-bag.floating65-stage .bag71-stock .stock19-grid,
-#win-bag.floating65-stage #content-bag .stock19-grid{
- grid-template-columns:repeat(auto-fill,minmax(110px,1fr))!important;gap:10px!important
+#win-bag.floating65-stage #content-bag .stock19-grid,
+#win-bag.floating65-stage #content-bag .stock19-grid:has(.material-slot){
+ grid-template-columns:repeat(auto-fill,minmax(110px,1fr))!important;gap:10px!important;
+ width:100%;max-width:100%;min-width:0;justify-content:start;box-sizing:border-box
 }
+#win-bag.floating65-stage #content-bag .stock19-slot,
 #win-bag.floating65-stage #content-bag .stock19-slot[data-itemid],
-#win-bag.floating65-stage #content-bag .stock19-grid:not(.bag43-list) .stock19-slot[data-itemid]{
- height:118px!important;min-height:118px!important;max-height:none!important;padding:8px 6px!important
+#win-bag.floating65-stage #content-bag .stock19-grid:not(.bag43-list) .stock19-slot[data-itemid],
+#win-bag.floating65-stage #content-bag .stock19-grid .material-slot{
+ height:118px!important;min-height:118px!important;max-height:118px!important;
+ padding:8px 6px!important;overflow:hidden;box-sizing:border-box
 }
-#win-bag.floating65-stage .extra64{margin-top:16px;padding:12px 14px}
+#win-bag.floating65-stage .extra64{
+ margin-top:16px;padding:12px 14px;width:100%;max-width:100%;box-sizing:border-box
+}
 
 #win-character.floating65-stage .vocation-sheet{padding:4px 2px 12px;display:grid;gap:14px}
 #win-character.floating65-stage .identity13.sheet65{
@@ -1340,19 +1361,24 @@ body.forge-stage-open .floating65:not(.floating65-stage){
  color:#f0d9a4!important;font-weight:700
 }
 .forge75-tabs{
- display:flex;flex-wrap:wrap;justify-content:center;align-items:center;align-content:center;gap:6px;
- width:max-content;max-width:100%;margin:0 auto;flex:0 0 auto;height:auto;max-height:none;
- padding:6px;border:1px solid #3a322c;background:linear-gradient(180deg,#1a161c,#100e14)
+ --tab-w:7.75rem;--tab-h:42px;--tab-gap:6px;--tab-pad:6px;
+ display:flex;flex-wrap:wrap;justify-content:center;align-items:center;align-content:center;
+ gap:var(--tab-gap);
+ width:max-content;max-width:100%;margin:0 auto;flex:0 0 auto;
+ min-height:calc(var(--tab-h) + var(--tab-pad) * 2);
+ padding:var(--tab-pad);border:1px solid #3a322c;box-sizing:border-box;
+ background:linear-gradient(180deg,#1a161c,#100e14)
 }
 .forge75-tab{
  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;
- box-sizing:border-box;flex:0 0 auto;align-self:center;
- width:7.75rem;min-width:7.75rem;max-width:7.75rem;
- height:42px;min-height:42px;max-height:42px;
+ box-sizing:border-box;flex:0 0 var(--tab-w);align-self:center;
+ width:var(--tab-w);min-width:var(--tab-w);max-width:var(--tab-w);
+ height:var(--tab-h);min-height:var(--tab-h);max-height:var(--tab-h);
  margin:0;padding:0 10px;border:1px solid #4a4038!important;
  background:linear-gradient(160deg,#221c20,#141018)!important;color:var(--px-ash)!important;
  font:650 12px/1 system-ui,sans-serif;white-space:nowrap;cursor:pointer;overflow:hidden;
- transition:border-color .18s ease,color .18s ease,background .18s ease,transform .18s ease
+ transform:none!important;
+ transition:border-color .18s ease,color .18s ease,background .18s ease
 }
 .forge75-tab-ico{
  display:inline-grid;place-items:center;width:22px;height:22px;font-size:15px;line-height:1;
@@ -1367,7 +1393,8 @@ body.forge-stage-open .floating65:not(.floating65-stage){
  box-shadow:inset 0 -2px #d7b775aa
 }
 .forge75-tab.is-on .forge75-tab-ico,.forge75-tab[aria-pressed=true] .forge75-tab-ico{
- animation:forge75-tab-pop .34s cubic-bezier(.2,1.4,.4,1) both
+ /* pop só no ícone, sem extrapolar o botão */
+ animation:forge75-tab-pop .28s cubic-bezier(.2,1.4,.4,1) both
 }
 .forge75-tab.is-on::after,.forge75-tab[aria-pressed=true]::after{
  content:"";position:absolute;left:12%;right:12%;bottom:0;height:2px;background:var(--px-brass);
@@ -1563,7 +1590,7 @@ body.forge-stage-open .floating65:not(.floating65-stage){
 .forge75-hall .forge72-mastery{margin:0;border-radius:0;border-color:#3a322c}
 @keyframes forge75-enter{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
 @keyframes forge75-pane-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@keyframes forge75-tab-pop{0%{transform:scale(.86)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+@keyframes forge75-tab-pop{0%{transform:scale(.92)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
 @keyframes forge75-tab-line{from{transform:scaleX(.2);opacity:0}to{transform:scaleX(1);opacity:1}}
 @keyframes forge75-glow{0%,100%{filter:drop-shadow(0 0 12px #c45a2844);transform:translateY(0)}50%{filter:drop-shadow(0 0 22px #e8783866);transform:translateY(-2px)}}
 @keyframes forge75-rise{0%{transform:translateY(18px);opacity:0}30%{opacity:.7}100%{transform:translateY(-28px);opacity:0}}
