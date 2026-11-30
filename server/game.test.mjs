@@ -861,3 +861,30 @@ test('account can hold up to four characters with isolated inventory',()=>{
  g.remove('acc',b.character.id);assert.equal(g.roster('acc').filter(s=>!s.empty).length,3);assert.equal(g.owned('acc',b.character.id),null);
  db.close();
 });
+
+test('QoL P1 dailies claim and death log',()=>{
+ const db=new DatabaseSync(':memory:');schema(db);let now=1_700_000_000_000;
+ const g=game(db,{clock:()=>now,random:()=>.5});
+ db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('qol','qol','test',0);
+ g.create('qol','Diario','war');
+ const st=g.state('qol').character;
+ assert.ok(st.dailies?.quests?.length===3);
+ assert.equal(st.dailies.claimed,false);
+ assert.throws(()=>g.action('qol',{action:'claimDaily'}));
+ const save=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('qol').data);
+ assert.ok(save.dailies?.quests);
+ save.dailies.quests.forEach(q=>{q.prog=q.need;});
+ save.deathLog=[{at:now,mode:'hunt',zone:0,enemy:'Teste',cause:'Sem poções de vida',level:1}];
+ const goldBefore=db.prepare('SELECT gold FROM characters WHERE id=?').get('qol').gold;
+ db.prepare('UPDATE characters SET data=? WHERE id=?').run(JSON.stringify(save),'qol');
+ const claimed=g.action('qol',{action:'claimDaily'}).character;
+ assert.equal(claimed.dailies.claimed,true);
+ assert.equal(claimed.gold,goldBefore+125);
+ assert.equal(claimed.deathLog[0].enemy,'Teste');
+ assert.throws(()=>g.action('qol',{action:'claimDaily'}));
+ db.prepare('INSERT INTO items(id,owner,name,slot,tier,level,rarity,source,power,data) VALUES(?,?,?,?,?,?,?,?,?,?)')
+  .run('share1','qol','Espada de Teste','weapon',0,1,2,'hunt',20,'{}');
+ const shared=g.action('qol',{action:'shareItem',itemId:'share1'}).character;
+ assert.match(shared.lastEvent,/compartilhado/i);
+ db.close();
+});

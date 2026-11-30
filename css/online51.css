@@ -2130,3 +2130,31 @@ body:not(.playing61) .create71-submit{width:100%;margin-top:8px}
 @media(prefers-reduced-motion:reduce){
  .gate71-btn-glow,.home71-pillars li{transition:none}
 }
+
+/* QoL P1 · diários, mortes, busca, presets */
+.qol92-dailies{margin-top:.75rem}
+.qol92-daily-list{list-style:none;margin:.5rem 0;padding:0;display:grid;gap:.45rem}
+.qol92-daily{display:grid;gap:.2rem;padding:.4rem .5rem;border:1px solid color-mix(in srgb,var(--line,#5a5040) 70%,transparent);border-radius:6px;background:color-mix(in srgb,#1a1612 88%,transparent)}
+.qol92-daily.is-done{border-color:color-mix(in srgb,#73b88d 45%,transparent)}
+.qol92-daily div{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline}
+.qol92-daily progress{width:100%;height:.45rem}
+.qol92-daily em{font-style:normal;font-size:.78rem;opacity:.8}
+.qol92-unlocks{margin-top:.85rem}
+.qol92-unlocks ul{margin:.35rem 0 0;padding-left:1.1rem;display:grid;gap:.2rem}
+.qol92-deaths{margin-top:.85rem}
+.qol92-death-list{list-style:none;margin:.4rem 0 0;padding:0;display:grid;gap:.4rem;max-height:12rem;overflow:auto}
+.qol92-death-list li{display:grid;gap:.15rem;padding:.4rem .5rem;border:1px solid color-mix(in srgb,var(--line,#5a5040) 60%,transparent);border-radius:6px;background:color-mix(in srgb,#1a1212 90%,transparent)}
+.qol92-death-list small{opacity:.75}
+.qol92-rot-presets{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.55rem;width:100%}
+.qol92-rot-kind{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.3rem;padding:.3rem .45rem;border:1px solid color-mix(in srgb,var(--line,#5a5040) 55%,transparent);border-radius:6px}
+.qol92-rot-kind b{font-size:.78rem;margin-right:.15rem}
+.search92{position:fixed;inset:0;z-index:12000;display:grid;place-items:start center;padding:12vh 1rem 1rem;background:rgba(6,5,4,.55);backdrop-filter:blur(2px)}
+.search92[hidden]{display:none!important}
+.search92-panel{width:min(520px,100%);background:linear-gradient(165deg,#1c1814,#12100e);border:1px solid #5a4e3c;border-radius:10px;box-shadow:0 18px 48px rgba(0,0,0,.45);padding:.75rem}
+.search92-field input{width:100%;padding:.65rem .75rem;border-radius:7px;border:1px solid #5a4e3c;background:#0e0c0a;color:#ece4d4;font:inherit}
+.search92-results{list-style:none;margin:.55rem 0 0;padding:0;max-height:min(48vh,360px);overflow:auto;display:grid;gap:.25rem}
+.search92-results button{width:100%;text-align:left;display:grid;gap:.1rem;padding:.45rem .55rem;border-radius:6px;border:1px solid transparent;background:transparent;color:inherit;cursor:pointer;font:inherit}
+.search92-results button:hover,.search92-results button:focus-visible{border-color:#6b5a42;background:color-mix(in srgb,#2a2218 80%,transparent)}
+.search92-results small{opacity:.7;font-size:.72rem}
+.search92-hint{margin:.45rem 0 0;font-size:.75rem}
+

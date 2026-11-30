@@ -11,6 +11,59 @@ function setSessionToken(value){token=value||'';persistToken(token);}
 function clearSession(opts){setSessionToken('');data=null;market=null;rosterSlots=[];selectedCharId=null;creating71=false;if(opts?.gate)setGateLogin71(true);else setGateLogin71(false);}
 function readQolPrefs(){try{const raw=JSON.parse(localStorage.getItem(QOL_PREFS_KEY)||'{}');return raw&&typeof raw==='object'?raw:{};}catch{return {};}}
 function writeQolPrefs(patch){const next={...readQolPrefs(),...patch};try{localStorage.setItem(QOL_PREFS_KEY,JSON.stringify(next));}catch{}return next;}
+
+function nextLevelUnlocks(c){
+ const next=(c.level||1)+1;
+ if(next>100)return [];
+ const out=[];
+ for(let z=0;z<10;z++){
+  if(1+10*z===next)out.push('Caçada · '+regions[z]);
+  if(1+10*z+4===next)out.push('Dungeon · '+regions[z]);
+  if(1+10*z+7===next)out.push('Boss · '+regions[z]);
+  const g=c.gatherGates?.[z];
+  if(g===next)out.push('Coleta T'+(z+1)+' · '+regions[z]);
+ }
+ for(const n of (c.talentTree||[]).flatMap(p=>p.nodes).filter(n=>n.level===next&&!(n.rank>0)).slice(0,4))
+  out.push('Talento · '+n.name);
+ if([30,60,90].includes(next))out.push('Juramento · etapa Nv. '+next);
+ return out.slice(0,8);
+}
+function dailiesBlock(c){
+ const d=c.dailies;if(!d?.quests?.length)return '';
+ const done=d.quests.every(q=>(q.prog||0)>=q.need);
+ const gold=d.quests.reduce((n,q)=>n+(q.reward||0),0);
+ const rows=d.quests.map(q=>{
+  const prog=Math.min(q.need,q.prog||0),pct=Math.min(100,Math.floor(prog*100/q.need));
+  return '<li class="qol92-daily'+(prog>=q.need?' is-done':'')+'"><div><b>'+esc(q.label)+'</b><small class="px-mono">'+nf(prog)+'/'+nf(q.need)+'</small></div>'+
+   '<progress max="'+q.need+'" value="'+prog+'" aria-label="'+esc(q.label)+'"></progress><em>'+pct+'% · +'+nf(q.reward)+' ◈</em></li>';
+ }).join('');
+ return '<section class="qol92-dailies forge75-block"><header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">☀</span>'+
+  '<div><b>Diárias</b><small>UTC · '+esc(d.day)+'</small></div>'+
+  '<span class="px-chip">'+(d.claimed?'Resgatado':done?'Pronto':'+'+nf(gold)+' ◈')+'</span></header>'+
+  '<ul class="qol92-daily-list">'+rows+'</ul>'+
+  '<button type="button" class="primary" data-act="claimDaily" '+(d.claimed||!done||c.activity?'disabled':'')+'>'+(d.claimed?'Já resgatado':'Resgatar · '+nf(gold)+' ◈')+'</button></section>';
+}
+function deathLogBlock(c){
+ const log=c.deathLog||[];
+ if(!log.length)return '<section class="qol92-deaths"><h3>Histórico de mortes</h3><p class="muted">Nenhuma derrota registrada ainda.</p></section>';
+ const mode={hunt:'Caçada',dungeon:'Dungeon',boss:'Boss',trial:'Provação'} ;
+ return '<section class="qol92-deaths"><h3>Histórico de mortes</h3><ul class="qol92-death-list">'+log.map(e=>{
+  const when=e.at?new Date(e.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'—';
+  return '<li><b>'+esc(e.enemy||'Inimigo')+'</b><small>'+esc(mode[e.mode]||e.mode||'?')+' · '+esc(regions[e.zone]||'—')+' · Nv. '+(e.level||'?')+' · '+esc(when)+'</small><span>'+esc(e.cause||'Dano acumulado')+'</span></li>';
+ }).join('')+'</ul></section>';
+}
+function rotationPresetBar(editable){
+ const prefs=readQolPrefs().rotationPresets||{};
+ const kinds=[['hunt','Caça'],['dungeon','Dungeon'],['boss','Boss']];
+ return '<div class="qol92-rot-presets" role="group" aria-label="Presets de rotação">'+
+  kinds.map(([k,n])=>{
+   const has=!!prefs[k];
+   return '<span class="qol92-rot-kind"><b>'+esc(n)+'</b>'+
+    '<button type="button" class="secondary" data-rot-preset="save" data-rot-kind="'+k+'" '+(editable?'':'disabled')+'>Salvar</button>'+
+    '<button type="button" class="secondary" data-rot-preset="load" data-rot-kind="'+k+'" '+(editable&&has?'':'disabled')+'>Carregar</button></span>';
+  }).join('')+'</div>';
+}
+
 function rememberLastJourney(mode,zone,prof){
  if(!mode)return;
  writeQolPrefs({lastJourney:{mode,zone:Number(zone)||0,prof:prof||'mining',at:Date.now()}});
@@ -1143,7 +1196,8 @@ function inventory(){
   '<div class="row bag71-actions">'+
   '<button data-act="'+(selected.equipped?'unequip':'equip')+'" data-id="'+esc(selected.id)+'" '+(selected.escrow||(c.activity&&(selected.equipped||!['hunt','dungeon','boss'].includes(c.activity.mode)))||!selected.equipped&&(selected.level>c.level||selected.data.vocation&&selected.data.vocation!==c.cls)?'disabled':'')+'>'+
   (selected.equipped?'Desequipar':'Equipar')+'</button>'+
-  '<button class="secondary" data-act="lockItem" data-id="'+esc(selected.id)+'" data-locked="'+(!selected.data.locked)+'" '+(selected.starter||selected.escrow?'disabled':'')+'>'+(selected.data.locked?'Desproteger':'Proteger')+'</button></div>'+
+  '<button class="secondary" data-act="lockItem" data-id="'+esc(selected.id)+'" data-locked="'+(!selected.data.locked)+'" '+(selected.starter||selected.escrow?'disabled':'')+'>'+(selected.data.locked?'Desproteger':'Proteger')+'</button>'+
+  '<button class="secondary" data-act="shareItem" data-id="'+esc(selected.id)+'" '+(selected.starter?'disabled':'')+' title="Publicar no chat de loot">Compartilhar</button></div>'+
   itemDetails(selected)+'</aside>':'';
  return '<div id="content-bag" class="bag71">'+
   '<section class="bag71-equipped" aria-label="Equipados"><header><h4>Equipados</h4><small class="px-mono">'+equipped.length+'/9</small></header>'+
@@ -1436,6 +1490,7 @@ function rotation(){
    '<div class="rot78-actions">'+
     '<button type="submit" class="rot78-save" '+(editable?'':'disabled')+'><span class="rot78-save-ico" aria-hidden="true">✓</span><span>Salvar rotação</span></button>'+
     (editable?'<p class="rot78-hint">As condições só valem no modo personalizado.</p>':'<p class="rot78-lock">Encerre coleta/treino ou retorne a Vespera para editar.</p>')+
+    rotationPresetBar(editable)+
    '</div></form></div>';
  return hallShell75({
   id:'rotation',
@@ -1493,6 +1548,33 @@ function bindRotation78(panel){
   const save=form.querySelector('.rot78-save');
   if(save){save.classList.add('is-saving');setTimeout(()=>save.classList.remove('is-saving'),600);}
  });
+
+ form.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-rot-preset]');
+  if(!btn||btn.disabled)return;
+  e.preventDefault();
+  const kind=btn.dataset.rotKind,op=btn.dataset.rotPreset;
+  if(op==='save'){
+   const mode=form.querySelector('[data-rot78-mode-input]')?.value||'auto';
+   const ids=Array.from({length:6},(_,i)=>form.elements['slot'+i]?.value||'').filter(Boolean);
+   const conditions=Object.fromEntries(Array.from({length:6},(_,i)=>{
+    const id=form.elements['slot'+i]?.value;return id?[id,form.elements['cond'+i]?.value||'always']:null;
+   }).filter(Boolean));
+   const presets={...(readQolPrefs().rotationPresets||{}),[kind]:{mode,ids,conditions}};
+   writeQolPrefs({rotationPresets:presets});
+   status('Preset de '+({hunt:'caça',dungeon:'dungeon',boss:'boss'}[kind]||kind)+' salvo.');
+   run(()=>renderPanel('rotation'));
+   return;
+  }
+  const preset=(readQolPrefs().rotationPresets||{})[kind];
+  if(!preset)return;
+  run(async()=>{
+   data=await request('/action','POST',{action:'rotation',ids:preset.mode==='auto'?null:(preset.ids||[]),conditions:preset.mode==='auto'?{}:(preset.conditions||{})});
+   status('Preset de '+({hunt:'caça',dungeon:'dungeon',boss:'boss'}[kind]||kind)+' carregado.');
+   display();await refresh65();
+  });
+ });
+
 }
 function characterBodyHall(){const c=data.character;const old=characterBody61(),tpl=document.createElement('template');tpl.innerHTML=old;const parts=[...tpl.content.children];if(characterTab61==='gear')return gear66(c);return sheet65(c)+(parts[0]?.outerHTML||'');}
 function character(){
@@ -2634,7 +2716,9 @@ function sheet65(c){
   '<header class="sheet-section-head subtle"><h3>Secundários</h3></header>'+
   '<div class="stats65 sheet-stats-sec">'+stats.slice(4).map((stat,index)=>statCell(stat,index+4)).join('')+'</div>'+
   '<details class="attribute-precision"><summary>Valores detalhados</summary>'+
-  '<dl>'+stats.map(([name,value,unit=''])=>'<div><dt>'+name+'</dt><dd>'+exact.format(value)+unit+'</dd></div>').join('')+'</dl></details></section>';
+  '<dl>'+stats.map(([name,value,unit=''])=>'<div><dt>'+name+'</dt><dd>'+exact.format(value)+unit+'</dd></div>').join('')+'</dl></details>'+
+  (function(){const u=nextLevelUnlocks(c);return u.length?'<section class="qol92-unlocks"><header class="sheet-section-head"><h3>Próximo nível</h3><span class="px-chip">Nv. '+(c.level+1)+'</span></header><ul>'+u.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></section>':'';})()+
+  dailiesBlock(c)+deathLogBlock(c)+'</section>';
 }
 
 const attrNames67={str:'Força',dex:'Destreza',int:'Intelecto',vit:'Vitalidade',wis:'Sabedoria'};
@@ -3304,12 +3388,73 @@ $('zoomIn61').onclick=()=>window.eldoria52Scene.zoom(.15);$('zoomOut61').onclick
 $('character63').onclick=()=>run(async()=>{data=await request('/state');display();await renderPanel('character');});
 $('tabs').onclick=e=>{const g=e.target.closest('[data-group65]');if(g){const d=g.parentElement.querySelector('.navDrawer13'),show=d.hidden;menus65();d.hidden=!show;g.setAttribute('aria-expanded',String(show));return;}if(e.target.closest('#fold65')){$('tabs').classList.toggle('fold14');$('fold65').textContent=$('tabs').classList.contains('fold14')?'›':'‹';menus65();return;}const b=e.target.closest('[data-tab]');if(!b)return;menus65();run(()=>toggleTab65(b.dataset.tab));};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#tabs'))menus65();});
+
+function openGlobalSearch92(){
+ let overlay=$('search92');
+ if(!overlay){
+  overlay=document.createElement('div');
+  overlay.id='search92';
+  overlay.className='search92';
+  overlay.hidden=true;
+  overlay.innerHTML='<div class="search92-panel" role="dialog" aria-modal="true" aria-label="Busca global">'+
+   '<label class="search92-field"><span class="sr61">Buscar</span><input type="search" id="search92-input" placeholder="Itens, talentos, receitas… (Ctrl+K)" autocomplete="off"></label>'+
+   '<ul id="search92-results" class="search92-results"></ul><p class="search92-hint muted">Enter abre · Esc fecha</p></div>';
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click',e=>{if(e.target===overlay)closeGlobalSearch92();});
+  $('search92-input').addEventListener('input',()=>paintGlobalSearch92());
+  $('search92-input').addEventListener('keydown',e=>{
+   if(e.key==='Escape'){e.preventDefault();closeGlobalSearch92();return;}
+   if(e.key==='Enter'){const first=$('search92-results')?.querySelector('[data-search-go]');if(first){e.preventDefault();first.click();}}
+  });
+  overlay.addEventListener('click',e=>{
+   const go=e.target.closest('[data-search-go]');
+   if(!go)return;
+   closeGlobalSearch92();
+   const page=go.dataset.searchGo,extra=go.dataset.searchExtra;
+   run(async()=>{
+    if(page==='bag'&&extra){bagFilter61='all';selectedBag64=extra;writeQolPrefs({bagFilter:bagFilter61});}
+    if(page==='talents'&&extra){talentSelected61=extra;talentTab95='tree';const pathIdx=data.character?.talentTree?.findIndex(p=>p.nodes.some(n=>n.id===extra));if(pathIdx>=0)talentPath61=pathIdx;}
+    await toggleTab65(page);
+   });
+  });
+ }
+ overlay.hidden=false;
+ paintGlobalSearch92();
+ queueMicrotask(()=>$('search92-input')?.focus());
+}
+function closeGlobalSearch92(){const o=$('search92');if(o)o.hidden=true;}
+function paintGlobalSearch92(){
+ const q=($('search92-input')?.value||'').trim().toLowerCase();
+ const list=$('search92-results');if(!list||!data?.character)return;
+ if(q.length<1){list.innerHTML='<li class="muted">Digite para buscar itens, talentos e receitas.</li>';return;}
+ const hits=[];
+ for(const i of (data.items||[])){
+  const hay=(i.name+' '+(slots[i.slot]||'')+' '+(rar[i.rarity]||'')).toLowerCase();
+  if(hay.includes(q))hits.push({label:i.name+' · '+rar[i.rarity]+' · '+slots[i.slot],page:'bag',extra:i.id,group:'Itens'});
+ }
+ for(const n of (data.character.talentTree||[]).flatMap(p=>p.nodes)){
+  if((n.name||'').toLowerCase().includes(q)||(n.desc||'').toLowerCase().includes(q))
+   hits.push({label:n.name+(n.rank?' · '+n.rank+'/'+n.max:' · Nv. '+n.level),page:'talents',extra:n.id,group:'Talentos'});
+ }
+ const recipes=data.character.recipes||{};
+ for(let z=0;z<10;z++){
+  if(!recipes[z]&&z>0)continue;
+  const name='Receita · '+regions[z];
+  if(name.toLowerCase().includes(q)||('forja '+regions[z]).toLowerCase().includes(q))
+   hits.push({label:name+(recipes[z]||z===0?'':' · bloqueada'),page:'forge',extra:String(z),group:'Receitas'});
+ }
+ const shown=hits.slice(0,24);
+ list.innerHTML=shown.map(h=>'<li><button type="button" data-search-go="'+esc(h.page)+'" data-search-extra="'+esc(h.extra||'')+'"><small>'+esc(h.group)+'</small><b>'+esc(h.label)+'</b></button></li>').join('')||
+  '<li class="muted">Nenhum resultado.</li>';
+}
+
 function typingTarget65(el){
  const tag=el?.tagName;
  return tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||!!el?.isContentEditable||!!el?.closest?.('input,textarea,select,[contenteditable=true],#chat71');
 }
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&!$('security54-dialog').open&&!$('recovery54-dialog').open&&!gameConfirmation.open){menus65();close65(page);return;}
+ if(e.key==='Escape'&&!$('security54-dialog').open&&!$('recovery54-dialog').open&&!gameConfirmation.open){if($('search92')&&!$('search92').hidden){closeGlobalSearch92();return;}menus65();close65(page);return;}
+ if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==='k'||e.key==='K')&&data?.character&&!document.body.classList.contains('gate61')){e.preventDefault();openGlobalSearch92();return;}
  if(e.ctrlKey||e.metaKey||e.altKey||busy||gameConfirmation.open||$('security54-dialog').open||$('recovery54-dialog').open)return;
  if(typingTarget65(e.target))return;
  if((e.key==='p'||e.key==='P')&&data?.character?.activity){
