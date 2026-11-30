@@ -2614,3 +2614,243 @@ body:not(.playing61) .create71-submit{width:100%;margin-top:8px}
  .onboard93{bottom:calc(168px + env(safe-area-inset-bottom,0px));width:min(360px,calc(100vw - 16px))}
 }
 
+/* === 0.48.28 HUD MMORPG ACTION BAR === */
+body.playing61 #combatHUD22.c22-angular .c22-ctrl-rail,
+body.play14 #combatHUD22.c22-angular .c22-ctrl-rail{
+ display:inline-flex!important;align-items:center;gap:6px;flex:none;
+ padding:5px 6px;border-radius:6px;
+ background:linear-gradient(165deg,#2a221cee,#100e12f5);
+ border:1px solid #8a7050aa;
+ box-shadow:0 0 0 1px #050406,inset 0 1px #f0d9a822,0 4px 12px #000b;
+}
+body.playing61 #combatHUD22.c22-angular .c22-pot-rail,
+body.play14 #combatHUD22.c22-angular .c22-pot-rail{
+ display:inline-flex!important;align-items:flex-end;gap:8px;
+ padding:5px 7px;border-radius:6px;
+ background:linear-gradient(165deg,#2a221cee,#100e12f5);
+ border:1px solid #8a7050aa;
+ box-shadow:0 0 0 1px #050406,inset 0 1px #f0d9a822,0 4px 12px #000b;
+}
+body.playing61 #combatHUD22.c22-angular .c22-act.c22-icon,
+body.play14 #combatHUD22.c22-angular .c22-act.c22-icon{
+ width:40px!important;min-width:40px!important;height:40px!important;max-width:none!important;
+ padding:0!important;margin:0;display:grid!important;place-items:center;
+ border-radius:5px!important;border:1px solid #a89068!important;
+ background:linear-gradient(145deg,#4a4034,#1c1814 45%,#0c0a0c)!important;
+ box-shadow:0 0 0 1px #050406,inset 0 1px #f0d9a844,inset 0 -2px 4px #000a,0 3px 7px #000b!important;
+ color:#f0e2c8!important;
+}
+body.playing61 #combatHUD22.c22-angular .c22-act.c22-icon:hover:not(:disabled),
+body.play14 #combatHUD22.c22-angular .c22-act.c22-icon:hover:not(:disabled){
+ border-color:#e2bd75!important;filter:brightness(1.08);
+}
+body.playing61 #combatHUD22.c22-angular .c22-act.c22-icon:disabled,
+body.play14 #combatHUD22.c22-angular .c22-act.c22-icon:disabled{opacity:.4;filter:grayscale(.3)}
+body.playing61 #combatHUD22.c22-angular .c22-act.c22-pause.is-paused,
+body.play14 #combatHUD22.c22-angular .c22-act.c22-pause.is-paused,
+body.playing61 #combatHUD22.c22-angular .c22-act.c22-pause[aria-pressed=true],
+body.play14 #combatHUD22.c22-angular .c22-act.c22-pause[aria-pressed=true]{
+ border-color:#e2bd75!important;
+ background:linear-gradient(145deg,#5a4828,#2a2010 50%,#120e0a)!important;
+ box-shadow:0 0 0 1px #050406,inset 0 1px #f0d9a855,0 0 12px #e2bd7544!important;
+}
+body.playing61 #combatHUD22.c22-angular .c22-glyph,
+body.play14 #combatHUD22.c22-angular .c22-glyph{display:block;width:16px;height:16px;position:relative}
+body.playing61 #combatHUD22.c22-angular .c22-glyph-pause:before,
+body.play14 #combatHUD22.c22-angular .c22-glyph-pause:before,
+body.playing61 #combatHUD22.c22-angular .c22-glyph-pause:after,
+body.play14 #combatHUD22.c22-angular .c22-glyph-pause:after{
+ content:"";position:absolute;top:2px;bottom:2px;width:4px;border-radius:1px;
+ background:linear-gradient(180deg,#fff6e4,#c9a45c);box-shadow:0 1px 2px #0008
+}
+body.playing61 #combatHUD22.c22-angular .c22-glyph-pause:before,
+body.play14 #combatHUD22.c22-angular .c22-glyph-pause:before{left:3px}
+body.playing61 #combatHUD22.c22-angular .c22-glyph-pause:after,
+body.play14 #combatHUD22.c22-angular .c22-glyph-pause:after{right:3px}
+body.playing61 #combatHUD22.c22-angular .c22-glyph-play,
+body.play14 #combatHUD22.c22-angular .c22-glyph-play{
+ width:0;height:0;border-style:solid;border-width:7px 0 7px 12px;
+ border-color:transparent transparent transparent #ffe9b8;
+ filter:drop-shadow(0 1px 1px #000a)
+}
+body.playing61 #combatHUD22.c22-angular .c22-glyph-flag:before,
+body.play14 #combatHUD22.c22-angular .c22-glyph-flag:before{
+ content:"";position:absolute;left:3px;top:1px;bottom:1px;width:2px;border-radius:1px;
+ background:linear-gradient(180deg,#f0d9a8,#8a7050)
+}
+body.playing61 #combatHUD22.c22-angular .c22-glyph-flag:after,
+body.play14 #combatHUD22.c22-angular .c22-glyph-flag:after{
+ content:"";position:absolute;left:5px;top:2px;width:0;height:0;border-style:solid;
+ border-width:5px 0 5px 9px;border-color:transparent transparent transparent #d4a85a
+}
+body.playing61 #combatHUD22.c22-angular .c22-glyph-resume,
+body.play14 #combatHUD22.c22-angular .c22-glyph-resume{
+ border:2px solid #cfe8c8;border-right-color:transparent;border-radius:50%;box-sizing:border-box
+}
+body.playing61 #combatHUD22.c22-angular .c22-glyph-resume:before,
+body.play14 #combatHUD22.c22-angular .c22-glyph-resume:before{
+ content:"";position:absolute;top:-3px;right:-1px;width:0;height:0;border-style:solid;
+ border-width:0 0 6px 6px;border-color:transparent transparent #cfe8c8 transparent
+}
+body.playing61 #combatHUD22.c22-angular .c22-potion-group,
+body.play14 #combatHUD22.c22-angular .c22-potion-group,
+body.playing61 #combatHUD22.c22-angular .c22-pot-slot,
+body.play14 #combatHUD22.c22-angular .c22-pot-slot{
+ display:inline-flex!important;flex-direction:column;align-items:center;gap:3px;
+ padding:0!important;border:0!important;background:none!important;box-shadow:none!important;
+ min-width:46px;max-width:50px
+}
+body.playing61 #combatHUD22.c22-angular .c22-pot-icon,
+body.play14 #combatHUD22.c22-angular .c22-pot-icon{
+ position:relative;width:46px!important;height:46px!important;min-height:46px!important;
+ padding:3px!important;gap:0!important;max-width:none!important;
+ display:grid!important;place-items:center;overflow:hidden;
+ border-radius:5px!important;border:1px solid #9a8060!important;
+ background:linear-gradient(160deg,#3a322c,#161214 48%,#0a080c)!important;
+ box-shadow:0 0 0 1px #050406,inset 0 1px #f0d9a838,inset 0 -3px 6px #000c,0 3px 8px #000b!important
+}
+body.playing61 #combatHUD22.c22-angular .c22-pot-icon.c22-hp,
+body.play14 #combatHUD22.c22-angular .c22-pot-icon.c22-hp{
+ border-color:#c06060!important;
+ box-shadow:0 0 0 1px #050406,inset 0 1px #ffb0a833,inset 0 -3px 8px #40081088,0 0 10px #a0303028,0 3px 8px #000b!important
+}
+body.playing61 #combatHUD22.c22-angular .c22-pot-icon.c22-mp,
+body.play14 #combatHUD22.c22-angular .c22-pot-icon.c22-mp{
+ border-color:#5a80b0!important;
+ box-shadow:0 0 0 1px #050406,inset 0 1px #a8d8ff33,inset 0 -3px 8px #08184888,0 0 10px #3060a028,0 3px 8px #000b!important
+}
+body.playing61 #combatHUD22.c22-angular .c22-pot-icon:hover:not(:disabled),
+body.play14 #combatHUD22.c22-angular .c22-pot-icon:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}
+body.playing61 #combatHUD22.c22-angular .c22-pot-icon:disabled,
+body.play14 #combatHUD22.c22-angular .c22-pot-icon:disabled,
+body.playing61 #combatHUD22.c22-angular .c22-pot-icon.is-empty,
+body.play14 #combatHUD22.c22-angular .c22-pot-icon.is-empty{opacity:.48;filter:grayscale(.25) brightness(.85)}
+body.playing61 #combatHUD22.c22-angular .c22-pot-well,
+body.play14 #combatHUD22.c22-angular .c22-pot-well{
+ display:grid;place-items:center;width:100%;height:100%;border-radius:3px;
+ background:radial-gradient(ellipse at 40% 28%,#ffffff16,transparent 55%),linear-gradient(180deg,#1a1618ee,#08060a);
+ box-shadow:inset 0 0 0 1px #0008,inset 0 2px 6px #000a
+}
+body.playing61 #combatHUD22.c22-angular .c22-pot-icon img,
+body.play14 #combatHUD22.c22-angular .c22-pot-icon img{
+ width:28px!important;height:28px!important;
+ filter:drop-shadow(0 1px 2px #000c) saturate(1.2) brightness(1.15)!important
+}
+body.playing61 #combatHUD22.c22-angular .c22-pot-icon .potion-count,
+body.play14 #combatHUD22.c22-angular .c22-pot-icon .potion-count{
+ position:absolute;right:2px;bottom:2px;z-index:3;min-width:1.2em;padding:1px 3px;border-radius:2px;
+ background:linear-gradient(180deg,#1a1410f5,#050406f8);border:1px solid #6a543888;
+ font:800 10px/1 system-ui,sans-serif!important;color:#fff6e4!important;text-shadow:0 1px 2px #000;
+ font-variant-numeric:tabular-nums
+}
+body.playing61 #combatHUD22.c22-angular .c22-pot-icon .potion-auto,
+body.play14 #combatHUD22.c22-angular .c22-pot-icon .potion-auto{
+ position:absolute;left:2px;top:2px;z-index:3;display:inline-flex;align-items:center;gap:2px;
+ padding:1px 3px;border-radius:2px;background:#0a1810f0;border:1px solid #4a886066;
+ font:800 7px/1 system-ui,sans-serif!important;color:#b8f0c0!important;max-width:none!important
+}
+body.playing61 #combatHUD22.c22-angular .c22-pot-icon .potion-auto i,
+body.play14 #combatHUD22.c22-angular .c22-pot-icon .potion-auto i{
+ width:4px;height:4px;border-radius:50%;background:#7dff9a;box-shadow:0 0 4px #7dff9aaa
+}
+body.playing61 #combatHUD22.c22-angular .c22-pot-icon .c22-grade-badge,
+body.play14 #combatHUD22.c22-angular .c22-pot-icon .c22-grade-badge{display:none!important}
+body.playing61 #combatHUD22.c22-angular .c22-pot-icon .potion-recharge,
+body.play14 #combatHUD22.c22-angular .c22-pot-icon .potion-recharge{
+ position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:#05060ad0;border-radius:4px
+}
+body.playing61 #combatHUD22.c22-angular .c22-pot-icon .potion-recharge progress,
+body.play14 #combatHUD22.c22-angular .c22-pot-icon .potion-recharge progress{display:none}
+body.playing61 #combatHUD22.c22-angular .c22-pot-icon .potion-recharge small,
+body.play14 #combatHUD22.c22-angular .c22-pot-icon .potion-recharge small{
+ font:800 11px/1 system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px #000
+}
+body.playing61 #combatHUD22.c22-angular .c22-grades,
+body.play14 #combatHUD22.c22-angular .c22-grades{display:grid!important;grid-template-columns:repeat(3,1fr);gap:2px;width:100%}
+body.playing61 #combatHUD22.c22-angular .c22-grade,
+body.play14 #combatHUD22.c22-angular .c22-grade{
+ min-height:15px!important;padding:0!important;display:grid;place-items:center;
+ font:800 7px/1 system-ui,sans-serif!important;color:#9a8870!important;
+ border:1px solid #4a3a30!important;border-radius:2px!important;
+ background:linear-gradient(180deg,#1c1614,#0a080a)!important
+}
+body.playing61 #combatHUD22.c22-angular .c22-grade.is-on,
+body.play14 #combatHUD22.c22-angular .c22-grade.is-on{
+ color:#fff6e4!important;border-color:#c9a45c!important;
+ background:linear-gradient(180deg,#5a4428,#2a1c10)!important;
+ box-shadow:inset 0 1px #f0d9a855,0 0 6px #e2bd7533!important
+}
+body.playing61 #combatHUD22.c22-angular .c22-potion.c22-hp + .c22-grades .c22-grade.is-on,
+body.play14 #combatHUD22.c22-angular .c22-potion.c22-hp + .c22-grades .c22-grade.is-on{
+ border-color:#d07070!important;background:linear-gradient(180deg,#5a2020,#2a0c0c)!important
+}
+body.playing61 #combatHUD22.c22-angular .c22-potion.c22-mp + .c22-grades .c22-grade.is-on,
+body.play14 #combatHUD22.c22-angular .c22-potion.c22-mp + .c22-grades .c22-grade.is-on{
+ border-color:#6090d0!important;background:linear-gradient(180deg,#203050,#0c1428)!important
+}
+body.playing61 #combatHUD22.c22-angular .c22-energy,
+body.play14 #combatHUD22.c22-angular .c22-energy,
+body.playing61 #combatHUD22.c22-angular .energy63,
+body.play14 #combatHUD22.c22-angular .energy63{
+ display:grid!important;grid-template-columns:36px 1fr;align-items:stretch;gap:8px;
+ width:100%;max-width:420px;margin:0;padding:6px 8px 7px;border-radius:5px;
+ border:1px solid #8a7050aa;
+ background:linear-gradient(180deg,#2e261eee,#141014f5 48%,#0a080cf8);
+ box-shadow:0 0 0 1px #050406,inset 0 1px #f0d9a828,inset 0 -2px 6px #000a,0 4px 12px #000b;
+ text-shadow:none!important
+}
+body.playing61 #combatHUD22.c22-angular .c22-res-mark,
+body.play14 #combatHUD22.c22-angular .c22-res-mark{
+ display:grid!important;place-items:center;align-self:center;
+ width:32px;height:32px;border-radius:4px;font-size:15px;color:#f0d9a8;
+ background:radial-gradient(ellipse at 40% 30%,#e2bd7533,transparent 60%),linear-gradient(160deg,#3a2e22,#120e0c);
+ border:1px solid #c9a45c99;
+ box-shadow:0 0 0 1px #050406,inset 0 1px #f0d9a855,0 0 10px #e2bd7522
+}
+body.playing61 #combatHUD22.c22-angular .c22-energy-body,
+body.play14 #combatHUD22.c22-angular .c22-energy-body{display:grid;gap:3px;min-width:0;align-content:center}
+body.playing61 #combatHUD22.c22-angular .c22-energy-head,
+body.play14 #combatHUD22.c22-angular .c22-energy-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+body.playing61 #combatHUD22.c22-angular #energy52-label,
+body.play14 #combatHUD22.c22-angular #energy52-label{
+ margin:0!important;font:800 10px/1 "DM Serif Display",Georgia,serif!important;
+ letter-spacing:.14em;color:#e2bd75!important;text-shadow:0 1px 2px #000c
+}
+body.playing61 #combatHUD22.c22-angular #energy52-text,
+body.play14 #combatHUD22.c22-angular #energy52-text{
+ font:750 10px/1 system-ui,sans-serif!important;font-variant-numeric:tabular-nums;
+ color:#fff6e4!important;text-shadow:0 1px 2px #000!important
+}
+body.playing61 #combatHUD22.c22-angular .c22-energy-track,
+body.play14 #combatHUD22.c22-angular .c22-energy-track{
+ position:relative;height:12px;border-radius:2px;overflow:hidden;border:1px solid #050406;
+ background:#08060a;box-shadow:inset 0 2px 5px #000d,0 0 0 1px #6a543855
+}
+body.playing61 #combatHUD22.c22-angular .c22-energy-fill,
+body.play14 #combatHUD22.c22-angular .c22-energy-fill{
+ position:absolute;left:0;top:0;bottom:0;width:max(var(--fill,0%),0%);
+ transition:width .28s ease-out;
+ background:linear-gradient(180deg,#ffe2a8aa,transparent 42%),linear-gradient(90deg,#c9a45c,#8a6028 55%,#5a3818);
+ box-shadow:inset 0 1px #fff6e466,inset 0 -2px 4px #2a180866
+}
+body.playing61 #combatHUD22.c22-angular .c22-energy-fill.is-empty,
+body.play14 #combatHUD22.c22-angular .c22-energy-fill.is-empty{width:0!important}
+body.playing61 #combatHUD22.c22-angular .c22-energy-shine,
+body.play14 #combatHUD22.c22-angular .c22-energy-shine{
+ position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(180deg,#ffffff22,transparent 40%,transparent 70%,#0004)
+}
+body.playing61 #combatHUD22.c22-angular #energy52.sr61,
+body.play14 #combatHUD22.c22-angular #energy52.sr61{
+ position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important
+}
+@media(max-width:620px){
+ body.playing61 #combatHUD22.c22-angular .c22-act.c22-icon,
+ body.play14 #combatHUD22.c22-angular .c22-act.c22-icon{width:34px!important;min-width:34px!important;height:34px!important}
+ body.playing61 #combatHUD22.c22-angular .c22-pot-icon,
+ body.play14 #combatHUD22.c22-angular .c22-pot-icon{width:38px!important;height:38px!important;min-height:38px!important}
+ body.playing61 #combatHUD22.c22-angular .c22-pot-icon img,
+ body.play14 #combatHUD22.c22-angular .c22-pot-icon img{width:22px!important;height:22px!important}
+ body.playing61 #combatHUD22.c22-angular .c22-pot-icon .potion-auto,
+ body.play14 #combatHUD22.c22-angular .c22-pot-icon .potion-auto{display:none!important}
+}
