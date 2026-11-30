@@ -67,6 +67,12 @@ test('server-only state, elapsed time, ranking, custody and gold burn',()=>{
  assert.throws(()=>g.action('a',{action:'grant',gold:99999}));assert.throws(()=>g.action('a',{action:'start',mode:'gather',prof:'mining',zone:9}));
  g.action('a',{action:'start',mode:'gather',prof:'mining',zone:0});assert.equal(g.state('a').character.prof.mining.total,0);now+=60000;assert.equal(g.state('a').character.prof.mining.total,10);assert.equal(g.state('a').character.prof.mining.total,10);
  assert.equal(g.ranking('mined').rows[0].name,'Alda');assert.equal(g.ranking('collected').rows[0].score,10);assert.throws(()=>g.ranking('x;drop table'));
+ const byCls=g.ranking('level',0,{cls:'mage',selfName:'Breno'});
+ assert.equal(byCls.cls,'mage');
+ assert.ok(byCls.rows.every(r=>r.cls==='mage'));
+ assert.equal(byCls.self?.name,'Breno');
+ assert.equal(byCls.self?.you,true);
+ assert.ok(byCls.self.rank>=1);
  g.action('a',{action:'stop'});assert.throws(()=>g.trade('a',{action:'list',itemId:g.state('a').items[0].id,price:5000}));
  db.prepare('INSERT INTO items(id,owner,name,slot,tier,level,rarity,source,power,data) VALUES(?,?,?,?,?,?,?,?,?,?)').run('item','a','Espada','weapon',4,41,3,'boss',80,'{"mods":{"damage":40}}');db.prepare('UPDATE characters SET gold=10000 WHERE id=?').run('b');
  const q=quote({level:41,rarity:3,source:'boss'},5000);assert.deepEqual(q,{bps:900,burn:450,net:4550,price:5000});assert.throws(()=>g.trade('c',{action:'list',itemId:'item',price:5000}));

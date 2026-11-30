@@ -848,7 +848,28 @@ export function game(db,{clock=Date.now,random=rng}={}){
   if(p.action==='cancel'){if(l.seller!==id)fail('Anúncio de outro jogador.',403);if(clock()<l.created+cancellationDelay)fail('Aguarde 30 minutos desde a publicação para cancelar.',409);db.prepare("UPDATE listings SET status='cancelled',closed=? WHERE id=?").run(clock(),l.id);db.prepare('UPDATE items SET escrow=0 WHERE id=?').run(i.id);return {ok:true};}
   if(p.action!=='buy'||l.seller===id||l.price!==p.price)fail('Compra inválida.',409);if(count(id)>=120)fail('Inventário cheio.');if(row(l.seller).gold+l.net>MAX)fail('Carteira do vendedor cheia.');debit(id,l.price);credit(l.seller,l.net);db.prepare('UPDATE items SET owner=?,escrow=0 WHERE id=?').run(id,i.id);db.prepare("UPDATE listings SET status='sold',buyer=?,closed=? WHERE id=?").run(id,clock(),l.id);db.prepare('INSERT INTO ledger VALUES(?,?,?,?,?,?,?,?)').run(randomUUID(),l.id,id,l.seller,l.price,l.burn,l.net,clock());return {ok:true,burn:l.burn,net:l.net};
  });}
- function ranking(category='level',page=0){if(!Object.hasOwn(rankingColumns,category)||!integer(page,0,1000))fail('Ranking inválido.');const col=rankingColumns[category];return {category,page,rows:db.prepare('SELECT name,cls,level,'+col+' AS score FROM characters ORDER BY score DESC, '+(category==='level'?'xp DESC, ':'')+'namekey ASC LIMIT 50 OFFSET ?').all(page*50).map((r,i)=>({rank:page*50+i+1,...r}))};}
+ function ranking(category='level',page=0,{cls=null,selfName=null}={}){
+  if(!Object.hasOwn(rankingColumns,category)||!integer(page,0,1000))fail('Ranking inválido.');
+  const vocations=Object.freeze(['war','ranger','mage','cleric','necro']);
+  const filterCls=cls&&vocations.includes(cls)?cls:null;
+  const col=rankingColumns[category];
+  const tie=category==='level'?'xp DESC, namekey ASC':'namekey ASC';
+  const where=filterCls?' WHERE cls=?':'';
+  const args=filterCls?[filterCls,page*50]:[page*50];
+  const rows=db.prepare('SELECT name,cls,level,'+col+' AS score FROM characters'+where+' ORDER BY '+col+' DESC, '+tie+' LIMIT 50 OFFSET ?').all(...args).map((r,i)=>({rank:page*50+i+1,...r,you:!!selfName&&r.name===selfName}));
+  let self=null;
+  if(selfName&&typeof selfName==='string'){
+   const meArgs=filterCls?[selfName,filterCls]:[selfName];
+   const me=db.prepare('SELECT name,cls,level,'+col+' AS score'+(category==='level'?',xp':'')+',namekey FROM characters WHERE name=?'+(filterCls?' AND cls=?':'')).get(...meArgs);
+   if(me){
+    const above=category==='level'
+     ?db.prepare('SELECT count(*) n FROM characters WHERE'+(filterCls?' cls=? AND':'')+' ('+col+'>? OR ('+col+'=? AND (xp>? OR (xp=? AND namekey<?))))').get(...(filterCls?[filterCls,me.score,me.score,me.xp,me.xp,me.namekey]:[me.score,me.score,me.xp,me.xp,me.namekey])).n
+     :db.prepare('SELECT count(*) n FROM characters WHERE'+(filterCls?' cls=? AND':'')+' ('+col+'>? OR ('+col+'=? AND namekey<?))').get(...(filterCls?[filterCls,me.score,me.score,me.namekey]:[me.score,me.score,me.namekey])).n;
+    self={rank:above+1,name:me.name,cls:me.cls,level:me.level,score:me.score,you:true,onPage:rows.some(r=>r.name===me.name)};
+   }
+  }
+  return {category,page,cls:filterCls,rows,self};
+ }
  let cursor='';function tickBatch(limit=10,budgetMs=Infinity){const rows=db.prepare("SELECT id FROM characters WHERE id>? AND json_extract(data,'$.activity') IS NOT NULL AND json_extract(data,'$.activity.paused') IS NULL ORDER BY id LIMIT ?").all(cursor,limit),start=performance.now();let processed=0;for(const r of rows){if(processed&&performance.now()-start>=budgetMs)break;tx(db,()=>settle(r.id));cursor=r.id;processed++;}if(processed===rows.length&&rows.length<limit)cursor='';return processed;}
  function craftQuote(id,p){
   if(!row(id))fail('Personagem não encontrado.',404);

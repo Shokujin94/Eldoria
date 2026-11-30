@@ -101,7 +101,12 @@ const server=createServer(async(req,res)=>{const origin=req.headers.origin;res.s
  if(path==='/chat'&&method==='POST'){const cid=requireCharacter(a);const p=await body(req),who=db.prepare('SELECT name,cls,level,power FROM characters WHERE id=? AND account=?').get(cid,a.id);if(!who?.name)fail(409,'Selecione um personagem.');if(typeof p.text!=='string'||p.text.length>2000)fail(400,'Mensagem inválida.');if(!chat.sanitize(p.text))fail(400,'Mensagem vazia.');rate('chat:'+a.id,1,2000);const m=chat.pushWorld(who.name,p.text,{cls:who.cls,level:who.level,power:who.power});if(!m)fail(400,'Mensagem vazia.');presence.say(cid,m.text,m.id);return reply(201,{message:m});}
  if(path==='/market'&&method==='GET')return reply(200,g.market(requireCharacter(a)));
  if(path==='/market'&&method==='POST'){rate('trade:'+a.id,30,60000);return reply(200,g.trade(requireCharacter(a),await body(req)));}
- if(path==='/ranking'&&method==='GET')return reply(200,g.ranking(url.searchParams.get('category')||'level',Number(url.searchParams.get('page')||0)));
+ if(path==='/ranking'&&method==='GET'){
+  const selfName=a.character&&g.owned(a.id,a.character)
+   ?db.prepare('SELECT name FROM characters WHERE id=?').get(a.character)?.name
+   :null;
+  return reply(200,g.ranking(url.searchParams.get('category')||'level',Number(url.searchParams.get('page')||0),{cls:url.searchParams.get('cls')||null,selfName}));
+ }
  fail(404,'Rota inexistente.');
  }catch(e){if(!(e instanceof Fault))console.error('Erro interno:',e.code||e.name);if(!res.headersSent)reply(e instanceof Fault?e.status:500,{error:e instanceof Fault?e.message:'Erro interno.'});else res.end();}
 });
