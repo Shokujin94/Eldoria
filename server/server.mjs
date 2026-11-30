@@ -89,11 +89,12 @@ const server=createServer(async(req,res)=>{const origin=req.headers.origin;res.s
   rate('presence:'+a.id,12,2000);
   const p=await body(req),row=db.prepare('SELECT name,cls,level,data FROM characters WHERE id=? AND account=?').get(cid,a.id);
   if(!row?.name)fail(409,'Selecione um personagem.');
-  if(p.leave===true){presence.leave(cid);return reply(200,{players:presence.list(cid)});}
+  if(p.leave===true){presence.leave(cid);g.partyDisconnect(cid);return reply(200,{players:presence.list(cid)});}
   let activity=null,title=null,gender='m';
   try{const s=combat.normalize(JSON.parse(row.data));activity=s.activity;title=earnedTitle(s)||(s.seasonTitle?{name:s.seasonTitle,rarity:2,season:true}:null);gender=s.gender;}catch{fail(500,'Estado inválido.');}
   if(activity){presence.leave(cid);return reply(200,{players:[]});}
-  const self=presence.upsert(cid,{name:row.name,cls:row.cls,level:row.level,gender,title:title?{name:title.name,rarity:title.rarity}:null},{x:p.x,y:p.y,facingLeft:p.facingLeft===true});
+  const guild=g.guildOf(cid);
+  const self=presence.upsert(cid,{name:row.name,cls:row.cls,level:row.level,gender,title:title?{name:title.name,rarity:title.rarity}:null,guildTag:guild?.tag||null,guildName:guild?.name||null},{x:p.x,y:p.y,facingLeft:p.facingLeft===true});
   if(!self)fail(400,'Posição inválida.');
   if(typeof p.emote==='string'){
    if(!presence.emote(cid,p.emote))fail(400,'Emote inválido.');
@@ -108,7 +109,7 @@ const server=createServer(async(req,res)=>{const origin=req.headers.origin;res.s
   const selfName=a.character&&g.owned(a.id,a.character)
    ?db.prepare('SELECT name FROM characters WHERE id=?').get(a.character)?.name
    :null;
-  return reply(200,g.ranking(url.searchParams.get('category')||'level',Number(url.searchParams.get('page')||0),{cls:url.searchParams.get('cls')||null,selfName}));
+  return reply(200,g.ranking(url.searchParams.get('category')||'level',Number(url.searchParams.get('page')||0),{cls:url.searchParams.get('cls')||null,selfName,bracket:url.searchParams.get('bracket')||null}));
  }
  fail(404,'Rota inexistente.');
  }catch(e){if(!(e instanceof Fault))console.error('Erro interno:',e.code||e.name);if(!res.headersSent)reply(e instanceof Fault?e.status:500,{error:e instanceof Fault?e.message:'Erro interno.'});else res.end();}

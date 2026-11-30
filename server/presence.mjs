@@ -35,6 +35,8 @@ function publicView(entry,now=Date.now()){
  if(entry.titleName){
   out.title={name:entry.titleName,rarity:entry.titleRarity};
  }
+ if(entry.guildTag)out.guildTag=entry.guildTag;
+ if(entry.guildName)out.guildName=entry.guildName;
  const speech=liveSpeech(entry,now);
  if(speech)out.speech=speech;
  const emote=liveEmote(entry,now);
@@ -66,6 +68,8 @@ export function upsert(accountId,meta,pos){
   facingLeft:pos?.facingLeft===true,
   titleName:null,
   titleRarity:0,
+  guildTag:null,
+  guildName:null,
   at:now
  };
  if(meta.title&&typeof meta.title==='object'){
@@ -75,6 +79,10 @@ export function upsert(accountId,meta,pos){
    entry.titleName=titleName;
    entry.titleRarity=rarity;
   }
+ }
+ if(typeof meta.guildTag==='string'&&/^[A-Z0-9]{2,4}$/.test(meta.guildTag)){
+  entry.guildTag=meta.guildTag;
+  if(typeof meta.guildName==='string')entry.guildName=meta.guildName.trim().slice(0,24)||null;
  }
  const keep=liveSpeech(prev,now);
  if(keep)entry.speech={text:keep.text,id:keep.id,at:keep.at};

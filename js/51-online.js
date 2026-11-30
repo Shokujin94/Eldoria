@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),nf=n=>Number(n).toLocaleString('pt-BR');
 const voc={war:'Guerreiro',ranger:'Arqueiro',mage:'Mago',cleric:'Clérigo',necro:'Necromante'},prof={mining:'Mineração',wood:'Lenhador',herb:'Herbalismo'},rar=['Comum','Incomum','Raro','Épico','Lendário'],regions=['Clareira Morta','Ruínas de Valdren','Montes de Cinza','Brejo do Lamento','Geleiras de Nhal','Ossário de Marfim','Fortaleza da Vigília','Fenda Rubra','Domínio do Eclipse','Abismo de Nethar'],slots={weapon:'Arma',head:'Cabeça',armor:'Peitoral',offhand:'Mão secundária',hands:'Luvas',legs:'Calças',feet:'Botas',ring:'Anel',accessory:'Amuleto'},cats={level:'Nível',power:'Poder de combate',tower:'Torre Infinita',professions:'Profissões (soma)',mining:'Mineração',wood:'Lenhador',herb:'Herbalismo',craft:'Fabricação',collected:'Coletas totais',mined:'Minérios coletados',logged:'Madeiras coletadas',herbs:'Ervas coletadas'};
-const api=String(window.ELDORIA_CONFIG.onlineApi||'').replace(/\/$/,'');let token='',data=null,page='play',busy=false,polling=null,category='level',rankPage=0,rankCls='',rankSelf=null,market=null;
+const api=String(window.ELDORIA_CONFIG.onlineApi||'').replace(/\/$/,'');let token='',data=null,page='play',busy=false,polling=null,category='level',rankPage=0,rankCls='',rankBracket='',rankSelf=null,market=null;
 let presenceBusy=false,presenceInCity=false;
 let rosterSlots=[],selectedCharId=null,creating71=false;
 const TOKEN_KEY='nethar-session-token',REMEMBER_KEY='nethar-login-remember',QOL_PREFS_KEY='nethar-qol-prefs';
@@ -281,9 +281,12 @@ function regionBrief(c,mode,z,level,needs){
  const tip=nextMode?'Próximo desbloqueio de combate: '+nextMode[0]+' em Nv. '+nextMode[1]+'.'
   :(open?'Região liberada para este modo.':'Suba até Nv. '+needs+' para iniciar.');
  const huntId=regionHunt66[z]||regionHunt66[0];
+ const canHunt=mode==='hunt'&&open&&!active&&!c.catchupSeconds;
  const whyBlock=mode==='hunt'||mode==='boss'||mode==='dungeon'
   ?'<aside class="atlas66-why"><b>Por que caçar aqui</b><p>'+esc(huntId.why)+'</p>'+
-   '<ul><li><span>Assinatura</span><b>'+esc(huntId.sig)+'</b></li><li><span>Evento raro</span><b>'+esc(huntId.event)+'</b></li></ul></aside>'
+   '<ul><li><span>Assinatura</span><b>'+esc(huntId.sig)+'</b></li><li><span>Evento raro</span><b>'+esc(huntId.event)+'</b></li></ul>'+
+   (mode==='hunt'?'<button type="button" class="primary atlas66-cta" data-mode61="hunt" data-zone61="'+z+'" id="start61" '+(canHunt?'':'disabled')+'>Caçar · '+esc(huntId.sig)+'</button>':'')+
+   '</aside>'
   :'';
  return '<div class="atlas66-brief">'+chips.join('')+'<p class="muted">'+esc(tip)+'</p>'+whyBlock+'</div>';
 }
@@ -845,8 +848,19 @@ function refreshCityEmoteDock(c){
  const locked=cityEmoteBusy||performance.now()<cityEmoteCdUntil;
  for(const btn of dock.querySelectorAll('[data-city-emote]'))btn.disabled=locked;
 }
+function pulseClaimFeel(sel){
+ const el=typeof sel==='string'?document.querySelector(sel):sel;
+ if(!el)return;
+ el.classList.remove('feel-claim-pop');
+ void el.offsetWidth;
+ el.classList.add('feel-claim-pop');
+}
 async function sendCityEmote(key){
  if(cityEmoteBusy||!token||!api||!data?.character||data.character.activity)return;
+ document.body.classList.remove('city-pose-wave','city-pose-bow','city-pose-cheer','city-pose-think');
+ document.body.classList.add('city-pose-'+key);
+ clearTimeout(sendCityEmote._poseT);
+ sendCityEmote._poseT=setTimeout(()=>document.body.classList.remove('city-pose-wave','city-pose-bow','city-pose-cheer','city-pose-think'),2200);
  if(performance.now()<cityEmoteCdUntil)return;
  const snap=window.eldoria52Scene?.citySnapshot?.();
  if(!snap)return;
@@ -3178,9 +3192,11 @@ function forgeShell(feedback){
  const xpLabel=c.craft.level===100?'Máximo':nf(c.craft.xp)+' / '+nf(c.craftXpNeed)+' XP';
  const xpVal=c.craft.level===100?c.craftXpNeed:c.craft.xp;
  const tab=forgeTabs75.some(t=>t.id===forgeTab75)?forgeTab75:'craft';
- const meta='<div class="forge75-mastery-inline" title="Maestria de fabricação"><span class="px-chip">Nv. '+c.craft.level+'</span>'+
+ const disc=c.recipeDiscovery||{};
+ const newBadge=disc.newCount?'<button type="button" class="recipe-new93" data-act="dismissRecipeNew" title="Novas receitas descobertas">novo '+disc.newCount+'</button>':'';
+ const meta='<div class="forge75-mastery-inline" title="Maestria de fabricação"><span class="px-chip">Nv. '+c.craft.level+'</span>'+newBadge+
   '<progress aria-label="Maestria de fabricação" max="'+c.craftXpNeed+'" value="'+xpVal+'"></progress>'+
-  '<small class="px-mono">'+esc(xpLabel)+' · '+c.craft.success+'✓ '+c.craft.fail+'✗</small></div>'+hallMetaGold75(c);
+  '<small class="px-mono">'+esc(xpLabel)+' · '+c.craft.success+'✓ '+c.craft.fail+'✗'+(disc.known?' · '+disc.known+' receitas':'')+'</small></div>'+hallMetaGold75(c);
  const scroll=
   '<div class="forge75-pane forge75-grid'+(tab==='craft'?' is-on':'')+'" data-forge-pane="craft" data-forge-body="craft"'+(tab==='craft'?'':' hidden')+'>'+forgeCraftForm(c)+'</div>'+
   '<div class="forge75-pane'+(tab==='stock'?' is-on':'')+'" data-forge-pane="stock"'+(tab==='stock'?'':' hidden')+'>'+
@@ -3612,10 +3628,27 @@ function dungeon65(){
   '</div>':'')+'<h3>Câmaras e inimigos</h3>'+original66.rooms[z].map((n,i)=>'<div class="dungeon-floor11 px-card"><b>'+(i+1)+' · '+esc(n)+'</b>'+creatures66(c,z)+'</div>').join('')+'<div class="dungeon-floor11 px-card"><b>Câmara final</b>'+creatures66(c,z,true)+'</div></div></div></div>';
 }
 function chronicles65(){const html=chronicles();return html.slice(html.indexOf('<h3>Eventos raros'));}
+function socialPane93(c){
+ const g=c.guild,p=c.party;
+ const guildBlock=g
+  ?'<article class="meta93-quest"><header><b>['+esc(g.tag)+'] '+esc(g.name)+'</b><span class="px-mono">'+nf(g.members)+' membros</span></header>'+
+   (g.leader&&g.code?'<p class="meta93-tip muted">Código · <b class="px-mono">'+esc(g.code)+'</b></p>':'')+
+   '<button type="button" class="secondary" data-act="guildLeave" '+(c.activity?'disabled':'')+'>Sair da guilda</button></article>'
+  :'<form id="guildCreate93" class="meta93-quest"><header><b>Criar guilda</b></header><label>Nome<input name="name" maxlength="24" required></label><label>Tag<input name="tag" maxlength="4" required pattern="[A-Za-z0-9]{2,4}" placeholder="ABCD"></label><button class="primary" '+(c.activity?'disabled':'')+'>Criar</button></form>'+
+   '<form id="guildJoin93" class="meta93-quest"><header><b>Entrar com código</b></header><label>Código<input name="code" maxlength="6" required pattern="[A-Za-z0-9]{6}"></label><button class="secondary" '+(c.activity?'disabled':'')+'>Entrar</button></form>';
+ const partyBlock=p
+  ?'<article class="meta93-quest"><header><b>Party</b><span class="px-mono">'+p.members.length+'/3</span></header>'+
+   '<ul>'+p.members.map(m=>'<li>'+esc(m.name)+(m.leader?' · líder':'')+'</li>').join('')+'</ul>'+
+   (p.youLeader?'<form id="partyInvite93"><label>Convidar<input name="name" maxlength="24" required placeholder="nome"></label><button class="secondary" '+(c.activity||p.members.length>=3?'disabled':'')+'>Convidar</button></form>':'')+
+   '<button type="button" class="secondary" data-act="partyLeave">Sair da party</button></article>'
+  :'<form id="partyInvite93" class="meta93-quest"><header><b>Party leve (DG/Boss)</b></header><p class="muted">2–3 heróis · split de XP/ouro no mesmo modo/região.</p><label>Convidar<input name="name" maxlength="24" required></label><button class="secondary" '+(c.activity?'disabled':'')+'>Criar / convidar</button></form>'+
+   '<button type="button" class="secondary" data-act="partyAccept" '+(c.activity?'disabled':'')+'>Aceitar convite</button>';
+ return '<section class="meta93-pane"><header class="meta93-hero"><span class="meta93-ico" aria-hidden="true">⚑</span><div><b>Social</b><small>Guilda cosmética · party DG/Boss</small></div></header>'+guildBlock+partyBlock+'</section>';
+}
 function city65(){return '<h3>Vespera</h3><div class="city65-grid">'+[['train','Treinamento'],['play','Regiões'],['craft','Forja'],['merchant','Mercador'],['sub','Subclasses'],['prof','Profissões'],['vault','Depósito'],['market','Mercado']].map(([id,n])=>{
  const key=keys65[id];
  return '<button type="button" class="secondary hall76-city" data-open65="'+id+'">'+emblem63(defs65[id][0])+'<span>'+esc(n)+'</span>'+(key?'<kbd class="navkey65" aria-hidden="true">'+esc(keyLabel65(key))+'</kbd>':'')+'</button>';
-}).join('')+'</div><button data-act="stop" '+(!data.character.activity?'disabled':'')+'>Retornar a Vespera</button>';}
+}).join('')+'</div>'+socialPane93(data.character)+'<button data-act="stop" '+(!data.character.activity?'disabled':'')+'>Retornar a Vespera</button>';}
 function settings65(){
  const animation=window.eldoria52Scene?.motionMode()||'system';
  const audioControls=[['master','Volume geral'],['music','Trilha ambiente'],['effects','Efeitos e stingers']].map(([channel,label])=>{
@@ -3703,7 +3736,7 @@ else if(id==='craft')renderCraftPanel(panel);
 else if(id==='talent'){panel.innerHTML=hallShell75({id:'talent',meta:'<span class="px-chip px-mono">'+data.character.freeTalents+' pts</span>'+hallMetaGold75(data.character),tabs:[{id:'tree',label:'Árvore',ico:'▣',hint:'Caminhos e nós'},{id:'synergy',label:'Sinergias',ico:'✦',hint:'Identidade da vocação'}],tab:talentTab95,tabAttr:'data-talenttab95',body:talents()});requestAnimationFrame(connect64);}
 else if(id==='market'){market=await request('/market');marketClock={server:market.serverNow??Date.now(),observed:performance.now()};panel.innerHTML=market65();updateMarketCountdown();}
 else if(id==='ranking'){
- const qs='/ranking?category='+encodeURIComponent(category)+'&page='+rankPage+(rankCls?'&cls='+encodeURIComponent(rankCls):'');
+ const qs='/ranking?category='+encodeURIComponent(category)+'&page='+rankPage+(rankCls?'&cls='+encodeURIComponent(rankCls):'')+(category==='tower'&&rankBracket?'&bracket='+encodeURIComponent(rankBracket):'');
  const r=await request(qs);
  const medals={1:['✦','Ouro'],2:['◆','Prata'],3:['▲','Bronze']};
  const mineName=data.character.name;
@@ -3720,8 +3753,10 @@ else if(id==='ranking'){
    (!self.onPage?'<button type="button" class="secondary" data-act="rank-jump">Ir à minha página</button>':'')+'</aside>'
   :'';
  const clsOpts={'':'Todas as vocações',...voc};
- panel.innerHTML=hallShell75({id:'ranking',blurb:cats[category]+(rankCls?' · '+(voc[rankCls]||rankCls):'')+' · página '+(rankPage+1),body:
+ const bracketOpts=(r.brackets||[]).map(b=>'<option value="'+esc(b.id)+'" '+(rankBracket===b.id?'selected':'')+'>'+esc(b.label)+'</option>').join('');
+ panel.innerHTML=hallShell75({id:'ranking',blurb:cats[category]+(rankCls?' · '+(voc[rankCls]||rankCls):'')+(category==='tower'&&rankBracket?' · '+rankBracket:'')+' · página '+(rankPage+1),body:
   '<div class="rank71-filters"><label class="forge72-field"><span>Categoria</span><select id="rankcat">'+options(cats,category)+'</select></label>'+
+  (category==='tower'?'<label class="forge72-field"><span>Bracket</span><select id="rankbracket"><option value="">Todos</option>'+bracketOpts+'</select></label>':'')+
   '<label class="forge72-field"><span>Vocação</span><select id="rankcls">'+options(clsOpts,rankCls)+'</select></label></div>'+
   selfCard+
   '<div class="ranking-table px-grid" style="grid-template-columns:1fr">'+rows+'</div>'+
@@ -4137,7 +4172,7 @@ $('windowLayer65').addEventListener('submit',e=>{e.preventDefault();if(busy)retu
  data=await request('/action','POST',{action:merchantTrade,key:f.get('key'),count:Number(f.get('count'))});status(data.character.lastEvent);
  }else if(potion){
  data=await request('/action','POST',{action:'buyPotion',key:potion,count:Number(f.get('count'))});status(data.character.lastEvent);
- }else if(id==='listing'){await request('/market','POST',{action:'list',itemId:f.get('itemId'),price:Number(f.get('price'))});data=await request('/state');marketTab65='mine';status('Item reservado para venda.');}else if(id==='brew59'){data=await request('/action','POST',{action:'brew',key:f.get('key'),count:Number(f.get('count'))});status(data.character.lastEvent);}else if(id==='loot58'){data=await request('/action','POST',{action:'lootRules',protect:Number(f.get('protect')),sell:Number(f.get('sell')),notify:Number(f.get('notify'))});status('Filtros salvos.');}else if(id==='rare58'||id==='forge'){enqueueCraftJobs(craftJobsFromForm(e.target));return;}else if(id==='expedition57'){dungeonDiff66=Number(f.get('difficulty'))||0;dungeonTower66=f.get('tower')==='true';data=await request('/action','POST',{action:'start',mode:'dungeon',zone:Number(f.get('zone')),difficulty:dungeonDiff66,tower:dungeonTower66});status(data.character.lastEvent||'Expedição iniciada.');}else if(id==='rotation56'){const ids=Array.from({length:6},(_,i)=>f.get('slot'+i)).filter(Boolean),conditions=Object.fromEntries(Array.from({length:6},(_,i)=>[f.get('slot'+i),f.get('cond'+i)]).filter(([k])=>k));data=await request('/action','POST',{action:'rotation',ids:f.get('mode')==='auto'?null:ids,conditions:f.get('mode')==='auto'?{}:conditions});status('Rotação atualizada.');}else if(id==='sellMaterial56'||id==='buyRune56'){data=await request('/action','POST',{action:id==='sellMaterial56'?'sellMaterial':'buyRune',key:f.get('key'),count:Number(f.get('count'))});status(data.character.lastEvent);}else if(id==='auto-hp'||id==='auto-mp'){data=await request('/action','POST',{action:'autoPotion',key:f.get('key'),threshold:f.has('enabled')?Number(f.get('threshold')):0,potion:f.get('potion'),fallback:f.has('fallback')});status('Automação atualizada.');}else if(id==='potions'||id==='auto52'){data=await request('/action','POST',id==='potions'?{action:'buyPotion',key:f.get('key'),count:Number(f.get('count'))}:{action:'autoPotion',key:f.get('key'),threshold:Number(f.get('threshold'))});status('Configuração atualizada.');}else{const p=Object.fromEntries(f);p.zone=Number(p.zone);if(id==='gatherTravel')p.mode='gather';data=await request('/action','POST',{...p,action:'start'});status(data.character.lastEvent);}display();await refresh65();});});
+ }else if(id==='listing'){await request('/market','POST',{action:'list',itemId:f.get('itemId'),price:Number(f.get('price'))});data=await request('/state');marketTab65='mine';status('Item reservado para venda.');}else if(id==='guildCreate93'){data=await request('/action','POST',{action:'guildCreate',name:f.get('name'),tag:f.get('tag')});status(data.character.lastEvent);}else if(id==='guildJoin93'){data=await request('/action','POST',{action:'guildJoin',code:f.get('code')});status(data.character.lastEvent);}else if(id==='partyInvite93'){data=await request('/action','POST',{action:'partyInvite',name:f.get('name')});status(data.character.lastEvent);}else if(id==='brew59'){data=await request('/action','POST',{action:'brew',key:f.get('key'),count:Number(f.get('count'))});status(data.character.lastEvent);}else if(id==='loot58'){data=await request('/action','POST',{action:'lootRules',protect:Number(f.get('protect')),sell:Number(f.get('sell')),notify:Number(f.get('notify'))});status('Filtros salvos.');}else if(id==='rare58'||id==='forge'){enqueueCraftJobs(craftJobsFromForm(e.target));return;}else if(id==='expedition57'){dungeonDiff66=Number(f.get('difficulty'))||0;dungeonTower66=f.get('tower')==='true';data=await request('/action','POST',{action:'start',mode:'dungeon',zone:Number(f.get('zone')),difficulty:dungeonDiff66,tower:dungeonTower66});status(data.character.lastEvent||'Expedição iniciada.');}else if(id==='rotation56'){const ids=Array.from({length:6},(_,i)=>f.get('slot'+i)).filter(Boolean),conditions=Object.fromEntries(Array.from({length:6},(_,i)=>[f.get('slot'+i),f.get('cond'+i)]).filter(([k])=>k));data=await request('/action','POST',{action:'rotation',ids:f.get('mode')==='auto'?null:ids,conditions:f.get('mode')==='auto'?{}:conditions});status('Rotação atualizada.');}else if(id==='sellMaterial56'||id==='buyRune56'){data=await request('/action','POST',{action:id==='sellMaterial56'?'sellMaterial':'buyRune',key:f.get('key'),count:Number(f.get('count'))});status(data.character.lastEvent);}else if(id==='auto-hp'||id==='auto-mp'){data=await request('/action','POST',{action:'autoPotion',key:f.get('key'),threshold:f.has('enabled')?Number(f.get('threshold')):0,potion:f.get('potion'),fallback:f.has('fallback')});status('Automação atualizada.');}else if(id==='potions'||id==='auto52'){data=await request('/action','POST',id==='potions'?{action:'buyPotion',key:f.get('key'),count:Number(f.get('count'))}:{action:'autoPotion',key:f.get('key'),threshold:Number(f.get('threshold'))});status('Configuração atualizada.');}else{const p=Object.fromEntries(f);p.zone=Number(p.zone);if(id==='gatherTravel')p.mode='gather';data=await request('/action','POST',{...p,action:'start'});status(data.character.lastEvent);}display();await refresh65();});});
 function showSalvageReceipt(win){
  const c=data.character,receipt=c.lastSalvage;
  if(!receipt||win.hidden)return;
@@ -4313,7 +4348,7 @@ $('windowLayer65').addEventListener('click',e=>{
  }const m=e.target.closest('[data-market65]');if(m){marketTab65=m.dataset.market65;run(renderPanel);return;}const achievePick=e.target.closest('[data-achieve82]');if(achievePick){achieveTab82=achievePick.dataset.achieve82;hide64();run(()=>renderPanel('achieve'));return;}const metaPick=e.target.closest('[data-metatab93]');if(metaPick){metaTab93=metaPick.dataset.metatab93;hide64();run(()=>renderPanel('meta'));return;}
  const deathAct=e.target.closest('[data-death-act]');if(deathAct){hide64();run(()=>runRecoveryAct(deathAct));return;}
  const tab=e.target.closest('[data-bag64],[data-character61],[data-filter61],[data-path61],[data-node62],[data-tfilter62],[data-jump62],[data-tal96-tab]');if(tab){hide64();if(tab.dataset.bag64){e.preventDefault();selectedBag64=selectedBag64===tab.dataset.bag64?null:tab.dataset.bag64;}if(tab.dataset.character61)characterTab61=tab.dataset.character61;if(tab.dataset.filter61){bagFilter61=tab.dataset.filter61;writeQolPrefs({bagFilter:bagFilter61});}if(tab.dataset.tal96Tab){talentTab95=tab.dataset.tal96Tab;if(talentTab95==='actives')talentFilter61='active';}if(tab.dataset.path61!==undefined){talentPath61=Number(tab.dataset.path61);talentSelected61=null;talentFilter61='all';talentTab95='tree';}if(tab.dataset.node62){talentSelected61=tab.dataset.node62;const pathIdx=data.character?.talentTree?.findIndex(p=>p.nodes.some(n=>n.id===tab.dataset.node62));if(pathIdx>=0)talentPath61=pathIdx;}if(tab.dataset.tfilter62)talentFilter61=tab.dataset.tfilter62;if(tab.dataset.jump62){const i=data.character.talentTree.findIndex(p=>p.nodes.some(n=>n.id===tab.dataset.jump62));if(i>=0){talentPath61=i;talentSelected61=tab.dataset.jump62;talentFilter61='all';talentTab95='tree';}}run(()=>renderPanel(page,false));return;}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;run(async()=>{const a=b.dataset.act;if(a==='prev'||a==='next'){rankPage=Math.max(0,rankPage+(a==='next'?1:-1));await renderPanel();return;}
-  if(a==='rank-jump'&&rankSelf?.rank){rankPage=Math.max(0,Math.floor((rankSelf.rank-1)/50));await renderPanel();return;}if(a==='buy'||a==='cancel'){if(a==='buy'&&!await confirmGame('Comprar por '+nf(+b.dataset.price)+' ouro?'))return;await request('/market','POST',{action:a,id:b.dataset.id,price:+b.dataset.price});data=await request('/state');}else {if(['presetSave','presetLoad','presetDelete'].includes(a)&&!await confirmGame(a==='presetLoad'?'Restaurar perfil? Mudanças de atributos ou talentos têm custo de reset.':a==='presetDelete'?'Excluir perfil salvo?':'Salvar ou substituir perfil?'))return;if(['sellItem','salvage','resetAttrs'].includes(a)&&!await confirmGame(a==='resetAttrs'?'Gastar ouro para redistribuir atributos?':a==='sellItem'?'Vender o equipamento? A recompra fica disponível até fechar a mercadora.':'Esta ação consome o equipamento permanentemente. Confirmar?'))return;if(a==='corrupt'&&!await confirmGame('Corrupção é irreversível e pode não conceder bônus. Continuar?'))return;if(a==='removeRune'&&!await confirmGame('Destruir esta runa permanentemente?'))return;if(a==='resetAnalyzer'&&data.character.analyzer?.seconds&&!await confirmGame('Arquivar os resultados atuais e iniciar uma nova medição?'))return;if(a==='stop'&&!await confirmReturnToCity(data.character))return;if(a==='resetTalents'){const c=data.character,n=Object.values(c.talents).reduce((a,b)=>a+b,0),cost=100+50*c.level+25*n;if(!await confirmGame('Recuperar '+n+' pontos por '+nf(cost)+' ouro? Saldo após reset: '+nf(c.gold-cost)+' ouro.'))return;}data=await request('/action','POST',{action:a,itemId:b.dataset.id,merchantId,key:a==='trackCreature'&&data.character.trackCreature===b.dataset.id?null:b.dataset.id,points:b.dataset.points61?Number(b.dataset.points61):undefined,locked:b.dataset.locked==='true',enabled:b.dataset.enabled==='true',prof:b.dataset.prof,choice:Number(b.dataset.choice),index:Number(b.dataset.index??b.dataset.id),form:b.dataset.form,rune:b.dataset.rune,element:b.closest('article')?.querySelector('[data-element53]')?.value,confirm:['corrupt','sellItem','salvage'].includes(a)});}if(a==='equip'||a==='unequip'){selectedBag64=null;hide64();}display();await refresh65();if(a==='salvage')showSalvageReceipt(win);});});
+  if(a==='rank-jump'&&rankSelf?.rank){rankPage=Math.max(0,Math.floor((rankSelf.rank-1)/50));await renderPanel();return;}if(a==='buy'||a==='cancel'){if(a==='buy'&&!await confirmGame('Comprar por '+nf(+b.dataset.price)+' ouro?'))return;await request('/market','POST',{action:a,id:b.dataset.id,price:+b.dataset.price});data=await request('/state');}else {if(['presetSave','presetLoad','presetDelete'].includes(a)&&!await confirmGame(a==='presetLoad'?'Restaurar perfil? Mudanças de atributos ou talentos têm custo de reset.':a==='presetDelete'?'Excluir perfil salvo?':'Salvar ou substituir perfil?'))return;if(['sellItem','salvage','resetAttrs'].includes(a)&&!await confirmGame(a==='resetAttrs'?'Gastar ouro para redistribuir atributos?':a==='sellItem'?'Vender o equipamento? A recompra fica disponível até fechar a mercadora.':'Esta ação consome o equipamento permanentemente. Confirmar?'))return;if(a==='corrupt'&&!await confirmGame('Corrupção é irreversível e pode não conceder bônus. Continuar?'))return;if(a==='removeRune'&&!await confirmGame('Destruir esta runa permanentemente?'))return;if(a==='resetAnalyzer'&&data.character.analyzer?.seconds&&!await confirmGame('Arquivar os resultados atuais e iniciar uma nova medição?'))return;if(a==='stop'&&!await confirmReturnToCity(data.character))return;if(a==='resetTalents'){const c=data.character,n=Object.values(c.talents).reduce((a,b)=>a+b,0),cost=100+50*c.level+25*n;if(!await confirmGame('Recuperar '+n+' pontos por '+nf(cost)+' ouro? Saldo após reset: '+nf(c.gold-cost)+' ouro.'))return;}data=await request('/action','POST',{action:a,itemId:b.dataset.id,merchantId,key:a==='trackCreature'&&data.character.trackCreature===b.dataset.id?null:b.dataset.id,points:b.dataset.points61?Number(b.dataset.points61):undefined,locked:b.dataset.locked==='true',enabled:b.dataset.enabled==='true',prof:b.dataset.prof,choice:Number(b.dataset.choice),index:Number(b.dataset.index??b.dataset.id),form:b.dataset.form,rune:b.dataset.rune,element:b.closest('article')?.querySelector('[data-element53]')?.value,confirm:['corrupt','sellItem','salvage'].includes(a)});}if(a==='equip'||a==='unequip'){selectedBag64=null;hide64();}if(['claimDaily','claimContracts','claimSeason','claimTowerWeek','title'].includes(a))pulseClaimFeel(b);display();await refresh65();if(a==='salvage')showSalvageReceipt(win);});});
 $('windowLayer65').addEventListener('change',e=>{
  if(e.target.matches('[data-dungeon-diff],[data-dungeon-tower]')){
   if(e.target.matches('[data-dungeon-diff]'))dungeonDiff66=Number(e.target.value)||0;
@@ -4321,8 +4356,9 @@ $('windowLayer65').addEventListener('change',e=>{
   hide64();run(()=>renderPanel('dungeon'));return;
  }
  if(e.target.id==='market-slot'){marketSlot=e.target.value;hide64();run(()=>renderPanel('market'));return;}if(e.target.id==='market-rarity'){marketRarity=e.target.value;hide64();run(()=>renderPanel('market'));return;}if(e.target.id==='market-sort'){marketSort=e.target.value;hide64();run(()=>renderPanel('market'));return;}
- if(e.target.id==='rankcat'){focus65('ranking');category=e.target.value;rankPage=0;run(renderPanel);}
+ if(e.target.id==='rankcat'){focus65('ranking');category=e.target.value;rankPage=0;if(category!=='tower')rankBracket='';run(renderPanel);}
  if(e.target.id==='rankcls'){focus65('ranking');rankCls=e.target.value||'';rankPage=0;run(renderPanel);}
+ if(e.target.id==='rankbracket'){focus65('ranking');rankBracket=e.target.value||'';rankPage=0;run(renderPanel);}
 });
 $('windowLayer65').addEventListener('input',e=>{
  const form=e.target.closest('[data-merchant-trade]');

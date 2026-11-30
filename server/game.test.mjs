@@ -1020,6 +1020,37 @@ test('regional contracts rotate daily and claim with season XP',()=>{
  db.close();
 });
 
+test('recipe discovery unlocks from materials and guild/party social',()=>{
+ const db=new DatabaseSync(':memory:');schema(db);
+ const g=game(db,{clock:()=>1_700_000_000_000,random:()=>.5});
+ db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('soc','soc','test',0);
+ g.create('soc','SocialA','war');
+ g.create('soc','SocialB','ranger');
+ const a=g.roster('soc').find(s=>s.name==='SocialA');
+ const b=g.roster('soc').find(s=>s.name==='SocialB');
+ const save=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get(a.id).data);
+ save.materials={};
+ db.prepare('UPDATE characters SET data=? WHERE id=?').run(JSON.stringify(save),a.id);
+ // gather-like mat via deposit path: action brew needs herbs — seed then brew discovers
+ const s2=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get(a.id).data);
+ s2.materials={'herb:0:0':5,'mining:0:0':0};
+ db.prepare('UPDATE characters SET data=?,gold=50 WHERE id=?').run(JSON.stringify(s2),a.id);
+ const afterBrew=g.action(a.id,{action:'brew',key:'hp1',count:1}).character;
+ assert.ok(afterBrew.recipeDiscovery.known>=1);
+ const guild=g.action(a.id,{action:'guildCreate',name:'Vigilantes',tag:'VIG'}).character;
+ assert.equal(guild.guild.tag,'VIG');
+ assert.ok(guild.guild.code);
+ const joined=g.action(b.id,{action:'guildJoin',code:guild.guild.code}).character;
+ assert.equal(joined.guild.tag,'VIG');
+ g.action(a.id,{action:'partyInvite',name:'SocialB'});
+ const party=g.action(b.id,{action:'partyAccept'}).character;
+ assert.ok(party.party?.members?.length>=2);
+ const tower=g.ranking('tower',0,{bracket:'1-20'});
+ assert.equal(tower.bracket,'1-20');
+ assert.ok(Array.isArray(tower.brackets)&&tower.brackets.length===3);
+ db.close();
+});
+
 test('legacy view exposes caps and invest respects axis ceiling',()=>{
  const db=new DatabaseSync(':memory:');schema(db);
  const g=game(db,{clock:()=>1_700_000_000_000,random:()=>.5});

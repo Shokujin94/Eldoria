@@ -7,7 +7,9 @@ import * as equipment from './equipment.mjs';
 import * as chat from './chat.mjs';
 import {subclassBonuses,subclassCards,subclassBonusLines,mergeSubclassMods,subclassPenalties} from './subclasses.mjs';
 import {ensureMultiCharacterSchema,MAX_CHARACTERS} from './multi-char-migrate.mjs';
+import * as social from './social.mjs';
 export {subclassCards,subclassBonusLines,subclassBonuses,subclassPenalties,mergeSubclassMods,MAX_CHARACTERS};
+export {TOWER_BRACKETS,towerBracketId} from './social.mjs';
 export const titleCatLabels=Object.freeze({level:'Nível',profession:'Profissão',gather:'Coleta',dungeon:'Dungeon',boss:'Boss',craft:'Craft',power:'Combate'});
 const titleCatByMetric=Object.freeze({
  level:'level',skill:'level',deaths:'level',
@@ -181,6 +183,7 @@ CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY,account TEXT NOT NULL 
 CREATE TABLE IF NOT EXISTS ledger(id TEXT PRIMARY KEY,listing TEXT UNIQUE NOT NULL,buyer TEXT NOT NULL,seller TEXT NOT NULL,price INTEGER NOT NULL,burn INTEGER NOT NULL,net INTEGER NOT NULL,created INTEGER NOT NULL,CHECK(price=burn+net));
 `);
  ensureMultiCharacterSchema(db);
+ social.ensureGuildSchema(db);
  if(!db.prepare('PRAGMA table_info(listings)').all().some(column=>column.name==='listing_fee')){
   db.exec('ALTER TABLE listings ADD COLUMN listing_fee INTEGER NOT NULL DEFAULT 0 CHECK(listing_fee BETWEEN 0 AND 100)');
  }
@@ -243,20 +246,25 @@ function utcWeekKey(t){
 }
 function ensureTowerWeek(s,now){
  const id=utcWeekKey(now);
- s.towerWeek??={id,best:0,claimed:false};
- if(s.towerWeek.id!==id)s.towerWeek={id,best:0,claimed:false};
+ const bracket=social.towerBracketId(s.level||1);
+ s.towerWeek??={id,best:0,claimed:false,bracket};
+ if(s.towerWeek.id!==id)s.towerWeek={id,best:0,claimed:false,bracket};
+ else if(!s.towerWeek.bracket)s.towerWeek.bracket=bracket;
  return s.towerWeek;
 }
 function towerWeekReward(best){const n=Math.max(0,best|0);return {gold:80+n*45,mats:1+Math.floor(n/5),need:3};}
 function towerWeekView(s,now){
  const tw=ensureTowerWeek(s,now);
  const reward=towerWeekReward(Math.max(tw.best,tw.claimed?tw.best:3));
+ const bracket=social.towerBracketMeta(tw.bracket||social.towerBracketId(s.level||1));
  return {
   id:tw.id,best:tw.best|0,claimed:!!tw.claimed,need:3,
   ready:(tw.best|0)>=3&&!tw.claimed,
   rewardGold:towerWeekReward(tw.best|0).gold,
   rewardMats:towerWeekReward(tw.best|0).mats,
-  record:s.towerRecord||0
+  record:s.towerRecord||0,
+  bracket:bracket.id,bracketLabel:bracket.label,
+  brackets:social.TOWER_BRACKETS.map(b=>({id:b.id,label:b.label}))
  };
 }
 const dailyCatalog=Object.freeze({
@@ -558,7 +566,11 @@ export function game(db,{clock=Date.now,random=rng}={}){
  return {a,powers,sets,advanced,runeProcs:equipment.runeProcs(equipped),move:Math.min(.18,gear.r30move/100),damage,hp:Math.max(1,Math.round(Math.round(Math.round(balance.soft(hp,hpBase*1.30,.45))*vocationLife)*scale)),def:defOut,crit:critOut,critMult:critMultOut,tenacity:Math.min(.40,a.vit*.003+gear.tenacity/100),haste:hasteOut,dodge:Math.min(r.cls==='ranger'?.24:.18,a.dex*.0035+gear.r30dodge/100+(sub.dodge||0)+(r.cls==='ranger'?.04:0)+(v.dodge||0)),special,mana,manaRegen:manaRegenOut,heal:healOut,recovery:Math.min(.06,gear.r30recovery/100),reduction:reductionOut};
  }
  const freeAttrs=s=>Math.max(0,2*Math.min(50,s.level-1)+Math.max(0,s.level-51)-Object.values(s.attrs||{}).reduce((a,b)=>a+b,0));
- function mat(s,k,n){s.materials[k]=Math.min(MAX,(s.materials[k]||0)+n);}
+ function mat(s,k,n){
+  const before=s.materials[k]||0;
+  s.materials[k]=Math.min(MAX,before+n);
+  if(s.materials[k]>before)social.discoverFromMaterial(s,k);
+ }
 
  function applyBestiaryProgress(id,s,key,z){
   s.bestiaryClaims??={};s.bestiaryDomains??=Array(10).fill(false);
@@ -668,7 +680,33 @@ export function game(db,{clock=Date.now,random=rng}={}){
  if(a.mode==='trial'){s.subclass=a.trial;s.activity=null;delete s.clsForTrial;combat.clear(s);finishAnalysis(s,'Ascensão');autoSell(id,s);s.hp=stats(id,r,s).hp;s.lastEvent='Ascensão conquistada · '+combat.subclassNames(r.cls)[s.subclass];return;}
   e.gold+=Math.floor(e.gold*Math.min(.10,(s.legacy.fortune||0)*.005));
   const xpGain=Math.max(1,Math.round(e.xp*rewardMult)),goldGain=Math.max(0,Math.round(e.gold*rewardMult));
-  s.kills++;if(a.mode==='hunt'){bumpDaily(s,clock(),'hunt');bumpContract(s,clock(),'hunt',a.z);}if(boss)bumpContract(s,clock(),'boss',a.z);bumpSeason(s,boss?5:a.mode==='hunt'?1:2);if(s.analyzer){s.analyzer.kills++;s.analyzer.xp+=xpGain;s.analyzer.gold+=goldGain;if(s.analyzer.enemies)s.analyzer.enemies[e.name]=(s.analyzer.enemies[e.name]||0)+1;}const key=boss?'boss:'+a.z:a.z+':'+a.index;s.bestiary[key]=Math.min(MAX,(s.bestiary[key]||0)+1);const bestiaryNotes=applyBestiaryProgress(id,s,key,a.z);if(s.level>=100)s.legacyXP=Math.min(MAX,s.legacyXP+Math.max(1,Math.floor(xpGain/10)));const levelUp=earnXP(s,xpGain);credit(id,goldGain);s.skill??=1;s.skillXp??=0;s.skillXp+=boss?5:2;while(s.skill<100&&s.skillXp>=content.skillXpNeed(s.skill)){s.skillXp-=content.skillXpNeed(s.skill);s.skill++;}if(s.skill===100)s.skillXp=0;
+  s.kills++;if(a.mode==='hunt'){bumpDaily(s,clock(),'hunt');bumpContract(s,clock(),'hunt',a.z);}if(boss)bumpContract(s,clock(),'boss',a.z);bumpSeason(s,boss?5:a.mode==='hunt'?1:2);if(s.analyzer){s.analyzer.kills++;s.analyzer.xp+=xpGain;s.analyzer.gold+=goldGain;if(s.analyzer.enemies)s.analyzer.enemies[e.name]=(s.analyzer.enemies[e.name]||0)+1;}const key=boss?'boss:'+a.z:a.z+':'+a.index;s.bestiary[key]=Math.min(MAX,(s.bestiary[key]||0)+1);const bestiaryNotes=applyBestiaryProgress(id,s,key,a.z);if(s.level>=100)s.legacyXP=Math.min(MAX,s.legacyXP+Math.max(1,Math.floor(xpGain/10)));
+  let partyXp=xpGain,partyGold=goldGain;
+  if(a.mode==='dungeon'||a.mode==='boss'){
+   const mates=social.partyMembersActive(id,mid=>{
+    if(mid===id)return true;
+    const rowM=db.prepare('SELECT data FROM characters WHERE id=?').get(mid);
+    if(!rowM)return false;
+    const sm=combat.normalize(JSON.parse(rowM.data));
+    return sm.activity&&sm.activity.mode===a.mode&&sm.activity.z===a.z;
+   });
+   if(mates.length>1){
+    const share=1/mates.length;
+    partyXp=Math.max(1,Math.round(xpGain*share));
+    partyGold=Math.max(0,Math.round(goldGain*share));
+    for(const mid of mates){
+     if(mid===id)continue;
+     const rowM=db.prepare('SELECT id,data,gold FROM characters WHERE id=?').get(mid);
+     if(!rowM)continue;
+     const sm=combat.normalize(JSON.parse(rowM.data));
+     earnXP(sm,partyXp);
+     if(sm.level>=100)sm.legacyXP=Math.min(MAX,(sm.legacyXP||0)+Math.max(1,Math.floor(partyXp/10)));
+     credit(mid,partyGold);
+     persist(mid,sm);
+    }
+   }
+  }
+  const levelUp=earnXP(s,partyXp);credit(id,partyGold);s.skill??=1;s.skillXp??=0;s.skillXp+=boss?5:2;while(s.skill<100&&s.skillXp>=content.skillXpNeed(s.skill)){s.skillXp-=content.skillXpNeed(s.skill);s.skill++;}if(s.skill===100)s.skillXp=0;
   if(a.mode==='hunt'&&!s.rareEvent&&random()<.003)s.rareEvent={z:a.z,k:Math.floor(random()*content.rareEvents.length)};if(boss){recordCombatMaterial(s,'boss:'+a.z);if(!s.recipes[a.z]&&random()<.08)s.recipes[a.z]=true;}else if(random()<.8)recordCombatMaterial(s,'mob:'+a.z+':'+content.rollOdds(content.materialOdds[a.index],random));if(a.mode==='dungeon'&&a.wave===4&&random()<.11){const key=equipment.runeDrop(a.z,random);s.runeStock[key]=(s.runeStock[key]||0)+1;if(s.analyzer?.runeDrops){s.analyzer.runeDrops[key]=(s.analyzer.runeDrops[key]||0)+1;s.analyzer.itemValue+=equipment.runes[key].price;}s.lastRune={key,seq:(s.lastRune?.seq||0)+1};queueLoot(s,{kind:'rune',key,rarity:equipment.runes[key].rarity});}
   const source=a.mode==='dungeon'?'dungeon':boss?a.mode:'hunt';
   const expedition=a.mode==='dungeon'?content.expeditionMods(a.difficulty||0,a.tower?a.floor||1:1,!!a.tower):null;
@@ -805,7 +843,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
   return {interval:interval/1000,remaining:Math.max(0,interval-elapsed)/1000};
  }
  function pending(s){return !!s.activity&&!s.activity.paused&&clock()-s.last>= (s.activity.mode==='gather'?content.professionInterval(s.prof[s.activity.prof]):1000);}
- function view(id,compact=false){const r=row(id);if(!r)return {character:null};const s=combat.normalize(JSON.parse(r.data));ensureSeason(s);const day=utcDayKey(clock());const dayFlip=s.dailies?.day!==day||s.contracts?.day!==day;ensureDailies(s,clock());ensureContracts(s,clock());if(dayFlip)persist(id,s);const refs=compact?null:presetRefs(s);return {character:{id:r.id,slot:r.slot,name:r.name,cls:r.cls,gold:r.gold,power:r.power,...s,enemyAppearance:combat.enemyAppearance(s.activity),gatherXpNeed:Object.fromEntries(Object.entries(s.prof).map(([kind,p])=>[kind,content.professionXpNeed(p)])),gatherCycle:s.activity?.mode==='gather'?gatherCycle(s):null,catchupSeconds:pending(s)?Math.floor(Math.max(0,clock()-s.last)/1000):0,offlinePolicy:content.offlinePolicy(),freeAttrs:freeAttrs(s),freeTalents:combat.freeTalents(s),activeTitle:earnedTitle(s)||(s.seasonTitle?{name:s.seasonTitle,season:true}:null),vocationIdentity:combat.vocationIdentity[r.cls]||null,dailies:dailiesView(s,clock()),contracts:contractsView(s,clock()),legacyState:legacyView(s),season:seasonView(s),towerWeek:towerWeekView(s,clock()),rareEventName:content.rareEvents[s.rareEvent?.k]??null,...(compact?{}:{titles:titleCatalogView(s),potionsCatalog:combat.consumables,potionRecipes:combat.potionRecipes,runeCatalog:equipment.runes,relicCatalog:equipment.relics,powerCatalog:content.powerCatalog,perkCatalog:content.perkCatalog,creatureCatalog:content.creatureCatalog,bestiaryState:content.bestiaryView(s),affixCatalog:combat.affixCatalog,servantRoles:combat.servantRoles,oathCatalog:combat.oathCatalog(r.cls,s),gatherGates:gates,gatherXP:Object.fromEntries(Object.entries(s.prof).map(([kind,p])=>[kind,gates.map((_,zone)=>craft.gatherXP(p.level,zone))])),professionResources:content.professionResources,materialResources:content.materialResources,professionTalents:content.professionTalents,professionOdds:Object.fromEntries(Object.entries(s.prof).map(([k,p])=>[k,content.professionOdds(p)])),materialQuotes:Object.fromEntries(Object.keys(s.materials).map(k=>[k,content.materialSale(k)])),talentTree:combat.catalog(r.cls,s),subclasses:combat.subclassNames(r.cls),subclassCards:subclassCards(r.cls,s.subclass),professionState:professionState(s),statsWithoutGear:stats(id,r,s,[])}),trialReady:combat.eligibleTrial(s),craftXpNeed:craft.need(s.craft.level),xpNeed:content.xpNeed(s.level),skillXpNeed:content.skillXpNeed(s.skill),stats:stats(id,r,s)},...(compact?{}:{merchantSales:(s.merchant?.sales||[]).flatMap(sale=>{
+ function view(id,compact=false){const r=row(id);if(!r)return {character:null};const s=combat.normalize(JSON.parse(r.data));ensureSeason(s);const day=utcDayKey(clock());const dayFlip=s.dailies?.day!==day||s.contracts?.day!==day;ensureDailies(s,clock());ensureContracts(s,clock());if(dayFlip)persist(id,s);const refs=compact?null:presetRefs(s);return {character:{id:r.id,slot:r.slot,name:r.name,cls:r.cls,gold:r.gold,power:r.power,...s,enemyAppearance:combat.enemyAppearance(s.activity),gatherXpNeed:Object.fromEntries(Object.entries(s.prof).map(([kind,p])=>[kind,content.professionXpNeed(p)])),gatherCycle:s.activity?.mode==='gather'?gatherCycle(s):null,catchupSeconds:pending(s)?Math.floor(Math.max(0,clock()-s.last)/1000):0,offlinePolicy:content.offlinePolicy(),freeAttrs:freeAttrs(s),freeTalents:combat.freeTalents(s),activeTitle:earnedTitle(s)||(s.seasonTitle?{name:s.seasonTitle,season:true}:null),vocationIdentity:combat.vocationIdentity[r.cls]||null,dailies:dailiesView(s,clock()),contracts:contractsView(s,clock()),legacyState:legacyView(s),season:seasonView(s),towerWeek:towerWeekView(s,clock()),guild:social.guildView(db,id),party:social.partyView(id,cid=>db.prepare('SELECT name FROM characters WHERE id=?').get(cid)?.name),recipeDiscovery:social.recipeDiscoveryView(s),rareEventName:content.rareEvents[s.rareEvent?.k]??null,...(compact?{}:{titles:titleCatalogView(s),potionsCatalog:combat.consumables,potionRecipes:combat.potionRecipes,runeCatalog:equipment.runes,relicCatalog:equipment.relics,powerCatalog:content.powerCatalog,perkCatalog:content.perkCatalog,creatureCatalog:content.creatureCatalog,bestiaryState:content.bestiaryView(s),affixCatalog:combat.affixCatalog,servantRoles:combat.servantRoles,oathCatalog:combat.oathCatalog(r.cls,s),gatherGates:gates,gatherXP:Object.fromEntries(Object.entries(s.prof).map(([kind,p])=>[kind,gates.map((_,zone)=>craft.gatherXP(p.level,zone))])),professionResources:content.professionResources,materialResources:content.materialResources,professionTalents:content.professionTalents,professionOdds:Object.fromEntries(Object.entries(s.prof).map(([k,p])=>[k,content.professionOdds(p)])),materialQuotes:Object.fromEntries(Object.keys(s.materials).map(k=>[k,content.materialSale(k)])),talentTree:combat.catalog(r.cls,s),subclasses:combat.subclassNames(r.cls),subclassCards:subclassCards(r.cls,s.subclass),professionState:professionState(s),statsWithoutGear:stats(id,r,s,[])}),trialReady:combat.eligibleTrial(s),craftXpNeed:craft.need(s.craft.level),xpNeed:content.xpNeed(s.level),skillXpNeed:content.skillXpNeed(s.skill),stats:stats(id,r,s)},...(compact?{}:{merchantSales:(s.merchant?.sales||[]).flatMap(sale=>{
   const item=db.prepare('SELECT * FROM items WHERE id=? AND owner=? AND spent=1 AND escrow=0').get(sale.id,id);
   return item?[{...item,data:equipment.itemData({...item,data:JSON.parse(item.data)}),npcValue:sale.price}]:[];
  }),vault:vault(id).map(({owner,...i})=>({...i,craftBaseAvailable:craftBaseAvailable(i,r.cls,refs),data:equipment.itemData(i),upgradeQuote:equipment.upgradeQuote(i),refineQuote:equipment.refineQuote(i),advancedQuotes:Object.fromEntries(['enchant','corrupt','awaken','addSocket','reroll'].map(k=>[k,equipment.advancedQuote(i,k)]))})),items:items(id).map(({owner,...i})=>({...i,craftBaseAvailable:craftBaseAvailable(i,r.cls,refs),merchantSaleAvailable:merchantEligible(i,refs),merchantRestriction:merchantRestriction(i,refs),data:equipment.itemData(i),npcValue:equipment.npcValue(i),upgradeQuote:equipment.upgradeQuote(i),refineQuote:equipment.refineQuote(i),advancedQuotes:Object.fromEntries(['enchant','corrupt','awaken','addSocket','reroll'].map(k=>[k,equipment.advancedQuote(i,k)]))}))})};}
@@ -822,6 +860,13 @@ export function game(db,{clock=Date.now,random=rng}={}){
  }
  const canChangeTalents=s=>!s.activity||['hunt','dungeon','boss'].includes(s.activity.mode);
  function action(id,p){tx(db,()=>settle(id));return tx(db,()=>{const {r,s}=get(id),a=p.action;if(pending(s))fail('Processando progresso offline. Tente novamente após a sincronização.',409);if(a==='stop'){const active=!!s.activity;s.activity=null;combat.clear(s);finishAnalysis(s,'Retorno à cidade');if(active){autoSell(id,s);s.hp=stats(id,r,s).hp;}s.last=Math.max(s.last,clock());}
+  else if(a==='guildCreate'){if(s.activity)fail('Volte à cidade.');social.guildCreate(db,id,p.name,p.tag,clock(),fail);s.lastEvent='Guilda criada.';}
+  else if(a==='guildJoin'){if(s.activity)fail('Volte à cidade.');social.guildJoin(db,id,p.code,clock(),fail);s.lastEvent='Entrou na guilda.';}
+  else if(a==='guildLeave'){if(s.activity)fail('Volte à cidade.');social.guildLeave(db,id,fail);s.lastEvent='Saiu da guilda.';}
+  else if(a==='partyInvite'){if(s.activity)fail('Volte à cidade.');social.partyInvite(id,String(p.name||'').trim(),clock(),fail,n=>db.prepare('SELECT id,name FROM characters WHERE name=? COLLATE NOCASE').get(n));s.lastEvent='Convite de party enviado.';}
+  else if(a==='partyAccept'){if(s.activity)fail('Volte à cidade.');social.partyAccept(id,r.name,clock(),fail);s.lastEvent='Entrou na party.';}
+  else if(a==='partyLeave'){social.partyLeave(id);s.lastEvent='Saiu da party.';}
+  else if(a==='dismissRecipeNew'){s.recipeNew={};s.lastEvent='Novas receitas vistas.';}
   else if(a==='pauseActivity'||a==='resumeActivity'){
    const paused=a==='pauseActivity';
    if(!s.activity||!!s.activity.paused===paused)fail('Atividade indisponível para essa ação.');
@@ -841,6 +886,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
   else if(a==='brew'){
    const recipe=Object.hasOwn(combat.potionRecipes,p.key)?combat.potionRecipes[p.key]:null;
    if(s.activity||!recipe||!integer(p.count,1,99)||(s.potions[p.key]||0)+p.count>999||(s.materials['herb:0:0']||0)<recipe.herbs*p.count)fail('Requisitos de alquimia não atendidos.');
+   social.discoverFromMaterial(s,'herb:0:0');
    debit(id,recipe.gold*p.count);
    s.materials['herb:0:0']-=recipe.herbs*p.count;
    s.potions[p.key]=(s.potions[p.key]||0)+p.count;
@@ -974,27 +1020,32 @@ export function game(db,{clock=Date.now,random=rng}={}){
   if(p.action==='cancel'){if(l.seller!==id)fail('Anúncio de outro jogador.',403);if(clock()<l.created+cancellationDelay)fail('Aguarde 30 minutos desde a publicação para cancelar.',409);db.prepare("UPDATE listings SET status='cancelled',closed=? WHERE id=?").run(clock(),l.id);db.prepare('UPDATE items SET escrow=0 WHERE id=?').run(i.id);return {ok:true};}
   if(p.action!=='buy'||l.seller===id||l.price!==p.price)fail('Compra inválida.',409);if(count(id)>=120)fail('Inventário cheio.');if(row(l.seller).gold+l.net>MAX)fail('Carteira do vendedor cheia.');debit(id,l.price);credit(l.seller,l.net);db.prepare('UPDATE items SET owner=?,escrow=0 WHERE id=?').run(id,i.id);db.prepare("UPDATE listings SET status='sold',buyer=?,closed=? WHERE id=?").run(id,clock(),l.id);db.prepare('INSERT INTO ledger VALUES(?,?,?,?,?,?,?,?)').run(randomUUID(),l.id,id,l.seller,l.price,l.burn,l.net,clock());return {ok:true,burn:l.burn,net:l.net};
  });}
- function ranking(category='level',page=0,{cls=null,selfName=null}={}){
+ function ranking(category='level',page=0,{cls=null,selfName=null,bracket=null}={}){
   if(!Object.hasOwn(rankingColumns,category)||!integer(page,0,1000))fail('Ranking inválido.');
   const vocations=Object.freeze(['war','ranger','mage','cleric','necro']);
   const filterCls=cls&&vocations.includes(cls)?cls:null;
   const col=rankingColumns[category];
   const tie=category==='level'?'xp DESC, namekey ASC':'namekey ASC';
-  const where=filterCls?' WHERE cls=?':'';
-  const args=filterCls?[filterCls,page*50]:[page*50];
-  const rows=db.prepare('SELECT name,cls,level,'+col+' AS score FROM characters'+where+' ORDER BY '+col+' DESC, '+tie+' LIMIT 50 OFFSET ?').all(...args).map((r,i)=>({rank:page*50+i+1,...r,you:!!selfName&&r.name===selfName}));
+  const br=category==='tower'&&social.TOWER_BRACKETS.some(b=>b.id===bracket)?social.towerBracketMeta(bracket):null;
+  const clauses=[];
+  const baseArgs=[];
+  if(filterCls){clauses.push('cls=?');baseArgs.push(filterCls);}
+  if(br){clauses.push('level BETWEEN ? AND ?');baseArgs.push(br.min,br.max===999?1000:br.max);}
+  const where=clauses.length?' WHERE '+clauses.join(' AND '):'';
+  const rows=db.prepare('SELECT name,cls,level,'+col+' AS score FROM characters'+where+' ORDER BY '+col+' DESC, '+tie+' LIMIT 50 OFFSET ?').all(...baseArgs,page*50).map((r,i)=>({rank:page*50+i+1,...r,you:!!selfName&&r.name===selfName}));
   let self=null;
   if(selfName&&typeof selfName==='string'){
-   const meArgs=filterCls?[selfName,filterCls]:[selfName];
-   const me=db.prepare('SELECT name,cls,level,'+col+' AS score'+(category==='level'?',xp':'')+',namekey FROM characters WHERE name=?'+(filterCls?' AND cls=?':'')).get(...meArgs);
+   const meArgs=[selfName,...baseArgs];
+   const me=db.prepare('SELECT name,cls,level,'+col+' AS score'+(category==='level'?',xp':'')+',namekey FROM characters WHERE name=?'+(clauses.length?' AND '+clauses.join(' AND '):'')).get(...meArgs);
    if(me){
+    const aboveArgs=[...baseArgs,me.score,me.score];
     const above=category==='level'
-     ?db.prepare('SELECT count(*) n FROM characters WHERE'+(filterCls?' cls=? AND':'')+' ('+col+'>? OR ('+col+'=? AND (xp>? OR (xp=? AND namekey<?))))').get(...(filterCls?[filterCls,me.score,me.score,me.xp,me.xp,me.namekey]:[me.score,me.score,me.xp,me.xp,me.namekey])).n
-     :db.prepare('SELECT count(*) n FROM characters WHERE'+(filterCls?' cls=? AND':'')+' ('+col+'>? OR ('+col+'=? AND namekey<?))').get(...(filterCls?[filterCls,me.score,me.score,me.namekey]:[me.score,me.score,me.namekey])).n;
+     ?db.prepare('SELECT count(*) n FROM characters'+(where?where+' AND':' WHERE')+' ('+col+'>? OR ('+col+'=? AND (xp>? OR (xp=? AND namekey<?))))').get(...aboveArgs,me.xp,me.xp,me.namekey).n
+     :db.prepare('SELECT count(*) n FROM characters'+(where?where+' AND':' WHERE')+' ('+col+'>? OR ('+col+'=? AND namekey<?))').get(...aboveArgs,me.namekey).n;
     self={rank:above+1,name:me.name,cls:me.cls,level:me.level,score:me.score,you:true,onPage:rows.some(r=>r.name===me.name)};
    }
   }
-  return {category,page,cls:filterCls,rows,self};
+  return {category,page,cls:filterCls,bracket:br?.id||null,brackets:category==='tower'?social.TOWER_BRACKETS.map(b=>({id:b.id,label:b.label})):null,rows,self};
  }
  let cursor='';function tickBatch(limit=10,budgetMs=Infinity){const rows=db.prepare("SELECT id FROM characters WHERE id>? AND json_extract(data,'$.activity') IS NOT NULL AND json_extract(data,'$.activity.paused') IS NULL ORDER BY id LIMIT ?").all(cursor,limit),start=performance.now();let processed=0;for(const r of rows){if(processed&&performance.now()-start>=budgetMs)break;tx(db,()=>settle(r.id));cursor=r.id;processed++;}if(processed===rows.length&&rows.length<limit)cursor='';return processed;}
  function craftQuote(id,p){
@@ -1044,5 +1095,5 @@ export function game(db,{clock=Date.now,random=rng}={}){
    craftLevel:s.craft.level,hints:hint
   };
  }
- return {create,remove,roster,state,action,market,trade,ranking,tickBatch,craftQuote,owned};
+ return {create,remove,roster,state,action,market,trade,ranking,tickBatch,craftQuote,owned,guildOf:id=>social.guildView(db,id),partyDisconnect:id=>social.partyLeave(id)};
 }

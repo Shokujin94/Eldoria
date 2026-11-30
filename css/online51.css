@@ -2627,6 +2627,13 @@ body:not(.playing61) .create71-submit{width:100%;margin-top:8px}
 .domainHud93 small{opacity:.75}
 .domainHud93.is-domain{border-color:color-mix(in srgb,#73b88d 50%,transparent);color:#cfe8d4}
 .domainHud93[hidden]{display:none!important}
+.feel-claim-pop{animation:feelClaimPop93 .55s cubic-bezier(.2,1.4,.3,1)}
+@keyframes feelClaimPop93{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+.atlas66-cta{margin-top:.45rem;width:100%}
+body.city-pose-wave #hero,body.city-pose-cheer #hero{transform:translateY(-4px) scale(1.03);transition:transform .2s ease-out}
+body.city-pose-bow #hero{transform:translateY(6px) scale(.97);transition:transform .25s ease-out}
+body.city-pose-think #hero{filter:brightness(1.08);transition:filter .2s ease}
+.recipe-new93{display:inline-block;margin-left:.35rem;padding:.05rem .35rem;border-radius:4px;background:color-mix(in srgb,#e2bd75 35%,transparent);color:#1a1510;font-size:.68rem;font-weight:700}
 .meta93-mile.is-ready{border-color:color-mix(in srgb,#e2bd75 50%,transparent)}
 .meta93-mile.is-claimed{opacity:.72}
 .meta93-quest header,.meta93-mile header{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline}
