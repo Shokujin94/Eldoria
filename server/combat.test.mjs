@@ -21,7 +21,7 @@ test('potion grades keep heal, cooldown and shop price ladders with craft saving
 
 test('movement approaches target without overlap; slowed enemy and servant',()=>{const s=c.normalize({level:2,servant:10}),a={positions:{hero:.25,enemy:.75,servant:.34},effects:{slow:{left:3}}};const st={move:0};c.move('necro',s,st,a,false);assert(a.positions.hero>.25);assert(a.positions.enemy<.75);assert(a.positions.servant>.34);for(let i=0;i<20;i++)c.move('necro',s,st,a,false);assert(a.positions.enemy-a.positions.hero>=.1199);assert(a.positions.enemy-a.positions.servant<=.16);});
 
-test('affixes, elemental combo and boss warnings follow server rules',()=>{const a={mode:'dungeon',difficulty:4,wave:1,z:0,enemy:{hp:100,atk:20,xp:10,gold:10}};c.encounterTraits(a,()=>.5);assert.equal(a.affixes.length,3);assert.equal(new Set(a.affixes).size,3);a.effects={poison:{left:4}};assert.equal(c.combo(a,'fire',100),30);assert.equal(a.lastComboElement,'fire');assert.equal(a.effects.poison,undefined);assert.equal(c.enemyResistance({mode:'hunt',z:0,affixes:['armor','ghost']},'physical',false),.60);const b={mode:'boss',z:0,enemy:{hp:100,atk:20},enemyHp:30,bossClock:5};const s=c.normalize({hp:25,defensive:true});const st={hp:100,reduction:0};c.bossMechanic(s,st,b,()=>.5);assert.equal(b.phase,2);assert.equal(b.warning,'Devastação');c.bossMechanic(s,st,b,()=>.5);assert.equal(s.hp,25);assert.equal(b.lastMechanic,'Recuo defensivo');assert.equal(b.mechanicEvent.kind,'retreat');s.defensive=false;b.warning='Devastação';c.bossMechanic(s,st,b,()=>.5);assert(s.hp<25);assert(b.heroEffects.stun);assert.equal(b.mechanicEvent.kind,'impact');assert.equal(b.mechanicEvent.element,'poison');assert.equal(c.bossBeat(b).kind,'cleave');});
+test('affixes, elemental combo and boss warnings follow server rules',()=>{const a={mode:'dungeon',difficulty:4,wave:1,z:0,enemy:{hp:100,atk:20,xp:10,gold:10}};c.encounterTraits(a,()=>.5);assert.equal(a.affixes.length,3);assert.equal(new Set(a.affixes).size,3);a.effects={poison:{left:4}};assert.equal(c.combo(a,'fire',100),30);assert.equal(a.lastComboElement,'fire');assert.equal(a.effects.poison,undefined);assert.equal(c.enemyResistance({mode:'hunt',z:0,affixes:['armor','ghost']},'physical',false),.60);const b={mode:'boss',z:0,enemy:{hp:100,atk:20},enemyHp:30,bossClock:5};const s=c.normalize({hp:25,defensive:true});const st={hp:100,reduction:0};c.bossMechanic(s,st,b,()=>.5);assert.equal(b.phase,2);assert.equal(b.warning,'Esmagamento do bosque');assert.equal(b.warningLeft,2);c.bossMechanic(s,st,b,()=>.5);assert.equal(b.warningLeft,1);assert.equal(b.mechanicEvent.kind,'telegraph');c.bossMechanic(s,st,b,()=>.5);assert.equal(s.hp,25);assert.equal(b.lastMechanic,'Recuo defensivo');assert.equal(b.mechanicEvent.kind,'retreat');s.defensive=false;b.warning='Esmagamento do bosque';b.warningLeft=0;c.bossMechanic(s,st,b,()=>.5);assert(s.hp<25);assert(b.heroEffects.stun);assert.equal(b.mechanicEvent.kind,'impact');assert.equal(b.mechanicEvent.element,'poison');assert.equal(c.bossBeat(b).kind,'cleave');assert.equal(c.zoneBossScripts[2].pressure.spawnAdds,1);});
 test('rarer affixes scale rewards and difficulty within a cap',()=>{
  assert.equal(c.affixStrength([]),0);
  assert.ok(c.affixStrength(['profane'])>c.affixStrength(['armor']));
@@ -519,10 +519,29 @@ test('rich rotation conditions gate casts and peekNextCast stays dry',()=>{
  assert.ok(c.rotationCondCatalog.dot);
  assert.equal(c.bossBeat({z:1,phase:0}).kind,'signature');
  assert.equal(c.bossBeat({z:1,phase:3}).kind,'enrage');
+ assert.equal(c.bossBeat({z:2,phase:1}).spawnAdds,1);
+ assert.ok(c.skill('war',{talents:{n18a:1}},'n18a'));
+ assert.ok(c.skill('mage',{talents:{n18b:1}},'n18b'));
 });
 
 test('hunt forceElite seeds affixes',()=>{
  const a={mode:'hunt',z:0,forceElite:2,enemy:{hp:10,atk:1}};
  c.encounterTraits(a,()=>.5);
  assert.equal(a.affixes.length,2);
+});
+
+test('zone boss scripts spawn adds and splash them',()=>{
+ // phase 1 (pressure) interval = max(3,8-1)=7; clock becomes 7 → warning
+ const a={mode:'boss',z:1,phase:1,enemy:{hp:500,atk:40},enemyHp:200,bossClock:6};
+ const s=c.normalize({level:20,hp:120});
+ const st={hp:120,reduction:.1,advanced:{resist:{}}};
+ c.bossMechanic(s,st,a,()=>.5);
+ assert.equal(a.warning,'Cortejo dos vassalos');
+ assert.equal(a.warningLeft,2);
+ a.warningLeft=0;
+ c.bossMechanic(s,st,a,()=>.5);
+ assert.ok(a.bossAdds?.length>=1);
+ const before=a.bossAdds[0].hp;
+ c.splashBossAdds(a,40);
+ assert.ok(!a.bossAdds.length||a.bossAdds[0].hp<before);
 });

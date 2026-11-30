@@ -35,13 +35,36 @@ const skills={};const basicElements={war:['bleed','physical','physical'],ranger:
 for(const [cl,list] of Object.entries(SKILLS)){skills[cl]={};for(const [id,name,icon,mana,cd,power,heal,guard] of list){if(id==='asc2')continue;skills[cl][id]={id,name,mana,cd,power,heal,guard,effects:SKILL_EFFECTS[cl][id]||[],element:basicElements[cl]['xyz'.indexOf(id)]};}
 for(const [id,name,element,mana,cd,power,effects,buff] of EXTRA13[cl])skills[cl][id]={id,name,element,mana,cd,power,effects,buff};
 MORE16[cl].forEach(([name,element,power,effects,buff],i)=>{const id='s16'+i;skills[cl][id]={id,name,element,power,effects,buff,mana:8+Math.floor(i*1.7),cd:buff?24:7+i%4,heal:i===5?(cl==='cleric'?.23:cl==='necro'?.10:0):0};});}
+const NEW18={
+ war:[['n18a','Rajada de aço','physical',14,6,1.42,['bleed'],null],['n18b','Baluarte relâmpago','physical',12,14,.55,[],['reduction',.12,6]]],
+ ranger:[['n18a','Saraivada farpada','physical',13,6,1.38,['bleed','expose'],null],['n18b','Manto da trilha','poison',11,14,.6,[],['dodge',.06,7]]],
+ mage:[['n18a','Nova estilhaçada','arcane',18,7,1.55,['shock','expose'],null],['n18b','Véu prismático','ice',14,14,.5,[],['reduction',.11,7]]],
+ cleric:[['n18a','Martelo da vigília','holy',16,7,1.4,['expose','stun'],null],['n18b','Hino restaurador','holy',15,15,.45,[],['regen',1.1,8]]],
+ necro:[['n18a','Chuva de costelas','dark',15,6,1.4,['bleed','slow'],null],['n18b','Pacto de ossos','dark',13,14,.55,[],['reduction',.11,7]]]
+};
+for(const [cl,list] of Object.entries(NEW18)){
+ for(const row of list){
+  const [id,name,element,mana,cd,power,effects,buff]=row;
+  skills[cl][id]={id,name,element,mana,cd,power,effects:effects.filter(Boolean),buff,heal:cl==='cleric'&&id==='n18b'?.18:0};
+ }
+}
+
 const passive33={},trees33={};
 for(const [cl,branches] of Object.entries(base33)){
 const b=branches.map(([name,ids,ps],i)=>{const list=ids.split(' '),out=[];for(let j=0;j<ps.length;j++){const [name,type,value,desc]=ps[j],id=`t33_${cl}_${i}_${j}`;passive33[id]={type,value,cl};let req=j===0?[]:[`t33_${cl}_${i}_${j-1}`];if(j===3)req=[list[1]];if(j===4)req=cl==='war'?[`t33_${cl}_${i}_2`]:cl==='ranger'?[list[2]]:cl==='mage'?[`t33_${cl}_${i}_2`,`t33_${cl}_${(i+1)%3}_1`]:cl==='cleric'?[`t33_${cl}_${i}_3`]:[list[2],`t33_${cl}_${(i+2)%3}_0`];if(j===5)req=[`t33_${cl}_${i}_4`,cl==='war'?list[2]:cl==='ranger'?`t33_${cl}_${i}_3`:cl==='mage'?list[3]:cl==='cleric'?`t33_${cl}_${(i+2)%3}_1`:`t33_${cl}_${i}_2`];out.push({id,name,level:[2,8,18,32,52,74][j],max:3,desc:desc+' por graduação.',req});}for(let j=0;j<list.length;j++){const id=list[j],k=skills[cl][id];if(!k)throw Error('Habilidade ausente '+cl+' '+id);const req=j===0?[]:j===1?[`t33_${cl}_${i}_0`]:j===2?[list[0],`t33_${cl}_${i}_1`]:j===3?[list[1],`t33_${cl}_${i}_1`]:[list[2],`t33_${cl}_${i}_2`];out.push({id,name:k.name,level:(i===0&&j===0)?2:[4,10,22,38,58,80][j],max:3,active:true,req});}return {name,nodes:out.sort((a,b)=>a.level-b.level)};});
 trees33[cl]={base:b,sub:subs33[cl].map((ps,i)=>{const a=ASC12[cl][i],nodes=ps.map(([name,type,value,desc],j)=>{const id=`t33_${cl}_sub${i}_${j}`;passive33[id]={type,value,cl,sub:i};return {id,name,level:[16,28,42,60,82][j],max:3,desc:desc+' por graduação.',req:j===0?[]:j===1?[`t33_${cl}_sub${i}_0`]:j===2?['asc2']:j===3?[`t33_${cl}_sub${i}_1`,`t33_${cl}_sub${i}_2`]:[`t33_${cl}_sub${i}_3`]};});nodes.push({id:'asc2',name:a[11],active:true,max:3,level:18,req:[`t33_${cl}_sub${i}_0`]});return {name:a[0],nodes:nodes.sort((a,b)=>a.level-b.level)};})};
 }
 
-export function normalize(s){s.craft??={level:1,xp:0,success:0,fail:0};s.craft.failStreak??=0;s.servantChoices??=['bone','bone'];s.minions??=[];s.defensive??=false;s.skinXP??=0;s.skinRank??=0;s.tradeXP??={smith:0,alch:0,enchant:0,jewel:0};s.collection??={};s.recipes??={};s.presets??={};s.loot??={protect:3,sell:-1,notify:3};s.loot.dry??=0;s.loot.rareDry??=0;s.loot.powerDry??=0;s.huntStreak??=0;s.levelMilestones??={};s.subclassRespecFree??=0;s.history??=[];s.analyzer??=null;s.oaths??={};s.energyProfile??='auto';s.energyProcs??=0;for(const p of Object.values(s.prof||{})){p.talents??={};p.tool??=0;p.spec??=null;}s.towerRecord??=0;s.towerWeek??={id:'',best:0,claimed:false};s.legacyXP??=0;s.legacy??={power:0,survive:0};s.rareEvent??=null;s.rotationConditions??={};s.bestiary??={};s.bestiaryClaims??={};s.bestiaryDomains??=Array(10).fill(false);s.bestiaryAtlas??=false;s.trackCreature??=null;s.rotation??=null;s.runeStock??={};s.potions??={};s.potionCD??={hp:0,mp:0};s.autoPotion??={hp:0,mp:0};s.elixirs??={};s.title??=null;s.titleClaims??={};s.forms??={};s.talents??={};s.subclass??=null;s.cooldowns??={};s.buffs??={};s.guard??=0;s.energy??=0;s.servant??=0;s.casts??={};s.mana??=30;s.cursor??=0;s.zoneDungeons??=Array(10).fill(0);s.zoneBosses??=Array(10).fill(0);s.craft??={level:1,xp:0,success:0,fail:0};s.craft.failStreak??=0;s.gender=s.gender==='f'?'f':'m';s.deathLog??=[];s.dailies??=null;s.season??={id:'vigilia-1',xp:0,claims:{}};s.seasonTitle??=null;return s;}
+/* NEW18_TREE_NODES */
+for(const [cl,list] of Object.entries(NEW18)){
+ list.forEach(([id,name],j)=>{
+  const branch=trees33[cl].base[j%trees33[cl].base.length];
+  branch.nodes.push({id,name,level:24+j*10,max:3,active:true,req:['t33_'+cl+'_'+(j%3)+'_0']});
+  branch.nodes.sort((a,b)=>a.level-b.level);
+ });
+}
+
+export function normalize(s){s.craft??={level:1,xp:0,success:0,fail:0};s.craft.failStreak??=0;s.servantChoices??=['bone','bone'];s.minions??=[];s.defensive??=false;s.skinXP??=0;s.skinRank??=0;s.tradeXP??={smith:0,alch:0,enchant:0,jewel:0};s.collection??={};s.recipes??={};s.presets??={};s.loot??={protect:3,sell:-1,notify:3};s.loot.dry??=0;s.loot.rareDry??=0;s.loot.powerDry??=0;s.huntStreak??=0;s.rotationModes??={hunt:null,dungeon:null,boss:null};s.levelMilestones??={};s.subclassRespecFree??=0;s.history??=[];s.analyzer??=null;s.oaths??={};s.energyProfile??='auto';s.energyProcs??=0;for(const p of Object.values(s.prof||{})){p.talents??={};p.tool??=0;p.spec??=null;}s.towerRecord??=0;s.towerWeek??={id:'',best:0,claimed:false};s.legacyXP??=0;s.legacy??={power:0,survive:0};s.rareEvent??=null;s.rotationConditions??={};s.bestiary??={};s.bestiaryClaims??={};s.bestiaryDomains??=Array(10).fill(false);s.bestiaryAtlas??=false;s.trackCreature??=null;s.rotation??=null;s.runeStock??={};s.potions??={};s.potionCD??={hp:0,mp:0};s.autoPotion??={hp:0,mp:0};s.elixirs??={};s.title??=null;s.titleClaims??={};s.forms??={};s.talents??={};s.subclass??=null;s.cooldowns??={};s.buffs??={};s.guard??=0;s.energy??=0;s.servant??=0;s.casts??={};s.mana??=30;s.cursor??=0;s.zoneDungeons??=Array(10).fill(0);s.zoneBosses??=Array(10).fill(0);s.craft??={level:1,xp:0,success:0,fail:0};s.craft.failStreak??=0;s.gender=s.gender==='f'?'f':'m';s.deathLog??=[];s.dailies??=null;s.season??={id:'vigilia-1',xp:0,claims:{}};s.seasonTitle??=null;return s;}
 export function tree(cl,s){return [...trees33[cl].base,...(s.subclass===null||s.subclass===undefined?[]:[trees33[cl].sub[s.subclass]])];}
 export const freeTalents=s=>Math.max(0,s.level-1-sum(s.talents||{}));
 export function canLearn(cl,s,id){const all=tree(cl,s).flatMap(p=>p.nodes),n=all.find(x=>x.id===id);return !!(n&&freeTalents(s)>0&&s.level>=n.level&&(s.talents[id]||0)<n.max&&n.req.every(k=>(s.talents[k]||0)>=Math.min(2,all.find(x=>x.id===k)?.max||2)));}
@@ -560,7 +583,7 @@ if(hardBossCap)dmg=Math.min(dmg,Math.max(1,Math.round(a.enemy.hp*.29)));
 const applied=Math.min(a.enemyHp,dmg);
 comboCredit=Math.min(comboDamage,Math.max(0,applied-basicDamage));
 relicCredit=Math.min(relicDamage,Math.max(0,applied-basicDamage-comboCredit));
-a.enemyHp=Math.max(0,a.enemyHp-dmg);if(cast){if(cast.guard)s.guard=3;if(cast.heal)heal(Math.min(st.hp*.2,st.hp*cast.heal*(1+st.heal)));for(const k of cast.effects||[])effect(a,k,dmg,v,boss);}heal(dmg*Math.min(.12,v.drain||0));if(cl==='necro'&&path===1&&rank&&low60)heal(Math.round((before-a.enemyHp)*synergyValue(cl,path,rank)));if(cast&&rank&&before>a.enemyHp){
+a.enemyHp=Math.max(0,a.enemyHp-dmg);splashBossAdds(a,dmg);if(cast){if(cast.guard)s.guard=3;if(cast.heal)heal(Math.min(st.hp*.2,st.hp*cast.heal*(1+st.heal)));for(const k of cast.effects||[])effect(a,k,dmg,v,boss);}heal(dmg*Math.min(.12,v.drain||0));if(cl==='necro'&&path===1&&rank&&low60)heal(Math.round((before-a.enemyHp)*synergyValue(cl,path,rank)));if(cast&&rank&&before>a.enemyHp){
  const restore=ratio=>mana(Math.max(1,Math.round(st.mana*ratio)));
  if(cl==='war'&&path===2&&cond.exposeHit)restore(synergyValue(cl,path,rank));
  if(cl==='ranger'&&path===2&&poisoned)restore(synergyValue(cl,path,rank));
@@ -704,33 +727,138 @@ export function combo(a,element,damage){
 }
 function incoming(s,st,a,n,boss,random,element){let d=n*damageByStatus(a.effects,a.heroEffects)*(trait(a,'rage')?1+.35*(1-a.enemyHp/a.enemy.hp):1)*(trait(a,'exec')&&s.hp/st.hp<.35?1.25:1)*(boss?1+(a.phase||0)*.055:1)*(1-(st.advanced?.resist?.[element]||0));const sentinel=(s.minions||[]).find(m=>m.role==='sentinel'&&!m.guard&&Math.abs(m.x-(a.positions?.hero??.25))<=.35);if(sentinel){d*=.88;sentinel.guard=4;}d=Math.max(1,Math.round(d));damageHero(s,d);if(trait(a,'vamp'))a.enemyHp=Math.min(a.enemy.hp,a.enemyHp+Math.ceil(d*.2));if(s.hp>0){if(trait(a,'venom'))heroEffect(a,'poison',d,st.tenacity);if(trait(a,'profane')&&random()<.2)heroEffect(a,'expose',d,st.tenacity);}return d;}
 function noteBossMechanic(a,kind,name,element){a.mechanicEvent={seq:(a.mechanicEvent?.seq||0)+1,kind,name,element};}
+export const zoneBossScripts=Object.freeze([
+ {zone:0,adds:'Vinhas',
+  signature:{name:'Raízes',status:'slow',atkMult:.45,kind:'signature'},
+  pressure:{name:'Vinhas invocadas',status:'slow',atkMult:.42,kind:'adds',spawnAdds:1},
+  cleave:{name:'Esmagamento do bosque',status:'stun',atkMult:.70,kind:'cleave',cleave:true},
+  enrage:{name:'Coração de raiz · Anátema',status:'slow',atkMult:.80,kind:'enrage',enrage:true}},
+ {zone:1,adds:'Vassalos',
+  signature:{name:'Julgamento sepulcral',status:'expose',atkMult:.45,kind:'signature'},
+  pressure:{name:'Cortejo dos vassalos',status:'expose',atkMult:.44,kind:'adds',spawnAdds:2},
+  cleave:{name:'Sino rachado',status:'stun',atkMult:.68,kind:'cleave',cleave:true},
+  enrage:{name:'Rei Perjuro · Anátema',status:'expose',atkMult:.82,kind:'enrage',enrage:true}},
+ {zone:2,adds:'Brasas',
+  signature:{name:'Sopro de cinzas',status:'burn',atkMult:.46,kind:'signature'},
+  pressure:{name:'Chuva de brasas',status:'burn',atkMult:.48,kind:'adds',spawnAdds:1},
+  cleave:{name:'Varredura ígnea',status:'burn',atkMult:.72,kind:'cleave',cleave:true},
+  enrage:{name:'Dragão de Cinza · Anátema',status:'burn',atkMult:.85,kind:'enrage',enrage:true}},
+ {zone:3,adds:'Afogados',
+  signature:{name:'Maré tóxica',status:'poison',atkMult:.45,kind:'signature'},
+  pressure:{name:'Maré dos afogados',status:'poison',atkMult:.46,kind:'adds',spawnAdds:2},
+  cleave:{name:'Golpe da lama',status:'slow',atkMult:.66,kind:'cleave',cleave:true},
+  enrage:{name:'Mãe dos Afogados · Anátema',status:'poison',atkMult:.84,kind:'enrage',enrage:true}},
+ {zone:4,adds:'Fragmentos',
+  signature:{name:'Prisão glacial',status:'freeze',atkMult:.45,kind:'signature'},
+  pressure:{name:'Granizo vivo',status:'slow',atkMult:.44,kind:'adds',spawnAdds:1},
+  cleave:{name:'Lança do inverno',status:'freeze',atkMult:.70,kind:'cleave',cleave:true},
+  enrage:{name:'Arauto do Inverno · Anátema',status:'freeze',atkMult:.83,kind:'enrage',enrage:true}},
+ {zone:5,adds:'Ossadas',
+  signature:{name:'Selo dos mártires',status:'bleed',atkMult:.45,kind:'signature'},
+  pressure:{name:'Ossário ambulante',status:'bleed',atkMult:.45,kind:'adds',spawnAdds:2},
+  cleave:{name:'Talhada de marfim',status:'expose',atkMult:.68,kind:'cleave',cleave:true},
+  enrage:{name:'Cardeal de Marfim · Anátema',status:'bleed',atkMult:.84,kind:'enrage',enrage:true}},
+ {zone:6,adds:'Sentinelas',
+  signature:{name:'Golpe do marechal',status:'stun',atkMult:.46,kind:'signature'},
+  pressure:{name:'Linha de ferro',status:'stun',atkMult:.44,kind:'adds',spawnAdds:1},
+  cleave:{name:'Investida da falange',status:'stun',atkMult:.72,kind:'cleave',cleave:true},
+  enrage:{name:'Marechal · Anátema',status:'stun',atkMult:.86,kind:'enrage',enrage:true}},
+ {zone:7,adds:'Escórias',
+  signature:{name:'Erupção da fornalha',status:'burn',atkMult:.47,kind:'signature'},
+  pressure:{name:'Escória viva',status:'burn',atkMult:.46,kind:'adds',spawnAdds:1},
+  cleave:{name:'Onda de ferro líquido',status:'burn',atkMult:.74,kind:'cleave',cleave:true},
+  enrage:{name:'Titã da Forja · Anátema',status:'burn',atkMult:.88,kind:'enrage',enrage:true}},
+ {zone:8,adds:'Umbras',
+  signature:{name:'Eclipse',status:'shock',atkMult:.46,kind:'signature'},
+  pressure:{name:'Umbras do sol morto',status:'shock',atkMult:.45,kind:'adds',spawnAdds:2},
+  cleave:{name:'Corte do astro',status:'expose',atkMult:.70,kind:'cleave',cleave:true},
+  enrage:{name:'Senhor do Eclipse · Anátema',status:'shock',atkMult:.86,kind:'enrage',enrage:true}},
+ {zone:9,adds:'Silêncios',
+  signature:{name:'Sentença da noite',status:'expose',atkMult:.48,kind:'signature'},
+  pressure:{name:'Ecos do abismo',status:'expose',atkMult:.47,kind:'adds',spawnAdds:2},
+  cleave:{name:'Porta da última noite',status:'stun',atkMult:.76,kind:'cleave',cleave:true},
+  enrage:{name:'Nethar · Anátema final',status:'expose',atkMult:.90,kind:'enrage',enrage:true}}
+]);
 export function bossBeat(a){
- const phase=a.phase||0,[baseName,baseStatus]=mechanics[a.z],element=affinities[a.z];
- if(phase<=0)return {name:baseName,status:baseStatus,element,atkMult:.45,kind:'signature'};
- if(phase===1)return {name:baseName+' · Pressão',status:baseStatus,element,atkMult:.52,kind:'pressure'};
- if(phase===2)return {name:'Devastação',status:'stun',element,atkMult:.62,kind:'cleave'};
- return {name:baseName+' · Anátema',status:baseStatus,element,atkMult:.72,kind:'enrage'};
+ const script=zoneBossScripts[a.z|0]||zoneBossScripts[0];
+ const phase=a.phase||0;
+ const key=phase<=0?'signature':phase===1?'pressure':phase===2?'cleave':'enrage';
+ const beat=script[key];
+ return {...beat,element:affinities[a.z|0],addsName:script.adds};
 }
 export function bossMechanic(s,st,a,random,cl){
  if(a.mode==='trial'||a.enemyHp<=0||s.hp<=0)return;
  const r=a.enemyHp/a.enemy.hp;
- a.phase=Math.max(a.phase||0,r<=.10?3:r<=.35?2:r<=.70?1:0);
+ const prevPhase=a.phase||0;
+ a.phase=Math.max(prevPhase,r<=.10?3:r<=.35?2:r<=.70?1:0);
+ if(a.phase>prevPhase)a.phaseChanged=a.phase;
  a.bossClock=(a.bossClock||0)+1;
  const beat=bossBeat(a);
+ const interval=Math.max(3,8-a.phase-(a.enrage?1:0));
  if(a.warning){
-  a.warning=null;
+  a.warningLeft=Math.max(0,(a.warningLeft|0)-1);
+  a.telegraph=a.warningLeft;
+  if(a.warningLeft>0){
+   noteBossMechanic(a,'telegraph',a.warning+' · '+a.warningLeft,beat.element);
+   return;
+  }
+  a.warning=null;a.telegraph=0;
   if(s.defensive&&s.hp/st.hp<=.30){a.lastMechanic='Recuo defensivo';noteBossMechanic(a,'retreat',a.lastMechanic);return;}
   const resist=st.advanced?.resist?.[beat.element]||0;
-  const n=Math.max(1,Math.round(a.enemy.atk*beat.atkMult*(1-resist)));
-  incoming(s,st,a,defensiveSynergy(arenaIncomingDamage(n,cl,s,a,true),cl,s,a),true,random,beat.element);
+  let n=Math.max(1,Math.round(a.enemy.atk*beat.atkMult*(1-resist)*(a.enrage?1.12:1)));
+  if(beat.cleave)n=Math.round(n*1.08);
+  const mitigated=beat.cleave
+   ?Math.max(1,Math.round(n*(1-Math.min(.35,(st.reduction||0)*.55))))
+   :defensiveSynergy(arenaIncomingDamage(n,cl,s,a,true),cl,s,a);
+  incoming(s,st,a,mitigated,true,random,beat.element);
   if(s.hp>0)heroEffect(a,beat.status,n,st.tenacity);
-  a.lastMechanic=beat.name;
-  noteBossMechanic(a,'impact',beat.name,beat.element);
- }else if(a.bossClock%Math.max(3,8-a.phase)===0){
+  if(beat.spawnAdds){
+   const count=beat.spawnAdds;
+   a.bossAdds=Array.from({length:count},(_,i)=>({
+    name:(beat.addsName||'Aliado')+' '+(i+1),
+    hp:Math.max(8,Math.round(a.enemy.hp*(.12+.04*i))),
+    maxHp:0,atk:Math.max(1,Math.round(a.enemy.atk*.28)),
+    x:.78+.06*i
+   }));
+   for(const add of a.bossAdds)add.maxHp=add.hp;
+   a.lastMechanic=beat.name+' · +'+count+' aliado(s)';
+  }else a.lastMechanic=beat.name;
+  if(beat.enrage)a.enrage=true;
+  noteBossMechanic(a,'impact',a.lastMechanic,beat.element);
+ }else if(a.bossClock%interval===0){
   a.warning=beat.name;
+  a.warningLeft=2;
+  a.telegraph=2;
+  a.pendingBeat=beat.kind;
   noteBossMechanic(a,'warning',a.warning,beat.element);
  }
 }
+/** Boss adds chip the hero; hero splash damages adds. */
+export function tickBossAdds(s,st,a,random){
+ if(!a.bossAdds?.length||a.enemyHp<=0||s.hp<=0)return 0;
+ let dealt=0;
+ a.bossAdds=a.bossAdds.filter(add=>add.hp>0);
+ for(const add of a.bossAdds){
+  const hit=Math.max(1,Math.round(add.atk*(.85+random()*.3)));
+  damageHero(s,hit);
+  dealt+=hit;
+ }
+ return dealt;
+}
+export function splashBossAdds(a,damage){
+ if(!a.bossAdds?.length||damage<=0)return 0;
+ let splash=0;
+ const share=Math.max(1,Math.round(damage*.32/a.bossAdds.length));
+ for(const add of a.bossAdds){
+  if(add.hp<=0)continue;
+  const took=Math.min(add.hp,share);
+  add.hp-=took;splash+=took;
+ }
+ a.bossAdds=a.bossAdds.filter(add=>add.hp>0);
+ return splash;
+}
+
+
 
 export const servantRoles={
  bone:{name:'Servo original',reach:.16,mult:1,speed:1.18,stance:'melee',desc:'Avança e golpeia de perto; prioriza o alvo ferido.'},

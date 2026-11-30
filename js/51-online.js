@@ -316,11 +316,12 @@ function bagFullToast(msg){
 }
 
 function rotationPresetBar(editable){
- const prefs=readQolPrefs().rotationPresets||{};
+ const modes=data?.character?.rotationModes||{};
  const kinds=[['hunt','Caça'],['dungeon','Dungeon'],['boss','Boss']];
- return '<div class="qol92-rot-presets" role="group" aria-label="Presets de rotação">'+
+ return '<div class="qol92-rot-presets" role="group" aria-label="Presets de rotação por modo (servidor)">'+
+  '<p class="rot78-hint">Presets no servidor · aplicados ao iniciar caça/DG/boss</p>'+
   kinds.map(([k,n])=>{
-   const has=!!prefs[k];
+   const has=!!modes[k];
    return '<span class="qol92-rot-kind"><b>'+esc(n)+'</b>'+
     '<button type="button" class="secondary" data-rot-preset="save" data-rot-kind="'+k+'" '+(editable?'':'disabled')+'>Salvar</button>'+
     '<button type="button" class="secondary" data-rot-preset="load" data-rot-kind="'+k+'" '+(editable&&has?'':'disabled')+'>Carregar</button></span>';
@@ -1212,7 +1213,32 @@ function analyzer66(){
   '</div>'+
   '<p class="an44-note an71-foot">Duração '+time(a?.seconds||0)+(a?.offlineSeconds?' · Offline '+time(a.offlineSeconds):'')+(a?.kills?' · '+fmt((a.seconds||0)/Math.max(1,a.kills))+' s/abate':'')+'</p>';
  const hits=a?.hits||0,critRate=hits?Math.round((a.crits||0)*100/hits):null,castRate=hits?Math.round((a.casts||0)*100/hits):null;
+ const prior=c.history.filter(h=>h&&h.seconds>0).slice(0,5);
+ const avg=(pick)=>{
+  if(!prior.length)return null;
+  const vals=prior.map(pick).filter(n=>Number.isFinite(n));
+  return vals.length?vals.reduce((x,y)=>x+y,0)/vals.length:null;
+ };
+ const dpsNow=a?.seconds?analyzerDamage(a)/sec:null;
+ const dpsAvg=avg(h=>analyzerDamage(h)/Math.max(1,h.seconds));
+ const ttkNow=a?.kills?a.seconds/a.kills:null;
+ const ttkAvg=avg(h=>h.kills?h.seconds/h.kills:null);
+ const xpHNow=a?.seconds?(a.xp||0)*3600/sec:null;
+ const xpHAvg=avg(h=>h.seconds?(h.xp||0)*3600/Math.max(1,h.seconds):null);
+ const delta=(now,base,unit='')=>{
+  if(now==null||base==null||!base)return '';
+  const pct=Math.round((now-base)*100/base);
+  const sign=pct>0?'+': '';
+  return ' · vs média '+sign+pct+'%'+unit;
+ };
+ const compare=prior.length?'<section class="an44-section an71-compare"><h3>Esta sessão vs média das '+prior.length+' últimas</h3><div class="an44-grid an71-grid">'+
+  card('DPS',dpsNow==null?'—':fmt(dpsNow)+(delta(dpsNow,dpsAvg)||''),'red44')+
+  card('s/abate',ttkNow==null?'—':fmt(ttkNow)+(delta(ttkNow,ttkAvg)||''),'xp44','Menor é melhor')+
+  card('XP/h',xpHNow==null?'—':fmt(xpHNow)+(delta(xpHNow,xpHAvg)||''),'xp44')+
+  card('Crítico %',critRate==null?'—':critRate+'%'+(delta(critRate,avg(h=>{const n=h.hits||0;return n?(h.crits||0)*100/n:null}))||''),'red44')+
+  '</div><p class="an44-note">Comparativo usa até 5 sessões arquivadas do histórico.</p></section>':'';
  const combat=
+  compare+
   '<div class="an44-grid an71-grid">'+
    card('DPS',a?.seconds?fmt(analyzerDamage(a)/sec):'—','red44')+
    card('Dano causado',fmt(analyzerDamage(a)),'blue44')+
@@ -1360,7 +1386,7 @@ function hud52(c){journey61(c);const a=c.activity,progress=document.getElementBy
  const nextCast=c.nextCast;let nextEl=document.getElementById('c22-next-cast');const deck=document.querySelector('.c22-deck');if(deck){if(!nextEl){nextEl=document.createElement('small');nextEl.id='c22-next-cast';nextEl.className='c22-next-cast';deck.prepend(nextEl);}if(a&&nextCast){nextEl.hidden=false;nextEl.textContent='Próx. · '+nextCast.name;}else nextEl.hidden=true;}const target=$('target60');target.hidden=!a?.enemy;const appearance=c.enemyAppearance,affixes=appearance?.affixes||[];
  target.classList.toggle('target-affixed',affixes.length>0);
  target.style.setProperty('--target-rarity',affixes.length?tooltipRarity[appearance.rarity]:'');
- if(a?.enemy){$('target60-name').textContent=appearance?.name||a.enemy.name;$('target60-effects').title=affixes.map(({name,bonus})=>name+': '+bonus).join('\n');$('target60-hp').max=a.enemy.hp;$('target60-hp').value=Math.max(0,a.enemyHp);$('target60-hp-text').textContent=nf(Math.ceil(a.enemyHp))+' / '+nf(a.enemy.hp)+' PV';$('target60-effects').textContent=[...affixes.map(affix=>affix.name),...Object.keys(a.effects||{}).map(k=>({bleed:'Sangramento',poison:'Veneno',burn:'Queimadura',slow:'Lentidão',freeze:'Congelamento',stun:'Atordoamento',expose:'Exposição',shock:'Choque'}[k]||k)),a.warning?'⚠ '+a.warning:null].filter(Boolean).join(' · ');}$('xp60').max=Math.max(1,c.xpNeed);$('xp60').value=Math.max(0,c.xp);$('xp60-text').textContent=nf(c.xp)+' / '+nf(c.xpNeed)+' XP';
+ if(a?.enemy){$('target60-name').textContent=appearance?.name||a.enemy.name;$('target60-effects').title=affixes.map(({name,bonus})=>name+': '+bonus).join('\n');$('target60-hp').max=a.enemy.hp;$('target60-hp').value=Math.max(0,a.enemyHp);$('target60-hp-text').textContent=nf(Math.ceil(a.enemyHp))+' / '+nf(a.enemy.hp)+' PV';$('target60-effects').textContent=[...affixes.map(affix=>affix.name),...Object.keys(a.effects||{}).map(k=>({bleed:'Sangramento',poison:'Veneno',burn:'Queimadura',slow:'Lentidão',freeze:'Congelamento',stun:'Atordoamento',expose:'Exposição',shock:'Choque'}[k]||k)),a.warning?'⚠ '+a.warning+((a.telegraph??a.warningLeft)>0?' · '+((a.telegraph??a.warningLeft)):'') :null,a.pack&&a.packHp>0?'Matilha '+nf(Math.ceil(a.packHp))+' PV':null,a.bossAdds?.length?'Aliados '+a.bossAdds.length:null].filter(Boolean).join(' · ');}$('xp60').max=Math.max(1,c.xpNeed);$('xp60').value=Math.max(0,c.xp);$('xp60-text').textContent=nf(c.xp)+' / '+nf(c.xpNeed)+' XP';
  const resName=({war:'ÍMPETO',ranger:'FOCO',mage:'ÉTER',cleric:'DEVOÇÃO',necro:'ALMAS'})[c.cls]||'RECURSO';
  $('energy52-label').textContent=resName;
  const resMark=$('c22-res-mark');
@@ -2170,23 +2196,23 @@ function bindRotation78(panel){
   if(!btn||btn.disabled)return;
   e.preventDefault();
   const kind=btn.dataset.rotKind,op=btn.dataset.rotPreset;
+  const label={hunt:'caça',dungeon:'dungeon',boss:'boss'}[kind]||kind;
   if(op==='save'){
    const mode=form.querySelector('[data-rot78-mode-input]')?.value||'auto';
-   const ids=Array.from({length:6},(_,i)=>form.elements['slot'+i]?.value||'').filter(Boolean);
-   const conditions=Object.fromEntries(Array.from({length:6},(_,i)=>{
+   const ids=mode==='auto'?null:Array.from({length:6},(_,i)=>form.elements['slot'+i]?.value||'').filter(Boolean);
+   const conditions=mode==='auto'?{}:Object.fromEntries(Array.from({length:6},(_,i)=>{
     const id=form.elements['slot'+i]?.value;return id?[id,form.elements['cond'+i]?.value||'always']:null;
    }).filter(Boolean));
-   const presets={...(readQolPrefs().rotationPresets||{}),[kind]:{mode,ids,conditions}};
-   writeQolPrefs({rotationPresets:presets});
-   status('Preset de '+({hunt:'caça',dungeon:'dungeon',boss:'boss'}[kind]||kind)+' salvo.');
-   run(()=>renderPanel('rotation'));
+   run(async()=>{
+    data=await request('/action','POST',{action:'rotation',ids,conditions,saveMode:kind});
+    status('Preset de '+label+' salvo no servidor.');
+    display();await refresh65();
+   });
    return;
   }
-  const preset=(readQolPrefs().rotationPresets||{})[kind];
-  if(!preset)return;
   run(async()=>{
-   data=await request('/action','POST',{action:'rotation',ids:preset.mode==='auto'?null:(preset.ids||[]),conditions:preset.mode==='auto'?{}:(preset.conditions||{})});
-   status('Preset de '+({hunt:'caça',dungeon:'dungeon',boss:'boss'}[kind]||kind)+' carregado.');
+   data=await request('/action','POST',{action:'rotation',ids:data.character.rotation,conditions:data.character.rotationConditions||{},loadMode:kind});
+   status('Preset de '+label+' carregado do servidor.');
    display();await refresh65();
   });
  });
