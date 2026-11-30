@@ -501,7 +501,7 @@ test('dungeons advance after three elites per floor and tower bosses advance the
 test('encounter layers combine before overlevel and regional reward rounding',async()=>{
  const {enemy,expeditionLootOdds,dungeonOdds,dungeonDifficultyGate,towerMilestone}=await import('./content.mjs');
  const encounter=enemy(1,2,'dungeon',2,40,{difficulty:3,floor:3,affixes:2});
- assert.deepEqual(encounter,{name:'Faminto das Catacumbas · Elite',hp:700,atk:74,xp:86,gold:14});
+ assert.deepEqual(encounter,{name:'Faminto das Catacumbas · Elite',hp:700,atk:74,xp:95,gold:15});
  const final=enemy(0,4,'dungeon',4);
  assert.equal(final.xp,59);
  assert.equal(final.gold,19);
@@ -989,6 +989,59 @@ test('loot pity boosts drop chance and forces a drop after dry streak',()=>{
 
 test('pacing assert: minutes-to-level and hits-to-kill stay in band',async()=>{
  await import('../tools/pacing-assert.mjs');
+});
+
+test('material pity forces a combat mat and level milestones pay gold',()=>{
+ assert.equal(content.pityMatBonus(0),0);
+ assert.ok(content.pityMatBonus(20)>content.pityMatBonus(5));
+ assert.deepEqual(content.levelMilestone(20),{gold:160,potions:{hp1:1,mp1:0}});
+ const db=new DatabaseSync(':memory:');schema(db);
+ let now=100000,rolls=[.99,.99,.99,.99,.2];
+ const g=game(db,{clock:()=>now,random:()=>{const r=rolls.shift();return r==null?.2:r;}});
+ db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('mat','mat','test',0);
+ g.create('mat','Matpity','war');
+ const read=()=>JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('mat').data);
+ const write=(s,gold)=>db.prepare('UPDATE characters SET data=?,level=?,gold=? WHERE id=?').run(JSON.stringify(s),s.level,gold??db.prepare('SELECT gold FROM characters WHERE id=?').get('mat').gold,'mat');
+ g.action('mat',{action:'start',mode:'hunt',zone:0});
+ const primed=read();
+ primed.loot.powerDry=content.pityMatForce;
+ primed.loot.dry=0;
+ primed.activity.enemyHp=1;
+ primed.activity.recovery=0;
+ primed.activity.positions={hero:.25,enemy:.37,servant:.34};
+ primed.activity.attackClock={hero:.9,enemy:999};
+ primed.level=9;primed.xp=content.xpNeed(9)-2;
+ write(primed);
+ now+=1000;
+ const after=g.state('mat').character;
+ assert.ok(after.kills>=1);
+ assert.equal(after.loot.powerDry,0);
+ assert.match(after.lastEvent,/Pity.*material|material/i);
+ assert.ok(after.level>=10);
+ assert.ok(after.levelMilestones?.[10]);
+ assert.match(after.lastEvent,/Marco Nv\.10/);
+ db.close();
+});
+
+test('subclass respec grants one free swap after trial and charges gold after',()=>{
+ const db=new DatabaseSync(':memory:');schema(db);
+ const g=game(db,{clock:()=>Date.now(),random:()=>.5});
+ db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('sub','sub','test',0);
+ g.create('sub','Subpath','war');
+ const read=()=>JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('sub').data);
+ const write=(s,gold)=>db.prepare('UPDATE characters SET data=?,level=?,gold=? WHERE id=?').run(JSON.stringify(s),s.level,gold??0,'sub');
+ let s=read();s.subclass=0;s.subclassRespecFree=1;s.level=20;s.oaths={0:1};write(s,0);
+ const free=g.action('sub',{action:'subclassRespec',index:1}).character;
+ assert.equal(free.subclass,1);
+ assert.equal(free.subclassRespecFree,0);
+ assert.deepEqual(free.oaths,{});
+ assert.match(free.lastEvent,/gratuita/i);
+ assert.throws(()=>g.action('sub',{action:'subclassRespec',index:0}),/ouro|◈|saldo|insuficiente/i);
+ s=read();write(s,500+50*20);
+ const paid=g.action('sub',{action:'subclassRespec',index:2}).character;
+ assert.equal(paid.subclass,2);
+ assert.equal(paid.gold,0);
+ db.close();
 });
 
 test('regional contracts rotate daily and claim with season XP',()=>{

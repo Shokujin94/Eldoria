@@ -365,7 +365,7 @@ function settleVisualProjectile(impact,encounter,incoming,now){
 }
 function showCombat(event,cls,now,currentEncounter){
  if(motion.matches)return;
- const {positions:p,dealt,received,critical,heroHit,heroLanded,heroImpact,heroShot,element,skill,support,enemyShot,enemyImpact,enemyMelee,dodged,energyProc,haste,statuses,combo}=event;
+ const {positions:p,dealt,received,critical,heroHit,heroLanded,heroImpact,heroShot,element,skill,support,enemyShot,enemyImpact,enemyMelee,dodged,energyProc,haste,statuses,combo,minion}=event;
  const heroContactAt=settleVisualProjectile(heroImpact,event.encounter,false,now);
  const enemyContactAt=settleVisualProjectile(enemyImpact,event.encounter,true,now);
  const side=Math.sign((p?.enemy??.68)-(p?.hero??.32))||1;
@@ -397,15 +397,27 @@ function showCombat(event,cls,now,currentEncounter){
    fx.push({at:impactTime,impact:{x:heroImpact?.contactX??x,y:heroImpact?.contactY??y,color,element,skill,melee:cls==='war',side,crit:!!critical,proc:!!energyProc}});
    burstSparks(heroImpact?.contactX??x,heroImpact?.contactY??y,color,impactTime,critical||energyProc?16:skill?10:7);
    combatFeel(critical||energyProc?'large':skill?'medium':'small',impactTime,side);
+   if(skill&&typeof skill==='string'){
+    popup(skill,color,impactTime-20,x,y-.05,true,{scale:1.05});
+    tone('skill',(impactTime-now)/1000);
+   }
    if(energyProc)popup('FORTALECIDO',color,impactTime,x,y-.04,true,{scale:1.15});
    if(haste)popup('Duplo', '#e8d6a8',impactTime+40,x+.03,y,true,{scale:.9});
    if(combo)popup(combo,impactColors[element]??'#f4cf79',impactTime+70,x,y-.07,true);
    for(const [i,key] of (statuses||[]).entries()){
     const label=statusLabels[key];
-    if(label)popup(label,combatConditions[key]?.[0]??'#d8c6a4',impactTime+90+i*55,x+(i%2?.04:-.04),y-.1-i*.03,true,{scale:.85});
+    if(!label)continue;
+    const accent=['expose','shock','stun'].includes(key);
+    popup(label,combatConditions[key]?.[0]??'#d8c6a4',impactTime+90+i*55,x+(i%2?.04:-.04),y-.1-i*.03,true,{scale:accent?.95:.85});
+    if(accent)tone('ui',(impactTime-now)/1000+.05*i);
    }
   }
   popup((critical?'CRÍTICO ':'')+Math.ceil(dealt),color,impactTime,x,y,true,{crit:!!critical||!!energyProc});
+ }
+ if(minion>0){
+  const mx=p.servant??((p.hero??.32)*.55+(p.enemy??.68)*.45),my=(p.enemyY??.84)-.02;
+  popup('+'+Math.ceil(minion),'#b7d4c2',now+30,mx,my,true,{scale:.9});
+  burstSparks(mx,my,'#9fc9b0',now+30,5);
  }
  if(dodged){
   popup('Esquiva!','#9fd7c2',now,p.hero,p.heroY??.84,true,{scale:1.05});
@@ -760,16 +772,19 @@ function drawCombatHealth(c,x,y,ratio,color){
  c.fillStyle=color;c.fillRect(-21,6,42*clamp(ratio,0,1),3);
  c.restore();
 }
-function drawConditions(c,effects,x,y,height){
+function drawConditions(c,effects,x,y,height,now=performance.now()){
  const active=Object.entries(effects||{}).filter(([key,status])=>status.left>0&&combatConditions[key]);
- const size=Math.max(6,Math.min(13,height*.12));
+ const size=Math.max(7,Math.min(15,height*.135));
  for(const [i,[key]] of active.entries()){
   const [color,shape]=combatConditions[key];
+  const pulse=['expose','shock','stun','burn'].includes(key)?1+.08*Math.sin(now/180+i):1;
   c.save();
-  c.translate(x+(i-(active.length-1)/2)*size*2.5,y-height-size*.4);
-  c.fillStyle='#11141de8';c.beginPath();c.arc(0,0,size*1.12,0,2*Math.PI);c.fill();
-  c.strokeStyle=color;c.lineWidth=1.25;
-  combatGlyph(c,shape,size*.8,0);
+  c.translate(x+(i-(active.length-1)/2)*size*2.55,y-height-size*.45);
+  c.scale(pulse,pulse);
+  c.fillStyle='#11141de8';c.beginPath();c.arc(0,0,size*1.18,0,2*Math.PI);c.fill();
+  c.strokeStyle=color;c.lineWidth=1.4;
+  c.shadowColor=color;c.shadowBlur=pulse>1?6:0;
+  combatGlyph(c,shape,size*.82,now/400);
   c.restore();
  }
 }
@@ -1126,7 +1141,7 @@ if(a.mode!=='gather'){
  const enemyDrawPush=pushSide*meleePush*.55;
  shadow(heroDrawX,heroY+dy,hh);
  draw(c,heroFrames(s.cls,s.gender)[sprite],heroDrawX,heroY+dy-lift,hh,facing,!motion.matches&&now>=heroHitAt&&now-heroHitAt<130,angle+walk*.035,stretch+breathing*.009*(1-heroGait));
- drawConditions(c,a.heroEffects,heroDrawX,heroY+dy,hh);
+ drawConditions(c,a.heroEffects,heroDrawX,heroY+dy,hh,now);
  if(a.enemy){
   drawCombatHealth(c,heroDrawX,heroY+dy,s.hp/s.stats.hp,'#83ac75');
   const close=spriteGapPx<105;
@@ -1206,7 +1221,7 @@ if(a.mode!=='gather'){
   c.beginPath();c.ellipse(enemyX,enemyFeet-eh*.45,eh*.78,eh*.98,0,0,Math.PI*2);c.stroke();c.restore();
  }
  draw(c,boss?art.boss[z]:art.monsters[z]?.[a.index||0],enemyX,enemyFeet-enemyLift-attackLift,eh*(1+popStretch*.08),monsterFlip(z,a.index||0,boss,enemyOnLeft),!motion.matches&&now>=flash&&now-flash<130,lean+gait*.045,stretch-gait*.055+enemyBreathing*.014,s.enemyAppearance?.affixes?.length?titleColors[s.enemyAppearance.rarity]:null);
- drawConditions(c,a.effects,enemyX,enemyFeet,eh);
+ drawConditions(c,a.effects,enemyX,enemyFeet,eh,now);
  drawCombatHealth(c,enemyX,enemyFeet,a.enemyHp/a.enemy.hp,'#ac4b47');
  const appearance=s.enemyAppearance,color=appearance?.affixes?.length?titleColors[appearance.rarity]:'#e4d6bd';
  const rank=a.mode==='trial'?'Provação':boss?'Chefe':a.mode==='dungeon'?'Elite':null;

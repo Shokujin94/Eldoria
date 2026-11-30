@@ -7,7 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import balance from '../js/49-modelo.js';
-import {enemy,xpNeed,encounterScale} from '../server/content.mjs';
+import {enemy,xpNeed,encounterScale,overlevelReward,levelMilestone,pityMatForce,pityMatBonus} from '../server/content.mjs';
 
 const mains={war:'str',ranger:'dex',mage:'int',cleric:'wis',necro:'int'};
 const ATTACK_INTERVAL=1.35;
@@ -120,6 +120,22 @@ for(const r of bossTable){
  if(r.hitsToDie<r.surviveMin)failures.push(`L${r.level} boss: survive ${r.hitsToDie} < ${r.surviveMin}`);
 }
 
+// Overlevel soft band: same-zone +2 keeps ≥95% XP; extreme overlevel still pays something.
+const overChecks=[
+ {level:12,z:0,minXp:.95},
+ {level:22,z:1,minXp:.95},
+ {level:40,z:1,minXp:.18,maxXp:.75}
+];
+for(const c of overChecks){
+ const m=overlevelReward(c.level,c.z);
+ if(m.xp<c.minXp)failures.push(`over L${c.level}/z${c.z}: xp ${m.xp.toFixed(3)} < ${c.minXp}`);
+ if(c.maxXp!=null&&m.xp>c.maxXp)failures.push(`over L${c.level}/z${c.z}: xp ${m.xp.toFixed(3)} > ${c.maxXp}`);
+}
+assert.deepEqual(levelMilestone(10),{gold:80,potions:{hp1:1,mp1:0}});
+assert.equal(levelMilestone(11),null);
+assert.ok(pityMatBonus(pityMatForce)>=.08);
+assert.equal(pityMatForce,22);
+
 assert.equal(failures.length,0,failures.join('\n')||'ok');
-console.log(`pacing-assert OK · ${bareTable.length} bare + ${gearTable.length} gear + ${bossTable.length} boss (L${TARGETS[0].level}–L${TARGETS.at(-1).level})`);
+console.log(`pacing-assert OK · ${bareTable.length} bare + ${gearTable.length} gear + ${bossTable.length} boss (L${TARGETS[0].level}–L${TARGETS.at(-1).level}) · overlevel+milestones`);
 export {row,TARGETS,GEAR_TARGETS,BOSS_TARGETS,table,midGear};

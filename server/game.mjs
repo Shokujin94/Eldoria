@@ -601,6 +601,21 @@ export function game(db,{clock=Date.now,random=rng}={}){
   return notes;
  }
  function earnXP(s,n){s.xp+=n;const before=s.level;while(s.xp>=content.xpNeed(s.level)){s.xp-=content.xpNeed(s.level);s.level++;}return s.level>before;}
+ function subclassRespecCost(s){if((s.subclassRespecFree|0)>0)return 0;return 500+50*(s.level|0);}
+ function applyLevelMilestones(id,s,beforeLevel){
+  const notes=[];
+  s.levelMilestones??={};
+  for(let L=(beforeLevel|0)+1;L<=(s.level|0);L++){
+   const mile=content.levelMilestone(L);
+   if(!mile||s.levelMilestones[L])continue;
+   s.levelMilestones[L]=true;
+   credit(id,mile.gold);
+   for(const [k,n] of Object.entries(mile.potions||{}))s.potions[k]=Math.min(999,(s.potions[k]||0)+n);
+   if(s.analyzer)s.analyzer.gold=(s.analyzer.gold||0)+mile.gold;
+   notes.push('Marco Nv.'+L+' · +'+mile.gold+' ◈');
+  }
+  return notes;
+ }
  function newEncounter(s){const a=s.activity;if(!a||a.mode==='gather')return;const introductoryHunt=a.mode==='hunt'&&a.z===0&&s.level===1&&s.kills<3;const i=a.mode==='boss'||a.mode==='trial'||a.mode==='dungeon'&&a.wave===4?4:Math.floor(random()*(introductoryHunt?2:5));a.index=i;combat.encounterTraits(a,random);a.enemy=content.enemy(a.z,i,a.mode,a.wave,s.level,{difficulty:a.difficulty,floor:a.tower?a.floor:1,tower:!!a.tower,affixes:combat.affixStrength(a.affixes)});a.enemyHp=a.enemy.hp;a.turn=0;a.phase=0;a.bossClock=0;delete a.warning;delete a.mechanicEvent;delete a.lastElement;delete a.pendingEnemyShot;delete a.pendingHeroShot;delete a.lastMechanic;delete a.escapeRoute;delete a.huntEscape;delete a.escapeWait;delete a.retreatBlocked;a.attackClock={hero:0,enemy:0};a.effects={};a.control=0;a.positions={hero:.25,enemy:.75,servant:.34};a.encounter=(s.encounterSeq=(s.encounterSeq||0)+1);a.creatureKey=a.mode==='boss'||a.mode==='dungeon'&&a.wave===4?'boss:'+a.z:a.z+':'+i;a.masteryBonus=a.mode==='trial'?0:content.masteryBonus(s.bestiary[a.creatureKey])+content.regionDominionBonus(s,a.z)+content.atlasDominionBonus(s);if(a.mode==='trial'){a.enemy={name:'Provação · '+combat.subclassNames(s.clsForTrial)[a.trial],hp:Math.round(a.enemy.hp*1.35),atk:Math.round(a.enemy.atk*1.1),xp:0,gold:0};a.enemyHp=a.enemy.hp;}}
  const presetRefs=s=>new Set(Object.values(s.presets).flatMap(p=>Object.values(p.equipment||{})));
  const craftBaseAvailable=(i,cls,refs)=>!i.equipped&&!i.escrow&&!i.starter&&!i.data.locked&&
@@ -701,13 +716,15 @@ export function game(db,{clock=Date.now,random=rng}={}){
    critical:heroHit&&a.lastCritical,energyProc:acted&&!!a.lastEnergyProc,haste:acted&&!!a.lastHaste,
    statuses:acted&&a.lastStatusesApplied?.length?[...new Set(a.lastStatusesApplied)]:null,
    combo:acted?a.lastComboHit||null:null,
-   element:heroHit?a.lastAttackElement:null,skill:heroHit?a.lastAttackSkill:null,positions:{...a.positions}};
+   element:heroHit?a.lastAttackElement:null,skill:heroHit?a.lastAttackSkill:null,
+   minion:a.lastMinionHit||0,positions:{...a.positions}};
+  a.lastMinionHit=0;
   s.recentCombat=[...(s.recentCombat||[]).slice(-3),s.lastCombat];
  }
  if(s.analyzer){s.analyzer.seconds++;s.analyzer.damage+=dealt;s.analyzer.received+=received;s.analyzer.procs+=s.energyProcs-proc0;}
  if(s.hp<=0){if(s.analyzer?.deaths!==undefined)s.analyzer.deaths++;s.deaths=(s.deaths||0)+1;const tax=deathTaxGold(s.level,row(id).gold);if(tax>0)debit(id,tax);recordDeath(s,a,st,clock(),tax);s.hp=st.hp;s.mana=st.mana;s.activity=null;combat.clear(s);finishAnalysis(s,'Derrota');autoSell(id,s);s.lastEvent=tax?'Derrota · retorno a Vespera · −'+tax+' ◈.':'Derrota · retorno a Vespera.';return;}
  if(a.enemyHp>0)return;
- if(a.mode==='trial'){s.subclass=a.trial;s.activity=null;delete s.clsForTrial;combat.clear(s);finishAnalysis(s,'Ascensão');autoSell(id,s);s.hp=stats(id,r,s).hp;s.lastEvent='Ascensão conquistada · '+combat.subclassNames(r.cls)[s.subclass];return;}
+ if(a.mode==='trial'){s.subclass=a.trial;s.subclassRespecFree=Math.max(1,s.subclassRespecFree|0);s.activity=null;delete s.clsForTrial;combat.clear(s);finishAnalysis(s,'Ascensão');autoSell(id,s);s.hp=stats(id,r,s).hp;s.lastEvent='Ascensão conquistada · '+combat.subclassNames(r.cls)[s.subclass]+' · 1 troca de caminho gratuita.';return;}
   e.gold+=Math.floor(e.gold*Math.min(.10,(s.legacy.fortune||0)*.005));
   const xpGain=Math.max(1,Math.round(e.xp*rewardMult)),goldGain=Math.max(0,Math.round(e.gold*rewardMult));
   s.kills++;if(a.mode==='hunt'){bumpDaily(s,clock(),'hunt');bumpContract(s,clock(),'hunt',a.z);}if(boss)bumpContract(s,clock(),'boss',a.z);bumpSeason(s,boss?5:a.mode==='hunt'?1:2);if(s.analyzer){s.analyzer.kills++;s.analyzer.xp+=xpGain;s.analyzer.gold+=goldGain;if(s.analyzer.enemies)s.analyzer.enemies[e.name]=(s.analyzer.enemies[e.name]||0)+1;}const key=boss?'boss:'+a.z:a.z+':'+a.index;s.bestiary[key]=Math.min(MAX,(s.bestiary[key]||0)+1);const bestiaryNotes=applyBestiaryProgress(id,s,key,a.z);if(s.level>=100)s.legacyXP=Math.min(MAX,s.legacyXP+Math.max(1,Math.floor(xpGain/10)));
@@ -736,8 +753,22 @@ export function game(db,{clock=Date.now,random=rng}={}){
     }
    }
   }
-  const levelUp=earnXP(s,partyXp);credit(id,partyGold);s.skill??=1;s.skillXp??=0;s.skillXp+=boss?5:2;while(s.skill<100&&s.skillXp>=content.skillXpNeed(s.skill)){s.skillXp-=content.skillXpNeed(s.skill);s.skill++;}if(s.skill===100)s.skillXp=0;
-  if(a.mode==='hunt'&&!s.rareEvent&&random()<.003)s.rareEvent={z:a.z,k:Math.floor(random()*content.rareEvents.length)};if(boss){recordCombatMaterial(s,'boss:'+a.z);if(!s.recipes[a.z]&&random()<.08)s.recipes[a.z]=true;}else if(random()<.8)recordCombatMaterial(s,'mob:'+a.z+':'+content.rollOdds(content.materialOdds[a.index],random));if(a.mode==='dungeon'&&a.wave===4&&random()<.11){const key=equipment.runeDrop(a.z,random);s.runeStock[key]=(s.runeStock[key]||0)+1;if(s.analyzer?.runeDrops){s.analyzer.runeDrops[key]=(s.analyzer.runeDrops[key]||0)+1;s.analyzer.itemValue+=equipment.runes[key].price;}s.lastRune={key,seq:(s.lastRune?.seq||0)+1};queueLoot(s,{kind:'rune',key,rarity:equipment.runes[key].rarity});}
+  const beforeLevel=s.level;const levelUp=earnXP(s,partyXp);credit(id,partyGold);s.skill??=1;s.skillXp??=0;s.skillXp+=boss?5:2;while(s.skill<100&&s.skillXp>=content.skillXpNeed(s.skill)){s.skillXp-=content.skillXpNeed(s.skill);s.skill++;}if(s.skill===100)s.skillXp=0;
+  const mileNotes=applyLevelMilestones(id,s,beforeLevel);
+  if(a.mode==='hunt'&&!s.rareEvent&&random()<.003)s.rareEvent={z:a.z,k:Math.floor(random()*content.rareEvents.length)};
+  s.loot.powerDry??=0;
+  let matPityNote='';
+  if(boss){recordCombatMaterial(s,'boss:'+a.z);s.loot.powerDry=0;if(!s.recipes[a.z]&&random()<.08)s.recipes[a.z]=true;}
+  else{
+   const pityMat=content.pityMatBonus(s.loot.powerDry);
+   const forceMat=s.loot.powerDry>=content.pityMatForce;
+   if(forceMat||random()<Math.min(.98,.8+pityMat)){
+    recordCombatMaterial(s,'mob:'+a.z+':'+content.rollOdds(content.materialOdds[a.index],random));
+    if(forceMat||pityMat>=.08)matPityNote=forceMat?' · Pity garantiu material.':' · Pity de material ativo.';
+    s.loot.powerDry=0;
+   }else s.loot.powerDry++;
+  }
+  if(a.mode==='dungeon'&&a.wave===4&&random()<.11){const key=equipment.runeDrop(a.z,random);s.runeStock[key]=(s.runeStock[key]||0)+1;if(s.analyzer?.runeDrops){s.analyzer.runeDrops[key]=(s.analyzer.runeDrops[key]||0)+1;s.analyzer.itemValue+=equipment.runes[key].price;}s.lastRune={key,seq:(s.lastRune?.seq||0)+1};queueLoot(s,{kind:'rune',key,rarity:equipment.runes[key].rarity});}
   const source=a.mode==='dungeon'?'dungeon':boss?a.mode:'hunt';
   const expedition=a.mode==='dungeon'?content.expeditionMods(a.difficulty||0,a.tower?a.floor||1:1,!!a.tower):null;
   const dropChance=boss?1:Math.min(1,content.dropRates[a.index]*combat.affixDropMultiplier(a.affixes)*(expedition?.dropMult||1)*(a.mode==='hunt'&&s.elixirs.fortune>0?1.15:1));
@@ -781,7 +812,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
    queueLoot(s,{kind:'potion',key:'hp1',rarity:0,chance:.07});
    if(s.analyzer?.potionsFound!==undefined)s.analyzer.potionsFound++;
   }
-  const h=stats(id,r,s).hp;s.hp=levelUp?h:Math.min(h,s.hp+Math.ceil(h*(a.mode==='hunt'&&a.z===0&&s.level===1?.12:a.z===0?.04:.025)));s.lastEvent=e.name+' derrotado · +'+e.xp+' XP · +'+e.gold+' ouro'+(found?' · Equipamento encontrado.':'.')+pityNote+(potionFound?' · Poção de vida menor encontrada.':'')+(skinFound?' · Material extra de esfolamento.':'')+(bestiaryNotes?.length?' · '+bestiaryNotes.join(' · '):'');
+  const h=stats(id,r,s).hp;s.hp=levelUp?h:Math.min(h,s.hp+Math.ceil(h*(a.mode==='hunt'&&a.z===0&&s.level===1?.12:a.z===0?.04:.025)));s.lastEvent=e.name+' derrotado · +'+e.xp+' XP · +'+e.gold+' ouro'+(found?' · Equipamento encontrado.':'.')+pityNote+matPityNote+(potionFound?' · Poção de vida menor encontrada.':'')+(skinFound?' · Material extra de esfolamento.':'')+(bestiaryNotes?.length?' · '+bestiaryNotes.join(' · '):'')+(mileNotes?.length?' · '+mileNotes.join(' · '):'');
   combat.onVictory(r.cls,s,stats(id,r,s));if(a.mode==='boss'){s.bosses=(s.bosses||0)+1;s.zoneBosses[a.z]++;}else if(a.mode==='dungeon'){if(a.wave===4){s.dungeons=(s.dungeons||0)+1;s.zoneDungeons[a.z]++;if(a.tower){const cleared=a.floor||1;s.towerRecord=Math.max(s.towerRecord,cleared);const tw=ensureTowerWeek(s,clock());tw.best=Math.max(tw.best||0,cleared);const mile=content.towerMilestone(cleared);let mileNote='';if(mile){credit(id,mile.gold);const matKey='mob:'+a.z+':'+mile.rarity;s.materials[matKey]=(s.materials[matKey]||0)+mile.mats;if(s.analyzer){s.analyzer.gold=(s.analyzer.gold||0)+mile.gold;}mileNote=' · marco +'+mile.gold+' ouro +'+mile.mats+' mat.';}a.floor=cleared+1;s.lastEvent='Torre · andar '+cleared+' concluído'+mileNote+' · '+s.lastEvent;}else s.lastEvent='Dungeon concluída · '+s.lastEvent;a.wave=1;a.floorKills=0;}else if(++a.floorKills===3){a.wave++;a.floorKills=0;}}
   const finalHit=s.lastCombat?.encounter===a.encounter&&dealt>0?s.lastCombat:null;
   s.lastDefeat={encounter:a.encounter,mode:a.mode,zone:a.z,index:a.index,boss,
@@ -873,7 +904,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
   return {interval:interval/1000,remaining:Math.max(0,interval-elapsed)/1000};
  }
  function pending(s){return !!s.activity&&!s.activity.paused&&clock()-s.last>= (s.activity.mode==='gather'?content.professionInterval(s.prof[s.activity.prof]):1000);}
- function view(id,compact=false){const r=row(id);if(!r)return {character:null};const s=combat.normalize(JSON.parse(r.data));ensureSeason(s);const day=utcDayKey(clock());const dayFlip=s.dailies?.day!==day||s.contracts?.day!==day;ensureDailies(s,clock());ensureContracts(s,clock());if(dayFlip)persist(id,s);const refs=compact?null:presetRefs(s);return {character:{id:r.id,slot:r.slot,name:r.name,cls:r.cls,gold:r.gold,power:r.power,...s,enemyAppearance:combat.enemyAppearance(s.activity),gatherXpNeed:Object.fromEntries(Object.entries(s.prof).map(([kind,p])=>[kind,content.professionXpNeed(p)])),gatherCycle:s.activity?.mode==='gather'?gatherCycle(s):null,catchupSeconds:pending(s)?Math.floor(Math.max(0,clock()-s.last)/1000):0,offlinePolicy:content.offlinePolicy(),freeAttrs:freeAttrs(s),freeTalents:combat.freeTalents(s),activeTitle:earnedTitle(s)||(s.seasonTitle?{name:s.seasonTitle,season:true}:null),vocationIdentity:combat.vocationIdentity[r.cls]||null,dailies:dailiesView(s,clock()),contracts:contractsView(s,clock()),legacyState:legacyView(s),season:seasonView(s),towerWeek:towerWeekView(s,clock()),guild:social.guildView(db,id),party:social.partyView(id,cid=>db.prepare('SELECT name FROM characters WHERE id=?').get(cid)?.name),partyInvite:social.partyInvitePending(r.name,clock(),cid=>db.prepare('SELECT name FROM characters WHERE id=?').get(cid)?.name),recipeDiscovery:social.recipeDiscoveryView(s),rareEventName:content.rareEvents[s.rareEvent?.k]??null,...(compact?{}:{titles:titleCatalogView(s),potionsCatalog:combat.consumables,potionRecipes:combat.potionRecipes,runeCatalog:equipment.runes,relicCatalog:equipment.relics,powerCatalog:content.powerCatalog,perkCatalog:content.perkCatalog,creatureCatalog:content.creatureCatalog,bestiaryState:content.bestiaryView(s),affixCatalog:combat.affixCatalog,servantRoles:combat.servantRoles,oathCatalog:combat.oathCatalog(r.cls,s),gatherGates:gates,gatherXP:Object.fromEntries(Object.entries(s.prof).map(([kind,p])=>[kind,gates.map((_,zone)=>craft.gatherXP(p.level,zone))])),professionResources:content.professionResources,materialResources:content.materialResources,professionTalents:content.professionTalents,professionOdds:Object.fromEntries(Object.entries(s.prof).map(([k,p])=>[k,content.professionOdds(p)])),materialQuotes:Object.fromEntries(Object.keys(s.materials).map(k=>[k,content.materialSale(k)])),talentTree:combat.catalog(r.cls,s),subclasses:combat.subclassNames(r.cls),subclassCards:subclassCards(r.cls,s.subclass),professionState:professionState(s),statsWithoutGear:stats(id,r,s,[])}),trialReady:combat.eligibleTrial(s),craftXpNeed:craft.need(s.craft.level),xpNeed:content.xpNeed(s.level),skillXpNeed:content.skillXpNeed(s.skill),stats:stats(id,r,s)},...(compact?{}:{merchantSales:(s.merchant?.sales||[]).flatMap(sale=>{
+ function view(id,compact=false){const r=row(id);if(!r)return {character:null};const s=combat.normalize(JSON.parse(r.data));ensureSeason(s);const day=utcDayKey(clock());const dayFlip=s.dailies?.day!==day||s.contracts?.day!==day;ensureDailies(s,clock());ensureContracts(s,clock());if(dayFlip)persist(id,s);const refs=compact?null:presetRefs(s);return {character:{id:r.id,slot:r.slot,name:r.name,cls:r.cls,gold:r.gold,power:r.power,...s,enemyAppearance:combat.enemyAppearance(s.activity),gatherXpNeed:Object.fromEntries(Object.entries(s.prof).map(([kind,p])=>[kind,content.professionXpNeed(p)])),gatherCycle:s.activity?.mode==='gather'?gatherCycle(s):null,catchupSeconds:pending(s)?Math.floor(Math.max(0,clock()-s.last)/1000):0,offlinePolicy:content.offlinePolicy(),freeAttrs:freeAttrs(s),freeTalents:combat.freeTalents(s),activeTitle:earnedTitle(s)||(s.seasonTitle?{name:s.seasonTitle,season:true}:null),vocationIdentity:combat.vocationIdentity[r.cls]||null,dailies:dailiesView(s,clock()),contracts:contractsView(s,clock()),legacyState:legacyView(s),season:seasonView(s),towerWeek:towerWeekView(s,clock()),guild:social.guildView(db,id),party:social.partyView(id,cid=>db.prepare('SELECT name FROM characters WHERE id=?').get(cid)?.name),partyInvite:social.partyInvitePending(r.name,clock(),cid=>db.prepare('SELECT name FROM characters WHERE id=?').get(cid)?.name),recipeDiscovery:social.recipeDiscoveryView(s),rareEventName:content.rareEvents[s.rareEvent?.k]??null,...(compact?{}:{titles:titleCatalogView(s),potionsCatalog:combat.consumables,potionRecipes:combat.potionRecipes,runeCatalog:equipment.runes,relicCatalog:equipment.relics,powerCatalog:content.powerCatalog,perkCatalog:content.perkCatalog,creatureCatalog:content.creatureCatalog,bestiaryState:content.bestiaryView(s),affixCatalog:combat.affixCatalog,servantRoles:combat.servantRoles,oathCatalog:combat.oathCatalog(r.cls,s),gatherGates:gates,gatherXP:Object.fromEntries(Object.entries(s.prof).map(([kind,p])=>[kind,gates.map((_,zone)=>craft.gatherXP(p.level,zone))])),professionResources:content.professionResources,materialResources:content.materialResources,professionTalents:content.professionTalents,professionOdds:Object.fromEntries(Object.entries(s.prof).map(([k,p])=>[k,content.professionOdds(p)])),materialQuotes:Object.fromEntries(Object.keys(s.materials).map(k=>[k,content.materialSale(k)])),talentTree:combat.catalog(r.cls,s),subclasses:combat.subclassNames(r.cls),subclassCards:subclassCards(r.cls,s.subclass),professionState:professionState(s),statsWithoutGear:stats(id,r,s,[])}),trialReady:combat.eligibleTrial(s),subclassRespecCost:subclassRespecCost(s),craftXpNeed:craft.need(s.craft.level),xpNeed:content.xpNeed(s.level),skillXpNeed:content.skillXpNeed(s.skill),stats:stats(id,r,s)},...(compact?{}:{merchantSales:(s.merchant?.sales||[]).flatMap(sale=>{
   const item=db.prepare('SELECT * FROM items WHERE id=? AND owner=? AND spent=1 AND escrow=0').get(sale.id,id);
   return item?[{...item,data:equipment.itemData({...item,data:JSON.parse(item.data)}),npcValue:sale.price}]:[];
  }),vault:vault(id).map(({owner,...i})=>({...i,craftBaseAvailable:craftBaseAvailable(i,r.cls,refs),data:equipment.itemData(i),upgradeQuote:equipment.upgradeQuote(i),refineQuote:equipment.refineQuote(i),advancedQuotes:Object.fromEntries(['enchant','corrupt','awaken','addSocket','reroll'].map(k=>[k,equipment.advancedQuote(i,k)]))})),items:items(id).map(({owner,...i})=>({...i,craftBaseAvailable:craftBaseAvailable(i,r.cls,refs),merchantSaleAvailable:merchantEligible(i,refs),merchantRestriction:merchantRestriction(i,refs),data:equipment.itemData(i),npcValue:equipment.npcValue(i),upgradeQuote:equipment.upgradeQuote(i),refineQuote:equipment.refineQuote(i),advancedQuotes:Object.fromEntries(['enchant','corrupt','awaken','addSocket','reroll'].map(k=>[k,equipment.advancedQuote(i,k)]))}))})};}
@@ -1018,6 +1049,19 @@ export function game(db,{clock=Date.now,random=rng}={}){
   else if(a==='talent'){if(!canChangeTalents(s))fail('Talentos indisponíveis nesta atividade.');const qty=p.points===undefined?1:p.points;if(!integer(qty,1,3))fail('Quantidade de pontos inválida.');for(let i=0;i<qty;i++){if(!combat.canLearn(r.cls,s,p.key))fail('Talento bloqueado ou sem pontos.');s.talents[p.key]=(s.talents[p.key]||0)+1;}}
   else if(a==='resetTalents'){if(!canChangeTalents(s))fail('Talentos indisponíveis nesta atividade.');const n=Object.values(s.talents).reduce((a,b)=>a+b,0);if(!n)fail('Sem pontos investidos.');debit(id,100+50*s.level+25*n);s.talents={};s.rotation=null;s.rotationConditions={};s.cursor=0;combat.clear(s);}
   else if(a==='trial'){if(s.activity||!combat.eligibleTrial(s)||!integer(p.index,0,2))fail('Provação bloqueada.');s.clsForTrial=r.cls;s.activity={mode:'trial',z:1,wave:1,trial:p.index};newEncounter(s);s.last=Math.max(s.last,clock());}
+  else if(a==='subclassRespec'){
+   if(s.activity)fail('Volte à cidade.');
+   if(s.subclass==null||!integer(p.index,0,2))fail('Caminho indisponível.');
+   if(p.index===s.subclass)fail('Já está neste caminho.');
+   const free=(s.subclassRespecFree|0)>0,cost=subclassRespecCost(s);
+   if(!free)debit(id,cost);
+   else s.subclassRespecFree=Math.max(0,(s.subclassRespecFree|0)-1);
+   s.subclass=p.index;
+   // Oaths are path-bound; clear on respec so the player recommits.
+   s.oaths={};
+   const st=stats(id,r,s);s.hp=Math.min(s.hp,st.hp);s.mana=Math.min(s.mana,st.mana);
+   s.lastEvent=free?'Caminho alterado · troca gratuita restante: '+(s.subclassRespecFree|0)+'.':'Caminho alterado · −'+cost+' ◈.';
+  }
   else if(a==='attribute'){if(s.activity)fail('Volte à cidade.');const k=p.key,n=p.points??1;if(!Object.hasOwn(s.attrs,k)||!integer(n,1,freeAttrs(s)))fail('Pontos de atributo insuficientes.');s.attrs[k]+=n;}
   else if(a==='equip'){if(s.activity&&!['hunt','dungeon','boss'].includes(s.activity.mode))fail('Equipamento indisponível nesta atividade.');const i=items(id).find(i=>i.id===p.itemId&&!i.escrow);if(!i||i.level>s.level||i.data.vocation&&i.data.vocation!==r.cls)fail('Item indisponível, vocação ou nível incompatível.');db.prepare('UPDATE items SET equipped=0 WHERE owner=? AND slot=? AND equipped=1').run(id,i.slot);db.prepare('UPDATE items SET equipped=1 WHERE id=?').run(i.id);const after=stats(id,r,s);s.hp=Math.min(s.hp,after.hp);s.mana=Math.min(s.mana,after.mana);}
   else if(a==='unequip'){if(s.activity)fail('Pare a atividade.');db.prepare('UPDATE items SET equipped=0 WHERE id=? AND owner=? AND equipped=1').run(p.itemId,id);}

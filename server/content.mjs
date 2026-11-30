@@ -57,6 +57,33 @@ export function rollOdds(odds,rng){let n=rng()*100;for(let i=0;i<odds.length;i++
 export function pityDropBonus(dry){return Math.min(.24,Math.max(0,dry|0)*.012);}
 /** Hard pity threshold — force an equipment drop after this many dry kills. */
 export const pityDropForce=28;
+/** Soft pity for combat materials (power loop), separate from equipment pity. */
+export function pityMatBonus(dry){return Math.min(.18,Math.max(0,dry|0)*.008);}
+/** Force a combat material after this many dry kills without useful mats. */
+export const pityMatForce=22;
+/**
+ * Overlevel reward multiplier vs a zone's natural band (lo=1+10z … hi=10+10z).
+ * Within band and up to +2 levels: full XP/gold. Soft decay to +8; harder cut beyond.
+ */
+export function overlevelReward(level,z){
+ const hi=10+10*(z|0),over=Math.max(0,(level|0)-hi);
+ if(over<=2)return {xp:1,gold:1};
+ const soft=over-2;
+ if(soft<=6)return {
+  xp:Math.max(.55,1/(1+soft*.055)),
+  gold:Math.max(.65,1/(1+soft*.03))
+ };
+ return {
+  xp:Math.max(.18,1/(1+6*.055+(soft-6)*.09)),
+  gold:Math.max(.40,1/(1+6*.03+(soft-6)*.05))
+ };
+}
+/** Level milestones every 10 levels (gold + potions). */
+export function levelMilestone(level){
+ const L=level|0;if(L<10||L>100||L%10)return null;
+ const tier=L/10;
+ return {gold:80*tier,potions:{hp1:Math.ceil(tier/2),mp1:Math.max(0,Math.ceil(tier/2)-1)}};
+}
 /** Shift weight from common/uncommon toward rare+ after dry rare streaks. */
 export function pityRarityOdds(odds,rareDry){
  const push=Math.min(16,Math.max(0,rareDry|0)*.4);
@@ -140,10 +167,11 @@ export function enemy(z,i,mode='hunt',wave=1,level=1,{difficulty=0,floor=1,affix
  const over=Math.max(0,level-(10+10*z));
  const band=clamp41((level-(1+10*z))/9,0,1),bandHP=.92+band*.30,bandATK=.95+band*.16;
  a.hp=Math.round(a.hp*bandHP);a.atk=Math.round(a.atk*bandATK);
- a.xp=Math.max(1,Math.round(a.xp*Math.max(.12,1/(1+over*.085))));
- a.gold=Math.max(1,Math.round(a.gold*Math.max(.35,1/(1+over*.035))));
+ const reward=overlevelReward(level,z);
+ a.xp=Math.max(1,Math.round(a.xp*reward.xp));
+ a.gold=Math.max(1,Math.round(a.gold*reward.gold));
  if(boss){a.hp=Math.round(a.hp*1.05);a.xp=Math.round(a.xp*1.13);a.gold=Math.round(a.gold*1.10);}
- const goldScale=(z===0?1.05:.72-z*.016)/(1+.010*over);
+ const goldScale=(z===0?1.05:.72-z*.016)/(1+.006*Math.max(0,over-2));
  a.gold=Math.max(1,Math.round(a.gold*goldScale*(1+.05*d)));
  a.xp=Math.max(1,Math.round(a.xp*(z===0?1.18:1)*(1+.02*d)));
  const scale=encounterScale(z,i,boss);

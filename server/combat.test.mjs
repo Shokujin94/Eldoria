@@ -353,9 +353,10 @@ test('elemental combo damage is credited separately without inflating overkill',
 
 test('extra attacks add 70 percent of basic damage within the same boss cap',()=>{
  const st={hp:100,mana:100,damage:20,crit:0,critMult:1.6,haste:1,special:1.5,heal:0};
- for(const [boss,expected] of [[false,34],[true,29]]){
+ // Cap applies only on hard dungeon/tower bosses (diff≥3 / Torre).
+ for(const [boss,mode,difficulty,expected] of [[false,'hunt',0,34],[true,'boss',0,34],[true,'dungeon',3,29]]){
   const s=c.normalize({level:20,hp:100,mana:100});
-  const a={z:0,index:0,enemy:{hp:100,atk:4},enemyHp:100,effects:{}};
+  const a={z:0,index:0,mode,difficulty,enemy:{hp:100,atk:4},enemyHp:100,effects:{}};
   c.turn('war',s,st,a,()=>.5,boss);
   assert.equal(100-a.enemyHp,expected);
  }
