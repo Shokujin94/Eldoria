@@ -1262,6 +1262,40 @@ function gatherTravel(c){
   '<button type="submit" class="prof72-cta"><span class="prof72-cta-ico" aria-hidden="true">→</span>Viajar e iniciar coleta</button>'+
   '</div></form>';
 }
+function professionLadder(c){
+ const gates=c.gatherGates||[1,8,18,28,38,48,58,68,78,88];
+ return Object.entries(c.prof).map(([kind,p])=>{
+  const st=c.professionState?.[kind];
+  const unlocked=gates.reduce((n,need)=>n+(p.level>=need?1:0),0);
+  const curZ=Math.max(0,unlocked-1);
+  const nextZ=gates.findIndex(need=>p.level<need);
+  const res=(c.professionResources?.[kind]||[])[curZ]||'recurso';
+  const steps=[];
+  steps.push({ok:p.total>0,label:'Coletar '+res,hint:esc(regions[curZ]||('Zona '+curZ))});
+  if(st){
+   const toolMax=st.tool.rank>=st.tool.max;
+   steps.push({ok:toolMax,label:'Ferramenta +'+st.tool.rank+'/'+st.tool.max,hint:toolMax?'Grau máximo':('Próximo · '+nf(st.tool.nextCost?.gold||0)+' ◈')});
+  }
+  steps.push({ok:((c.craft?.success||0)+(c.craft?.fail||0))>0||Object.values(c.tradeXP||{}).some(n=>n>0),label:'Usar na oficina',hint:'Forja · alquimia · serviços'});
+  if(st){
+   const nextTalent=Object.entries(st.talents||{}).find(([,tal])=>tal.unlocked&&tal.rank<tal.max)
+    ||Object.entries(st.talents||{}).find(([,tal])=>!tal.unlocked);
+   if(nextTalent){
+    const [key,tal]=nextTalent;
+    const name=c.professionTalents?.[key]?.name||key;
+    steps.push({ok:tal.rank>=tal.max,label:name+' '+tal.rank+'/'+tal.max,hint:tal.unlocked?'Investir pontos':('Desbloqueia Nv. '+tal.unlockLevel)});
+   }
+   steps.push({ok:!!st.spec,label:'Especialização',hint:p.level>=(st.specUnlockLevel||15)?'Escolher na maestria':('Nv. '+(st.specUnlockLevel||15))});
+  }
+  if(nextZ>=0)steps.push({ok:false,label:'Próxima região',hint:esc(regions[nextZ])+' · Nv. ofício '+gates[nextZ]});
+  else steps.push({ok:true,label:'Escada completa',hint:'Todas as regiões liberadas'});
+  const next=steps.find(s=>!s.ok)||steps[steps.length-1];
+  return '<article class="prof72-ladder-card" data-prof="'+esc(kind)+'">'+
+   '<header><b>'+esc(prof[kind])+'</b><small>Nv. '+p.level+' · próximo: '+esc(next.label)+'</small></header>'+
+   '<ol class="prof72-ladder">'+steps.map(s=>'<li class="'+(s.ok?'is-done':'')+'"><span aria-hidden="true">'+(s.ok?'✓':'○')+'</span><div><b>'+esc(s.label)+'</b><small>'+s.hint+'</small></div></li>').join('')+
+   '</ol></article>';
+ }).join('');
+}
 function professionMastery(c){
  const specNames={mining:['Veio profundo','Lapidação'],wood:['Corte seletivo','Resinas antigas'],herb:['Colheita cuidadosa','Botânica ritual']};
  const accents={mining:'#8aa0b8',wood:'#8faf6e',herb:'#7cbc9a'};
@@ -1297,6 +1331,8 @@ function professions(){
   '<div class="prof72-hero-meta"><span class="px-chip">'+Object.keys(c.prof).length+' ofícios</span><p class="muted">Coleta e especializações · progresso no servidor</p></div>'+
   '<section id="gatheringStatus" class="prof72-live">'+(gatheringStatus(c)||'')+'</section>'+
   gatherTravel(c)+
+  '<section class="prof72-ladder-block"><header class="prof72-section-head"><h3>Escada do ofício</h3><small class="muted">Recurso → ferramenta → oficina → talento → região</small></header>'+
+  '<div class="prof72-ladder-grid">'+professionLadder(c)+'</div></section>'+
   '<section class="prof72-mastery-block"><header class="prof72-section-head"><h3>Maestria</h3><small class="muted">Nível, ferramenta e talentos</small></header>'+
   '<div id="professionMastery" class="grid px-grid prof71-grid">'+professionMastery(c)+'</div></section>'+
   '<section class="prof71-mats"><header><h3>Materiais</h3><small class="muted">Toque para detalhes</small></header><div class="prof71-mat-grid">'+mats+'</div></section>'+
@@ -1337,6 +1373,10 @@ function vaultPanel(){
    '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">🏛</span>'+
     '<div><b>Cofre de Orven</b><small>Guarde equipamentos fora da mochila · progresso no servidor</small></div></header>'+
    '<p class="vault89-lead">Deposite peças livres para liberar espaço. Retire quando precisar equipar, vender ou forjar. Itens iniciais, equipados ou anunciados não entram no cofre.</p>'+
+   '<div class="vault89-bulk">'+
+    '<button type="button" class="secondary" data-act="depositAll" '+(busy||!bag.length||!vaultFree?'disabled':'')+'>Depositar tudo</button>'+
+    '<button type="button" class="secondary" data-act="withdrawAll" '+(busy||!vault.length||!bagFree?'disabled':'')+'>Retirar tudo</button>'+
+   '</div>'+
    '<div class="vault89-summary">'+
     '<div class="vault89-stat"><b class="px-mono">'+nf(bag.length)+'</b><small>Livres na mochila</small></div>'+
     '<div class="vault89-stat tone-bag"><b class="px-mono">'+nf(data.items.length)+'/120</b><small>Mochila · '+nf(bagFree)+' livres</small></div>'+
