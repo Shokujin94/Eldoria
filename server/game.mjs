@@ -257,6 +257,17 @@ function bumpDaily(s,now,id,n=1){
  const q=d.quests.find(x=>x.id===id);
  if(q)q.prog=Math.min(q.need,(q.prog||0)+Math.max(0,n|0));
 }
+function deathAdvice(s,a){
+ const tips=[],z=a?.z??0,mode=a?.mode||'hunt';
+ const pots=['hp1','hp2','hp3'].reduce((n,k)=>n+(s.potions?.[k]||0),0);
+ if(pots<3)tips.push({id:'buy-potion',label:'Comprar poções de vida',act:'cons'});
+ if(!(s.autoPotion?.hp>0))tips.push({id:'auto-potion',label:'Ativar poção automática',act:'cons'});
+ if(z>0&&mode==='hunt')tips.push({id:'safer-zone',label:'Caçar em '+regions[z-1]+' (mais segura)',act:'start',mode:'hunt',zone:z-1});
+ else if(mode==='boss'||mode==='dungeon')tips.push({id:'safer-hunt',label:'Voltar à caçada em '+regions[z],act:'start',mode:'hunt',zone:z});
+ tips.push({id:'resume',label:'Retomar '+({hunt:'caça',dungeon:'dungeon',boss:'chefe'}[mode]||'atividade')+' · '+regions[z],act:'start',mode,zone:z});
+ tips.push({id:'dailies',label:'Abrir diárias',act:'meta'});
+ return tips.slice(0,4);
+}
 function recordDeath(s,a,st,now){
  const enemy=a?.enemy?.name||'Inimigo';
  const parts=[];
@@ -265,15 +276,18 @@ function recordDeath(s,a,st,now){
  const pots=['hp1','hp2','hp3'].reduce((n,k)=>n+(s.potions?.[k]||0),0);
  if(pots<1)parts.push('Sem poções de vida');
  const cause=parts.join(' · ')||'Dano acumulado no encontro';
- s.deathLog=[{at:now,mode:a?.mode||'hunt',zone:a?.z??0,enemy,cause,level:s.level},...(s.deathLog||[])].slice(0,12);
+ const entry={at:now,mode:a?.mode||'hunt',zone:a?.z??0,enemy,cause,level:s.level};
+ s.deathLog=[entry,...(s.deathLog||[])].slice(0,12);
+ s.lastDeath={seq:(s.lastDeath?.seq||0)+1,...entry,tips:deathAdvice(s,a)};
 }
 
 
 const SEASON_ID='vigilia-1',SEASON_NAME='Vigília I';
 const seasonMilestones=Object.freeze([
- {id:'s1',need:50,gold:80,label:'Primeiros passos',how:'Acumule 50 XP de temporada com caçadas, chefes, craft raro+ e o bônus ao resgatar diárias.',tip:'+1 XP por abate em caça · +25 ao resgatar diárias'},
- {id:'s2',need:150,gold:200,label:'Explorador da Penumbra',how:'Alcance 150 XP de temporada. Progresso permanente nesta temporada — sem prazo diário.',tip:'Chefes dão +5 XP · craft raro/épico +3/+8'},
- {id:'s3',need:350,gold:450,label:'Vigilante Temperado',how:'Meta longa da Vigília I. Resgate quando quiser após atingir 350 XP; a temporada só zera em wipe oficial.',tip:'Sem FOMO: o XP não expira no dia'}
+ {id:'s1',need:50,gold:80,potions:Object.freeze({hp2:3}),label:'Primeiros passos',how:'Acumule 50 XP de temporada com caçadas, chefes, craft raro+ e o bônus ao resgatar diárias.',tip:'+1 XP por abate em caça · +25 ao resgatar diárias'},
+ {id:'s2',need:150,gold:200,potions:Object.freeze({hp2:5,mp2:3}),materials:Object.freeze({'mob:0:1':8}),label:'Explorador da Penumbra',how:'Alcance 150 XP de temporada. Progresso permanente nesta temporada — sem prazo diário.',tip:'Chefes dão +5 XP · craft raro/épico +3/+8'},
+ {id:'s3',need:350,gold:450,potions:Object.freeze({hp3:2,mp3:2,might:1}),materials:Object.freeze({'mining:1:1':5,'wood:1:1':5}),badge:'Vigilante Temperado',label:'Vigilante Temperado',how:'Meta longa da Vigília I. Resgate após 350 XP; a temporada só zera em wipe oficial.',tip:'Sem FOMO: o XP não expira no dia'},
+ {id:'s4',need:600,gold:750,potions:Object.freeze({hp3:3,mp3:3,fortune:1}),materials:Object.freeze({'boss:2':1}),badge:'Sentinela da Vigília',label:'Sentinela da Vigília',how:'Marco final da Vigília I — 600 XP. Recompensa premium com elixir e troféu de chefe.',tip:'Combine diárias (+25) com chefes (+5) para acelerar'}
 ]);
 const seasonSources=Object.freeze([
  {label:'Vitória em caçada',xp:'+1'},
@@ -282,9 +296,20 @@ const seasonSources=Object.freeze([
  {label:'Craft raro / épico+',xp:'+3 / +8'},
  {label:'Resgatar diárias',xp:'+25'}
 ]);
+function seasonRewardText(m){
+ const parts=[];
+ if(m.gold)parts.push(m.gold+' ◈');
+ for(const [k,n] of Object.entries(m.potions||{}))parts.push(n+'× '+(combat.consumables[k]?.name||k));
+ for(const [k,n] of Object.entries(m.materials||{})){
+  const [kind,z]=k.split(':');
+  parts.push(n+'× '+(content.materialResources[kind]?.[Number(z)]||k));
+ }
+ if(m.badge)parts.push('Insígnia · '+m.badge);
+ return parts.join(' · ');
+}
 function ensureSeason(s){
- if(!s.season||s.season.id!==SEASON_ID)s.season={id:SEASON_ID,xp:0,claims:{}};
- s.season.claims??={};s.season.xp=Math.max(0,s.season.xp|0);
+ if(!s.season||s.season.id!==SEASON_ID)s.season={id:SEASON_ID,xp:0,claims:{},badges:{}};
+ s.season.claims??={};s.season.badges??={};s.season.xp=Math.max(0,s.season.xp|0);
  return s.season;
 }
 function bumpSeason(s,n=1){
@@ -294,9 +319,13 @@ function bumpSeason(s,n=1){
 function seasonView(s){
  const se=ensureSeason(s);
  return {
-  id:se.id,name:SEASON_NAME,xp:se.xp,sources:seasonSources,
-  blurb:'XP de temporada · sem FOMO diário. Marcos resgatáveis quando prontos; o progresso só reinicia em nova temporada.',
-  milestones:seasonMilestones.map(m=>({...m,claimed:!!se.claims[m.id],ready:se.xp>=m.need&&!se.claims[m.id]}))
+  id:se.id,name:SEASON_NAME,xp:se.xp,sources:seasonSources,badges:se.badges||{},
+  blurb:'XP de temporada · sem FOMO diário. Marcos dão ouro, consumíveis e materiais; o progresso só reinicia em nova temporada.',
+  milestones:seasonMilestones.map(m=>({
+   id:m.id,need:m.need,gold:m.gold,label:m.label,how:m.how,tip:m.tip,badge:m.badge||null,
+   potions:m.potions||{},materials:m.materials||{},rewardText:seasonRewardText(m),
+   claimed:!!se.claims[m.id],ready:se.xp>=m.need&&!se.claims[m.id]
+  }))
  };
 }
 
@@ -689,7 +718,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
    s.lastEvent='Poções preparadas.';
   }
   else if(a==='basicJewel'){if(s.activity||count(id)>=120||(s.materials['herb:0:0']||0)<3||(s.materials['mining:0:0']||0)<3)fail('Requisitos de joalheria não atendidos.');debit(id,30);s.materials['herb:0:0']-=3;s.materials['mining:0:0']-=3;const uid=issue(id,'ring',0,0,1,'craft',false,false,1);recordDrop(id,s,uid,1);awardTradeXP(s,'jewel');markLastCrafted(s,id,uid,true);s.lastEvent='Joia fabricada.';}
-  else if(a==='claimSeason'){if(s.activity)fail('Volte à cidade.');const se=ensureSeason(s);const m=seasonMilestones.find(x=>x.id===p.key);if(!m)fail('Marco inválido.');if(se.claims[m.id])fail('Marco já resgatado.');if(se.xp<m.need)fail('XP de temporada insuficiente.');se.claims[m.id]=true;credit(id,m.gold);s.lastEvent='Temporada · '+m.label+' · +'+m.gold+' ◈';}
+  else if(a==='claimSeason'){if(s.activity)fail('Volte à cidade.');const se=ensureSeason(s);const m=seasonMilestones.find(x=>x.id===p.key);if(!m)fail('Marco inválido.');if(se.claims[m.id])fail('Marco já resgatado.');if(se.xp<m.need)fail('XP de temporada insuficiente.');se.claims[m.id]=true;credit(id,m.gold);for(const [k,n] of Object.entries(m.potions||{}))s.potions[k]=Math.min(999,(s.potions[k]||0)+n);for(const [k,n] of Object.entries(m.materials||{}))mat(s,k,n);if(m.badge){se.badges??={};se.badges[m.id]=m.badge;}s.lastEvent='Temporada · '+m.label+' · '+seasonRewardText(m);}
   else if(a==='claimDaily'){if(s.activity)fail('Volte à cidade.');const d=ensureDailies(s,clock());if(d.claimed)fail('Diárias já resgatadas.');if(d.quests.some(q=>(q.prog||0)<q.need))fail('Complete os três objetivos diários.');const gold=d.quests.reduce((n,q)=>n+(q.reward||0),0);credit(id,gold);d.claimed=true;bumpSeason(s,25);s.lastEvent='Diárias resgatadas · +'+gold+' ◈';}
   else if(a==='shareItem'){const i=items(id).find(x=>x.id===p.itemId&&!x.starter);if(!i)fail('Item indisponível.');const who=row(id);announce(db,()=>chat.pushLoot(who.name,chatItemPreview(i,{source:i.source||'hunt'}),chatAuthor(who)));s.lastEvent='Item compartilhado no chat de loot.';}
   else if(a==='lootRules'){if(s.activity||!integer(p.protect,0,5)||!integer(p.sell,-1,4)||!integer(p.notify,0,5)||p.sell>=p.protect)fail('Regras de loot inválidas. A venda deve ficar abaixo da proteção.');s.loot={protect:p.protect,sell:p.sell,notify:p.notify};}
