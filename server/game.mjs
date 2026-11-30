@@ -230,15 +230,26 @@ function merchantRestriction(item,refs){
 const merchantEligible=(item,refs)=>merchantRestriction(item,refs)===null;
 
 function utcDayKey(t){return new Date(t).toISOString().slice(0,10);}
+const dailyCatalog=Object.freeze({
+ hunt:{id:'hunt',label:'Vitórias em caçada',need:15,reward:40,how:'Vença encontros no modo Caçada (abates contam 1 a 1). Dungeon e boss não avançam esta meta.',tip:'Região liberada · retome a última caçada com L'},
+ gather:{id:'gather',label:'Recursos coletados',need:20,reward:35,how:'Colete minério, madeira ou ervas. Cada unidade colhida (incluindo bônus comuns) soma no progresso.',tip:'Ofícios · inicie coleta em uma região liberada'},
+ craft:{id:'craft',label:'Tentativas de forja',need:3,reward:50,how:'Inicie fabricar ou joia épica na Forja. Sucesso e falha contam; a fila processa um a um.',tip:'Forja · enfileire 3 peças da faixa do seu nível'}
+});
 function ensureDailies(s,now){
  const day=utcDayKey(now);
  if(s.dailies?.day===day&&Array.isArray(s.dailies.quests)&&s.dailies.quests.length===3)return s.dailies;
- s.dailies={day,claimed:false,quests:[
-  {id:'hunt',label:'Vitórias em caçada',need:15,prog:0,reward:40},
-  {id:'gather',label:'Recursos coletados',need:20,prog:0,reward:35},
-  {id:'craft',label:'Tentativas de forja',need:3,prog:0,reward:50}
- ]};
+ s.dailies={day,claimed:false,quests:Object.values(dailyCatalog).map(q=>({id:q.id,label:q.label,need:q.need,prog:0,reward:q.reward}))};
  return s.dailies;
+}
+function dailiesView(s,now){
+ const d=ensureDailies(s,now),gold=d.quests.reduce((n,q)=>n+(q.reward||0),0);
+ return {
+  day:d.day,claimed:!!d.claimed,totalGold:gold,seasonBonus:25,
+  quests:d.quests.map(q=>{
+   const cat=dailyCatalog[q.id]||{};
+   return {id:q.id,label:cat.label||q.label,need:q.need,prog:q.prog||0,reward:q.reward||0,how:cat.how||'',tip:cat.tip||''};
+  })
+ };
 }
 function bumpDaily(s,now,id,n=1){
  const d=ensureDailies(s,now);
@@ -260,9 +271,16 @@ function recordDeath(s,a,st,now){
 
 const SEASON_ID='vigilia-1',SEASON_NAME='Vigília I';
 const seasonMilestones=Object.freeze([
- {id:'s1',need:50,gold:80,label:'Primeiros passos'},
- {id:'s2',need:150,gold:200,label:'Explorador da Penumbra'},
- {id:'s3',need:350,gold:450,label:'Vigilante Temperado'}
+ {id:'s1',need:50,gold:80,label:'Primeiros passos',how:'Acumule 50 XP de temporada com caçadas, chefes, craft raro+ e o bônus ao resgatar diárias.',tip:'+1 XP por abate em caça · +25 ao resgatar diárias'},
+ {id:'s2',need:150,gold:200,label:'Explorador da Penumbra',how:'Alcance 150 XP de temporada. Progresso permanente nesta temporada — sem prazo diário.',tip:'Chefes dão +5 XP · craft raro/épico +3/+8'},
+ {id:'s3',need:350,gold:450,label:'Vigilante Temperado',how:'Meta longa da Vigília I. Resgate quando quiser após atingir 350 XP; a temporada só zera em wipe oficial.',tip:'Sem FOMO: o XP não expira no dia'}
+]);
+const seasonSources=Object.freeze([
+ {label:'Vitória em caçada',xp:'+1'},
+ {label:'Vitória em dungeon',xp:'+2'},
+ {label:'Chefe abatido',xp:'+5'},
+ {label:'Craft raro / épico+',xp:'+3 / +8'},
+ {label:'Resgatar diárias',xp:'+25'}
 ]);
 function ensureSeason(s){
  if(!s.season||s.season.id!==SEASON_ID)s.season={id:SEASON_ID,xp:0,claims:{}};
@@ -275,7 +293,11 @@ function bumpSeason(s,n=1){
 }
 function seasonView(s){
  const se=ensureSeason(s);
- return {id:se.id,name:SEASON_NAME,xp:se.xp,milestones:seasonMilestones.map(m=>({...m,claimed:!!se.claims[m.id],ready:se.xp>=m.need&&!se.claims[m.id]}))};
+ return {
+  id:se.id,name:SEASON_NAME,xp:se.xp,sources:seasonSources,
+  blurb:'XP de temporada · sem FOMO diário. Marcos resgatáveis quando prontos; o progresso só reinicia em nova temporada.',
+  milestones:seasonMilestones.map(m=>({...m,claimed:!!se.claims[m.id],ready:se.xp>=m.need&&!se.claims[m.id]}))
+ };
 }
 
 export function game(db,{clock=Date.now,random=rng}={}){
@@ -624,7 +646,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
   return {interval:interval/1000,remaining:Math.max(0,interval-elapsed)/1000};
  }
  function pending(s){return !!s.activity&&!s.activity.paused&&clock()-s.last>= (s.activity.mode==='gather'?content.professionInterval(s.prof[s.activity.prof]):1000);}
- function view(id,compact=false){const r=row(id);if(!r)return {character:null};const s=combat.normalize(JSON.parse(r.data));ensureSeason(s);const day=utcDayKey(clock());if(s.dailies?.day!==day){ensureDailies(s,clock());persist(id,s);}else ensureDailies(s,clock());const refs=compact?null:presetRefs(s);return {character:{id:r.id,slot:r.slot,name:r.name,cls:r.cls,gold:r.gold,power:r.power,...s,enemyAppearance:combat.enemyAppearance(s.activity),gatherXpNeed:Object.fromEntries(Object.entries(s.prof).map(([kind,p])=>[kind,content.professionXpNeed(p)])),gatherCycle:s.activity?.mode==='gather'?gatherCycle(s):null,catchupSeconds:pending(s)?Math.floor(Math.max(0,clock()-s.last)/1000):0,freeAttrs:freeAttrs(s),freeTalents:combat.freeTalents(s),activeTitle:earnedTitle(s),season:seasonView(s),rareEventName:content.rareEvents[s.rareEvent?.k]??null,...(compact?{}:{titles:titleCatalogView(s),potionsCatalog:combat.consumables,potionRecipes:combat.potionRecipes,runeCatalog:equipment.runes,relicCatalog:equipment.relics,powerCatalog:content.powerCatalog,perkCatalog:content.perkCatalog,creatureCatalog:content.creatureCatalog,bestiaryState:content.bestiaryView(s),affixCatalog:combat.affixCatalog,servantRoles:combat.servantRoles,vocationIdentity:combat.vocationIdentity[r.cls]||null,oathCatalog:combat.oathCatalog(r.cls,s),gatherGates:gates,gatherXP:Object.fromEntries(Object.entries(s.prof).map(([kind,p])=>[kind,gates.map((_,zone)=>craft.gatherXP(p.level,zone))])),professionResources:content.professionResources,materialResources:content.materialResources,professionTalents:content.professionTalents,professionOdds:Object.fromEntries(Object.entries(s.prof).map(([k,p])=>[k,content.professionOdds(p)])),materialQuotes:Object.fromEntries(Object.keys(s.materials).map(k=>[k,content.materialSale(k)])),talentTree:combat.catalog(r.cls,s),subclasses:combat.subclassNames(r.cls),subclassCards:subclassCards(r.cls,s.subclass),professionState:professionState(s),statsWithoutGear:stats(id,r,s,[])}),trialReady:combat.eligibleTrial(s),craftXpNeed:craft.need(s.craft.level),xpNeed:content.xpNeed(s.level),skillXpNeed:content.skillXpNeed(s.skill),stats:stats(id,r,s)},...(compact?{}:{merchantSales:(s.merchant?.sales||[]).flatMap(sale=>{
+ function view(id,compact=false){const r=row(id);if(!r)return {character:null};const s=combat.normalize(JSON.parse(r.data));ensureSeason(s);const day=utcDayKey(clock());if(s.dailies?.day!==day){ensureDailies(s,clock());persist(id,s);}else ensureDailies(s,clock());const refs=compact?null:presetRefs(s);return {character:{id:r.id,slot:r.slot,name:r.name,cls:r.cls,gold:r.gold,power:r.power,...s,enemyAppearance:combat.enemyAppearance(s.activity),gatherXpNeed:Object.fromEntries(Object.entries(s.prof).map(([kind,p])=>[kind,content.professionXpNeed(p)])),gatherCycle:s.activity?.mode==='gather'?gatherCycle(s):null,catchupSeconds:pending(s)?Math.floor(Math.max(0,clock()-s.last)/1000):0,freeAttrs:freeAttrs(s),freeTalents:combat.freeTalents(s),activeTitle:earnedTitle(s),dailies:dailiesView(s,clock()),season:seasonView(s),rareEventName:content.rareEvents[s.rareEvent?.k]??null,...(compact?{}:{titles:titleCatalogView(s),potionsCatalog:combat.consumables,potionRecipes:combat.potionRecipes,runeCatalog:equipment.runes,relicCatalog:equipment.relics,powerCatalog:content.powerCatalog,perkCatalog:content.perkCatalog,creatureCatalog:content.creatureCatalog,bestiaryState:content.bestiaryView(s),affixCatalog:combat.affixCatalog,servantRoles:combat.servantRoles,vocationIdentity:combat.vocationIdentity[r.cls]||null,oathCatalog:combat.oathCatalog(r.cls,s),gatherGates:gates,gatherXP:Object.fromEntries(Object.entries(s.prof).map(([kind,p])=>[kind,gates.map((_,zone)=>craft.gatherXP(p.level,zone))])),professionResources:content.professionResources,materialResources:content.materialResources,professionTalents:content.professionTalents,professionOdds:Object.fromEntries(Object.entries(s.prof).map(([k,p])=>[k,content.professionOdds(p)])),materialQuotes:Object.fromEntries(Object.keys(s.materials).map(k=>[k,content.materialSale(k)])),talentTree:combat.catalog(r.cls,s),subclasses:combat.subclassNames(r.cls),subclassCards:subclassCards(r.cls,s.subclass),professionState:professionState(s),statsWithoutGear:stats(id,r,s,[])}),trialReady:combat.eligibleTrial(s),craftXpNeed:craft.need(s.craft.level),xpNeed:content.xpNeed(s.level),skillXpNeed:content.skillXpNeed(s.skill),stats:stats(id,r,s)},...(compact?{}:{merchantSales:(s.merchant?.sales||[]).flatMap(sale=>{
   const item=db.prepare('SELECT * FROM items WHERE id=? AND owner=? AND spent=1 AND escrow=0').get(sale.id,id);
   return item?[{...item,data:equipment.itemData({...item,data:JSON.parse(item.data)}),npcValue:sale.price}]:[];
  }),vault:vault(id).map(({owner,...i})=>i),items:items(id).map(({owner,...i})=>({...i,craftBaseAvailable:craftBaseAvailable(i,r.cls,refs),merchantSaleAvailable:merchantEligible(i,refs),merchantRestriction:merchantRestriction(i,refs),data:equipment.itemData(i),npcValue:equipment.npcValue(i),upgradeQuote:equipment.upgradeQuote(i),refineQuote:equipment.refineQuote(i),advancedQuotes:Object.fromEntries(['enchant','corrupt','awaken','addSocket','reroll'].map(k=>[k,equipment.advancedQuote(i,k)]))}))})};}

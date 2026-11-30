@@ -870,6 +870,10 @@ test('QoL P1 dailies claim and death log',()=>{
  const st=g.state('qol').character;
  assert.ok(st.dailies?.quests?.length===3);
  assert.equal(st.dailies.claimed,false);
+ assert.ok(st.dailies.quests.every(q=>q.how&&q.reward>0));
+ assert.equal(st.dailies.totalGold,125);
+ assert.ok(st.season?.sources?.length>=3);
+ assert.ok(st.season.milestones.every(m=>m.how&&m.gold>0));
  assert.throws(()=>g.action('qol',{action:'claimDaily'}));
  const save=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('qol').data);
  assert.ok(save.dailies?.quests);
