@@ -3780,19 +3780,37 @@ function showSalvageReceipt(win){
  const c=data.character,receipt=c.lastSalvage;
  if(!receipt||win.hidden)return;
  win.querySelector('.salvage-receipt')?.remove();
+ const mats=Object.entries(receipt.materials).filter(([,count])=>count>0);
+ const countLabel=receipt.name||(receipt.count===1?'1 equipamento':receipt.count+' equipamentos');
  const card=document.createElement('aside');
- card.className='salvage-receipt';
+ card.className='salvage-receipt merchant88-receipt forge75-block';
  card.setAttribute('role','status');
- card.innerHTML='<header><h3>Desmantelamento concluído</h3><button class="secondary" type="button" aria-label="Fechar resultado">×</button></header>'+
-  '<p>'+esc(receipt.name||receipt.count+' equipamentos')+' · +'+nf(receipt.xp)+' XP de Ferraria</p><ul>'+
-  Object.entries(receipt.materials).filter(([,count])=>count>0).map(([key,count])=>{
-   const m=materialInfo(key,c);
-   return '<li class="rarity61-'+m.grade+'"'+materialTarget(key)+'>'+
-    (m.src?'<img src="'+esc(m.src)+'" alt="">':'')+'<span>'+esc(materialLabel(key,c))+'</span><b>×'+nf(count)+'</b></li>';
-  }).join('')+'</ul>';
+ card.innerHTML=
+  '<header class="forge75-block-head">'+
+   '<span class="forge75-step" aria-hidden="true">⚒</span>'+
+   '<div><b>Desmantelamento concluído</b><small>'+esc(countLabel)+' · +'+nf(receipt.xp)+' XP de Ferraria</small></div>'+
+   '<button class="secondary merchant88-ghost" type="button" aria-label="Fechar resultado">×</button>'+
+  '</header>'+
+  '<div class="merchant88-summary merchant88-receipt-summary">'+
+   '<div class="merchant88-stat"><b class="px-mono">'+nf(receipt.count||1)+'</b><small>Peças</small></div>'+
+   '<div class="merchant88-stat tone-gold"><b class="px-mono">+'+nf(receipt.xp)+'</b><small>XP Ferraria</small></div>'+
+   '<div class="merchant88-stat"><b class="px-mono">'+nf(mats.length)+'</b><small>Materiais</small></div>'+
+  '</div>'+
+  (mats.length
+   ?'<div class="merchant88-receipt-grid">'+mats.map(([key,count])=>{
+     const m=materialInfo(key,c);
+     const tone=merchantRarTone[m.grade]||'#b9bec6';
+     return '<article class="merchant88-receipt-mat rarity61-'+m.grade+'" style="--rar61:'+tone+'"'+materialTarget(key)+'>'+
+      '<span class="merchant88-glyph">'+(m.src?'<img class="gear61-icon" src="'+esc(m.src)+'" alt="">':'◆')+'</span>'+
+      '<span class="merchant88-copy"><span class="merchant88-rar-badge">'+esc(rar[m.grade]||'Troféu')+'</span>'+
+      '<b>'+esc(m.name)+'</b></span>'+
+      '<span class="merchant88-value px-mono">×'+nf(count)+'</span></article>';
+    }).join('')+'</div>'
+   :'<p class="merchant88-empty">Nenhum material recuperado.</p>');
  card.querySelector('button').onclick=()=>{hide64();card.remove();};
- win.querySelector('.panel65').prepend(card);
- card.scrollIntoView({block:'nearest'});
+ const host=win.querySelector('.merchant88')||win.querySelector('.panel65');
+ host?.prepend(card);
+ card.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 function merchantSelection(win){
  const ids=new Set([...win.querySelectorAll('[data-batch-item]:checked')].map(input=>input.dataset.batchItem));

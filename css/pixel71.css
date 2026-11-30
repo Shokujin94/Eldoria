@@ -2602,6 +2602,52 @@ body.play14 #content-equip.gear87 .gear-inspect,
  .merchant88-card,.merchant88-rar,.merchant88-sell,.merchant88-salvage{transition:none}
 }
 
+/* Recibo de desmantelamento · compacto no idioma da Mercadora */
+.merchant88-receipt.salvage-receipt{
+ position:relative;z-index:2;margin:0 0 4px;gap:10px;padding:12px;
+ border-color:#5a3a3a;
+ background:
+  linear-gradient(125deg,#a8686814,transparent 46%),
+  linear-gradient(165deg,#1c1618f5,#100e12f8);
+ box-shadow:inset 0 0 0 1px #050406,0 4px 0 #0004
+}
+.merchant88-receipt .forge75-block-head{margin:0;gap:10px}
+.merchant88-receipt .forge75-block-head>div{min-width:0;flex:1}
+.merchant88-receipt .forge75-block-head .merchant88-ghost{
+ margin-left:auto;min-width:32px;min-height:32px;padding:0;font-size:16px;line-height:1
+}
+.merchant88-receipt-summary{margin:0}
+.merchant88-receipt-grid{
+ display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:0
+}
+.merchant88-receipt-mat{
+ display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;align-items:center;
+ margin:0;padding:8px 10px;cursor:help;
+ border:1px solid color-mix(in srgb,var(--rar61,#b9bec6) 48%,#3a322c);
+ background:
+  linear-gradient(125deg,color-mix(in srgb,var(--rar61,#b9bec6) 12%,transparent),transparent 50%),
+  linear-gradient(165deg,#1a1618,#100e14);
+ box-shadow:inset 0 0 0 1px #050406
+}
+.merchant88-receipt-mat:focus-visible{
+ outline:1px solid var(--rar61,#d7b775);outline-offset:1px
+}
+.merchant88-receipt-mat .merchant88-glyph{
+ width:40px;height:40px;border:1px solid color-mix(in srgb,var(--rar61,#b9bec6) 40%,#3a322c);background:#0c0a0e
+}
+.merchant88-receipt-mat .merchant88-glyph img,
+.merchant88-receipt-mat .merchant88-glyph .gear61-icon{width:28px;height:28px;object-fit:contain;image-rendering:pixelated}
+.merchant88-receipt-mat .merchant88-copy{gap:2px}
+.merchant88-receipt-mat .merchant88-copy b{
+ font-size:13px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+.merchant88-receipt-mat .merchant88-value{font-size:14px;font-weight:700;color:#e8d4a8}
+.merchant88-receipt .merchant88-empty{margin:0;padding:10px}
+@media(max-width:720px){
+ .merchant88-receipt-grid{grid-template-columns:1fr}
+ .merchant88-receipt-summary{grid-template-columns:1fr}
+}
+
 /* ----- Depósito · Orven (cofre forge-depth) ----- */
 .vault89{display:grid;gap:14px;width:100%}
 .vault89-lead{margin:0;color:var(--px-ash,#a89f93);line-height:1.5;max-width:72ch}
