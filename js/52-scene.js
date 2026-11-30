@@ -45,7 +45,22 @@ const gatherFields=gatherBounds.map(([left,right],zone)=>{
   return {x:x/800,y:y/600,index};
  }).sort((a,b)=>a.y-b.y);
 });
-let gatherHero=null,lastGatherFrame=0,gatherCycleSync=null;
+let gatherHero=null,lastGatherFrame=0,gatherCycleSync=null,gatherStandSide=null,gatherStandNode=-1;
+// Stand beside the material (not on top): ~half sprite + gap in legacy 800px stage space.
+const gatherStandGap=54/800;
+function gatherStandPoint(node,from,zone){
+ const [left,right]=gatherBounds[zone]||[.08,.92];
+ if(gatherStandNode!==node.index){gatherStandNode=node.index;gatherStandSide=null;}
+ let side=gatherStandSide;
+ if(side==null){
+  const fx=from?.x??node.x;
+  side=fx<=node.x?-1:1;
+  const trial=node.x+side*gatherStandGap;
+  if(trial<left+.03||trial>right-.03)side=-side;
+  gatherStandSide=side;
+ }
+ return{x:clamp(node.x+side*gatherStandGap,left+.02,right-.02),y:node.y};
+}
 // Vespera walkable plaza on a wider logical stage (CITY_W × CITY_H), mapped onto city.webp.
 const cityFloor=[[48,188],[150,184],[260,176],[390,168],[470,138],[560,118],[720,118],[820,150],[960,178],[1045,208],[1045,300],[940,305],[880,360],[800,430],[730,515],[320,515],[280,440],[220,372],[150,320],[70,302],[48,250]];
 // Footprints of the foreground parapet, stalls and brazier (scaled to CITY_W).
@@ -850,13 +865,13 @@ function drawGatherProgress(c,px,py,actorH,progress,kind){
  c.fillStyle='#fff4';c.fillRect(x,y+barH-fill,barW,Math.min(3,fill));
  c.restore();
 }
-function apply(s){if(!s){cityKeys.clear();cityNear=null;cityDest=null;cityRoute=[];cityClickNPC=null;projection=null;huntCamera=null;gatherHero=null;lastGatherFrame=0;gatherCycleSync=null;seen='';cityPos={...citySpawn};cityFacingLeft=false;cityPeers=[];cityPeerVisual.clear();citySpeech.clear();zoom61=cityZoom;state=previous=null;fx=[];combatQueue=[];heroAction=null;enemyAction=null;bossAction=null;heroStride=enemyStride=0;heroHitAt=-Infinity;defeated=null;levelEffect=null;minionVisual=[];trauma=0;shakeClock=0;hitStopUntil=0;enemyPop=null;knockNudge=0;if(raf)cancelAnimationFrame(raf);raf=0;return;}if(!state||state.cls!==s.cls||state.gender!==s.gender)for(const src of heroFrames(s.cls,s.gender))image(src);const now=performance.now(),a=s.activity,old=previous?.activity,oldRare=previous?.rareEvent,key=a?a.mode+':'+a.z+':'+(a.prof||''):'city';if(a){cityPeers=[];cityPeerVisual.clear();citySpeech.clear();}if(key!==seen||a?.encounter!==old?.encounter){const areaChanged=key!==seen;seen=key;fx=[];combatQueue=[];heroAction=null;enemyAction=null;bossAction=null;enemyStride=0;heroHitAt=-Infinity;
+function apply(s){if(!s){cityKeys.clear();cityNear=null;cityDest=null;cityRoute=[];cityClickNPC=null;projection=null;huntCamera=null;gatherHero=null;lastGatherFrame=0;gatherCycleSync=null;gatherStandSide=null;gatherStandNode=-1;seen='';cityPos={...citySpawn};cityFacingLeft=false;cityPeers=[];cityPeerVisual.clear();citySpeech.clear();zoom61=cityZoom;state=previous=null;fx=[];combatQueue=[];heroAction=null;enemyAction=null;bossAction=null;heroStride=enemyStride=0;heroHitAt=-Infinity;defeated=null;levelEffect=null;minionVisual=[];trauma=0;shakeClock=0;hitStopUntil=0;enemyPop=null;knockNudge=0;if(raf)cancelAnimationFrame(raf);raf=0;return;}if(!state||state.cls!==s.cls||state.gender!==s.gender)for(const src of heroFrames(s.cls,s.gender))image(src);const now=performance.now(),a=s.activity,old=previous?.activity,oldRare=previous?.rareEvent,key=a?a.mode+':'+a.z+':'+(a.prof||''):'city';if(a){cityPeers=[];cityPeerVisual.clear();citySpeech.clear();}if(key!==seen||a?.encounter!==old?.encounter){const areaChanged=key!==seen;seen=key;fx=[];combatQueue=[];heroAction=null;enemyAction=null;bossAction=null;enemyStride=0;heroHitAt=-Infinity;
  const keepHero=!areaChanged&&!motion.matches&&a?.enemy&&old?.enemy;
  if(!keepHero)heroStride=0;
  visual={
   hero:keepHero?visual.hero:a?.positions?.hero??.32,heroY:keepHero?visual.heroY:a?.positions?.heroY??.84,
   enemy:a?.positions?.enemy??.68,enemyY:a?.positions?.enemyY??.84,servant:a?.positions?.servant??.46
- };if(areaChanged){levelEffect=null;gatherHero=null;lastGatherFrame=0;gatherCycleSync=null;previous=null;cityDest=null;cityRoute=[];cityClickNPC=null;minionVisual=[];cityKeys.clear();if(!a){cityPos={...citySpawn};cityFacingLeft=false;if(zoom61>cityZoom*1.05&&zoom61<=baseZoom*1.05)zoom61=cityZoom;}}}if(defeated?.next!==a?.encounter)defeated=null;
+ };if(areaChanged){levelEffect=null;gatherHero=null;lastGatherFrame=0;gatherCycleSync=null;gatherStandSide=null;gatherStandNode=-1;previous=null;cityDest=null;cityRoute=[];cityClickNPC=null;minionVisual=[];cityKeys.clear();if(!a){cityPos={...citySpawn};cityFacingLeft=false;if(zoom61>cityZoom*1.05&&zoom61<=baseZoom*1.05)zoom61=cityZoom;}}}if(defeated?.next!==a?.encounter)defeated=null;
 if(previous){const event=s.lastCombat;
  const offline=(s.analyzer||s.history?.[0])?.offlineSeconds||0;
  const priorOffline=(previous.analyzer||previous.history?.[0])?.offlineSeconds||0;
@@ -1173,18 +1188,20 @@ if(a.mode==='gather'){
   if(!gatherCycleSync||gatherCycleSync.interval!==gc.interval||Math.abs(gatherCycleSync.remaining-gc.remaining)>.35||!!a.paused!==!!gatherCycleSync.paused)
    gatherCycleSync={at:now,interval:gc.interval,remaining:gc.remaining,paused:!!a.paused};
  }
- const dx=targetNode.x-gatherHero.x,dy=targetNode.y-gatherHero.y;
+ const stand=gatherStandPoint(targetNode,gatherHero,z);
+ const dx=stand.x-gatherHero.x,dy=stand.y-gatherHero.y;
  const distance=Math.hypot(dx*800,dy*600);
  const moving=distance>2;
  const step=a.paused?0:!moving||motion.matches?1:Math.min(1,dt*.19/distance);
  gatherHero.x+=dx*step;
  gatherHero.y+=dy*step;
+ const faceLeft=targetNode.x<gatherHero.x;
  const actors=[...field,gatherHero].sort((a,b)=>a.y-b.y);
  for(const node of actors){
   const px=node.x*w,py=node.y*h;
   if(node===gatherHero){
    shadow(px,py,gatherH);
-   draw(c,heroFrames(s.cls,s.gender)[moving&&!a.paused&&!motion.matches?1+Math.floor(now/130)%2:0],px,py,gatherH,dx<0);
+   draw(c,heroFrames(s.cls,s.gender)[moving&&!a.paused&&!motion.matches?1+Math.floor(now/130)%2:0],px,py,gatherH,faceLeft);
    if(!moving&&!a.paused&&gatherCycleSync){
     const rem=Math.max(0,gatherCycleSync.remaining-((now-gatherCycleSync.at)/1000));
     const progress=1-rem/Math.max(.001,gatherCycleSync.interval);
