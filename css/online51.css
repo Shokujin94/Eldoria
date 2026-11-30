@@ -2942,7 +2942,7 @@ body.play14.activity-paused .world52-top::after{content:none!important}
 /* HUD mais compacta */
 body.playing61 #combatHUD22.c22-angular,
 body.play14 #combatHUD22.c22-angular{
- --bar-h:13px;--crest:34px;--crest-gap:10px;--bar-min:min(240px,36vw);--slot:24px;
+ --bar-h:17px;--crest:34px;--crest-gap:10px;--bar-min:min(240px,36vw);--slot:24px;
  gap:3px;bottom:max(6px, env(safe-area-inset-bottom, 0px));
  max-width:min(920px, calc(100vw - 12px));
 }
@@ -2998,7 +2998,7 @@ body.play14 #combatHUD22.c22-angular .c22-meta-row{max-width:260px;gap:4px}
  body.play14 .loc-card93-return{width:28px;height:28px}
  body.playing61 #combatHUD22.c22-angular,
  body.play14 #combatHUD22.c22-angular{
-  --bar-h:12px;--crest:30px;--crest-gap:6px;--bar-min:min(110px,34vw);
+  --bar-h:15px;--crest:30px;--crest-gap:6px;--bar-min:min(110px,34vw);
  }
 }
 
@@ -3013,7 +3013,7 @@ body.play14 #combatHUD22.c22-angular .c22-meta-row{max-width:260px;gap:4px}
  border-width:4px 0 4px 8px;border-color:transparent transparent transparent #d4a85a
 }
 
-/* === 0.48.32 ACTION BAR: pots right of Ímpeto, tighter HUD === */
+/* === 0.48.34: PV/PM mais grossas · Ímpeto restaurado · poções à direita === */
 body.playing61 #combatHUD22.c22-angular,
 body.play14 #combatHUD22.c22-angular{
  gap:2px;
@@ -3023,20 +3023,39 @@ body.playing61 #combatHUD22.c22-angular .c22-rail,
 body.play14 #combatHUD22.c22-angular .c22-rail{gap:2px}
 body.playing61 #combatHUD22.c22-angular .c22-deck,
 body.play14 #combatHUD22.c22-angular .c22-deck{
- gap:3px;max-width:min(560px,96vw);width:100%;
+ gap:3px;max-width:100%;width:100%;
 }
 body.playing61 #combatHUD22.c22-angular .c22-actionbar,
 body.play14 #combatHUD22.c22-angular .c22-actionbar{
- display:flex;align-items:flex-end;justify-content:center;gap:8px;
- width:100%;max-width:560px;
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(0,340px) minmax(0,1fr);
+ align-items:end;column-gap:10px;
+ width:100%;max-width:100%;
 }
 body.playing61 #combatHUD22.c22-angular .c22-actionbar .c22-energy,
-body.play14 #combatHUD22.c22-angular .c22-actionbar .c22-energy{
- flex:1 1 auto;min-width:0;max-width:none;width:auto;margin:0;
+body.play14 #combatHUD22.c22-angular .c22-actionbar .c22-energy,
+body.playing61 #combatHUD22.c22-angular .c22-actionbar .energy63,
+body.play14 #combatHUD22.c22-angular .c22-actionbar .energy63{
+ grid-column:2;justify-self:center;
+ width:100%;max-width:340px;margin:0;
+ flex:none;min-width:0;
+ padding:6px 8px 7px;gap:8px;
+ grid-template-columns:36px 1fr;
 }
+body.playing61 #combatHUD22.c22-angular .c22-actionbar .c22-res-mark,
+body.play14 #combatHUD22.c22-angular .c22-actionbar .c22-res-mark{
+ width:32px;height:32px;font-size:15px;
+}
+body.playing61 #combatHUD22.c22-angular .c22-actionbar .c22-energy-track,
+body.play14 #combatHUD22.c22-angular .c22-actionbar .c22-energy-track{height:12px}
+body.playing61 #combatHUD22.c22-angular .c22-actionbar #energy52-label,
+body.play14 #combatHUD22.c22-angular .c22-actionbar #energy52-label{font-size:10px!important}
+body.playing61 #combatHUD22.c22-angular .c22-actionbar #energy52-text,
+body.play14 #combatHUD22.c22-angular .c22-actionbar #energy52-text{font-size:10px!important}
 body.playing61 #combatHUD22.c22-angular .c22-actionbar .c22-actions,
 body.play14 #combatHUD22.c22-angular .c22-actionbar .c22-actions{
- flex:0 0 auto;width:auto;max-width:none;margin:0;padding:0;
+ grid-column:3;justify-self:end;
+ width:auto;max-width:none;margin:0;padding:0;
  align-items:flex-end;justify-content:flex-end;gap:0;
 }
 body.playing61 #combatHUD22.c22-angular .c22-actionbar .c22-pot-rail,
@@ -3045,7 +3064,7 @@ body.play14 #combatHUD22.c22-angular .c22-actionbar .c22-pot-rail{
 }
 body.playing61 #combatHUD22.c22-angular .c22-skills.c22-auto,
 body.play14 #combatHUD22.c22-angular .c22-skills.c22-auto{
- max-width:100%;margin:0;
+ max-width:340px;margin:0 auto;
 }
 body.playing61 #combatHUD22.c22-angular .c22-meta-row,
 body.play14 #combatHUD22.c22-angular .c22-meta-row{
@@ -3064,7 +3083,18 @@ body.playing61 #buffbar11{
 }
 @media(max-width:620px){
  body.playing61 #combatHUD22.c22-angular .c22-actionbar,
- body.play14 #combatHUD22.c22-angular .c22-actionbar{gap:5px;max-width:100%}
+ body.play14 #combatHUD22.c22-angular .c22-actionbar{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  column-gap:6px;
+ }
+ body.playing61 #combatHUD22.c22-angular .c22-actionbar .c22-energy,
+ body.play14 #combatHUD22.c22-angular .c22-actionbar .c22-energy,
+ body.playing61 #combatHUD22.c22-angular .c22-actionbar .energy63,
+ body.play14 #combatHUD22.c22-angular .c22-actionbar .energy63{
+  grid-column:1;justify-self:stretch;max-width:none;
+ }
+ body.playing61 #combatHUD22.c22-angular .c22-actionbar .c22-actions,
+ body.play14 #combatHUD22.c22-angular .c22-actionbar .c22-actions{grid-column:2}
  body.playing61 #combatHUD22.c22-angular .c22-actionbar .c22-pot-rail,
  body.play14 #combatHUD22.c22-angular .c22-actionbar .c22-pot-rail{padding:3px 4px;gap:4px}
  body.playing61 #buffbar11{
