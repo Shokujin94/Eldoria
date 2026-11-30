@@ -224,7 +224,7 @@ const chatItemPreview=(i,extra={})=>{
  return {name:i.name,rarity:i.rarity,slot:i.slot,level:i.level,source:i.source,power:i.power,mods:d.mods,vocation:d.vocation,upgrade:d.upgrade,refine:d.refine,enchant:d.enchant,awake:d.awake,corrupt:d.corrupt,sockets:d.sockets,materialQuality:d.materialQuality,relic:d.relic,runes:d.runes,perk:d.perk,itemPower:d.power,unique:!!d.unique,...extra};
 };
 const tx=(db,fn)=>{db.exec('BEGIN IMMEDIATE');chatQueue=[];try{const r=fn();db.exec('COMMIT');const q=chatQueue;chatQueue=[];for(const f of q)try{f();}catch{}return r;}catch(e){chatQueue=[];db.exec('ROLLBACK');throw e;}};
-export const rankingColumns=Object.freeze({level:'level',power:'power',tower:"coalesce(json_extract(data,'$.towerRecord'),0)",professions:'(mining+wood+herb+craft)',mining:'mining',wood:'wood',herb:'herb',craft:'craft',collected:'collected',mined:'mined',logged:'logged',herbs:'herbs'});
+export const rankingColumns=Object.freeze({level:'level',power:'power',tower:"coalesce(json_extract(data,'$.towerRecord'),0)",towerWeek:"coalesce(json_extract(data,'$.towerWeek.best'),0)",professions:'(mining+wood+herb+craft)',mining:'mining',wood:'wood',herb:'herb',craft:'craft',collected:'collected',mined:'mined',logged:'logged',herbs:'herbs'});
 function merchantRestriction(item,refs){
  if(!item||item.equipped||item.escrow)return 'unavailable';
  if(refs.has(item.id))return 'preset';
@@ -252,16 +252,21 @@ function ensureTowerWeek(s,now){
  else if(!s.towerWeek.bracket)s.towerWeek.bracket=bracket;
  return s.towerWeek;
 }
-function towerWeekReward(best){const n=Math.max(0,best|0);return {gold:80+n*45,mats:1+Math.floor(n/5),need:3};}
+function towerWeekReward(best,bracketId){
+ const n=Math.max(0,best|0);
+ const mult={'1-20':1,'21-50':1.15,'51+':1.35}[bracketId]||1;
+ const matBonus={'1-20':0,'21-50':0,'51+':1}[bracketId]||0;
+ return {gold:Math.round((80+n*45)*mult),mats:1+Math.floor(n/5)+matBonus,need:3};
+}
 function towerWeekView(s,now){
  const tw=ensureTowerWeek(s,now);
- const reward=towerWeekReward(Math.max(tw.best,tw.claimed?tw.best:3));
  const bracket=social.towerBracketMeta(tw.bracket||social.towerBracketId(s.level||1));
+ const reward=towerWeekReward(tw.best|0,bracket.id);
  return {
   id:tw.id,best:tw.best|0,claimed:!!tw.claimed,need:3,
   ready:(tw.best|0)>=3&&!tw.claimed,
-  rewardGold:towerWeekReward(tw.best|0).gold,
-  rewardMats:towerWeekReward(tw.best|0).mats,
+  rewardGold:reward.gold,
+  rewardMats:reward.mats,
   record:s.towerRecord||0,
   bracket:bracket.id,bracketLabel:bracket.label,
   brackets:social.TOWER_BRACKETS.map(b=>({id:b.id,label:b.label}))
@@ -649,6 +654,31 @@ export function game(db,{clock=Date.now,random=rng}={}){
   if(a.sellableValue!==undefined)a.sellableValue+=value;
  }
  function beginAnalysis(s){const a=s.activity;s.analyzer=['hunt','boss','dungeon','trial'].includes(a?.mode)?{mode:a.mode,z:a.z,seconds:0,kills:0,xp:0,gold:0,items:0,itemValue:0,sellableValue:0,consumableCost:0,consumablesUsed:0,potionsFound:0,deaths:0,enemies:{},rarities:[0,0,0,0,0],drops:[],materialDrops:{},runeDrops:{},damageSources:{},damage:0,received:0,damageTaken:0,procs:0}:null;}
+ /** Líder inicia DG/Boss: membros ociosos elegíveis entram na mesma modalidade (instâncias separadas). Torre não sincroniza. */
+ function rallyPartyIdle(leaderId,activity){
+  if(!activity||activity.tower||!['dungeon','boss'].includes(activity.mode))return 0;
+  const party=social.partyOf(leaderId);
+  if(!party||party.leader!==leaderId||party.members.size<2)return 0;
+  let n=0;
+  for(const mid of party.members){
+   if(mid===leaderId)continue;
+   const mr=db.prepare('SELECT * FROM characters WHERE id=?').get(mid);
+   if(!mr)continue;
+   const ms=combat.normalize(JSON.parse(mr.data));
+   if(ms.activity)continue;
+   const need=1+activity.z*10+(activity.mode==='dungeon'?4:7);
+   if(ms.level<need)continue;
+   if(activity.mode==='dungeon'&&ms.level<content.dungeonDifficultyGate(activity.z,activity.difficulty||0))continue;
+   ms.activity={mode:activity.mode,z:activity.z,wave:1,floorKills:0,...(activity.mode==='dungeon'?{difficulty:activity.difficulty||0,tower:false,floor:1}:{})};
+   newEncounter(ms);
+   beginAnalysis(ms);
+   ms.last=Math.max(ms.last||0,clock());
+   ms.lastEvent='Party · sincronizado · Expedição · '+regions[activity.z];
+   persist(mid,ms);
+   n++;
+  }
+  return n;
+ }
  function finishAnalysis(s,reason){if(s.analyzer?.seconds){s.history.unshift({...s.analyzer,reason});s.history=s.history.slice(0,20);}s.analyzer=null;}
  function combatTick(id,r,s,opts={}){const rewardMult=opts.rewardMult??1;const a=s.activity;if(!a.enemy||!Number.isFinite(a.enemyHp))newEncounter(s);const e=a.enemy,st=stats(id,r,s),boss=a.mode==='boss'||a.mode==='trial'||a.mode==='dungeon'&&a.wave===4;
  if(!s.analyzer)beginAnalysis(s);const h0=s.hp,enemy0=a.enemyHp,proc0=s.energyProcs,hit0=a.hitSeq;const projectiles=!!(a.pendingHeroShot||a.pendingEnemyShot);
@@ -880,7 +910,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
    finishAnalysis(s,'Nova medição');
    beginAnalysis(s);
   }
-  else if(a==='start'){const z=p.zone;if(!integer(z,0,9))fail('Região inválida.');if(s.activity)fail('Encerre a atividade atual antes de iniciar outra.');if(p.mode==='train'&&z===0&&s.skill<100){s.activity={mode:'train',z:0};s.lastEvent='Treinamento iniciado.';}else if(['hunt','dungeon','boss'].includes(p.mode)&&s.level>=1+z*10+({hunt:0,dungeon:4,boss:7}[p.mode])){const difficulty=p.difficulty??0,tower=p.tower??false;if(!integer(difficulty,0,4)||typeof tower!=='boolean'||p.mode!=='dungeon'&&(difficulty!==0||tower))fail('Dificuldade inválida.');if(p.mode==='dungeon'&&s.level<content.dungeonDifficultyGate(z,difficulty))fail('Nível insuficiente para esta dificuldade.');s.activity={mode:p.mode,z,wave:1,floorKills:0,...(p.mode==='dungeon'?{difficulty,tower,floor:1}:{})};newEncounter(s);s.lastEvent=(tower?'Torre Infinita':'Expedição')+' · '+content.difficultyNames[difficulty]+' · '+regions[z]+'.';}else if(p.mode==='gather'&&Object.hasOwn(profs,p.prof)&&s.prof[p.prof].level>=gates[z])s.activity={mode:'gather',z,prof:p.prof};else fail('Requisito de região não atendido.');beginAnalysis(s);s.last=Math.max(s.last,clock());}
+  else if(a==='start'){const z=p.zone;if(!integer(z,0,9))fail('Região inválida.');if(s.activity)fail('Encerre a atividade atual antes de iniciar outra.');if(p.mode==='train'&&z===0&&s.skill<100){s.activity={mode:'train',z:0};s.lastEvent='Treinamento iniciado.';}else if(['hunt','dungeon','boss'].includes(p.mode)&&s.level>=1+z*10+({hunt:0,dungeon:4,boss:7}[p.mode])){const difficulty=p.difficulty??0,tower=p.tower??false;if(!integer(difficulty,0,4)||typeof tower!=='boolean'||p.mode!=='dungeon'&&(difficulty!==0||tower))fail('Dificuldade inválida.');if(p.mode==='dungeon'&&s.level<content.dungeonDifficultyGate(z,difficulty))fail('Nível insuficiente para esta dificuldade.');s.activity={mode:p.mode,z,wave:1,floorKills:0,...(p.mode==='dungeon'?{difficulty,tower,floor:1}:{})};newEncounter(s);let rallyNote='';if(['dungeon','boss'].includes(p.mode)&&!tower){const rallied=rallyPartyIdle(id,s.activity);if(rallied)rallyNote=' · party +'+rallied;}s.lastEvent=(tower?'Torre Infinita':'Expedição')+' · '+content.difficultyNames[difficulty]+' · '+regions[z]+'.'+rallyNote;}else if(p.mode==='gather'&&Object.hasOwn(profs,p.prof)&&s.prof[p.prof].level>=gates[z])s.activity={mode:'gather',z,prof:p.prof};else fail('Requisito de região não atendido.');beginAnalysis(s);s.last=Math.max(s.last,clock());}
   else if(a==='servantRole'){if(s.activity||r.cls!=='necro'||!integer(p.index,0,s.subclass===0?1:0)||!Object.hasOwn(combat.servantRoles,p.key))fail('Invocação indisponível.');s.servantChoices[p.index]=p.key;}
   else if(a==='defensive'){if(typeof p.enabled!=='boolean')fail('Configuração inválida.');s.defensive=p.enabled;}
   else if(a==='brew'){
@@ -894,7 +924,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
    s.lastEvent='Poções preparadas.';
   }
   else if(a==='basicJewel'){if(s.activity||count(id)>=120||(s.materials['herb:0:0']||0)<3||(s.materials['mining:0:0']||0)<3)fail('Requisitos de joalheria não atendidos.');debit(id,30);s.materials['herb:0:0']-=3;s.materials['mining:0:0']-=3;const uid=issue(id,'ring',0,0,1,'craft',false,false,1);recordDrop(id,s,uid,1);awardTradeXP(s,'jewel');markLastCrafted(s,id,uid,true);s.lastEvent='Joia fabricada.';}
-  else if(a==='claimTowerWeek'){if(s.activity)fail('Volte à cidade.');const tw=ensureTowerWeek(s,clock());if(tw.claimed)fail('Marco semanal já resgatado.');if((tw.best|0)<3)fail('Alcance o andar 3 da Torre nesta semana.');const reward=towerWeekReward(tw.best);tw.claimed=true;credit(id,reward.gold);mat(s,'mob:0:0',reward.mats);bumpSeason(s,15);s.lastEvent='Torre · marco semanal · andar '+tw.best+' · +'+reward.gold+' ◈ +'+reward.mats+' mat.';}
+  else if(a==='claimTowerWeek'){if(s.activity)fail('Volte à cidade.');const tw=ensureTowerWeek(s,clock());if(tw.claimed)fail('Marco semanal já resgatado.');if((tw.best|0)<3)fail('Alcance o andar 3 da Torre nesta semana.');const bracket=social.towerBracketMeta(tw.bracket||social.towerBracketId(s.level||1));const reward=towerWeekReward(tw.best,bracket.id);tw.claimed=true;tw.bracket=bracket.id;credit(id,reward.gold);mat(s,'mob:0:0',reward.mats);bumpSeason(s,15);s.lastEvent='Torre · marco semanal · '+bracket.label+' · andar '+tw.best+' · +'+reward.gold+' ◈ +'+reward.mats+' mat.';}
   else if(a==='claimSeason'){if(s.activity)fail('Volte à cidade.');const se=ensureSeason(s);const m=seasonMilestones.find(x=>x.id===p.key);if(!m)fail('Marco inválido.');if(se.claims[m.id])fail('Marco já resgatado.');if(se.xp<m.need)fail('XP de temporada insuficiente.');se.claims[m.id]=true;credit(id,m.gold);for(const [k,n] of Object.entries(m.potions||{}))s.potions[k]=Math.min(999,(s.potions[k]||0)+n);for(const [k,n] of Object.entries(m.materials||{}))mat(s,k,n);if(m.badge){se.badges??={};se.badges[m.id]=m.badge;s.seasonTitle=m.badge;}s.lastEvent='Temporada · '+m.label+' · '+seasonRewardText(m);}
   else if(a==='claimDaily'){if(s.activity)fail('Volte à cidade.');const d=ensureDailies(s,clock());if(d.claimed)fail('Diárias já resgatadas.');if(d.quests.some(q=>(q.prog||0)<q.need))fail('Complete os três objetivos diários.');const gold=d.quests.reduce((n,q)=>n+(q.reward||0),0);credit(id,gold);d.claimed=true;bumpSeason(s,25);s.lastEvent='Diárias resgatadas · +'+gold+' ◈';}
   else if(a==='claimContracts'){if(s.activity)fail('Volte à cidade.');const d=ensureContracts(s,clock());if(d.claimed)fail('Contratos já resgatados.');if(d.quests.some(q=>(q.prog||0)<q.need))fail('Complete os três contratos regionais.');const gold=d.quests.reduce((n,q)=>n+(q.reward||0),0);const season=d.quests.reduce((n,q)=>n+(q.season||0),0);credit(id,gold);d.claimed=true;bumpSeason(s,season);s.lastEvent='Contratos resgatados · +'+gold+' ◈ · +'+season+' XP temporada';}
@@ -1026,11 +1056,15 @@ export function game(db,{clock=Date.now,random=rng}={}){
   const filterCls=cls&&vocations.includes(cls)?cls:null;
   const col=rankingColumns[category];
   const tie=category==='level'?'xp DESC, namekey ASC':'namekey ASC';
-  const br=category==='tower'&&social.TOWER_BRACKETS.some(b=>b.id===bracket)?social.towerBracketMeta(bracket):null;
+  const bracketCats=category==='tower'||category==='towerWeek';
+  const br=bracketCats&&social.TOWER_BRACKETS.some(b=>b.id===bracket)?social.towerBracketMeta(bracket):null;
   const clauses=[];
   const baseArgs=[];
   if(filterCls){clauses.push('cls=?');baseArgs.push(filterCls);}
-  if(br){clauses.push('level BETWEEN ? AND ?');baseArgs.push(br.min,br.max===999?1000:br.max);}
+  if(br){
+   if(category==='towerWeek'){clauses.push("coalesce(json_extract(data,'$.towerWeek.bracket'),'')=?");baseArgs.push(br.id);}
+   else{clauses.push('level BETWEEN ? AND ?');baseArgs.push(br.min,br.max===999?1000:br.max);}
+  }
   const where=clauses.length?' WHERE '+clauses.join(' AND '):'';
   const rows=db.prepare('SELECT name,cls,level,'+col+' AS score FROM characters'+where+' ORDER BY '+col+' DESC, '+tie+' LIMIT 50 OFFSET ?').all(...baseArgs,page*50).map((r,i)=>({rank:page*50+i+1,...r,you:!!selfName&&r.name===selfName}));
   let self=null;
@@ -1045,7 +1079,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
     self={rank:above+1,name:me.name,cls:me.cls,level:me.level,score:me.score,you:true,onPage:rows.some(r=>r.name===me.name)};
    }
   }
-  return {category,page,cls:filterCls,bracket:br?.id||null,brackets:category==='tower'?social.TOWER_BRACKETS.map(b=>({id:b.id,label:b.label})):null,rows,self};
+  return {category,page,cls:filterCls,bracket:br?.id||null,brackets:bracketCats?social.TOWER_BRACKETS.map(b=>({id:b.id,label:b.label})):null,rows,self};
  }
  let cursor='';function tickBatch(limit=10,budgetMs=Infinity){const rows=db.prepare("SELECT id FROM characters WHERE id>? AND json_extract(data,'$.activity') IS NOT NULL AND json_extract(data,'$.activity.paused') IS NULL ORDER BY id LIMIT ?").all(cursor,limit),start=performance.now();let processed=0;for(const r of rows){if(processed&&performance.now()-start>=budgetMs)break;tx(db,()=>settle(r.id));cursor=r.id;processed++;}if(processed===rows.length&&rows.length<limit)cursor='';return processed;}
  function craftQuote(id,p){

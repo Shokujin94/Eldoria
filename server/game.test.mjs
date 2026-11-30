@@ -1077,20 +1077,65 @@ test('tower weekly claim and ranking category',()=>{
  db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('tw','tw','test',0);
  g.create('tw','Torreiro','war');
  const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('tw').data);
- s.level=20;s.towerRecord=7;s.towerWeek={id:'2026-W49',best:7,claimed:false};
+ s.level=20;s.towerRecord=7;s.towerWeek={id:'2026-W49',best:7,claimed:false,bracket:'1-20'};
  db.prepare('UPDATE characters SET data=?,level=20 WHERE id=?').run(JSON.stringify(s),'tw');
  // keep week id matching clock
  const view=g.state('tw').character;
- s.towerWeek={id:view.towerWeek.id,best:7,claimed:false};
+ assert.equal(view.towerWeek.bracket,'1-20');
+ const lowGold=view.towerWeek.rewardGold;
+ s.towerWeek={id:view.towerWeek.id,best:7,claimed:false,bracket:'1-20'};
  db.prepare('UPDATE characters SET data=? WHERE id=?').run(JSON.stringify(s),'tw');
  const before=db.prepare('SELECT gold FROM characters WHERE id=?').get('tw').gold;
  const claimed=g.action('tw',{action:'claimTowerWeek'}).character;
  assert.equal(claimed.towerWeek.claimed,true);
- assert.ok(claimed.gold>before);
+ assert.equal(claimed.gold-before,lowGold);
  assert.throws(()=>g.action('tw',{action:'claimTowerWeek'}));
  const rank=g.ranking('tower',0,{selfName:'Torreiro'});
  assert.equal(rank.category,'tower');
  assert.ok(rank.rows.some(r=>r.name==='Torreiro'&&r.score>=7));
+ // bracket 51+ pays more for same floor
+ db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('tw2','tw2','test',0);
+ g.create('tw2','Torreiro51','war');
+ const s2=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('tw2').data);
+ s2.level=55;s2.towerRecord=7;s2.towerWeek={id:view.towerWeek.id,best:7,claimed:false,bracket:'51+'};
+ db.prepare('UPDATE characters SET data=?,level=55 WHERE id=?').run(JSON.stringify(s2),'tw2');
+ const hi=g.state('tw2').character.towerWeek;
+ assert.ok(hi.rewardGold>lowGold);
+ const weekRank=g.ranking('towerWeek',0,{bracket:'1-20',selfName:'Torreiro'});
+ assert.equal(weekRank.category,'towerWeek');
+ assert.equal(weekRank.bracket,'1-20');
+ assert.ok(weekRank.rows.some(r=>r.name==='Torreiro'&&r.score>=7));
+ assert.ok(!weekRank.rows.some(r=>r.name==='Torreiro51'));
+ db.close();
+});
+
+test('party leader dungeon start rallies idle mates',()=>{
+ const db=new DatabaseSync(':memory:');schema(db);
+ const g=game(db,{clock:()=>1_700_000_000_000,random:()=>.5});
+ db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('pty','pty','test',0);
+ g.create('pty','LiderDG','war');
+ g.create('pty','MateDG','ranger');
+ const a=g.roster('pty').find(s=>s.name==='LiderDG');
+ const b=g.roster('pty').find(s=>s.name==='MateDG');
+ for(const id of [a.id,b.id]){
+  const save=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get(id).data);
+  save.level=10;
+  db.prepare('UPDATE characters SET data=?,level=10 WHERE id=?').run(JSON.stringify(save),id);
+ }
+ g.action(a.id,{action:'partyInvite',name:'MateDG'});
+ g.action(b.id,{action:'partyAccept'});
+ const started=g.action(a.id,{action:'start',mode:'dungeon',zone:0,difficulty:0,tower:false}).character;
+ assert.equal(started.activity?.mode,'dungeon');
+ assert.match(started.lastEvent,/party \+1/);
+ const mate=g.state(b.id).character;
+ assert.equal(mate.activity?.mode,'dungeon');
+ assert.equal(mate.activity?.z,0);
+ assert.equal(mate.activity?.tower,false);
+ // tower does not rally
+ g.action(a.id,{action:'stop'});
+ g.action(b.id,{action:'stop'});
+ g.action(a.id,{action:'start',mode:'dungeon',zone:0,difficulty:0,tower:true});
+ assert.equal(g.state(b.id).character.activity,null);
  db.close();
 });
 

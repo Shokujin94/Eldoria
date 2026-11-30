@@ -2629,6 +2629,7 @@ body:not(.playing61) .create71-submit{width:100%;margin-top:8px}
 .domainHud93[hidden]{display:none!important}
 .feel-claim-pop{animation:feelClaimPop93 .55s cubic-bezier(.2,1.4,.3,1)}
 @keyframes feelClaimPop93{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.feel-claim-pop{animation:none}}
 .atlas66-cta{margin-top:.45rem;width:100%}
 body.city-pose-wave #hero,body.city-pose-cheer #hero{transform:translateY(-4px) scale(1.03);transition:transform .2s ease-out}
 body.city-pose-bow #hero{transform:translateY(6px) scale(.97);transition:transform .25s ease-out}

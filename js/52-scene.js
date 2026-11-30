@@ -307,6 +307,15 @@ function tone(kind,delay=0){
   texture(at,900,.04,.1);
   note(at,262,392,.04,.22,'triangle',.01);
   note(at+.08,392,523,.032,.28,'sine',.015);
+ }else if(kind==='claim'){
+  note(at,330,440,.038,.32,'sine',.018);
+  note(at+.09,523,659,.032,.42,'triangle',.02);
+  texture(at+.04,1400,.035,.18);
+ }else if(kind==='title'){
+  note(at,392,523,.042,.48,'sine',.025);
+  note(at+.11,523,784,.036,.55,'triangle',.025);
+  note(at+.26,659,880,.028,.65,'sine',.03);
+  texture(at+.08,1100,.04,.22);
  }else{
   const [high,low]={mining:[720,130],wood:[140,44],herb:[340,180]}[kind]||[120,48];
   texture(at,high,.07,.12);
