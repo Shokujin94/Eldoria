@@ -1335,19 +1335,19 @@ body.play14 #combatHUD22 .c22-read small{
 /* ----- Angular HUD test (brasão Nethar + barras + auto skills) ----- */
 body.playing61 #combatHUD22.c22-angular,
 body.play14 #combatHUD22.c22-angular{
- --orb:auto;--slot:30px;--bar-h:28px;--crest:58px;
- flex-direction:column;align-items:center;gap:4px;
- max-width:min(720px, calc(100vw - 16px));
+ --orb:auto;--slot:32px;--bar-h:38px;--crest:72px;
+ flex-direction:column;align-items:center;gap:5px;
+ max-width:min(760px, calc(100vw - 16px));
 }
 body.playing61 #combatHUD22.c22-angular .c22-rail,
 body.play14 #combatHUD22.c22-angular .c22-rail{
- display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;
+ display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;
  pointer-events:auto;
 }
 body.playing61 #combatHUD22.c22-angular .c22-barrow,
 body.play14 #combatHUD22.c22-angular .c22-barrow{
- display:grid;grid-template-columns:1fr var(--crest) 1fr;align-items:end;gap:6px;
- width:100%;max-width:640px;
+ display:grid;grid-template-columns:1fr var(--crest) 1fr;align-items:end;gap:8px;
+ width:100%;max-width:680px;
 }
 body.playing61 #combatHUD22.c22-angular .c22-crest,
 body.play14 #combatHUD22.c22-angular .c22-crest{
@@ -1355,19 +1355,47 @@ body.play14 #combatHUD22.c22-angular .c22-crest{
 }
 body.playing61 #combatHUD22.c22-angular .c22-crest-btn,
 body.play14 #combatHUD22.c22-angular .c22-crest-btn{
- position:relative;width:var(--crest);height:calc(var(--crest) + 4px);
+ position:relative;width:var(--crest);height:calc(var(--crest) + 6px);
  padding:0!important;margin:0;border:0!important;background:none!important;
- box-shadow:none!important;cursor:pointer;filter:drop-shadow(0 4px 8px #000c);
+ box-shadow:none!important;cursor:pointer;
+ filter:drop-shadow(0 6px 12px #000d) drop-shadow(0 0 10px #c9a45c44);
+}
+body.playing61 #combatHUD22.c22-angular .c22-crest-glow,
+body.play14 #combatHUD22.c22-angular .c22-crest-glow{
+ position:absolute;inset:-6px -4px -2px;border-radius:50%;pointer-events:none;z-index:0;
+ background:radial-gradient(ellipse at 50% 42%,#e2bd7544 0%,#c9a45c18 42%,transparent 72%);
 }
 body.playing61 #combatHUD22.c22-angular .c22-crest-art,
 body.play14 #combatHUD22.c22-angular .c22-crest-art{
- display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;
+ position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;
+ filter:saturate(1.08) contrast(1.06);
+}
+body.playing61 #combatHUD22.c22-angular .c22-crest-plate,
+body.play14 #combatHUD22.c22-angular .c22-crest-plate{
+ position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);
+ width:46%;height:34%;z-index:2;pointer-events:none;
+ border-radius:4px;
+ background:
+  linear-gradient(180deg,#2a2218ee 0%,#120e0cf5 55%,#0a0809 100%);
+ border:1px solid #c9a45c99;
+ box-shadow:
+  0 0 0 1px #050406,
+  inset 0 1px 0 #f0d9a855,
+  inset 0 -2px 4px #000a,
+  0 2px 6px #000a;
 }
 body.playing61 #combatHUD22.c22-angular .c22-crest-lvl,
 body.play14 #combatHUD22.c22-angular .c22-crest-lvl{
- position:absolute;inset:0;display:grid;place-items:center;
- font:800 18px/1 "DM Serif Text",Georgia,serif!important;color:#fff!important;
- text-shadow:0 1px 2px #000,0 0 6px #000,0 0 10px #000a;letter-spacing:.02em;
+ position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);
+ z-index:3;display:grid;place-items:center;min-width:1.4em;
+ font:800 22px/1 "DM Serif Text",Georgia,serif!important;
+ color:#fff6e4!important;
+ text-shadow:
+  0 1px 0 #3a2a12,
+  0 0 8px #e2bd75aa,
+  0 2px 4px #000,
+  0 0 14px #000c;
+ letter-spacing:.03em;
  pointer-events:none;
 }
 body.playing61 #combatHUD22.c22-angular .c22-xp-wrap,
@@ -1387,15 +1415,15 @@ body.play14 #combatHUD22.c22-angular .c22-xp-read{
 }
 body.playing61 #combatHUD22.c22-angular .c22-railbar,
 body.play14 #combatHUD22.c22-angular .c22-railbar{
- width:100%!important;height:var(--bar-h)!important;min-width:0;padding:2px!important;
+ width:100%!important;height:var(--bar-h)!important;min-width:0;padding:3px!important;
  border-radius:2px!important;
- clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
+ clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);
  background:linear-gradient(180deg,#3a3230,#121014 55%,#1a1618)!important;
- box-shadow:0 0 0 1px #050406,0 0 0 2px #7a644488,0 3px 10px #000a,inset 0 1px #e6dcc820!important;
+ box-shadow:0 0 0 1px #050406,0 0 0 2px #7a6444aa,0 4px 12px #000b,inset 0 1px #e6dcc828!important;
 }
 body.playing61 #combatHUD22.c22-angular .c22-railbar.hp,
 body.play14 #combatHUD22.c22-angular .c22-railbar.hp{
- clip-path:polygon(0 0,calc(100% - 10px) 0,100% 100%,10px 100%);
+ clip-path:polygon(0 0,calc(100% - 12px) 0,100% 100%,12px 100%);
 }
 body.playing61 #combatHUD22.c22-angular .c22-railbar .c22-glass,
 body.play14 #combatHUD22.c22-angular .c22-railbar .c22-glass{
@@ -1429,27 +1457,27 @@ body.play14 #combatHUD22.c22-angular .c22-railbar.mp .c22-liquid{
 }
 body.playing61 #combatHUD22.c22-angular .c22-railbar .c22-read,
 body.play14 #combatHUD22.c22-angular .c22-railbar .c22-read{
- position:relative;z-index:2;display:flex;align-items:baseline;gap:5px;
- font-size:11px!important;pointer-events:none;
+ position:relative;z-index:2;display:flex;align-items:baseline;gap:6px;
+ font-size:12px!important;pointer-events:none;
+ text-shadow:0 1px 2px #000c;
 }
 body.playing61 #combatHUD22.c22-angular .c22-railbar .c22-read b,
 body.play14 #combatHUD22.c22-angular .c22-railbar .c22-read b{
- font:750 12px/1 system-ui,sans-serif!important;font-variant-numeric:tabular-nums;
+ font:750 14px/1 system-ui,sans-serif!important;font-variant-numeric:tabular-nums;
 }
 body.playing61 #combatHUD22.c22-angular .c22-railbar .c22-read small,
 body.play14 #combatHUD22.c22-angular .c22-railbar .c22-read small{
- margin:0;font:700 8px/1 system-ui,sans-serif!important;letter-spacing:.08em;opacity:.9;
+ margin:0;font:700 9px/1 system-ui,sans-serif!important;letter-spacing:.08em;opacity:.92;
 }
 body.playing61 #combatHUD22.c22-angular .c22-actions,
 body.play14 #combatHUD22.c22-angular .c22-actions{
- width:100%;max-width:640px;justify-content:center;gap:4px;
+ width:100%;max-width:680px;justify-content:center;gap:6px;align-items:flex-start;
 }
 body.playing61 #combatHUD22.c22-angular .c22-skills.c22-auto,
 body.play14 #combatHUD22.c22-angular .c22-skills.c22-auto{
- width:100%;max-width:420px;justify-content:center;gap:4px;padding:3px 4px!important;
- background:linear-gradient(180deg,#1a1418cc,#0c0a0eee);
- border:1px solid #5a4a3888;border-radius:3px;
- box-shadow:0 0 0 1px #050406,inset 0 1px #e6dcc810;
+ width:100%;max-width:420px;justify-content:center;gap:5px;padding:2px 0!important;
+ background:transparent!important;border:0!important;border-radius:0!important;
+ box-shadow:none!important;
 }
 body.playing61 #combatHUD22.c22-angular .c22-skills.c22-auto .c22-slot .c22-index,
 body.play14 #combatHUD22.c22-angular .c22-skills.c22-auto .c22-slot .c22-index{display:none!important}
@@ -1474,21 +1502,50 @@ body.play14 #combatHUD22.c22-angular .c22-meta{
  font-size:.72rem;padding:.22rem .45rem;border-radius:4px;
  background:color-mix(in srgb,#16121a 88%,transparent);
 }
-body.playing61 #combatHUD22.c22-angular .c22-crest-btn,
-body.play14 #combatHUD22.c22-angular .c22-crest-btn{
- filter:drop-shadow(0 4px 8px #000c) drop-shadow(0 0 6px #c9a45c33);
-}
 body.playing61 #combatHUD22.c22-angular,
 body.play14 #combatHUD22.c22-angular{
  padding-bottom:max(4px,env(safe-area-inset-bottom,0px));
 }
+body.playing61 #combatHUD22.c22-angular .c22-potion-group,
+body.play14 #combatHUD22.c22-angular .c22-potion-group{
+ padding:4px;border-radius:6px;
+ border:1px solid #5a463888;
+ background:linear-gradient(165deg,#221a18ee,#100e12f2);
+ box-shadow:0 0 0 1px #050406,inset 0 1px #e6dcc812,0 3px 8px #0008;
+ gap:3px;min-width:4.6em;
+}
+body.playing61 #combatHUD22.c22-angular .c22-potion,
+body.play14 #combatHUD22.c22-angular .c22-potion{
+ min-height:28px!important;padding:4px 7px!important;
+ font:650 10px/1.1 system-ui,sans-serif!important;
+ border-radius:4px!important;
+ box-shadow:inset 0 1px #ffffff12,0 1px 3px #0008!important;
+}
+body.playing61 #combatHUD22.c22-angular .c22-potion.c22-hp,
+body.play14 #combatHUD22.c22-angular .c22-potion.c22-hp{
+ border-color:#a0404088!important;
+ background:linear-gradient(180deg,#3a1a1cee,#140c0ef5)!important;
+}
+body.playing61 #combatHUD22.c22-angular .c22-potion.c22-mp,
+body.play14 #combatHUD22.c22-angular .c22-potion.c22-mp{
+ border-color:#3a5a8088!important;
+ background:linear-gradient(180deg,#1a2238ee,#0c1018f5)!important;
+}
+body.playing61 #combatHUD22.c22-angular .c22-grade,
+body.play14 #combatHUD22.c22-angular .c22-grade{
+ min-height:16px;padding:2px 3px!important;font-size:8px!important;border-radius:3px!important;
+}
+body.playing61 #combatHUD22.c22-angular .c22-potion .potion-count,
+body.play14 #combatHUD22.c22-angular .c22-potion .potion-count{
+ font:750 11px/1 system-ui,sans-serif;color:#f0e2c8;
+}
 @media(max-width:620px){
  body.playing61 #combatHUD22.c22-angular,
- body.play14 #combatHUD22.c22-angular{--bar-h:24px;--crest:48px;--slot:26px}
+ body.play14 #combatHUD22.c22-angular{--bar-h:32px;--crest:60px;--slot:28px}
  body.playing61 #combatHUD22.c22-angular .c22-crest-lvl,
- body.play14 #combatHUD22.c22-angular .c22-crest-lvl{font-size:15px!important}
+ body.play14 #combatHUD22.c22-angular .c22-crest-lvl{font-size:18px!important}
  body.playing61 #combatHUD22.c22-angular .c22-railbar .c22-read b,
- body.play14 #combatHUD22.c22-angular .c22-railbar .c22-read b{font-size:10px!important}
+ body.play14 #combatHUD22.c22-angular .c22-railbar .c22-read b{font-size:12px!important}
  body.playing61 #combatHUD22.c22-angular .c22-railbar .c22-read small,
  body.play14 #combatHUD22.c22-angular .c22-railbar .c22-read small{display:none}
 }
