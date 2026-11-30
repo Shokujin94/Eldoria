@@ -2635,7 +2635,14 @@ body:not(.playing61) .create71-submit{width:100%;margin-top:8px}
 .meta93-tags span{font-size:.7rem;padding:.12rem .4rem;border-radius:999px;border:1px solid color-mix(in srgb,#c9a45c 40%,transparent);color:#e2bd75;background:color-mix(in srgb,#2a2218 80%,transparent)}
 .meta93-mile.is-premium{border-color:color-mix(in srgb,#c29ae5 40%,transparent);background:linear-gradient(165deg,color-mix(in srgb,#241828 88%,transparent),color-mix(in srgb,#1a1512 92%,transparent))}
 .meta93-cosmetics{display:grid;gap:.55rem;padding:.55rem .65rem;border:1px solid color-mix(in srgb,#6b5a42 50%,transparent);border-radius:8px;background:linear-gradient(165deg,color-mix(in srgb,#1c1814 92%,#2a2218),#12100e)}
-.meta93-cosmetics>b{font-size:.86rem;color:#e8dcc4}
+.meta93-cosmetics>b,.meta93-cosmetics-head b{font-size:.86rem;color:#e8dcc4}
+.meta93-cosmetics-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.45rem}
+.meta93-cosmetics-head>div{display:grid;gap:.1rem}
+.meta93-cosmetics-sub{font-size:.72rem;opacity:.72}
+.meta93-cosmetics-empty{margin:0;font-size:.8rem}
+.meta93-pets-open{font-size:.76rem;padding:.28rem .55rem}
+.meta93-pet-thumb{display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:8px;background:radial-gradient(circle at 40% 30%,color-mix(in srgb,var(--pet,#c9a45c) 35%,transparent),transparent 70%),#14110e;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pet,#c9a45c) 35%,transparent)}
+.meta93-pet-thumb img{width:40px;height:40px;object-fit:contain;image-rendering:auto;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--pet,#c9a45c) 45%,transparent))}
 .meta93-cosmetic-row{display:grid;gap:.35rem}
 .meta93-cosmetic-row>small{opacity:.7;font-size:.74rem;text-transform:uppercase;letter-spacing:.04em}
 .meta93-cosmetic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.45rem}
@@ -2701,6 +2708,73 @@ body.city-pose-think #hero{filter:brightness(1.08);transition:filter .2s ease}
 .meta93-sources li b{color:#e2bd75;font-weight:600}
 .meta93-badges{margin:0;font-size:.82rem;color:#e2bd75}
 .meta93-prize{max-width:100%;font-size:.76rem;line-height:1.3}
+
+/* 0.48.62 · painel Companheiros (pets) */
+.pets93{display:grid;gap:.75rem}
+.pets93-lead{margin:0;font-size:.84rem;line-height:1.4;opacity:.88}
+.pets93-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}
+.pets93-stat{display:grid;gap:.12rem;padding:.5rem .55rem;border:1px solid color-mix(in srgb,#6b5a42 50%,transparent);border-radius:8px;background:color-mix(in srgb,#17130f 92%,transparent)}
+.pets93-stat b{font-size:.9rem;color:#e8dcc4;line-height:1.25}
+.pets93-stat.tone-gold b{color:#e2bd75;font-size:.78rem}
+.pets93-stat small{font-size:.7rem;opacity:.7;text-transform:uppercase;letter-spacing:.04em}
+.pets93-stage{position:relative;display:grid;grid-template-columns:minmax(9rem,11.5rem) minmax(0,1fr);gap:.85rem;align-items:center;padding:.85rem;border:1px solid color-mix(in srgb,var(--pet,#c9a45c) 42%,#5a5040);border-radius:12px;background:
+ linear-gradient(145deg,color-mix(in srgb,var(--pet,#c9a45c) 14%,#1c1814),#12100e 62%),
+ radial-gradient(ellipse at 18% 20%,color-mix(in srgb,var(--pet,#c9a45c) 22%,transparent),transparent 55%);
+ overflow:hidden;box-shadow:inset 0 0 0 1px #05040688,0 10px 28px #0006}
+.pets93-stage.is-on{box-shadow:inset 0 0 0 1px #05040688,0 0 18px color-mix(in srgb,var(--pet,#c9a45c) 28%,transparent)}
+.pets93-stage.is-locked{filter:saturate(.55);opacity:.92}
+.pets93-stage-glow{position:absolute;inset:auto -20% -40% -10%;height:70%;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--pet,#c9a45c) 28%,transparent),transparent 60%);pointer-events:none;animation:pets93-glow 4.2s ease-in-out infinite}
+@keyframes pets93-glow{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+.pets93-sprite{position:relative;z-index:1;display:grid;place-items:center;width:4.5rem;height:4.5rem;border-radius:14px;background:
+ radial-gradient(circle at 40% 28%,color-mix(in srgb,var(--pet,#c9a45c) 38%,transparent),transparent 62%),
+ linear-gradient(165deg,#221c18,#100e0c);
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pet,#c9a45c) 40%,transparent),0 0 16px color-mix(in srgb,var(--pet,#c9a45c) 18%,transparent)}
+.pets93-sprite.is-hero{width:min(11rem,100%);height:min(11rem,42vw);justify-self:center}
+.pets93-sprite img{width:72%;height:72%;object-fit:contain;filter:drop-shadow(0 4px 10px #0008) drop-shadow(0 0 8px color-mix(in srgb,var(--pet,#c9a45c) 40%,transparent));animation:pets93-float 3.4s ease-in-out infinite}
+.pets93-sprite.is-hero img{width:78%;height:78%}
+.pets93-sprite.is-glyph span{font-size:2rem;filter:drop-shadow(0 0 8px var(--pet,#c9a45c))}
+.pets93-sprite.is-hero.is-glyph span{font-size:3.4rem}
+@keyframes pets93-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.pets93-stage-copy{position:relative;z-index:1;display:grid;gap:.4rem;min-width:0}
+.pets93-badges{display:flex;flex-wrap:wrap;gap:.3rem}
+.pets93-rar,.pets93-role,.pets93-live{font-size:.68rem;padding:.12rem .42rem;border-radius:999px;border:1px solid color-mix(in srgb,var(--rar,#c9a45c) 45%,transparent);color:#e8dcc4;background:color-mix(in srgb,#1a1510 80%,transparent)}
+.pets93-role{border-color:color-mix(in srgb,var(--pet,#c9a45c) 40%,transparent);color:color-mix(in srgb,var(--pet,#c9a45c) 70%,#e8dcc4)}
+.pets93-live{border-color:color-mix(in srgb,#73b88d 50%,transparent);color:#b8e0c4}
+.pets93-live.is-ready{border-color:color-mix(in srgb,#e2bd75 50%,transparent);color:#f0d59c}
+.pets93-live.is-lock{border-color:#5a5040;color:#9a8c74}
+.pets93-name{font:400 1.35rem/1.15 "DM Serif Text",Georgia,serif;color:#f0e2c0;text-shadow:0 0 18px color-mix(in srgb,var(--pet,#c9a45c) 35%,transparent)}
+.pets93-blurb{margin:0;font-size:.84rem;line-height:1.4;color:#d4c8b0}
+.pets93-buffs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.4rem}
+.pets93-buff{display:grid;grid-template-columns:auto 1fr;gap:.45rem;align-items:start;padding:.45rem .5rem;border:1px solid color-mix(in srgb,#6b5a42 55%,transparent);border-radius:8px;background:color-mix(in srgb,#14110e 92%,transparent)}
+.pets93-buff-ico{width:1.55rem;height:1.55rem;display:grid;place-items:center;border-radius:6px;background:color-mix(in srgb,var(--pet,#c9a45c) 22%,#1a1510);font-size:.85rem}
+.pets93-buff b{display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.04em;opacity:.7;font-weight:600}
+.pets93-buff strong{display:block;font-size:.92rem;color:#e2bd75;font-variant-numeric:tabular-nums}
+.pets93-buff small{display:block;font-size:.7rem;opacity:.72;line-height:1.3;margin-top:.1rem}
+.pets93-stage-foot{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-top:.15rem}
+.pets93-unlock{margin:0;font-size:.8rem}
+.pets93-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(11.5rem,1fr));gap:.5rem}
+.pets93-card{appearance:none;display:grid;grid-template-columns:auto 1fr;gap:.5rem;align-items:center;text-align:left;padding:.55rem;border:1px solid color-mix(in srgb,#6b5a42 55%,transparent);border-radius:10px;background:linear-gradient(165deg,color-mix(in srgb,#1c1814 94%,transparent),#12100e);color:inherit;font:inherit;cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s}
+.pets93-card:hover,.pets93-card:focus-visible{border-color:color-mix(in srgb,var(--pet,#c9a45c) 55%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--pet,#c9a45c) 18%,transparent)}
+.pets93-card.is-focus{border-color:color-mix(in srgb,var(--pet,#c9a45c) 70%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--pet,#c9a45c) 35%,transparent),0 0 16px color-mix(in srgb,var(--pet,#c9a45c) 22%,transparent)}
+.pets93-card.is-on{background:linear-gradient(165deg,color-mix(in srgb,var(--pet,#c9a45c) 12%,#1c1814),#12100e)}
+.pets93-card.is-locked{opacity:.72}
+.pets93-card .pets93-sprite{width:3.4rem;height:3.4rem;border-radius:10px}
+.pets93-card .pets93-sprite img{animation:none;width:70%;height:70%}
+.pets93-card-copy{display:grid;gap:.12rem;min-width:0}
+.pets93-card-copy b{font-size:.86rem;color:#e8dcc4}
+.pets93-card-copy small{font-size:.7rem;opacity:.72}
+.pets93-card-buff{font-size:.72rem;color:#e2bd75;line-height:1.25}
+@media(max-width:620px){
+ .pets93-stage{grid-template-columns:1fr;justify-items:center;text-align:center}
+ .pets93-stage-copy{justify-items:center}
+ .pets93-badges,.pets93-stage-foot{justify-content:center}
+ .pets93-summary{grid-template-columns:1fr}
+ .pets93-buffs{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ .pets93-stage-glow,.pets93-sprite img{animation:none}
+ .pets93-card{transition:none}
+}
 
 /* 0.48.17 · derrota acionável + onboarding */
 .deathReturn93,.onboard93{

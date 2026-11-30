@@ -27,25 +27,44 @@ export function seededPick(arr,seed,n){
 
 export const petCatalog=Object.freeze({
  umbral_moth:Object.freeze({
-  id:'umbral_moth',name:'Mariposa Umbral',glyph:'🦋',rarity:3,
+  id:'umbral_moth',name:'Mariposa Umbral',glyph:'🦋',rarity:3,role:'Ofensiva',
+  art:'moth',sprite:'assets/images/pets/umbral-moth.svg',
   blurb:'Companheira da Penumbra — paira junto ao herói e fortalece o golpe.',
   color:'#9b7dff',trail:'#c4b0ff',
   buff:Object.freeze({damagePct:.03,manaRegen:.12}),
-  buffText:'+3% dano · +0,12 regen. mana'
+  buffLines:Object.freeze([
+   Object.freeze({stat:'damage',label:'Dano',value:'+3%',hint:'Multiplica o dano final'}),
+   Object.freeze({stat:'manaRegen',label:'Regen. mana',value:'+0,12',hint:'Recuperação passiva de PM'})
+  ]),
+  buffText:'+3% dano · +0,12 regen. mana',
+  unlock:Object.freeze({mile:'s4',need:420,label:'Marco · Mariposa Umbral'})
  }),
  ash_hound:Object.freeze({
-  id:'ash_hound',name:'Cão de Cinzas',glyph:'🐺',rarity:3,
+  id:'ash_hound',name:'Cão de Cinzas',glyph:'🐺',rarity:3,role:'Guardião',
+  art:'hound',sprite:'assets/images/pets/ash-hound.svg',
   blurb:'Guardião da Vigília — endurece a pele e a tenacidade.',
   color:'#e08a4c',trail:'#f0b07a',
   buff:Object.freeze({hpPct:.04,tenacity:.02}),
-  buffText:'+4% PV · +2 p.p. tenacidade'
+  buffLines:Object.freeze([
+   Object.freeze({stat:'hp',label:'Vida máxima',value:'+4%',hint:'Aumenta PV derivados'}),
+   Object.freeze({stat:'tenacity',label:'Tenacidade',value:'+2 p.p.',hint:'Resiste a controles'})
+  ]),
+  buffText:'+4% PV · +2 p.p. tenacidade',
+  unlock:Object.freeze({mile:'s5',need:580,label:'Marco · Sentinela da Vigília'})
  }),
  vigil_wisp:Object.freeze({
-  id:'vigil_wisp',name:'Fogo-fátuo da Vigília',glyph:'✦',rarity:4,
+  id:'vigil_wisp',name:'Fogo-fátuo da Vigília',glyph:'✦',rarity:4,role:'Ascensão',
+  art:'wisp',sprite:'assets/images/pets/vigil-wisp.svg',
   blurb:'Chama final da temporada — acelera crítico e regeneração.',
   color:'#efc36e',trail:'#ffe6a8',
   buff:Object.freeze({damagePct:.04,crit:.015,manaRegen:.18}),
-  buffText:'+4% dano · +1,5% crítico · +0,18 regen. mana'
+  buffLines:Object.freeze([
+   Object.freeze({stat:'damage',label:'Dano',value:'+4%',hint:'Multiplica o dano final'}),
+   Object.freeze({stat:'crit',label:'Crítico',value:'+1,5%',hint:'Chance crítica adicional'}),
+   Object.freeze({stat:'manaRegen',label:'Regen. mana',value:'+0,18',hint:'Recuperação passiva de PM'})
+  ]),
+  buffText:'+4% dano · +1,5% crítico · +0,18 regen. mana',
+  unlock:Object.freeze({mile:'s6',need:800,label:'Marco · Arauto da Última Vigília'})
  })
 });
 
@@ -190,15 +209,22 @@ export function seasonTitleActive(s){
 }
 
 export function petView(s){
- const owned=Object.keys(s.pets||{}).filter(id=>petCatalog[id]);
+ const ownedIds=new Set(Object.keys(s.pets||{}).filter(id=>petCatalog[id]));
  const active=s.pet&&petCatalog[s.pet]?petCatalog[s.pet]:null;
+ const pack=p=>({
+  ...p,
+  buffLines:p.buffLines||[],
+  unlocked:ownedIds.has(p.id),
+  equipped:s.pet===p.id,
+  unlockLabel:p.unlock?.label||'Temporada Vigília I',
+  unlockNeed:p.unlock?.need||0
+ });
  return {
-  active:active?{...active,equipped:true}:null,
-  owned:owned.map(id=>{
-   const p=petCatalog[id];
-   return {...p,equipped:s.pet===id};
-  }),
-  catalog:Object.values(petCatalog)
+  active:active?pack(active):null,
+  owned:[...ownedIds].map(id=>pack(petCatalog[id])),
+  catalog:Object.values(petCatalog).map(pack),
+  ownedCount:ownedIds.size,
+  total:Object.keys(petCatalog).length
  };
 }
 
