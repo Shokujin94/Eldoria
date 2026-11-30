@@ -14,7 +14,7 @@ const minerals=['#9da6a7','#c4d4e4','#a48ac2','#9bb5a1','#b7e1f4','#b9b2a1','#c6
 const timber=['#64865c','#5e8a88','#a27552','#6d8960','#89adb1','#949779','#a5a17a','#aa694d','#9680ad','#795b86'];
 const herbs=['#c3dc97','#bca5e6','#edb079','#87d3a1','#b6e5fa','#d8cfb1','#d4bd83','#f0a17f','#c8a4ef','#ed9bba'];
 window.eldoria52Art._matImg=window.eldoria52Art._matImg||new Map();
-window.eldoria52Art.materialSrc=function(kind,z){const s=this.materials?.[kind+':'+z]||null;return s?s+'?v=04864':null;};
+window.eldoria52Art.materialSrc=function(kind,z){const s=this.materials?.[kind+':'+z]||null;return s?s+'?v=04865':null;};
 window.eldoria52Art.materialImage=function(kind,z){
  const src=this.materialSrc(kind,z);if(!src)return null;
  let im=this._matImg.get(src);if(!im){im=new Image();im.decoding='async';im.src=src;this._matImg.set(src,im);}

@@ -3853,7 +3853,7 @@ function guildPane93(c){
  const hero='<section class="forge75-block social94-hero'+(g?' is-guild':'')+'">'+
   '<div class="social94-banner" aria-hidden="true"><span class="social94-banner-tag">'+(g?'['+esc(g.tag)+']':'🏛')+'</span></div>'+
   '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">'+(g?'['+esc(g.tag)+']':'🏛')+'</span>'+
-   '<div><b>'+(g?esc(g.name):'Salão da Guilda')+'</b><small>'+(g?(g.leaderName?'Liderada por '+esc(g.leaderName)+' · ':'')+'identidade social · sem baú'):'Crie ou entre com código · economia individual')+'</small></div></header>'+
+   '<div><b>'+(g?esc(g.name):'Salão da Guilda')+'</b><small>'+(g?(g.leaderName?'Liderada por '+esc(g.leaderName)+' · ':'')+'identidade social · sem baú':'Crie ou entre com código · economia individual')+'</small></div></header>'+
   '<p class="social94-lead">'+(g
    ?'Tag no nameplate da cidade e no chat mundial. Sem buffs nem ouro compartilhado — a guilda é bandeira e companhia.'
    :'Funde uma bandeira ou entre com o código do líder. A tag marca presença; o progresso continua só seu.')+'</p>'+
