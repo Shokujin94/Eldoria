@@ -25,6 +25,22 @@ export function xpNeed(level){
  const base=Math.round(34+12*l+6.8*l*l+8.6*l**1.5+excess**2*14);
  return Math.max(40,Math.round(base*(1.22+Math.min(l,100)*.0085+Math.log2(1+excess)*.08)*pace));
 }
+/** Offline settle: full rate for OFFLINE_FULL_MS, then OFFLINE_EFFICIENCY until OFFLINE_MAX_MS. */
+export const OFFLINE_MAX_MS=12*3_600_000;
+export const OFFLINE_FULL_MS=2*3_600_000;
+export const OFFLINE_EFFICIENCY=.45;
+export function offlineRewardMult(awayMs){
+ const t=Math.max(0,awayMs|0);
+ if(t<=OFFLINE_FULL_MS)return 1;
+ return OFFLINE_EFFICIENCY;
+}
+export function offlinePolicy(){
+ return {
+  maxHours:OFFLINE_MAX_MS/3_600_000,
+  fullHours:OFFLINE_FULL_MS/3_600_000,
+  efficiency:OFFLINE_EFFICIENCY
+ };
+}
 export const rareEvents=Object.freeze([
  'Mercador errante','Baú maldito','Arauto errante','Fenda secreta','Altar esquecido','Criatura rara'
 ]);

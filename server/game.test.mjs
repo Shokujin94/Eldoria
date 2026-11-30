@@ -911,5 +911,40 @@ test('QoL P1 dailies claim and death log',()=>{
  const mile3=g.action('qol',{action:'claimSeason',key:'s3'}).character;
  assert.equal(mile3.season.badges?.s3,'Vigilante Temperado');
  assert.match(mile3.lastEvent,/Vigilante Temperado|Insígnia/i);
+ // s1 claimed · s2 still open (and ready at 350 XP) — next aponta o primeiro não resgatado.
+ assert.equal(mile3.season.next?.id,'s2');
+ assert.equal(mile3.season.next?.ready,true);
  db.close();
+});
+
+test('offline policy: 12h cap, full rate then efficiency, short batches keep parity',()=>{
+ assert.equal(content.OFFLINE_MAX_MS,12*3_600_000);
+ assert.equal(content.OFFLINE_FULL_MS,2*3_600_000);
+ assert.equal(content.OFFLINE_EFFICIENCY,.45);
+ assert.equal(content.offlineRewardMult(0),1);
+ assert.equal(content.offlineRewardMult(content.OFFLINE_FULL_MS-1),1);
+ assert.equal(content.offlineRewardMult(content.OFFLINE_FULL_MS),1);
+ assert.equal(content.offlineRewardMult(content.OFFLINE_FULL_MS+1),content.OFFLINE_EFFICIENCY);
+ const db=new DatabaseSync(':memory:');schema(db);
+ let now=100000;
+ const g=game(db,{clock:()=>now,random:()=>.5});
+ db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('off','off','test',0);
+ g.create('off','Offline','war');
+ g.action('off',{action:'start',mode:'gather',prof:'mining',zone:0});
+ now+=13*3_600_000;
+ let v=g.state('off',true);
+ assert.equal(v.character.lastOffline?.capped,true);
+ assert.equal(v.character.lastOffline?.maxHours,12);
+ assert.equal(v.character.offlinePolicy.maxHours,12);
+ assert.ok(v.character.catchupSeconds>0);
+ // Cap keeps at most 12h of wall progress pending (interval 6s → ≤7200 ticks).
+ assert.ok(v.character.catchupSeconds<=12*3600);
+ for(let i=0;i<80&&v.character.catchupSeconds;i++){g.tickBatch(10);v=g.state('off',true);}
+ assert.equal(v.character.catchupSeconds,0);
+ assert.ok(v.character.prof.mining.total>0);
+ db.close();
+});
+
+test('pacing assert: minutes-to-level and hits-to-kill stay in band',async()=>{
+ await import('../tools/pacing-assert.mjs');
 });

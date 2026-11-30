@@ -640,6 +640,7 @@ body.play14 :is(.floating,.era-modal,dialog) :is(.atlas-select button,.atlas-mon
 #offlineReturn dt{font-size:11px;color:#cabfae}
 #offlineReturn dd{margin:1px 0 0;font-size:17px;color:#e8cd95;font-variant-numeric:tabular-nums}
 #offlineReturn .offline-defeat{margin-top:10px;color:#f1a997}
+#offlineReturn .offline-policy{margin:8px 0 0;font:500 11px/1.4 Inter,system-ui,sans-serif;color:#a89a82}
 #offlineReturn .offline-tip{margin:10px 0 0;font:500 12px/1.4 Inter,system-ui,sans-serif;color:#d8c9a8}
 #offlineReturn .offline-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 #offlineReturn .offline-actions button{min-height:30px;padding:5px 10px;font:650 11px system-ui}
@@ -2576,6 +2577,11 @@ body:not(.playing61) .create71-submit{width:100%;margin-top:8px}
 .meta93-reward-box b{color:#e8dcc4}
 .meta93-reward-box small{opacity:.75;font-size:.78rem}
 .meta93-claim{min-width:min(100%,12rem)}
+.meta93-next{margin:.35rem 0 .55rem;padding:.55rem .7rem;border:1px solid color-mix(in srgb,#c9a45c 35%,transparent);border-radius:8px;background:color-mix(in srgb,#1c1814 92%,#c9a45c);display:grid;gap:.2rem}
+.meta93-next.is-ready{border-color:color-mix(in srgb,#e2bd75 60%,transparent);background:color-mix(in srgb,#241c12 88%,#e2bd75)}
+.meta93-next.is-done{opacity:.8;border-style:dashed}
+.meta93-next b{font-size:.88rem;color:#f0e2c0}
+.meta93-next small{font-size:.78rem;color:#cbb99a}
 .meta93-sources{padding:.5rem .65rem;border:1px dashed color-mix(in srgb,#6b5a42 50%,transparent);border-radius:8px;background:color-mix(in srgb,#16141a 85%,transparent)}
 .meta93-sources b{display:block;margin-bottom:.35rem;font-size:.82rem;color:#d4c8b0}
 .meta93-sources ul{list-style:none;margin:0;padding:0;display:grid;gap:.25rem}

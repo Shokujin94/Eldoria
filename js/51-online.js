@@ -88,11 +88,22 @@ function metaSeasonPane93(c){
  }).join('');
  const sources=(se.sources||[]).map(s=>'<li><span>'+esc(s.label)+'</span><b class="px-mono">'+esc(s.xp)+'</b></li>').join('');
  const badges=Object.values(se.badges||{});
+ const nxt=se.next;
+ const huntEta=nxt&&nxt.remain>0?Math.ceil(nxt.remain/1):0;
+ const dailyEta=nxt&&nxt.remain>0?Math.ceil(nxt.remain/25):0;
+ const nextCard=nxt
+  ?'<aside class="meta93-next'+(nxt.ready?' is-ready':'')+'"><b>'+(nxt.ready?'Pronto para resgate':'Próximo marco')+' · '+esc(nxt.label)+'</b>'+
+   (nxt.ready
+    ?'<small>XP suficiente — resgate abaixo.</small>'
+    :'<small>Faltam <b class="px-mono">'+nf(nxt.remain)+'</b> XP · ~'+nf(huntEta)+' caçadas ou ~'+nf(dailyEta)+' pacote(s) de diárias</small>')+
+   '</aside>'
+  :'<aside class="meta93-next is-done"><b>Temporada completa</b><small>Todos os marcos da Vigília I foram resgatados.</small></aside>';
  return '<section class="meta93-pane">'+
   '<header class="meta93-hero">'+
    '<span class="meta93-ico" aria-hidden="true">☽</span>'+
    '<div><b>Temporada · '+esc(se.name||'Vigília I')+'</b><small>'+esc(se.blurb||'XP de temporada · sem FOMO diário')+'</small></div>'+
    '<span class="px-chip px-mono">'+nf(se.xp||0)+' XP</span></header>'+
+  nextCard+
   (badges.length?'<p class="meta93-badges">Insígnias · '+badges.map(b=>esc(b)).join(' · ')+'</p>':'')+
   (sources?'<aside class="meta93-sources"><b>Como ganhar XP</b><ul>'+sources+'</ul></aside>':'')+
   '<div class="meta93-miles">'+rows+'</div></section>';
@@ -522,6 +533,13 @@ function showOfflineReturn(c){
  const duration=Math.floor(summary.seconds/60)+' min '+summary.seconds%60+' s';
  const zone=Number.isInteger(summary.zone)?summary.zone:(c.history?.[0]?.z??0);
  const modeLabel={hunt:'Caçada',gather:'Coleta',dungeon:'Dungeon',boss:'Boss'}[summary.mode]||'Atividade';
+ const policy=c.offlinePolicy||{maxHours:summary.maxHours||12,fullHours:summary.fullHours||2,efficiency:summary.efficiency??.45};
+ const effPct=Math.round((policy.efficiency||.45)*100);
+ const policyLine=summary.capped
+  ?'Ausência maior que '+policy.maxHours+' h — progresso limitado ao teto (mesma taxa nas primeiras '+policy.fullHours+' h; depois '+effPct+'% em XP/ouro/recursos).'
+  :(summary.seconds>policy.fullHours*3600
+   ?'Nas primeiras '+policy.fullHours+' h a taxa é igual à caçada ativa; depois disso, '+effPct+'% até '+policy.maxHours+' h.'
+   :'Taxa igual à atividade ativa · teto de '+policy.maxHours+' h de progresso.');
  const metrics=[['kills','Vitórias'],['gold','Ouro'],['items','Equipamentos'],['levels','Níveis'],['mastery','Níveis de maestria'],['resources','Recursos']];
  const next=offlineNextZone(c,summary);
  const tips=[];
@@ -539,6 +557,7 @@ function showOfflineReturn(c){
  ].filter(Boolean);
  el.innerHTML='<header><span class="offline-report-icon">'+emblem63('analyzer')+'</span><div><h2>'+esc(modeLabel)+' offline</h2><p>'+duration+(Number.isInteger(summary.zone)?' · '+esc(regions[zone]):'')+'</p></div><button type="button" class="secondary" data-close-offline aria-label="Fechar resumo">×</button></header>'+
   '<dl>'+metrics.filter(([key],i)=>i<3||summary[key]).map(([key,label])=>'<div><dt>'+label+'</dt><dd>'+nf(summary[key]||0)+'</dd></div>').join('')+'</dl>'+
+  '<p class="offline-policy muted">'+esc(policyLine)+'</p>'+
   (summary.defeated?'<p class="offline-defeat">Derrota durante a ausência. Você retornou a Vespera.</p>':'')+
   '<p class="offline-tip">'+tips[0]+'</p>'+
   '<div class="offline-actions">'+actions.map(([id,label])=>'<button type="button" class="secondary" data-offline-act="'+id+'">'+esc(label)+'</button>').join('')+'</div>';
