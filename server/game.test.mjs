@@ -1040,13 +1040,20 @@ test('recipe discovery unlocks from materials and guild/party social',()=>{
  const guild=g.action(a.id,{action:'guildCreate',name:'Vigilantes',tag:'VIG'}).character;
  assert.equal(guild.guild.tag,'VIG');
  assert.ok(guild.guild.code);
+ assert.equal(guild.guild.cap,40);
+ assert.ok(Array.isArray(guild.guild.roster)&&guild.guild.roster.length===1);
+ assert.equal(guild.guild.roster[0].leader,true);
  const joined=g.action(b.id,{action:'guildJoin',code:guild.guild.code}).character;
  assert.equal(joined.guild.tag,'VIG');
+ assert.equal(joined.guild.members,2);
+ assert.ok(joined.guild.roster.some(m=>m.name==='SocialB'&&m.you));
  g.action(a.id,{action:'partyInvite',name:'SocialB'});
  const pending=g.state(b.id).character;
  assert.ok(pending.partyInvite?.expires>0,'convite pendente exportado');
+ assert.equal(pending.partyInvite.leaderName,'SocialA');
  const party=g.action(b.id,{action:'partyAccept'}).character;
  assert.ok(party.party?.members?.length>=2);
+ assert.equal(party.party.cap,3);
  assert.equal(party.partyInvite,null);
  // start de atividade não dissolve party (presence leave ≠ partyLeave)
  g.action(a.id,{action:'start',mode:'hunt',zone:0});

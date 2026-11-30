@@ -46,13 +46,21 @@ function makeCode(){
 }
 
 export function guildView(db,characterId){
- const row=db.prepare('SELECT g.id,g.name,g.tag,g.code,g.leader FROM guild_members m JOIN guilds g ON g.id=m.guild_id WHERE m.character_id=?').get(characterId);
+ const row=db.prepare('SELECT g.id,g.name,g.tag,g.code,g.leader,g.created FROM guild_members m JOIN guilds g ON g.id=m.guild_id WHERE m.character_id=?').get(characterId);
  if(!row)return null;
- const members=db.prepare('SELECT count(*) n FROM guild_members WHERE guild_id=?').get(row.id).n;
+ const roster=db.prepare(`SELECT c.id,c.name,c.cls,c.level,c.power,m.joined
+  FROM guild_members m JOIN characters c ON c.id=m.character_id
+  WHERE m.guild_id=?
+  ORDER BY CASE WHEN c.id=? THEN 0 ELSE 1 END, m.joined ASC`).all(row.id,row.leader);
  return {
-  id:row.id,name:row.name,tag:row.tag,members,
+  id:row.id,name:row.name,tag:row.tag,members:roster.length,cap:40,created:row.created,
   leader:row.leader===characterId,
-  code:row.leader===characterId?row.code:undefined
+  leaderId:row.leader,
+  code:row.leader===characterId?row.code:undefined,
+  roster:roster.map(m=>({
+   id:m.id,name:m.name,cls:m.cls,level:m.level,power:m.power,
+   leader:m.id===row.leader,you:m.id===characterId,joined:m.joined
+  }))
  };
 }
 
@@ -114,12 +122,16 @@ export function partyOf(characterId){
 export function partyView(characterId,nameOf){
  const p=partyOf(characterId);
  if(!p)return null;
+ const now=Date.now();
  return {
   id:p.id,
   leader:p.leader,
   youLeader:p.leader===characterId,
-  members:[...p.members].map(id=>({id,name:nameOf(id)||id,leader:id===p.leader})),
-  invites:[...p.invites.entries()].filter(([,exp])=>exp>Date.now()).map(([name,exp])=>({name,expires:exp}))
+  cap:3,
+  members:[...p.members].map(id=>({id,name:nameOf(id)||id,leader:id===p.leader,you:id===characterId})),
+  invites:[...p.invites.entries()].filter(([,exp])=>exp>now).map(([name,exp])=>({
+   name,expires:exp,seconds:Math.max(0,Math.ceil((exp-now)/1000))
+  }))
  };
 }
 
@@ -172,12 +184,18 @@ export function partyLeave(characterId){
 }
 
 /** Convite pendente para quem ainda não está em party. */
-export function partyInvitePending(characterName,now=Date.now()){
+export function partyInvitePending(characterName,now=Date.now(),nameOf=null){
  if(typeof characterName!=='string'||!characterName)return null;
  for(const p of parties.values()){
   const exp=p.invites.get(characterName);
   if(exp&&exp>=now){
-   return {expires:exp,leaderId:p.leader,seconds:Math.max(0,Math.ceil((exp-now)/1000))};
+   const leaderName=typeof nameOf==='function'?nameOf(p.leader):null;
+   return {
+    expires:exp,leaderId:p.leader,
+    leaderName:leaderName||null,
+    size:p.members.size,cap:3,
+    seconds:Math.max(0,Math.ceil((exp-now)/1000))
+   };
   }
  }
  return null;
