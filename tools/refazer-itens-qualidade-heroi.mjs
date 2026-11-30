@@ -185,11 +185,18 @@ async function sliceSheet(file) {
         const di = (y * cellW + x) * 4;
         cell[di] = data[si]; cell[di + 1] = data[si + 1]; cell[di + 2] = data[si + 2]; cell[di + 3] = data[si + 3];
       }
-      const blobs = findBlobs(cell, cellW, cellH).sort((a, b) => b.n - a.n);
-      if (!blobs.length) throw new Error(`${path.basename(file)} célula vazia ${row},${col}`);
-      // Ajusta blob para coords da célula
-      const b = blobs[0];
-      cells.push(await cropBlob(cell, cellW, cellH, b));
+      // Bbox opaco total da célula (evita perder cabo/partes escuras fragmentadas).
+      let minX = cellW, minY = cellH, maxX = 0, maxY = 0, n = 0;
+      for (let y = 0; y < cellH; y++) for (let x = 0; x < cellW; x++) {
+        if (cell[(y * cellW + x) * 4 + 3] < 20) continue;
+        n++;
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+      }
+      if (n < 180) throw new Error(`${path.basename(file)} célula vazia ${row},${col}`);
+      cells.push(await cropBlob(cell, cellW, cellH, {
+        minX, maxX, minY, maxY, n, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2
+      }));
     }
   }
   return cells;
@@ -209,9 +216,17 @@ async function slicePair(file) {
 async function sliceOne(file) {
   const { data, w, h } = await loadRgba(file);
   killBg(data, w, h);
-  const blobs = findBlobs(data, w, h).sort((a, b) => b.n - a.n);
-  if (!blobs.length) throw new Error('fix vazio: ' + file);
-  return cropBlob(data, w, h, blobs[0]);
+  // Cajados/peças alongadas se partem em vários blobs após killBg (madeira escura).
+  // Usa o bounding box opaco total em vez do maior blob isolado.
+  let minX = w, minY = h, maxX = 0, maxY = 0, n = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (data[(y * w + x) * 4 + 3] < 20) continue;
+    n++;
+    if (x < minX) minX = x; if (x > maxX) maxX = x;
+    if (y < minY) minY = y; if (y > maxY) maxY = y;
+  }
+  if (n < 180) throw new Error('fix vazio: ' + file);
+  return cropBlob(data, w, h, { minX, maxX, minY, maxY, n, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 });
 }
 
 async function main() {
@@ -233,11 +248,9 @@ async function main() {
     console.log('fix war.ring');
   });
   await maybeFix('gear-fix-mage-staff.jpg', async (f) => {
-    // só aplica se o fix for claramente um cajado solo recente — desligado por padrão na v2
-    if (process.env.GEAR_FORCE_FIXES === '1') {
-      bases.mage.weapon = await sliceOne(f);
-      console.log('fix mage.weapon');
-    }
+    // Folha 3×3 costuma isolar só o cristal; o solo preserva o cajado inteiro.
+    bases.mage.weapon = await sliceOne(f);
+    console.log('fix mage.weapon');
   });
   console.log('sheet bases ready');
 

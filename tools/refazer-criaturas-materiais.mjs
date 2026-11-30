@@ -59,6 +59,18 @@ function findBlobs(data, w, h) {
   return blobs;
 }
 
+function opaqueBBox(data, w, h) {
+  let minX = w, minY = h, maxX = 0, maxY = 0, n = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (data[(y * w + x) * 4 + 3] < 20) continue;
+    n++;
+    if (x < minX) minX = x; if (x > maxX) maxX = x;
+    if (y < minY) minY = y; if (y > maxY) maxY = y;
+  }
+  if (n < 40) return null;
+  return { minX, maxX, minY, maxY, n, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 };
+}
+
 async function cropBlob(data, w, h, blob) {
   const pad = 8;
   const x0 = Math.max(0, blob.minX - pad);
@@ -92,16 +104,10 @@ async function sliceRow(file, n) {
       const di = (y * cellW + x) * 4;
       cell[di] = data[si]; cell[di + 1] = data[si + 1]; cell[di + 2] = data[si + 2]; cell[di + 3] = data[si + 3];
     }
-    let blobs = findBlobs(cell, cellW, cellH).sort((a, b) => b.n - a.n);
-    if (!blobs.length) {
-      // fallback: abaixa limiar — blob mínimo menor
-      const loose = [];
-      const seen = new Uint8Array(cellW * cellH);
-      // reuse findBlobs via temporary lower threshold by scanning opaque
-      for (let i = 0; i < cell.length; i += 4) if (cell[i + 3] > 40) { /* has content */ }
-      throw new Error(`${path.basename(file)} célula vazia col=${col}`);
-    }
-    cells.push(await cropBlob(cell, cellW, cellH, blobs[0]));
+    // Bbox opaco total: criaturas multipartidas (cajado + corpo) não perdem pedaços.
+    const box = opaqueBBox(cell, cellW, cellH);
+    if (!box) throw new Error(`${path.basename(file)} célula vazia col=${col}`);
+    cells.push(await cropBlob(cell, cellW, cellH, box));
   }
   return cells;
 }
@@ -124,9 +130,9 @@ async function sliceGrid2x5(file) {
         const di = (y * cellW + x) * 4;
         cell[di] = data[si]; cell[di + 1] = data[si + 1]; cell[di + 2] = data[si + 2]; cell[di + 3] = data[si + 3];
       }
-      const blobs = findBlobs(cell, cellW, cellH).sort((a, b) => b.n - a.n);
-      if (!blobs.length) throw new Error(`${path.basename(file)} célula vazia ${row},${col}`);
-      cells.push(await cropBlob(cell, cellW, cellH, blobs[0]));
+      const box = opaqueBBox(cell, cellW, cellH);
+      if (!box) throw new Error(`${path.basename(file)} célula vazia ${row},${col}`);
+      cells.push(await cropBlob(cell, cellW, cellH, box));
     }
   }
   return cells;
@@ -180,9 +186,9 @@ async function main() {
       if (solo) {
         const { data, w, h } = await loadRgba(solo);
         killBg(data, w, h);
-        const blobs = findBlobs(data, w, h).sort((a, b) => b.n - a.n);
-        if (!blobs.length) throw new Error('boss solo vazio: ' + solo);
-        bosses[z] = await cropBlob(data, w, h, blobs[0]);
+        const box = opaqueBBox(data, w, h);
+        if (!box) throw new Error('boss solo vazio: ' + solo);
+        bosses[z] = await cropBlob(data, w, h, box);
         console.log('boss solo', z, path.basename(solo));
       } else {
         if (z < 5) {
