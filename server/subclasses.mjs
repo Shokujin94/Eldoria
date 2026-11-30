@@ -60,7 +60,7 @@ const subclassLore=Object.freeze({
  ])
 });
 
-/** Editorial trade-offs — display only; combat still uses subclassBonuses alone. */
+/** Editorial copy (UI). Numeric penalties live in `subclassPenalties` and are applied in stats(). */
 const subclassTradeOffs=Object.freeze({
  war:Object.freeze([
   Object.freeze(['Menos sustentação: PV e redução ficam para os outros caminhos.','Alta exposição se o sangramento não matar rápido.']),
@@ -89,6 +89,47 @@ const subclassTradeOffs=Object.freeze({
  ])
 });
 
+/** Authoritative trade-offs: mult keys multiply bonuses (default 1); flat keys add (crit, reduction, …). */
+export const subclassPenalties=Object.freeze({
+ war:Object.freeze([
+  Object.freeze({hp:.90}),
+  Object.freeze({damage:.88}),
+  Object.freeze({hp:.93})
+ ]),
+ ranger:Object.freeze([
+  Object.freeze({hp:.94,reduction:-.02}),
+  Object.freeze({damage:.94}),
+  Object.freeze({})
+ ]),
+ mage:Object.freeze([
+  Object.freeze({hp:.90}),
+  Object.freeze({damage:.92}),
+  Object.freeze({special:.94})
+ ]),
+ cleric:Object.freeze([
+  Object.freeze({hp:.92}),
+  Object.freeze({damage:.90}),
+  Object.freeze({damage:.88,special:.92})
+ ]),
+ necro:Object.freeze([
+  Object.freeze({damage:.94}),
+  Object.freeze({hp:.94}),
+  Object.freeze({hp:.93})
+ ])
+});
+
+const MULT_KEYS=new Set(['damage','hp','special','arenaDamage','healMultiplier']);
+export function mergeSubclassMods(cls,subclass){
+ const bonus=subclassBonuses[cls]?.[subclass]??{};
+ const pen=subclassPenalties[cls]?.[subclass]??{};
+ const out={...bonus};
+ for(const [k,v] of Object.entries(pen)){
+  if(MULT_KEYS.has(k))out[k]=(out[k]??1)*v;
+  else out[k]=(out[k]||0)+v;
+ }
+ return out;
+}
+
 const bonusLabels=Object.freeze({
  damage:Object.freeze(['dano',1]),
  hp:Object.freeze(['PV',1]),
@@ -106,7 +147,15 @@ const pct=n=>Math.round(n*100);
 
 export const subclassBonusLines=b=>Object.entries(b||{}).map(([k,v])=>{
  const l=bonusLabels[k];
- return l?'+'+pct(l[1]?v-1:v)+(l[1]?'% ':' p.p. ')+l[0]:null;
+ if(!l)return null;
+ if(MULT_KEYS.has(k)){
+  const delta=pct(v-1);
+  if(!delta)return null;
+  return (delta>0?'+':'')+delta+'% '+l[0];
+ }
+ const delta=pct(v);
+ if(!delta)return null;
+ return (delta>0?'+':'')+delta+' p.p. '+l[0];
 }).filter(Boolean);
 
 export const oathRankMeta=Object.freeze([
@@ -118,6 +167,8 @@ export const oathRankMeta=Object.freeze([
 export const subclassCards=(cl,chosen=null)=>combat.subclassInfo(cl).map((info,i)=>{
  const lore=subclassLore[cl]?.[i]||['','',''];
  const bonuses=subclassBonuses[cl][i]??{};
+ const penalties=subclassPenalties[cl]?.[i]??{};
+ const merged=mergeSubclassMods(cl,i);
  return {
   index:i,
   name:info.name,
@@ -127,7 +178,10 @@ export const subclassCards=(cl,chosen=null)=>combat.subclassInfo(cl).map((info,i
   synergy:lore[2],
   tradeOffs:subclassTradeOffs[cl]?.[i]||[],
   bonuses,
+  penalties,
   bonusLines:subclassBonusLines(bonuses),
+  penaltyLines:subclassBonusLines(Object.fromEntries(Object.entries(penalties).map(([k,v])=>[k,MULT_KEYS.has(k)?v:v]))),
+  mergedLines:subclassBonusLines(merged),
   passives:info.passives,
   active:info.active,
   path:info.path,

@@ -1015,3 +1015,86 @@ test('tower weekly claim and ranking category',()=>{
  assert.ok(rank.rows.some(r=>r.name==='Torreiro'&&r.score>=7));
  db.close();
 });
+
+test('subclass penalties apply authoritative sustain/damage trade-offs',()=>{
+ const db=new DatabaseSync(':memory:');schema(db);
+ const g=game(db,{clock:()=>100000,random:()=>.5});
+ db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('pen','pen','test',0);
+ const bare=g.create('pen','Penal','war').character.stats;
+ const save=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('pen').data);
+ save.subclass=0;
+ db.prepare('UPDATE characters SET data=? WHERE id=?').run(JSON.stringify(save),'pen');
+ const fury=g.state('pen').character.stats;
+ assert.ok(fury.damage>bare.damage,'fúria ainda aumenta dano');
+ // With hp penalty .90 on top of no hp bonus, fury path should not out-sustain bare HP.
+ assert.ok(fury.hp<=bare.hp,'trade-off de PV aplicado');
+ save.subclass=1;
+ db.prepare('UPDATE characters SET data=? WHERE id=?').run(JSON.stringify(save),'pen');
+ const guard=g.state('pen').character.stats;
+ assert.ok(guard.hp>fury.hp,'caminho tanque tem mais PV');
+ assert.ok(guard.damage<fury.damage,'caminho tanque tem menos dano');
+ const cards=g.state('pen').character.subclassCards;
+ assert.ok(cards[0].penaltyLines?.length>=1);
+ db.close();
+});
+
+test('death tax takes a light gold fee from level 20',()=>{
+ const db=new DatabaseSync(':memory:');schema(db);
+ let now=100000;
+ const g=game(db,{clock:()=>now,random:()=>.5});
+ db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('die','die','test',0);
+ g.create('die','Mortal','war');
+ const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('die').data);
+ s.level=25;s.hp=1;s.potions={};s.guard=0;s.buffs={};
+ s.activity={mode:'hunt',z:0,wave:1,index:0,creatureKey:'0:0',enemy:{name:'Algoz',hp:5000,atk:9999,xp:1,gold:1},enemyHp:5000,attackClock:{hero:9999,enemy:0},effects:{},heroEffects:{},control:0,positions:{hero:.25,enemy:.75},encounter:1,masteryBonus:0,affixes:[],dodge:0};
+ db.prepare('UPDATE characters SET data=?,level=25,gold=1000 WHERE id=?').run(JSON.stringify(s),'die');
+ now+=5000;
+ const after=g.state('die').character;
+ assert.equal(after.activity,null);
+ assert.ok((after.lastDeath?.goldLost||0)>0,'taxa de ouro registrada');
+ assert.ok(after.gold<1000);
+ assert.ok(after.gold>=700);
+ db.close();
+});
+
+test('craft and workshop accept gear stored in the vault',()=>{
+ const db=new DatabaseSync(':memory:');schema(db);
+ const g=game(db,{clock:()=>100000,random:()=>0});
+ db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('v','v','test',0);
+ g.create('v','Vaultor','war');
+ const s=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('v').data);
+ s.level=20;s.craft={level:20,xp:0,success:0,fail:0,failStreak:0};
+ s.materials={'mining:0:0':40,'mining:1:0':40,'wood:1:0':40,'herb:1:0':40,'mob:1:0':40,'mob:0:0':40};
+ db.prepare('UPDATE characters SET data=?,level=20,gold=5000 WHERE id=?').run(JSON.stringify(s),'v');
+ const id='vault-base-1';
+ db.prepare("INSERT INTO items(id,owner,name,slot,tier,level,rarity,source,power,data,equipped,spent,escrow,starter) VALUES(?,?,?,?,?,?,?,'craft',0,?,0,0,0,0)")
+  .run(id,'v','Base','weapon',0,1,1,JSON.stringify({vault:true,baseMods:{damage:2},upgrade:0,quality:1}));
+ const quote=g.craftQuote('v',{zone:1,slot:'weapon',baseId:id,grades:{}});
+ assert.equal(quote.checks.find(c=>c.label==='Peça base').ok,true);
+ const view=g.state('v');
+ assert.ok(view.vault.some(i=>i.id===id&&i.craftBaseAvailable));
+ const need=view.vault.find(i=>i.id===id).upgradeQuote;
+ const cur=JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('v').data);
+ for(const [k,n] of Object.entries(need.req||{}))cur.materials[k]=(cur.materials[k]||0)+n+5;
+ db.prepare('UPDATE characters SET data=? WHERE id=?').run(JSON.stringify(cur),'v');
+ g.action('v',{action:'upgrade',itemId:id});
+ const data=JSON.parse(db.prepare('SELECT data FROM items WHERE id=?').get(id).data);
+ assert.equal(data.upgrade,1);
+ assert.equal(data.vault,true);
+ db.close();
+});
+
+test('season soft reset archives badges without wiping the character',async()=>{
+ const {softResetCharacterData}=await import('./season-reset.mjs');
+ const next=softResetCharacterData({
+  season:{id:'vigilia-1',xp:400,claims:{s1:true,s3:true},badges:{s3:'Vigilante Temperado'}},
+  seasonTitle:'Vigilante Temperado',
+  level:40,legacyXP:100,gold:999
+ });
+ assert.equal(next.season.xp,0);
+ assert.deepEqual(next.season.claims,{});
+ assert.equal(next.seasonTitle,null);
+ assert.equal(next.seasonHistory[0].title,'Vigilante Temperado');
+ assert.equal(next.level,40);
+ assert.equal(next.legacyXP,100);
+});

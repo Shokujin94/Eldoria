@@ -568,7 +568,7 @@ function showDeathReturn(c){
  const tips=(d.tips||[]).map(t=>'<button type="button" class="secondary" data-death-act="'+esc(t.id)+'" data-act-kind="'+esc(t.act||'')+'" data-mode="'+esc(t.mode||'')+'" data-zone="'+(t.zone??'')+'">'+esc(t.label)+'</button>').join('');
  el.innerHTML='<header><span class="offline-report-icon" aria-hidden="true">☠</span><div><h2>Derrota · Vespera</h2><p>'+esc(mode)+' · '+esc(regions[d.zone]||'—')+' · '+esc(d.enemy||'Inimigo')+'</p></div><button type="button" class="secondary" data-close-death aria-label="Fechar">×</button></header>'+
   '<p class="offline-defeat">'+esc(d.cause||'Dano acumulado no encontro')+'</p>'+
-  '<p class="offline-tip">Ajuste poções ou região e retome quando estiver pronto.</p>'+
+  (d.goldLost>0?'<p class="offline-tip">Custo de retorno (Nv.20+): −'+nf(d.goldLost)+' ◈</p>':'<p class="offline-tip">Ajuste poções ou região e retome quando estiver pronto.</p>')+
   (tips?'<div class="offline-actions">'+tips+'</div>':'');
  el.querySelector('[data-close-death]').onclick=()=>{el.hidden=true;};
  el.querySelectorAll('[data-death-act]').forEach(btn=>{
