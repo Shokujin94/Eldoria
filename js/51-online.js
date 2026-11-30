@@ -607,7 +607,13 @@ function drawDropCards(){
   card.className='drop-card rarity61-'+rank+(highlight?' drop-highlight':'');
   card.innerHTML='<div class="drop-icon">'+icon+'</div><div><small>'+esc(rar[rank]+' · '+type)+'</small><strong>'+esc(title)+'</strong>'+details.map(detail=>'<small>'+esc(detail)+'</small>').join('')+'</div>';
   dropNotice.append(card);
-  setTimeout(()=>{card.remove();drawDropCards();},highlight?6500:pendingDrops.length>=4?1400:2800);
+  const life=highlight?6500:pendingDrops.length>=4?1400:2800;
+  const fadeMs=window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:320;
+  setTimeout(()=>{
+   if(!card.isConnected)return;
+   card.classList.add('drop-leaving');
+   setTimeout(()=>{card.remove();drawDropCards();},fadeMs);
+  },life);
  }
  dropNotice.hidden=!dropNotice.childElementCount;
 }
