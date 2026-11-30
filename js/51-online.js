@@ -189,10 +189,14 @@ function sessionGoals(c){
  return goals.slice(0,2);
 }
 function placeSessionGoals(){
- const el=$('sessionGoals93'),hero=$('hero');
- if(!el||el.hidden||!hero)return;
+ const el=$('sessionGoals93'),hero=$('hero'),game=$('game');
+ if(!el||!hero)return;
+ if(game&&el.parentElement!==game)hero.insertAdjacentElement('afterend',el);
+ if(el.hidden)return;
  const r=hero.getBoundingClientRect();
  if(r.width<8||r.height<8)return;
+ el.style.position='fixed';
+ el.style.zIndex='6';
  el.style.top=Math.round(r.bottom+8)+'px';
  el.style.left=Math.round(r.left)+'px';
  el.style.width=Math.round(r.width)+'px';
@@ -2931,31 +2935,56 @@ function forgeShell(feedback){
  });
 }
 function forge(){return forgeShell('');}
-let marketSlot='all';
+let marketSlot='all',marketRarity='all',marketSort='recent';
+function marketFairTag(price,npc){
+ if(!npc||!price)return null;
+ const ratio=price/npc;
+ if(ratio<.85)return {tone:'deal',label:'Abaixo do NPC',hint:ratio.toFixed(2)+'× venda NPC'};
+ if(ratio<=1.6)return {tone:'near',label:'Perto do NPC',hint:ratio.toFixed(2)+'× venda NPC'};
+ if(ratio<=3)return {tone:'fair',label:'Preço justo',hint:ratio.toFixed(2)+'× venda NPC'};
+ return {tone:'high',label:'Acima do justo',hint:ratio.toFixed(2)+'× venda NPC'};
+}
 function marketPanel(){
  const d=market;
- const bySlot=items=>items.filter(i=>marketSlot==='all'||i.slot===marketSlot);
+ const bySlot=items=>items.filter(i=>marketSlot==='all'||i.slot===marketSlot)
+  .filter(i=>marketRarity==='all'||String(i.rarity)===String(marketRarity));
+ const sortList=items=>{
+  const list=items.slice();
+  if(marketSort==='priceAsc')list.sort((a,b)=>(a.price||0)-(b.price||0));
+  else if(marketSort==='priceDesc')list.sort((a,b)=>(b.price||0)-(a.price||0));
+  else if(marketSort==='fair')list.sort((a,b)=>{
+   const ra=a.npcValue?Math.abs((a.price||0)/a.npcValue-2):9;
+   const rb=b.npcValue?Math.abs((b.price||0)/b.npcValue-2):9;
+   return ra-rb;
+  });
+  return list;
+ };
+ const fairChip=i=>{
+  if(i.price==null||i.npcValue==null)return i.npcValue!=null?'<p class="market71-fair" title="Referência da mercadora">NPC · '+nf(i.npcValue)+' ◈</p>':'';
+  const tag=marketFairTag(i.price,i.npcValue);
+  return '<p class="market71-fair is-'+tag.tone+'" title="'+esc(tag.hint)+'"><span class="px-chip">'+esc(tag.label)+'</span> NPC '+nf(i.npcValue)+' ◈</p>';
+ };
  const tile=(i,detail,action)=>'<article class="market-stock px-card market71-row rarity61-'+i.rarity+'"><div class="market-item" tabindex="0" data-market-item="'+esc(i.id)+'" aria-label="'+esc(i.name+' · '+rar[i.rarity]+' · Nv. '+i.level+(i.price!=null?' · '+nf(i.price)+' ◈':''))+'">'+itemIcon(i)+
   '<div><b>'+esc(i.name)+'</b><small>'+esc(rar[i.rarity])+' · Nv. '+i.level+' · '+esc(slots[i.slot]||i.slot||'Equipamento')+'</small></div></div>'+
-  '<div class="px-mono"><span class="px-chip" title="Raridade do equipamento">'+esc(rar[i.rarity])+'</span>'+(i.price!=null?' <span class="px-chip" title="Preço de venda · a taxa de venda é descontada na compra">'+nf(i.price)+' ◈</span>':'')+detail+'</div>'+action+'</article>';
+  '<div class="px-mono"><span class="px-chip" title="Raridade do equipamento">'+esc(rar[i.rarity])+'</span>'+(i.price!=null?' <span class="px-chip" title="Preço de venda · a taxa de venda é descontada na compra">'+nf(i.price)+' ◈</span>':'')+fairChip(i)+detail+'</div>'+action+'</article>';
  if(marketTab65==='sell'){
   const items=bySlot(d.items);
-  const cards=items.map(i=>tile(i,'<p title="Taxa cobrada ao anunciar, sem devolução">Taxa de anúncio · '+nf(i.listingFee)+' ◈</p>',
+  const cards=items.map(i=>tile(i,'<p title="Taxa cobrada ao anunciar, sem devolução">Taxa de anúncio · '+nf(i.listingFee)+' ◈ · sugestão '+nf(i.fairHint||Math.max(2,Math.round((i.npcValue||0)*2)))+' ◈</p>',
    '<button type="button" data-market-pick="'+esc(i.id)+'" aria-pressed="false">Selecionar</button>')).join('');
   return '<form id="listing"><label>Equipamento<select name="itemId" required><option value="">Selecionar</option>'+
    items.map(i=>'<option value="'+esc(i.id)+'">'+label(i)+'</option>').join('')+'</select></label>'+
    '<div class="market-grid market71-list">'+(cards||'<p>Nenhum equipamento disponível neste slot.</p>')+'</div>'+
    '<label>Preço<input name="price" type="number" min="2" max="1000000000" required></label>'+
-   '<p class="forge71-quote">Taxa de anúncio: 1 ouro por nível, sem devolução. A taxa de venda é descontada na compra.</p>'+
+   '<p class="forge71-quote">Taxa de anúncio: 1 ouro por nível, sem devolução. Sugestão justa ≈ 2× venda NPC.</p>'+
    '<p id="quote" aria-live="polite"></p><button type="submit" '+(!items.length?'disabled':'')+'>Anunciar</button></form>';
  }
  const mine=marketTab65==='mine';
- const cards=bySlot(mine?d.mine:d.offers).map(i=>mine?
+ const cards=sortList(bySlot(mine?d.mine:d.offers)).map(i=>mine?
   tile(i,'<p><span class="px-chip">'+esc({open:'Ativo',sold:'Vendido',cancelled:'Cancelado'}[i.status]||i.status)+'</span> Taxa '+nf(i.listingFee)+' ◈</p>',
    i.status==='open'?'<button data-act="cancel" data-id="'+esc(i.id)+'" data-cancel-at="'+i.cancelAt+'">Remover anúncio</button>':''):
   tile(i,'<p title="Vendedor do anúncio">Vendedor · '+esc(i.sellerName)+'</p>'+itemDetails(i),'<button data-act="buy" data-id="'+esc(i.id)+'" data-price="'+i.price+'" title="'+(i.own?'Este anúncio é seu':d.gold<i.price?'Saldo insuficiente':'Comprar por '+nf(i.price)+' ◈')+'" '+(i.own||d.gold<i.price?'disabled':'')+'>Comprar</button>')
  ).join('');
- return '<div class="market-grid market71-list">'+(cards||'<p>Nenhum anúncio neste slot.</p>')+'</div>';
+ return '<div class="market-grid market71-list">'+(cards||'<p>Nenhum anúncio com esses filtros.</p>')+'</div>';
 }
 let marketClock={server:0,observed:0};
 function updateMarketCountdown(){
@@ -3346,8 +3375,12 @@ function settings65(){
 function log65(){const c=data.character;return '<h3>Registro da aventura</h3><p>'+esc(c.lastEvent)+'</p><p>'+esc(c.lastCast||'')+'</p><h4>Sessões recentes</h4>'+c.history.map(a=>'<p>'+esc(regions[a.z])+' · '+esc(a.reason||a.mode)+' · '+nf(a.kills)+' abates</p>').join('');}
 let marketTab65='offers';
 function market65(){
- const body='<label class="forge72-field"><span>Slot</span><select id="market-slot">'+
-  options({all:'Todos os slots',...slots},marketSlot)+'</select></label>'+marketPanel();
+ const rarityOpts={all:'Todas raridades',...Object.fromEntries(rar.map((name,i)=>[i,name]))};
+ const sortOpts={recent:'Mais recentes',priceAsc:'Preço ↑',priceDesc:'Preço ↓',fair:'Mais justos'};
+ const body='<div class="market71-filters">'+
+  '<label class="forge72-field"><span>Slot</span><select id="market-slot">'+options({all:'Todos os slots',...slots},marketSlot)+'</select></label>'+
+  '<label class="forge72-field"><span>Raridade</span><select id="market-rarity">'+options(rarityOpts,marketRarity)+'</select></label>'+
+  '<label class="forge72-field"><span>Ordenar</span><select id="market-sort">'+options(sortOpts,marketSort)+'</select></label></div>'+marketPanel();
  return hallShell75({
   id:'market',meta:'<span class="forge75-gold px-mono" title="Saldo">◈ '+nf(market.gold)+'</span>',
   tabs:[{id:'offers',label:'Ofertas',ico:'🏷'},{id:'sell',label:'Anunciar',ico:'✚'},{id:'mine',label:'Meus',ico:'☰'}],
@@ -4011,7 +4044,8 @@ $('windowLayer65').addEventListener('click',e=>{
   display();await refresh65();status(data.character.lastEvent);if(operation==='salvage')showSalvageReceipt(win);
  });return;
  }const merchantButton=e.target.closest('[data-merchant-tab]');if(merchantButton){merchantTab=merchantButton.dataset.merchantTab;merchantSearch='';hide64();run(()=>renderPanel('merchant'));return;}const marketPick=e.target.closest('[data-market-pick]');if(marketPick){
- const select=marketPick.closest('form').elements.itemId;select.value=marketPick.dataset.marketPick;
+ const form=marketPick.closest('form'),select=form.elements.itemId;select.value=marketPick.dataset.marketPick;
+ const item=market?.items?.find(x=>x.id===select.value);if(item&&form.elements.price&&!form.elements.price.value)form.elements.price.value=String(item.fairHint||Math.max(2,Math.round((item.npcValue||0)*2)));
  select.dispatchEvent(new Event('input',{bubbles:true}));return;
  }const m=e.target.closest('[data-market65]');if(m){marketTab65=m.dataset.market65;run(renderPanel);return;}const achievePick=e.target.closest('[data-achieve82]');if(achievePick){achieveTab82=achievePick.dataset.achieve82;hide64();run(()=>renderPanel('achieve'));return;}const metaPick=e.target.closest('[data-metatab93]');if(metaPick){metaTab93=metaPick.dataset.metatab93;hide64();run(()=>renderPanel('meta'));return;}
  const deathAct=e.target.closest('[data-death-act]');if(deathAct){hide64();run(()=>runRecoveryAct(deathAct));return;}
@@ -4023,7 +4057,7 @@ $('windowLayer65').addEventListener('change',e=>{
   if(e.target.matches('[data-dungeon-tower]'))dungeonTower66=e.target.value==='true';
   hide64();run(()=>renderPanel('dungeon'));return;
  }
- if(e.target.id==='market-slot'){marketSlot=e.target.value;hide64();run(()=>renderPanel('market'));return;}
+ if(e.target.id==='market-slot'){marketSlot=e.target.value;hide64();run(()=>renderPanel('market'));return;}if(e.target.id==='market-rarity'){marketRarity=e.target.value;hide64();run(()=>renderPanel('market'));return;}if(e.target.id==='market-sort'){marketSort=e.target.value;hide64();run(()=>renderPanel('market'));return;}
  if(e.target.id==='rankcat'){focus65('ranking');category=e.target.value;rankPage=0;run(renderPanel);}
  if(e.target.id==='rankcls'){focus65('ranking');rankCls=e.target.value||'';rankPage=0;run(renderPanel);}
 });
@@ -4045,7 +4079,7 @@ $('windowLayer65').addEventListener('input',e=>{
  form.querySelector('button').disabled=!form.elements.count.validity.valid||!!data.character.activity||data.character.gold<total;
 });
 $('windowLayer65').addEventListener('input',e=>{const f=e.target.closest('#listing');if(!f||!market)return;const d=new FormData(f),i=market.items.find(i=>i.id===d.get('itemId')),p=Number(d.get('price'));for(const button of f.querySelectorAll('[data-market-pick]'))button.setAttribute('aria-pressed',String(button.dataset.marketPick===d.get('itemId')));
- if(!i||!Number.isSafeInteger(p)||p<2||p>1e9){$('quote').textContent='';return;}const bps=Math.min(1200,300+4*(i.level-1)+80*i.rarity+({hunt:0,craft:50,dungeon:100,boss:200}[i.source]||0)),burn=Math.ceil(p*bps/10000);$('quote').textContent='Taxa '+(bps/100).toFixed(2)+'% · Queima '+nf(burn)+' ◈ · Recebe '+nf(p-burn)+' ◈';});
+ if(!i||!Number.isSafeInteger(p)||p<2||p>1e9){$('quote').textContent='';return;}const bps=Math.min(1200,300+4*(i.level-1)+80*i.rarity+({hunt:0,craft:50,dungeon:100,boss:200}[i.source]||0)),burn=Math.ceil(p*bps/10000);const tag=marketFairTag(p,i.npcValue);$('quote').textContent='Taxa '+(bps/100).toFixed(2)+'% · Queima '+nf(burn)+' ◈ · Recebe '+nf(p-burn)+' ◈'+(tag?' · '+tag.label+' ('+tag.hint+')':'')+(i.npcValue!=null?' · NPC '+nf(i.npcValue)+' ◈':'');});
 let lastStateRequest=0;
 setInterval(()=>{syncCityPresence();},350);
 setInterval(()=>{
