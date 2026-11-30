@@ -562,10 +562,15 @@ export function game(db,{clock=Date.now,random=rng}={}){
   const source=a.mode==='dungeon'?'dungeon':boss?a.mode:'hunt';
   const expedition=a.mode==='dungeon'?content.expeditionMods(a.difficulty||0,a.tower?a.floor||1:1,!!a.tower):null;
   const dropChance=boss?1:Math.min(1,content.dropRates[a.index]*combat.affixDropMultiplier(a.affixes)*(expedition?.dropMult||1)*(a.mode==='hunt'&&s.elixirs.fortune>0?1.15:1));
-  let found=false;
-  if((boss||random()<dropChance)&&count(id)<120){
+  s.loot.dry??=0;s.loot.rareDry??=0;
+  const pityDrop=boss?0:content.pityDropBonus(s.loot.dry);
+  const forceDrop=!boss&&s.loot.dry>=content.pityDropForce;
+  const effectiveChance=boss?1:Math.min(1,dropChance+pityDrop);
+  let found=false,pityNote='';
+  if((boss||forceDrop||random()<effectiveChance)&&count(id)<120){
    const baseOdds=source==='boss'?content.bossOdds:source==='dungeon'&&boss?content.dungeonOdds:content.monsterOdds[a.index];
-   const odds=a.mode==='dungeon'?content.expeditionLootOdds(baseOdds,a.difficulty||0,a.tower?a.floor||1:1,!!a.tower):baseOdds;
+   const oddsRaw=a.mode==='dungeon'?content.expeditionLootOdds(baseOdds,a.difficulty||0,a.tower?a.floor||1:1,!!a.tower):baseOdds;
+   const odds=content.pityRarityOdds(oddsRaw,s.loot.rareDry);
    const rarity=content.rollOdds(odds,random),availableSlots=Object.keys(slots),slot=availableSlots[Math.floor(random()*availableSlots.length)];
    let chosenLevel=null;
    if(a.mode==='dungeon'&&expedition?.levelBoost){
@@ -573,8 +578,14 @@ export function game(db,{clock=Date.now,random=rng}={}){
     chosenLevel=Math.min(hi,lo+expedition.levelBoost);
    }
    const uid=issue(id,slot,a.z,a.index,rarity,source,false,false,chosenLevel);
-   recordDrop(id,s,uid,rarity,false,dropChance*odds[rarity]/100/availableSlots.length);
+   recordDrop(id,s,uid,rarity,false,effectiveChance*odds[rarity]/100/availableSlots.length);
    found=true;
+   if(forceDrop||pityDrop>=.06)pityNote=forceDrop?' · Pity garantiu o saque.':' · Pity de saque ativo.';
+   s.loot.dry=0;
+   if(rarity>=2)s.loot.rareDry=0;else s.loot.rareDry=(s.loot.rareDry||0)+1;
+  }else{
+   s.loot.dry=(s.loot.dry||0)+1;
+   s.loot.rareDry=(s.loot.rareDry||0)+1;
   }
   const relicChance=boss?.0025*(1+(expedition?.d||0)*.35+(a.tower?Math.min(.8,(a.floor||1)*.02):0)):0;
   if(boss&&count(id)<120&&random()<relicChance){const uid=issueRelic(id,a.z,source);recordDrop(id,s,uid,4,true,relicChance);s.lastRelic={id:uid,name:equipment.relics[a.z].name,seq:(s.lastRelic?.seq||0)+1};}
@@ -591,7 +602,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
    queueLoot(s,{kind:'potion',key:'hp1',rarity:0,chance:.07});
    if(s.analyzer?.potionsFound!==undefined)s.analyzer.potionsFound++;
   }
-  const h=stats(id,r,s).hp;s.hp=levelUp?h:Math.min(h,s.hp+Math.ceil(h*(a.mode==='hunt'&&a.z===0&&s.level===1?.12:a.z===0?.04:.025)));s.lastEvent=e.name+' derrotado · +'+e.xp+' XP · +'+e.gold+' ouro'+(found?' · Equipamento encontrado.':'.')+(potionFound?' · Poção de vida menor encontrada.':'')+(skinFound?' · Material extra de esfolamento.':'')+(bestiaryNotes?.length?' · '+bestiaryNotes.join(' · '):'');
+  const h=stats(id,r,s).hp;s.hp=levelUp?h:Math.min(h,s.hp+Math.ceil(h*(a.mode==='hunt'&&a.z===0&&s.level===1?.12:a.z===0?.04:.025)));s.lastEvent=e.name+' derrotado · +'+e.xp+' XP · +'+e.gold+' ouro'+(found?' · Equipamento encontrado.':'.')+pityNote+(potionFound?' · Poção de vida menor encontrada.':'')+(skinFound?' · Material extra de esfolamento.':'')+(bestiaryNotes?.length?' · '+bestiaryNotes.join(' · '):'');
   combat.onVictory(r.cls,s,stats(id,r,s));if(a.mode==='boss'){s.bosses=(s.bosses||0)+1;s.zoneBosses[a.z]++;}else if(a.mode==='dungeon'){if(a.wave===4){s.dungeons=(s.dungeons||0)+1;s.zoneDungeons[a.z]++;if(a.tower){const cleared=a.floor||1;s.towerRecord=Math.max(s.towerRecord,cleared);const mile=content.towerMilestone(cleared);let mileNote='';if(mile){credit(id,mile.gold);const matKey='mob:'+a.z+':'+mile.rarity;s.materials[matKey]=(s.materials[matKey]||0)+mile.mats;if(s.analyzer){s.analyzer.gold=(s.analyzer.gold||0)+mile.gold;}mileNote=' · marco +'+mile.gold+' ouro +'+mile.mats+' mat.';}a.floor=cleared+1;s.lastEvent='Torre · andar '+cleared+' concluído'+mileNote+' · '+s.lastEvent;}else s.lastEvent='Dungeon concluída · '+s.lastEvent;a.wave=1;a.floorKills=0;}else if(++a.floorKills===3){a.wave++;a.floorKills=0;}}
   const finalHit=s.lastCombat?.encounter===a.encounter&&dealt>0?s.lastCombat:null;
   s.lastDefeat={encounter:a.encounter,mode:a.mode,zone:a.z,index:a.index,boss,

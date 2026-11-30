@@ -53,6 +53,23 @@ export const materialOdds=[[60,28,9,2.5,.5],[52,30,13,4,1],[44,32,16,6,2],[36,34
 export const dungeonOdds=[34,36,22,6.5,1.5],bossOdds=[42,34,16,6,2];
 export const difficultyNames=Object.freeze(['Normal','Sombria','Pesadelo','Abissal','Anátema']);
 export function rollOdds(odds,rng){let n=rng()*100;for(let i=0;i<odds.length;i++){n-=odds[i];if(n<0)return i;}return odds.length-1;}
+/** Soft pity: +1.2 p.p. drop chance per dry kill, capped at +24 p.p. */
+export function pityDropBonus(dry){return Math.min(.24,Math.max(0,dry|0)*.012);}
+/** Hard pity threshold — force an equipment drop after this many dry kills. */
+export const pityDropForce=28;
+/** Shift weight from common/uncommon toward rare+ after dry rare streaks. */
+export function pityRarityOdds(odds,rareDry){
+ const push=Math.min(16,Math.max(0,rareDry|0)*.4);
+ if(push<=0)return odds.map(Number);
+ const next=odds.map(Number);
+ let remain=push;
+ const take0=Math.min(next[0],remain*.65);next[0]-=take0;remain-=take0;
+ const take1=Math.min(next[1],remain);next[1]-=take1;remain-=take1;
+ const share=push-remain,weights=[0,0,.45,.35,.2];
+ for(let i=2;i<5;i++)next[i]+=share*weights[i];
+ const sum=next.reduce((a,b)=>a+b,0)||1;
+ return next.map(v=>Math.round(v/sum*10000)/100);
+}
 /** Multipliers and budgets for dungeon / Torre Infinita, including level-band awareness. */
 export function expeditionMods(difficulty=0,floor=1,tower=false){
  const d=clamp41(difficulty|0,0,4),t=Math.max(0,(floor|0)-1),climb=!!tower||t>0;

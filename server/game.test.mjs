@@ -951,6 +951,39 @@ test('offline policy: 12h cap, full rate then efficiency, short batches keep par
  db.close();
 });
 
+test('loot pity boosts drop chance and forces a drop after dry streak',()=>{
+ assert.equal(content.pityDropBonus(0),0);
+ assert.ok(content.pityDropBonus(10)>content.pityDropBonus(5));
+ assert.equal(content.pityDropBonus(100),.24);
+ const boosted=content.pityRarityOdds([82,14,3.2,.7,.1],20);
+ assert.ok(boosted[2]+boosted[3]+boosted[4]>(3.2+.7+.1));
+ const db=new DatabaseSync(':memory:');schema(db);
+ let now=100000;
+ // Low roll so hero hits land; forceDrop still gates the pity path.
+ const g=game(db,{clock:()=>now,random:()=>.2});
+ db.prepare('INSERT INTO accounts VALUES(?,?,?,?)').run('pity','pity','test',0);
+ g.create('pity','Pity','war');
+ const read=()=>JSON.parse(db.prepare('SELECT data FROM characters WHERE id=?').get('pity').data);
+ const write=s=>db.prepare('UPDATE characters SET data=?,level=? WHERE id=?').run(JSON.stringify(s),s.level,'pity');
+ g.action('pity',{action:'start',mode:'hunt',zone:0});
+ const primed=read();
+ primed.loot.dry=content.pityDropForce;
+ primed.loot.rareDry=5;
+ primed.activity.enemyHp=1;
+ primed.activity.recovery=0;
+ primed.activity.positions={hero:.25,enemy:.37,servant:.34};
+ primed.activity.attackClock={hero:.9,enemy:999};
+ write(primed);
+ now+=1000;
+ const after=g.state('pity').character;
+ assert.ok(after.kills>=1);
+ assert.equal(after.loot.dry,0);
+ assert.match(after.lastEvent,/Equipamento encontrado/);
+ assert.match(after.lastEvent,/Pity/);
+ assert.ok((after.recentLoot||[]).some(i=>i.slot)||after.lastLoot?.slot);
+ db.close();
+});
+
 test('pacing assert: minutes-to-level and hits-to-kill stay in band',async()=>{
  await import('../tools/pacing-assert.mjs');
 });

@@ -124,7 +124,7 @@ function draw(c,src,x,y,h,flip=false,bright=false,lean=0,stretch=1,outline=null)
  c.shadowBlur=0;
 }c.drawImage(im,-w/2,-h,w,h);c.restore();}
 let audioMix,audioEffects,audioMusic,noiseSample,musicTimer,musicStep=0;
-const volumes={effects:100,music:65};
+const volumes={master:100,effects:100,music:65};
 const sampleUrls={
  war:'assets/audio/sword-slashfsh.wav',
  ranger:'assets/audio/arrow-basic.wav',
@@ -137,11 +137,15 @@ try{
  for(const key of Object.keys(volumes))if(Number.isFinite(saved[key]))volumes[key]=clamp(saved[key],0,100);
 }catch{}
 function busGain(slider){const g=clamp(slider,0,100)/100;return g<=0?0:g*g;}
+function applyBusGains(at=audio?.currentTime||0){
+ const master=busGain(volumes.master);
+ if(audioEffects)audioEffects.gain.setTargetAtTime(busGain(volumes.effects)*master,at,.035);
+ if(audioMusic)audioMusic.gain.setTargetAtTime(busGain(volumes.music)*master,at,.035);
+}
 function setVolume(channel,value){
  if(!Object.hasOwn(volumes,channel)||!Number.isFinite(value))return;
  volumes[channel]=clamp(value,0,100);
- const bus=channel==='music'?audioMusic:audioEffects;
- if(bus)bus.gain.setTargetAtTime(busGain(volumes[channel]),audio.currentTime,.035);
+ if(audio)applyBusGains(audio.currentTime);
  try{localStorage.setItem('nethar-audio-mix',JSON.stringify(volumes));}catch{}
 }
 function audioReady(){return sound&&audio?.state==='running'&&!document.hidden;}
@@ -282,6 +286,10 @@ function tone(kind,delay=0){
   texture(at+.08,1600,.05,.28);
  }else if(kind==='level'){
   [146.83,220,293.66,349.23,440].forEach((pitch,i)=>note(at+i*.12,pitch,pitch,.04,.9,i%2?'sine':'triangle',.035));
+ }else if(kind==='victory'){
+  texture(at,900,.04,.1);
+  note(at,262,392,.04,.22,'triangle',.01);
+  note(at+.08,392,523,.032,.28,'sine',.015);
  }else{
   const [high,low]={mining:[720,130],wood:[140,44],herb:[340,180]}[kind]||[120,48];
   texture(at,high,.07,.12);
@@ -876,7 +884,7 @@ if(previous){const event=s.lastCombat;
   if(events.length)showCombat(events[0],s.cls,now,a.encounter);
   for(const [index,hit] of events.slice(1).entries())combatQueue.push({hit,at:now+170*(index+1)});
  }
-const g=s.lastGather,pg=previous.lastGather;if(a?.mode==='gather'&&g&&g.kind===a.prof&&g.zone===a.z&&g.total!==(pg?.total??previous.prof[a.prof].total)){const count=g.amount??Math.max(1,s.prof[a.prof].total-previous.prof[a.prof].total);popup('+'+count+' '+({mining:'Minério',wood:'Madeira',herb:'Erva'}[g.kind]),colors[g.rarity]||colors[0],now);breakPixels(g.kind,g.zone,g.node??previous.prof[g.kind].total%18,now);tone(g.kind);}if(s.lastRune?.seq&&s.lastRune.seq!==previous.lastRune?.seq){popup('Runa encontrada!', '#caa0ef',now,.68,.26);tone('rare');}if(s.kills>previous.kills)popup('+'+(s.kills-previous.kills)+' abate(s)','#e8c98c',now,.68,.32);}
+const g=s.lastGather,pg=previous.lastGather;if(a?.mode==='gather'&&g&&g.kind===a.prof&&g.zone===a.z&&g.total!==(pg?.total??previous.prof[a.prof].total)){const count=g.amount??Math.max(1,s.prof[a.prof].total-previous.prof[a.prof].total);popup('+'+count+' '+({mining:'Minério',wood:'Madeira',herb:'Erva'}[g.kind]),colors[g.rarity]||colors[0],now);breakPixels(g.kind,g.zone,g.node??previous.prof[g.kind].total%18,now);tone(g.kind);}if(s.lastRune?.seq&&s.lastRune.seq!==previous.lastRune?.seq){popup('Runa encontrada!', '#caa0ef',now,.68,.26);tone('rare');}if(s.kills>previous.kills){popup('+'+(s.kills-previous.kills)+' abate(s)','#e8c98c',now,.68,.32);if(offline<=priorOffline&&!document.hidden&&!s.catchupSeconds)tone(fallen?.boss?'boss':'victory');}const loot=s.lastLoot,prevLoot=previous.lastLoot;if(loot?.seq&&loot.seq!==prevLoot?.seq&&offline<=priorOffline&&!document.hidden&&!s.catchupSeconds){if((loot.rarity||0)>=3)tone('craft-rare');else if((loot.rarity||0)>=2||loot.kind==='rune')tone('rare');else if(loot.slot||loot.kind==='potion')tone('ui');}}
 if(s.rareEventName&&(s.rareEvent?.k!==oldRare?.k||s.rareEvent?.z!==oldRare?.z)){
  popup(s.rareEventName+' · Crônicas','#e9cc82',now,.5,.26);tone('rare');addTrauma(.2);
 }
@@ -1195,11 +1203,10 @@ function startSound(){
    audioMix=audio.createGain();
    audioMix.connect(audio.destination);
    audioEffects=audio.createGain();
-   audioEffects.gain.value=busGain(volumes.effects);
    audioEffects.connect(audioMix);
    audioMusic=audio.createGain();
-   audioMusic.gain.value=busGain(volumes.music);
    audioMusic.connect(audioMix);
+   applyBusGains(audio.currentTime);
   }
   audioMix.gain.setTargetAtTime(.8,audio.currentTime,.02);
   loadSamples()?.then(()=>{if(sound)playMusicBar();});

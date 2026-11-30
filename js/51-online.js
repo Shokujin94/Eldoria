@@ -136,6 +136,27 @@ function metaHudChip(c){
  const season=se?'<button type="button" class="c22-meta'+(ready?' is-ready':'')+'" data-open65="meta" data-metatab93="season" title="Temporada · '+esc(se.name||'')+'">☽ '+nf(se.xp||0)+'</button>':'';
  return daily+season;
 }
+function forgeNextGoal(c){
+ if(!c)return null;
+ const recipes=c.recipes||{};
+ for(let z=1;z<=9;z++){
+  if(recipes[z])continue;
+  const bossNeed=1+10*z+7;
+  return {
+   label:'Receita · '+regions[z],
+   hint:c.level>=bossNeed?'Derrote o chefe da região':'Boss · Nv. '+bossNeed,
+   pct:c.level>=bossNeed?null:Math.min(100,Math.floor(c.level*100/bossNeed)),
+   done:false,open:'play'
+  };
+ }
+ if((c.craft?.level||1)<100){
+  const need=Math.max(1,c.craftXpNeed||1),xp=c.craft.xp||0;
+  return {label:'Maestria Nv. '+(c.craft.level+1),hint:nf(xp)+' / '+nf(need)+' XP',pct:Math.min(100,Math.floor(xp*100/need)),done:false,open:'craft'};
+ }
+ const streak=c.craft?.failStreak||0;
+ if(streak)return {label:'Foco de forja',hint:streak+'/5 · +'+Math.min(5,streak)*3+' p.p.',pct:Math.min(100,streak*20),done:false,open:'craft'};
+ return {label:'Forja',hint:'Refine qualidade e raridade',pct:null,done:false,open:'craft'};
+}
 function sessionGoals(c){
  const goals=[];
  const d=c.dailies;
@@ -161,6 +182,8 @@ function sessionGoals(c){
  else if(!a){
   const unlock=nextLevelUnlocks(c)[0];
   if(unlock)goals.push({label:'Nv. '+(c.level+1),pct:Math.min(100,Math.floor((c.xp||0)*100/Math.max(1,c.xpNeed||1))),hint:unlock});
+  const forgeGoal=forgeNextGoal(c);
+  if(forgeGoal)goals.push(forgeGoal);
  }
  return goals.slice(0,2);
 }
@@ -684,7 +707,14 @@ function showDropNotice(c){
  const drops=(c.recentLoot||[]).filter(i=>i.seq>seenDrop);
  if(!drops.some(i=>i.seq===latest))drops.push(c.lastLoot);
  seenDrop=latest;
- for(const item of drops)if(item?.slot||item?.kind)pendingDrops.push({item,c});
+ let bestRarity=-1;
+ for(const item of drops)if(item?.slot||item?.kind){
+  pendingDrops.push({item,c});
+  if(Number.isFinite(item.rarity))bestRarity=Math.max(bestRarity,item.rarity);
+ }
+ if(bestRarity>=3)window.eldoria52Scene?.cue?.('craft-rare');
+ else if(bestRarity>=2)window.eldoria52Scene?.cue?.('rare');
+ else if(bestRarity>=0)window.eldoria52Scene?.cue?.('ui');
  drawDropCards();
 }
 function gateLogin71(){try{return sessionStorage.getItem('nethar-gate')==='login';}catch{return false;}}
@@ -2819,7 +2849,9 @@ function forgeGuidePanel(c){
 }
 function forgeCraftForm(c){
  const streak=c.craft.failStreak||0;
- return '<form id="forge" class="forge72-form forge75-form">'+
+ const next=forgeNextGoal(c);
+ const nextCard=next?'<article class="forge75-next'+(next.done?' is-ready':'')+'"><span class="forge75-next-ico" aria-hidden="true">◎</span><div><b>Próximo objetivo</b><strong>'+esc(next.label)+'</strong>'+(next.hint?'<small>'+esc(next.hint)+'</small>':'')+'</div>'+(next.pct!=null?'<em class="px-mono">'+next.pct+'%</em>':'')+'</article>':'';
+ return '<form id="forge" class="forge72-form forge75-form">'+nextCard+
   '<aside class="forge75-rail forge75-rail-left">'+
   '<section class="forge75-block">'+
   '<header class="forge75-block-head"><span class="forge75-step" aria-hidden="true">1</span><div><b>Receita</b><small>Região e peça</small></div></header>'+
@@ -3260,7 +3292,7 @@ function city65(){return '<h3>Vespera</h3><div class="city65-grid">'+[['train','
 }).join('')+'</div><button data-act="stop" '+(!data.character.activity?'disabled':'')+'>Retornar a Vespera</button>';}
 function settings65(){
  const animation=window.eldoria52Scene?.motionMode()||'system';
- const audioControls=[['music','Trilha ambiente'],['effects','Efeitos de jogo']].map(([channel,label])=>{
+ const audioControls=[['master','Volume geral'],['music','Trilha ambiente'],['effects','Efeitos e stingers']].map(([channel,label])=>{
   const value=window.eldoria52Scene.volume(channel);
   return '<label class="audio-slider"><span>'+label+'</span><input type="range" min="0" max="100" step="1" data-audio-volume="'+channel+'" value="'+value+'"><output>'+value+'%</output></label>';
  }).join('');
