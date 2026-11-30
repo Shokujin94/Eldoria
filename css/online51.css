@@ -3119,3 +3119,13 @@ body.playing61 #buffbar11{
 #vocSig93.vocSig93 b{font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:#e2c48a}
 #vocSig93.vocSig93 span{font-size:11px;color:#d8cbb0;line-height:1.25}
 @media(max-width:620px){#vocSig93.vocSig93{bottom:118px;left:6px;max-width:48vw}}
+
+
+.market71-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin:0 0 .75rem}
+.market71-fair{margin:.35rem 0 0;font-size:11px;color:#b9a88a}
+.market71-fair .px-chip{margin-right:.25rem}
+.market71-fair.is-deal .px-chip{border-color:#6aad76;color:#9fd0a8}
+.market71-fair.is-near .px-chip{border-color:#8a7a55;color:#e2d2a8}
+.market71-fair.is-fair .px-chip{border-color:#7a9a55;color:#cfe39a}
+.market71-fair.is-high .px-chip{border-color:#9a5555;color:#e3a0a0}
+@media(max-width:620px){.market71-filters{grid-template-columns:1fr}}
