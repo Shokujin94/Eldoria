@@ -189,31 +189,23 @@ function sessionGoals(c){
  return goals.slice(0,2);
 }
 function placeSessionGoals(){
- const el=$('sessionGoals93'),hero=$('hero'),game=$('game');
+ const el=$('sessionGoals93'),hero=$('hero'),stack=$('heroStack93');
  if(!el||!hero)return;
- if(game&&el.parentElement!==game)hero.insertAdjacentElement('afterend',el);
- if(el.hidden)return;
- const r=hero.getBoundingClientRect();
- if(r.width<8||r.height<8)return;
- el.style.position='fixed';
- el.style.zIndex='6';
- el.style.top=Math.round(r.bottom+8)+'px';
- el.style.left=Math.round(r.left)+'px';
- el.style.width=Math.round(r.width)+'px';
- el.style.maxWidth='none';
+ if(stack&&el.parentElement!==stack)stack.appendChild(el);
+ el.style.position=el.style.zIndex=el.style.top=el.style.left=el.style.width=el.style.maxWidth='';
 }
 function renderSessionGoals(c){
  const el=$('sessionGoals93');
  if(!el)return;
  const goals=sessionGoals(c);
- if(!goals.length){el.hidden=true;el.innerHTML='';el.style.top=el.style.left=el.style.width=el.style.maxWidth='';return;}
+ if(!goals.length){el.hidden=true;el.innerHTML='';placeSessionGoals();return;}
  el.hidden=false;
  el.innerHTML='<header><b>Metas da sessão</b></header>'+goals.map(g=>{
   const bar=g.pct==null?'':('<progress max="100" value="'+g.pct+'" aria-label="'+esc(g.label)+'"></progress><em>'+g.pct+'%</em>');
   const btn=g.open?' data-open65="'+g.open+'"'+(g.tab?' data-metatab93="'+g.tab+'"':''):'';
   return '<button type="button" class="session93-goal'+(g.done?' is-ready':'')+'"'+btn+'><span><b>'+esc(g.label)+'</b>'+(g.hint?'<small>'+esc(g.hint)+'</small>':'')+'</span>'+bar+'</button>';
  }).join('');
- requestAnimationFrame(placeSessionGoals);
+ placeSessionGoals();
 }
 function regionBrief(c,mode,z,level,needs){
  const hunt=1+10*z,dung=1+10*z+4,boss=1+10*z+7;
