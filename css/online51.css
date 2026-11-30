@@ -612,6 +612,26 @@ body.play14 :is(.floating,.era-modal,dialog) :is(.atlas-select button,.atlas-mon
 #offlineReturn dt{font-size:11px;color:#cabfae}
 #offlineReturn dd{margin:1px 0 0;font-size:17px;color:#e8cd95;font-variant-numeric:tabular-nums}
 #offlineReturn .offline-defeat{margin-top:10px;color:#f1a997}
+#offlineReturn .offline-tip{margin:10px 0 0;font:500 12px/1.4 Inter,system-ui,sans-serif;color:#d8c9a8}
+#offlineReturn .offline-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#offlineReturn .offline-actions button{min-height:30px;padding:5px 10px;font:650 11px system-ui}
+.bag90-compare{margin:8px 0;padding:8px;border:1px solid #6a5840;border-radius:6px;background:#141218}
+.bag90-compare header{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px;font:700 11px system-ui;color:#ead4a0;text-transform:uppercase;letter-spacing:.04em}
+.bag90-compare-row{display:grid;grid-template-columns:minmax(0,1.1fr) auto minmax(0,1fr);gap:6px;align-items:center;padding:3px 0;border-top:1px solid #2e2a3080;font:650 11px/1.25 system-ui;color:#d8d4cc}
+.bag90-compare-row b.better,.bag90-compare header span.better{color:#a5da9d}
+.bag90-compare-row b.worse,.bag90-compare header span.worse{color:#f49991}
+.bag90-compare-row small{color:#9a958c;text-align:right}
+.loot90-summary{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.loot90-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;border:1px solid #5a4a38;background:#141218;font:650 11px system-ui;color:#e6dcc8}
+.loot90-chip b{color:#ead4a0;font-weight:700}
+.loot90-chip.is-protect{border-color:#6a8f6a;background:#122016}
+.loot90-chip.is-sell{border-color:#8a6a3a}
+.loot90-chip.is-notify{border-color:#6a7a9a}
+.loot90-form{display:grid;gap:10px;margin:0 0 12px}
+.loot90-form label{display:grid;gap:4px;font:650 12px system-ui;color:#d8d4cc}
+.loot90-form small{font:500 11px/1.35 Inter,system-ui,sans-serif;color:#a89f93}
+.loot90-sale{margin:0 0 12px;color:#d8c9a8}
+#quick61 .c22-resume{border-color:#6a8f6a;color:#cfe8c8}
 /* ============================================================
    Nethar · Direção artística unificada (Obsidiana + Eclipse)
    game-ui-ux: âncoras, safe-area, hierarquia | game-feel: ember/transitions leves

@@ -530,7 +530,7 @@ export function game(db,{clock=Date.now,random=rng}={}){
     return s;
    }
    s.activity.offlineUntil=now;
-   s.lastOffline={seq:(s.lastOffline?.seq||0)+1,mode,seconds:0,gold:0,kills:0,items:0,levels:0,mastery:0,resources:0,defeated:false};
+   s.lastOffline={seq:(s.lastOffline?.seq||0)+1,mode,zone:z,prof:prof||null,seconds:0,gold:0,kills:0,items:0,levels:0,mastery:0,resources:0,defeated:false};
   }
   if(elapsed>7_200_000)s.last=now-7_200_000-(elapsed%interval);
   const n=Math.min(120,Math.floor(Math.max(0,now-s.last)/interval));if(n<1)return s;
