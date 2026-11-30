@@ -1622,15 +1622,9 @@ body.play14 #combatHUD22.c22-angular .c22-act.c22-icon{
  display:grid;place-items:center;font-size:13px!important;line-height:1;
  border-radius:4px!important;max-width:none!important;
 }
-body.playing61 #combatHUD22.c22-angular .c22-ctrl-rail,
-body.play14 #combatHUD22.c22-angular .c22-ctrl-rail,
 body.playing61 #combatHUD22.c22-angular .c22-pot-rail,
 body.play14 #combatHUD22.c22-angular .c22-pot-rail{
  display:inline-flex;align-items:flex-start;gap:5px;
-}
-body.playing61 #combatHUD22.c22-angular .c22-ctrl-rail,
-body.play14 #combatHUD22.c22-angular .c22-ctrl-rail{
- align-items:center;
 }
 body.playing61 #combatHUD22.c22-angular .c22-pot-slot,
 body.play14 #combatHUD22.c22-angular .c22-pot-slot{
